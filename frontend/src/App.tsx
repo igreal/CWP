@@ -1,0 +1,78 @@
+import React from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
+import { AuthGuard } from './components/AuthGuard';
+import { ConsolaLayout } from './components/ConsolaLayout';
+import { LoginPage } from './pages/LoginPage';
+import { RecoverPasswordPage } from './pages/RecoverPasswordPage';
+import { SetupAdminPage } from './pages/SetupAdminPage';
+import { AgentesPage } from './pages/AgentesPage';
+import { CapacidadesPage } from './pages/CapacidadesPage';
+import { ConocimientoPage } from './pages/ConocimientoPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { InboxPage } from './pages/InboxPage';
+import { ChatPage } from './pages/ChatPage';
+import { RunPage } from './pages/RunPage';
+import { McpsPage } from './pages/McpsPage';
+import { UsuariosPage } from './pages/UsuariosPage';
+import { AuditoriaPage } from './pages/AuditoriaPage';
+import { ConfigPage } from './pages/ConfigPage';
+import { useAuth } from './contexts/AuthContext';
+
+const DevCiclosPage = import.meta.env.DEV
+  ? React.lazy(() => import('./pages/DevCiclosPage'))
+  : null;
+
+function DefaultRedirect() {
+  const { access, isLoading } = useAuth();
+  if (isLoading) return null;
+  const first = access?.tabs_permitidas[0] || 'inbox';
+  return <Navigate to={`/app/${first}`} replace />;
+}
+
+function TabGuard({ tab, children }: { tab: string; children: React.ReactNode }) {
+  const { canViewTab, isLoading } = useAuth();
+  if (isLoading) return null;
+  if (!canViewTab(tab)) return <Navigate to="/app" replace />;
+  return <>{children}</>;
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <Routes>
+        {DevCiclosPage && (
+          <Route
+            path="/dev/ciclos"
+            element={
+              <React.Suspense fallback={null}>
+                <DevCiclosPage />
+              </React.Suspense>
+            }
+          />
+        )}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/setup" element={<SetupAdminPage />} />
+        <Route path="/recuperar-password" element={<RecoverPasswordPage />} />
+        <Route path="/" element={<Navigate to="/app" replace />} />
+        <Route element={<AuthGuard />}>
+          <Route path="/app" element={<ConsolaLayout />}>
+            <Route index element={<DefaultRedirect />} />
+            <Route path="inbox" element={<TabGuard tab="inbox"><InboxPage /></TabGuard>} />
+            <Route path="inbox/runs/:runId" element={<TabGuard tab="inbox"><RunPage /></TabGuard>} />
+            <Route path="inbox/chats/:chatId" element={<TabGuard tab="inbox"><ChatPage /></TabGuard>} />
+            <Route path="dashboard" element={<TabGuard tab="dashboard"><DashboardPage /></TabGuard>} />
+            <Route path="auditoria" element={<TabGuard tab="auditoria"><AuditoriaPage /></TabGuard>} />
+            <Route path="agentes" element={<TabGuard tab="agentes"><AgentesPage /></TabGuard>} />
+            <Route path="capacidades" element={<TabGuard tab="capacidades"><CapacidadesPage /></TabGuard>} />
+            <Route path="mcps" element={<TabGuard tab="mcps"><McpsPage /></TabGuard>} />
+            <Route path="conocimiento" element={<TabGuard tab="conocimiento"><ConocimientoPage /></TabGuard>} />
+            <Route path="usuarios" element={<TabGuard tab="usuarios"><UsuariosPage /></TabGuard>} />
+            <Route path="config" element={<TabGuard tab="config"><ConfigPage /></TabGuard>} />
+          </Route>
+        </Route>
+        <Route path="*" element={<Navigate to="/app" replace />} />
+      </Routes>
+    </AuthProvider>
+  );
+}

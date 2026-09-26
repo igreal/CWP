@@ -1,0 +1,80 @@
+services:
+  mcp-activos:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MCP_ACTIVOS_PORT: 8101
+    ports:
+      - "8101:8101"
+    command: ["python", "servers/activos_server.py"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  mcp-prinex:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MCP_PRINEX_PORT: 8102
+    ports:
+      - "8102:8102"
+    command: ["python", "servers/prinex_server.py"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  mcp-judicial:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MCP_JUDICIAL_PORT: 8103
+    ports:
+      - "8103:8103"
+    command: ["python", "servers/judicial_server.py"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  mcp-ocupacion:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MCP_OCUPACION_PORT: 8104
+    ports:
+      - "8104:8104"
+    command: ["python", "servers/ocupacion_server.py"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Transversal: Excel + filesystem. Sin SQL. El depósito es efecto externo.
+  mcp-utils:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MCP_UTILS_PORT: 8105
+      UTILS_FS_ROOT: /data/utils-fs
+    ports:
+      - "8105:8105"
+    volumes:
+      - utils_fs_data:/data/utils-fs
+    command: ["python", "servers/utils_server.py"]
+
+  # DE-VAYS: ALSPM_OTHERS en 172.16.3.35. Mismo usuario, password distinto al iHub.
+  mcp-sareb:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MCP_SAREB_PORT: 8106
+      MSSQL_HOST: ${MSSQL_HOST_SAREB:-172.16.3.35}
+      MSSQL_PASSWORD: ${MSSQL_PASSWORD_SAREB}
+    ports:
+      - "8106:8106"
+    command: ["python", "servers/sareb_server.py"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  utils_fs_data:

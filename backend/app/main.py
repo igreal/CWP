@@ -1,0 +1,105 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
+
+from app.core.config import settings
+from app.core.init_db import init_db
+from app.core.logger import get_logger
+from app.api import auth, admin, access, platform, inbox, audit, runs, knowledge
+
+logger = get_logger(__name__)
+limiter = Limiter(key_func=get_remote_address)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info("Iniciando Kiril API", extra_data={"environment": settings.ENVIRONMENT})
+    # Fail-closed: en production, sin la configuración obligatoria no se arranca.
+    from app.core.startup_checks import ensure_production_config
+
+    ensure_production_config()
+    await init_db()
+    from app.services.run_ticker import start_run_ticker, stop_run_ticker
+
+    start_run_ticker()
+    yield
+    stop_run_ticker()
+    logger.info("Cerrando Kiril API")
+
+
+app = FastAPI(
+    title="Kiril API",
+    description="Plataforma de agentes gobernados — control plane",
+    version="0.1.0",
+    lifespan=lifespan,
+    docs_url="/docs" if settings.APP_SECURITY_MODE != "production" else None,
+    redoc_url="/redoc" if settings.APP_SECURITY_MODE != "production" else None,
+)
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.allowed_origins_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["X-CSRF-Token", "X-Access-Token", "X-Refresh-Token"],
+)
+
+
+@app.get("/health")
+async def health():
+    return {"status": "ok", "service": "kiril-api"}
+
+
+@app.get("/health/ready")
+async def health_ready():
+    from sqlalchemy import text
+
+    from app.core.database import engine
+
+    checks: dict[str, str] = {}
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        checks["database"] = "ok"
+    except Exception as exc:
+        checks["database"] = f"error: {exc}"
+    try:
+        # El cliente ya configurado, no uno nuevo: el de la aplicacion lleva las
+        # credenciales de Entra ID y crear otro aqui solo comprueba una conexion
+        # que nadie usa (daba "Authentication required" con el backend sano).
+        from app.core.security import redis_client
+
+        if redis_client is None:
+            raise RuntimeError("cliente de Redis no inicializado en el arranque")
+        redis_client.ping()
+        checks["redis"] = "ok"
+    except Exception as exc:
+        checks["redis"] = f"error: {exc}"
+    ready = all(value == "ok" for value in checks.values())
+    return {"status": "ok" if ready else "degraded", "service": "kiril-api", "checks": checks}
+
+
+app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
+# Entra (OAUTHKIRIL) redirige a https://be-kiril.anticipa.com/oauth/callback
+app.add_api_route(
+    "/oauth/callback",
+    auth.microsoft_oauth_callback,
+    methods=["GET"],
+    include_in_schema=False,
+    name="microsoft_oauth_callback_entra",
+)
+app.include_router(admin.router, prefix="/api/admin", tags=["admin"])
+app.include_router(access.router, prefix="/api/access", tags=["access"])
+app.include_router(platform.router, prefix="/api/platform", tags=["platform"])
+app.include_router(knowledge.router, prefix="/api/platform", tags=["knowledge"])
+app.include_router(inbox.router, prefix="/api/inbox", tags=["inbox"])
+app.include_router(audit.router, prefix="/api/audit", tags=["audit"])
+app.include_router(runs.router, prefix="/api", tags=["runs"])

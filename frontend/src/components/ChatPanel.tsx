@@ -1,0 +1,606 @@
+import {
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  IconButton,
+  TextField,
+  Tooltip,
+  Typography,
+} from '@mui/material';
+import AttachFileIcon from '@mui/icons-material/AttachFile';
+import CloseIcon from '@mui/icons-material/Close';
+import OpenInFullIcon from '@mui/icons-material/OpenInFull';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { apiService } from '../services/api';
+import { ChatMessage, ChatSession } from '../types/inbox';
+import { kirilTokens } from '../constants/nav';
+import { colors, typeScale } from '../theme/designTokens';
+import { CorporateConfirmDialog } from './ui/dialog';
+import { ChatContentBlocks } from './ChatContentBlocks';
+import { hydrateChatHtml } from '../utils/chatMarkdown';
+import { ActivityStep, applyActivityStreamEvent } from '../utils/activityStream';
+
+export interface ChatPanelProps {
+  session: ChatSession;
+  suggestions: string[];
+  onSessionUpdate: (session: ChatSession) => void;
+  onResetSession?: () => void;
+  onActivityChange?: () => void;
+  resetting?: boolean;
+  variant?: 'drawer' | 'page';
+  onClose?: () => void;
+  onFullscreen?: () => void;
+}
+
+function formatTime(iso: string) {
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function statusChip(status: string) {
+  if (status === 'complete') return <Chip size="small" label="Completado" color="success" />;
+  if (status === 'running') return <Chip size="small" label="En conversación" color="warning" />;
+  return <Chip size="small" label="Nuevo chat" sx={{ bgcolor: kirilTokens.teal, color: '#fff' }} />;
+}
+
+const PENDING_USER_ID = '__pending_user__';
+
+const bubbleMarkdownSx = {
+  '& p': { m: 0, mb: 0.75, '&:last-of-type': { mb: 0 } },
+  '& h3, & h4': {
+    m: 0,
+    mb: 0.75,
+    mt: 1,
+    fontSize: typeScale.body,
+    fontWeight: 700,
+    fontFamily: kirilTokens.displayFamily,
+    '&:first-of-type': { mt: 0 },
+  },
+  '& ul, & ol': { m: 0, mb: 0.75, pl: 2.25 },
+  '& li': { mb: 0.25 },
+  '& code': {
+    fontFamily: 'monospace',
+    fontSize: typeScale.caption,
+    bgcolor: colors.background.secondary,
+    px: 0.5,
+    borderRadius: 0.5,
+  },
+  '& pre': {
+    m: 0,
+    mb: 0.75,
+    p: 1,
+    overflow: 'auto',
+    bgcolor: colors.background.secondary,
+    borderRadius: 1,
+    fontSize: typeScale.caption,
+  },
+  '& pre code': { bgcolor: 'transparent', px: 0 },
+  '& .chat-md-table': {
+    overflowX: 'auto',
+    my: 1,
+    border: `1px solid ${kirilTokens.gray}`,
+    borderRadius: 1,
+  },
+  '& table': {
+    width: '100%',
+    borderCollapse: 'collapse',
+    fontSize: typeScale.caption,
+    my: 0,
+  },
+  '& th, & td': {
+    borderBottom: `1px solid ${kirilTokens.gray}`,
+    px: 1.25,
+    py: 0.7,
+    textAlign: 'left',
+    verticalAlign: 'top',
+  },
+  '& th': {
+    fontWeight: 700,
+    bgcolor: colors.background.secondary,
+  },
+  '& tr:last-of-type td': {
+    borderBottom: 'none',
+  },
+  '& .mono': { fontFamily: 'monospace', fontSize: typeScale.caption },
+  '& .chat-mcp-trace': { mt: 1, display: 'flex', flexWrap: 'wrap', gap: 0.5 },
+  '& .tool': {
+    fontSize: typeScale.micro,
+    px: 0.75,
+    py: 0.25,
+    borderRadius: 1,
+    bgcolor: colors.background.secondary,
+    color: kirilTokens.teal,
+    fontFamily: 'monospace',
+  },
+  '& .pill.p-amber': {
+    fontSize: typeScale.micro,
+    px: 0.75,
+    py: 0.25,
+    borderRadius: 1,
+    bgcolor: colors.warning.light,
+    color: colors.warning.dark,
+  },
+  '& .pii-mask': {
+    bgcolor: '#ffe082',
+    px: 0.5,
+    borderRadius: 0.5,
+    fontSize: typeScale.caption,
+  },
+};
+
+function ChatMessageBubble({
+  msg,
+  session,
+  isPending,
+  wide,
+}: {
+  msg: ChatMessage;
+  session: ChatSession;
+  isPending: boolean;
+  wide: boolean;
+}) {
+  return (
+    <Box
+      sx={{
+        mb: 1.5,
+        display: 'flex',
+        justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start',
+      }}
+    >
+      <Box
+        sx={{
+          maxWidth: wide ? 880 : '88%',
+          width: msg.role === 'agent' && wide ? '100%' : undefined,
+          px: 1.75,
+          py: 1.25,
+          borderRadius: 2,
+          fontSize: typeScale.body,
+          lineHeight: 1.55,
+          opacity: isPending ? 0.92 : 1,
+          bgcolor:
+            msg.role === 'user' ? colors.primary.main : msg.role === 'system' ? '#eef2f7' : '#fff',
+          color: msg.role === 'user' ? colors.primary.contrastText : kirilTokens.slate,
+          border: msg.role === 'agent' ? `1px solid ${kirilTokens.gray}` : 'none',
+          ...(msg.role === 'user' ? {} : bubbleMarkdownSx),
+        }}
+      >
+        {msg.role === 'user' ? (
+          <>
+            <Typography
+              component="div"
+              sx={{
+                fontSize: typeScale.body,
+                lineHeight: 1.55,
+                whiteSpace: 'pre-wrap',
+                color: 'inherit',
+              }}
+            >
+              {msg.content_html}
+            </Typography>
+            {msg.content_blocks && msg.content_blocks.length > 0 && (
+              <ChatContentBlocks
+                blocks={msg.content_blocks}
+                onDownloadFile={(fileId, filename) => {
+                  apiService.downloadChatFile(session.id, fileId, filename).catch(() => {});
+                }}
+              />
+            )}
+          </>
+        ) : (
+          <>
+            <Box dangerouslySetInnerHTML={{ __html: hydrateChatHtml(msg.content_html) }} />
+            {msg.content_blocks && msg.content_blocks.length > 0 && (
+              <ChatContentBlocks
+                blocks={msg.content_blocks}
+                onDownloadFile={(fileId, filename) => {
+                  apiService.downloadChatFile(session.id, fileId, filename).catch(() => {});
+                }}
+              />
+            )}
+          </>
+        )}
+        <Typography
+          sx={{
+            fontSize: typeScale.micro,
+            opacity: 0.75,
+            mt: 0.5,
+            textAlign: 'right',
+            color: 'inherit',
+          }}
+        >
+          {isPending ? 'Enviando…' : formatTime(msg.created_at)}
+        </Typography>
+      </Box>
+    </Box>
+  );
+}
+
+export function ChatPanel({
+  session,
+  suggestions,
+  onSessionUpdate,
+  onResetSession,
+  onActivityChange,
+  resetting = false,
+  variant = 'drawer',
+  onClose,
+  onFullscreen,
+}: ChatPanelProps) {
+  const [input, setInput] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [pendingUserText, setPendingUserText] = useState<string | null>(null);
+  const [activitySteps, setActivitySteps] = useState<ActivityStep[]>([]);
+  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const isPage = variant === 'page';
+
+  useEffect(() => {
+    setInput('');
+    setSendError(null);
+    setPendingUserText(null);
+    setActivitySteps([]);
+    setPendingFiles([]);
+  }, [session.id]);
+
+  const displayMessages = useMemo((): ChatMessage[] => {
+    if (!pendingUserText) return session.messages;
+    const pending: ChatMessage = {
+      id: PENDING_USER_ID,
+      role: 'user',
+      content_html: pendingUserText,
+      content_blocks: [],
+      trace: [],
+      out_scope: false,
+      created_at: new Date().toISOString(),
+    };
+    return [...session.messages, pending];
+  }, [session, pendingUserText]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [displayMessages, sending, activitySteps]);
+
+  const handleSend = async (text?: string) => {
+    const msg = (text ?? input).trim();
+    const files = pendingFiles;
+    if ((!msg && files.length === 0) || sending) return;
+    setInput('');
+    setPendingFiles([]);
+    setSendError(null);
+    setPendingUserText(msg || files.map((f) => f.name).join(', '));
+    setActivitySteps([]);
+    setSending(true);
+    try {
+      const result = await apiService.sendChatMessageStream(session.id, msg, (event) => {
+        setActivitySteps((prev) => applyActivityStreamEvent(prev, event));
+      }, files);
+      onSessionUpdate(result.session);
+      onActivityChange?.();
+    } catch (err) {
+      const isAbort = err instanceof DOMException && err.name === 'AbortError';
+      const abortReason = isAbort ? err.message : '';
+      setSendError(
+        abortReason === 'CHAT_IDLE_TIMEOUT'
+          ? 'La consulta se detuvo por falta de actividad (90 s sin progreso). Puede que una fuente MCP esté bloqueada; inténtalo de nuevo.'
+          : abortReason === 'CHAT_MAX_DURATION'
+            ? 'La consulta superó el límite de 5 minutos. Prueba una pregunta más concreta.'
+            : isAbort
+              ? 'La conexión con el servidor se interrumpió. Inténtalo de nuevo.'
+              : err instanceof Error
+                ? err.message
+                : 'No se pudo enviar el mensaje. Inténtalo de nuevo.',
+      );
+      setInput(msg);
+      if (files.length) setPendingFiles(files);
+    } finally {
+      setPendingUserText(null);
+      setActivitySteps([]);
+      setSending(false);
+    }
+  };
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
+      <Box
+        sx={{
+          px: isPage ? 2.5 : 2,
+          py: 1.5,
+          borderBottom: `1px solid ${kirilTokens.gray}`,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+        }}
+      >
+        <Typography sx={{ fontFamily: kirilTokens.displayFamily, fontWeight: 700, flex: 1 }}>
+          {session.agent_icon} Chat · {session.agent_name}
+        </Typography>
+        {onResetSession && (
+          <Tooltip title="Nueva conversación">
+            <span>
+              <IconButton
+                onClick={() => setResetConfirmOpen(true)}
+                size="small"
+                aria-label="Nueva conversación"
+                disabled={sending || resetting}
+              >
+                <RestartAltIcon />
+              </IconButton>
+            </span>
+          </Tooltip>
+        )}
+        {onFullscreen && (
+          <Tooltip title="Vista completa">
+            <IconButton onClick={onFullscreen} size="small" aria-label="Vista completa">
+              <OpenInFullIcon />
+            </IconButton>
+          </Tooltip>
+        )}
+        {onClose && (
+          <IconButton onClick={onClose} size="small" aria-label="Cerrar chat">
+            <CloseIcon />
+          </IconButton>
+        )}
+      </Box>
+
+      <Box
+        sx={{
+          px: isPage ? 2.5 : 2,
+          py: 1,
+          borderBottom: `1px solid ${kirilTokens.gray}`,
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 1,
+          alignItems: 'center',
+          fontSize: typeScale.caption,
+        }}
+      >
+        <Typography component="span" sx={{ fontFamily: 'monospace', fontSize: typeScale.caption }}>
+          {session.correlation_id}
+        </Typography>
+        {statusChip(session.status)}
+        {session.asset_ctx ? (
+          <Chip size="small" label={`Contexto: ${session.asset_ctx}`} sx={{ bgcolor: kirilTokens.teal, color: '#fff' }} />
+        ) : (
+          <Typography sx={{ fontSize: typeScale.caption, color: '#9aa5b1' }}>Sin contexto de sesión</Typography>
+        )}
+      </Box>
+
+      <Box
+        sx={{
+          flex: 1,
+          overflow: 'auto',
+          px: isPage ? 2.5 : 2,
+          py: 2,
+          bgcolor: colors.background.secondary,
+        }}
+      >
+        <Box sx={isPage ? { maxWidth: 920, mx: 'auto' } : undefined}>
+          {displayMessages.map((msg) => (
+            <ChatMessageBubble
+              key={msg.id}
+              msg={msg}
+              session={session}
+              isPending={msg.id === PENDING_USER_ID}
+              wide={isPage}
+            />
+          ))}
+          {sending && activitySteps.length > 0 && (
+            <Box
+              sx={{
+                mb: 1.5,
+                px: 1.5,
+                py: 1.25,
+                bgcolor: '#fff',
+                border: `1px solid ${kirilTokens.gray}`,
+                borderRadius: 2,
+                boxShadow: '0 1px 2px rgba(15,23,42,0.04)',
+              }}
+            >
+              <Typography sx={{ fontSize: typeScale.caption, fontWeight: 600, color: kirilTokens.teal, mb: 0.75 }}>
+                Trabajando en tu consulta
+              </Typography>
+              {activitySteps.map((step) => (
+                <Box
+                  key={step.id}
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                    py: 0.35,
+                    color: step.status === 'error' ? '#c62828' : '#5c6773',
+                  }}
+                >
+                  {step.status === 'running' ? (
+                    <CircularProgress size={11} color="secondary" />
+                  ) : (
+                    <Typography component="span" sx={{ fontSize: typeScale.caption, width: 14, textAlign: 'center' }}>
+                      {step.status === 'done' ? '✓' : '✗'}
+                    </Typography>
+                  )}
+                  <Typography sx={{ fontSize: typeScale.caption, lineHeight: 1.45 }}>{step.label}</Typography>
+                </Box>
+              ))}
+            </Box>
+          )}
+          {sending && activitySteps.length === 0 && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#7a8694', fontSize: typeScale.body, mt: 0.5 }}>
+              <CircularProgress size={14} color="secondary" />
+              Iniciando consulta…
+            </Box>
+          )}
+          <div ref={messagesEndRef} />
+        </Box>
+      </Box>
+
+      {suggestions.length > 0 && (
+        <Box
+          sx={{
+            px: isPage ? 2.5 : 2,
+            py: 1,
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 0.75,
+            borderTop: `1px solid ${kirilTokens.gray}`,
+          }}
+        >
+          {suggestions.map((s) => (
+            <Button
+              key={s}
+              size="small"
+              variant="outlined"
+              onClick={() => handleSend(s)}
+              disabled={sending || resetting}
+              sx={{ textTransform: 'none', fontSize: typeScale.micro, borderColor: kirilTokens.gray }}
+            >
+              {s}
+            </Button>
+          ))}
+        </Box>
+      )}
+
+      {sendError && (
+        <Box sx={{ px: isPage ? 2.5 : 2, py: 1, bgcolor: '#fff3e0', borderTop: `1px solid ${kirilTokens.gray}` }}>
+          <Typography sx={{ fontSize: typeScale.caption, color: '#e65100' }}>{sendError}</Typography>
+        </Box>
+      )}
+
+      <Box
+        sx={{
+          p: isPage ? 2.5 : 2,
+          borderTop: `1px solid ${kirilTokens.gray}`,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1,
+        }}
+      >
+        {pendingFiles.length > 0 && (
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+            {pendingFiles.map((file, idx) => (
+              <Chip
+                key={`${file.name}-${idx}`}
+                size="small"
+                label={file.name}
+                onDelete={sending ? undefined : () => setPendingFiles((prev) => prev.filter((_, i) => i !== idx))}
+              />
+            ))}
+          </Box>
+        )}
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 1,
+            alignItems: 'flex-end',
+            maxWidth: isPage ? 920 : undefined,
+            mx: isPage ? 'auto' : undefined,
+            width: '100%',
+          }}
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            style={{ display: 'none' }}
+            onChange={(e) => {
+              const next = Array.from(e.target.files ?? []);
+              if (next.length) {
+                setPendingFiles((prev) => [...prev, ...next].slice(0, 10));
+              }
+              e.target.value = '';
+            }}
+          />
+          <Tooltip title="Adjuntar ficheros">
+            <span>
+              <IconButton
+                size="small"
+                aria-label="Adjuntar ficheros"
+                disabled={sending || resetting}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <AttachFileIcon fontSize="small" />
+              </IconButton>
+            </span>
+          </Tooltip>
+          <TextField
+            fullWidth
+            multiline
+            minRows={2}
+            maxRows={5}
+            placeholder="Escribe tu mensaje…"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            disabled={sending || resetting}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+              }
+            }}
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              '& .MuiOutlinedInput-notchedOutline legend': {
+                width: 0,
+                maxWidth: 0.01,
+                padding: 0,
+                fontSize: 0,
+                lineHeight: 0,
+              },
+              '& .MuiOutlinedInput-root': {
+                alignItems: 'flex-start',
+                overflow: 'hidden',
+                height: 'auto !important',
+                minHeight: 56,
+                maxHeight: 'none !important',
+                py: 1,
+              },
+              '& .MuiOutlinedInput-input, & .MuiOutlinedInput-inputMultiline': {
+                minHeight: '0 !important',
+                height: 'auto !important',
+                overflowY: 'auto !important',
+                resize: 'none',
+                lineHeight: 1.45,
+                fontSize: typeScale.body,
+                wordBreak: 'break-word',
+                boxSizing: 'border-box',
+                maxHeight: '7.5rem',
+                py: 0.5,
+                px: 1.5,
+              },
+            }}
+          />
+          <Button
+            variant="contained"
+            color="secondary"
+            onClick={() => handleSend()}
+            disabled={sending || resetting || (!input.trim() && pendingFiles.length === 0)}
+          >
+            Enviar
+          </Button>
+        </Box>
+      </Box>
+
+      {onResetSession && (
+        <CorporateConfirmDialog
+          open={resetConfirmOpen}
+          onClose={() => setResetConfirmOpen(false)}
+          title="Nueva conversación"
+          intent="discard"
+          confirmLabel="Empezar de nuevo"
+          onConfirm={() => {
+            setResetConfirmOpen(false);
+            onResetSession();
+          }}
+          loading={resetting}
+        >
+          Se cerrará la conversación actual y se abrirá una sesión nueva con el mismo agente. El historial
+          actual seguirá disponible en tu inbox.
+        </CorporateConfirmDialog>
+      )}
+    </Box>
+  );
+}

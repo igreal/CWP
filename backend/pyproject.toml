@@ -1,0 +1,13 @@
+[tool.ruff]
+target-version = "py312"
+src = ["app", "tests", "scripts"]
+line-length = 120
+
+[tool.pytest.ini_options]
+markers = [
+    "integration: necesita SQL Server y almacén reales; fuera de la puerta de CI",
+]
+
+[tool.ruff.lint]
+# Primera red: errores reales, no estilo masivo del código existente.
+select = ["E9", "F63", "F7", "F82"]

@@ -1,0 +1,871 @@
+"""Motor de chat por agente: LLM (Ollama local / OpenAI-compatible / Azure) + tools MCP (sin fallbacks por keywords)."""
+from __future__ import annotations
+
+import json
+import threading
+import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from typing import Any, Callable, Iterator
+
+from sqlalchemy.orm import Session, joinedload
+
+from app.core.config import settings
+from app.core.logger import ErrorCodes, get_logger
+from app.core.mcp_access import MCP_ACCESS_CUSTOM, MCP_ACCESS_NONE
+from app.models.agent import Agent, AgentMcpGrant
+from app.models.conversation import ConversationMessage, ConversationSession
+from app.models.mcp_server import McpServer
+from app.models.user import User
+from app.services.llm.agent_system_prompt import build_agent_system_prompt
+from app.services.llm.chat_progress_labels import tool_progress_label
+from app.services.llm.foundry_client import chat_completion, get_azure_openai_client
+from app.services.llm.llm_usage_service import (
+    LLM_SURFACE_CHAT,
+    LlmUsageContext,
+    maybe_record_llm_usage,
+)
+from app.services.llm.tool_schema_builder import build_openai_tools, coerce_tool_args, required_args_error
+from app.services.published_examples import published_examples_args_error
+from app.services.mcp_client import call_mcp_tool
+from app.services.chat_markdown import html_to_plain, markdown_to_safe_html
+from app.services.chat_types import ChatTurnResult, trace_html
+from app.services.mcp_tool_cache import get_cached, set_cached
+from app.services.pii_sanitize import sanitize_html_pii
+from app.services.response_composer import compose_content_blocks
+from app.services.conversation_file_service import file_blocks_from_tool_payloads
+from app.services.agent_tool_access import normalize_agent_access_level, resolve_agent_tool_access
+from app.services.knowledge_access import (
+    combine_knowledge_access,
+    resolve_agent_knowledge_access,
+    resolve_user_knowledge_access,
+)
+from app.services.knowledge_tools import (
+    KNOWLEDGE_TOOL_NAMES,
+    build_knowledge_tool_schemas,
+    execute_knowledge_tool,
+)
+from app.services.user_tool_access import UserToolAccess, resolve_user_tool_access
+from app.services.search_context_helpers import (
+    infer_search_ctx_from_user_text,
+    looks_like_prinex_code,
+    merge_search_ctx,
+    search_ctx_from_tool_args,
+    serialize_search_ctx,
+)
+from app.services.tool_result_llm import (
+    LLM_TOOL_RESULT_MAX_CHARS,
+    compact_tool_result_for_llm,
+)
+
+logger = get_logger(__name__)
+
+# Azure Front Door / ingress cortan idle ~30 s. 15 s deja margen si hay buffering.
+KEEPALIVE_INTERVAL_S = 15
+# Resultado de tool que se reinyecta al modelo. Un JSON enorme hincha el
+# siguiente completion y dispara CHAT_LLM_TIMEOUT.
+_MAX_TOOL_CONTENT_CHARS = LLM_TOOL_RESULT_MAX_CHARS
+_DEFAULT_MAX_TOOLS_PER_ROUND = settings.CHAT_LLM_MAX_TOOLS_PER_ROUND
+
+
+def _error_result(
+    message: str,
+    *,
+    detail: str = "",
+    result: str = "Error",
+    error_code: str | None = None,
+) -> ChatTurnResult:
+    audit_detail = detail or message[:80]
+    if error_code:
+        audit_detail = f"{error_code} · {audit_detail}"
+    return ChatTurnResult(
+        content_html=markdown_to_safe_html(message),
+        audit_action="consulta · motor no disponible",
+        audit_detail=audit_detail[:200],
+        audit_result=result,
+    )
+
+
+def _log_chat_failure(
+    exc: Exception,
+    *,
+    correlation_id: str | None = None,
+    session_id: str | None = None,
+    agent_slug: str | None = None,
+    user_preview: str | None = None,
+    tools_trace: list[str] | None = None,
+) -> str:
+    """Registra fallo del motor con contexto operativo. Devuelve referencia para auditoría."""
+    exc_type = type(exc).__name__
+    exc_msg = str(exc)[:300]
+    error_code = ErrorCodes.CHAT_ENGINE_ERROR
+    low = exc_msg.lower()
+    if _is_transient_error(exc):
+        error_code = ErrorCodes.CHAT_LLM_TIMEOUT
+    elif any(token in low for token in ("mcp", "sse", "connection refused")):
+        error_code = ErrorCodes.CHAT_MCP_ERROR
+    elif any(token in low for token in ("openai", "azure", "ollama", "deployment", "model", "authentication")):
+        error_code = ErrorCodes.CHAT_LLM_ERROR
+
+    logger.error(
+        "Fallo motor de chat del agente",
+        error_code=error_code,
+        extra_data={
+            "correlation_id": correlation_id,
+            "session_id": session_id,
+            "agent_slug": agent_slug,
+            "user_preview": (user_preview or "")[:80],
+            "exc_type": exc_type,
+            "exc_message": exc_msg,
+            "tools_trace": tools_trace or [],
+        },
+        exc_info=exc,
+    )
+    return f"{error_code} · {exc_type}: {exc_msg[:100]}"
+
+
+def _load_agent_with_grants(db: Session, agent: Agent | None) -> Agent | None:
+    if agent is None:
+        return None
+    from app.models.knowledge_area import AgentKnowledgeGrant
+
+    return (
+        db.query(Agent)
+        .options(
+            joinedload(Agent.mcp_grants)
+            .joinedload(AgentMcpGrant.mcp_server)
+            .joinedload(McpServer.tools),
+            joinedload(Agent.mcp_tool_grants),
+            joinedload(Agent.skills),
+            joinedload(Agent.knowledge_grants).joinedload(AgentKnowledgeGrant.area),
+        )
+        .filter(Agent.id == agent.id)
+        .first()
+    )
+
+
+def _agent_servers(agent: Agent) -> dict[str, McpServer]:
+    allowed_tool_ids = {tg.mcp_tool_id for tg in agent.mcp_tool_grants or []}
+    out: dict[str, McpServer] = {}
+    for grant in agent.mcp_grants:
+        level = normalize_agent_access_level(grant.access_level)
+        if level == MCP_ACCESS_NONE or not grant.mcp_server:
+            continue
+        server = grant.mcp_server
+        if server.status != "activo":
+            continue
+        if level == MCP_ACCESS_CUSTOM and not any(
+            t.id in allowed_tool_ids for t in (server.tools or [])
+        ):
+            continue
+        out[server.slug] = server
+    return out
+
+
+def _combined_tool_allowed(
+    agent_access,
+    user_access: UserToolAccess,
+) -> Callable[..., bool]:
+    def is_tool_allowed(tool, server: McpServer) -> bool:
+        return agent_access.is_tool_allowed(tool, server) and user_access.is_tool_allowed(
+            tool, server
+        )
+
+    return is_tool_allowed
+
+
+def _attachment_names(msg: ConversationMessage) -> list[str]:
+    names: list[str] = []
+    for block in msg.content_blocks or []:
+        if isinstance(block, dict) and block.get("type") == "file":
+            name = str(block.get("nombre") or block.get("file_id") or "").strip()
+            if name:
+                names.append(name)
+    return names
+
+
+def _build_history(messages: list[ConversationMessage], limit: int = 12) -> list[dict[str, str]]:
+    items: list[dict[str, str]] = []
+    for msg in messages:
+        if msg.role not in ("user", "agent"):
+            continue
+        plain = html_to_plain(msg.content_html)
+        files = _attachment_names(msg)
+        if files:
+            suffix = "[Adjuntos: " + ", ".join(files) + "]"
+            plain = f"{plain} {suffix}".strip() if plain else suffix
+        if not plain:
+            continue
+        role = "user" if msg.role == "user" else "assistant"
+        items.append({"role": role, "content": plain})
+    return items[-limit:]
+
+
+def _assistant_message_dump(message, tool_calls: list[Any] | None = None) -> dict[str, Any]:
+    calls = tool_calls if tool_calls is not None else message.tool_calls
+    payload: dict[str, Any] = {"role": "assistant", "content": message.content}
+    if calls:
+        payload["tool_calls"] = [
+            {
+                "id": tc.id,
+                "type": "function",
+                "function": {"name": tc.function.name, "arguments": tc.function.arguments},
+            }
+            for tc in calls
+        ]
+    return payload
+
+
+def _cap_tool_calls(tool_calls: list[Any] | None, max_n: int) -> tuple[list[Any], int]:
+    """Recorta tool_calls de un turno. Devuelve (aceptadas, descartadas)."""
+    limit = max_n if isinstance(max_n, int) and max_n >= 1 else _DEFAULT_MAX_TOOLS_PER_ROUND
+    calls = list(tool_calls or [])
+    if len(calls) <= limit:
+        return calls, 0
+    return calls[:limit], len(calls) - limit
+
+
+def _clip_tool_content(content: str, *, limit: int | None = None) -> str:
+    from app.services.platform_runtime_settings import get_int
+
+    cap = limit if limit is not None else get_int("chat_llm_tool_result_max_chars")
+    return compact_tool_result_for_llm(content, limit=cap)
+
+
+def _tool_result_message(tool_call_id: str, content: str) -> dict[str, str]:
+    return {
+        "role": "tool",
+        "tool_call_id": tool_call_id,
+        "content": _clip_tool_content(content),
+    }
+
+
+def _execute_tool(
+    tool_name: str,
+    arguments: dict[str, Any],
+    registry: dict[str, McpServer],
+    *,
+    db: Session | None = None,
+    run: Any = None,
+    session: Any = None,
+    agent: Any = None,
+) -> tuple[str, str | None, bool]:
+    from app.core.mcp_governance import (
+        GOVERNANCE_READ,
+        is_offered_to_model,
+        normalize_governance,
+    )
+    from app.services.mcp_artifacts import hydrate_tool_args, sanitize_mcp_result
+
+    server = registry.get(tool_name)
+    if not server:
+        return (
+            json.dumps({"ok": False, "error": f"Tool no autorizada: {tool_name}"}, ensure_ascii=False),
+            f"denegada: {tool_name}",
+            True,
+        )
+    tool = next((t for t in (server.tools or []) if t.name == tool_name), None)
+    gov = normalize_governance(tool.governance if tool is not None else None)
+    if not is_offered_to_model(gov):
+        return (
+            json.dumps(
+                {
+                    "ok": False,
+                    "error": (
+                        f"«{tool_name}» no está clasificada. El motor no la ejecutará "
+                        "hasta que un administrador la marque como lectura, "
+                        "escritura interna o efecto externo."
+                    ),
+                },
+                ensure_ascii=False,
+            ),
+            f"sin clasificar: {tool_name}",
+            True,
+        )
+    args = arguments
+    if run is not None and db is not None and agent is not None:
+        from app.services.citation_guard import literal_args_guard_error
+
+        guard = literal_args_guard_error(db, run, agent, arguments)
+        if guard:
+            return json.dumps({"ok": False, "error": guard}, ensure_ascii=False), None, False
+    owner = run if run is not None else session
+    if db is not None and owner is not None:
+        hydrated, hydrate_error = hydrate_tool_args(db, owner, arguments)
+        if hydrate_error:
+            return json.dumps({"ok": False, "error": hydrate_error}, ensure_ascii=False), None, False
+        args = hydrated
+    args = coerce_tool_args(tool, args)
+    if tool is not None:
+        req_error = required_args_error(tool, args)
+        if req_error:
+            return (
+                json.dumps({"ok": False, "error": req_error}, ensure_ascii=False),
+                None,
+                False,
+            )
+    example_error = published_examples_args_error(args)
+    if example_error:
+        return (
+            json.dumps({"ok": False, "error": example_error}, ensure_ascii=False),
+            None,
+            False,
+        )
+    if not settings.MCP_LIVE_ENABLED:
+        return (
+            json.dumps(
+                {"ok": False, "error": "MCP_LIVE_ENABLED=false — activa MCP para datos reales."},
+                ensure_ascii=False,
+            ),
+            None,
+            False,
+        )
+    cacheable = gov == GOVERNANCE_READ and not args.get("content_base64")
+    if cacheable:
+        cached = get_cached(server.slug, tool_name, args)
+        if cached is not None:
+            trace = f"{server.slug} · {tool_name} (caché)"
+            return json.dumps(sanitize_mcp_result(cached), ensure_ascii=False, default=str), trace, False
+    result = call_mcp_tool(server, tool_name, args)
+    if db is not None and owner is not None:
+        from app.services.mcp_artifacts import ingest_mcp_result
+
+        result = ingest_mcp_result(db, owner, agent, result)
+    result = sanitize_mcp_result(result)
+    if cacheable:
+        set_cached(server.slug, tool_name, args, result)
+    trace = f"{server.slug} · {tool_name}"
+    return json.dumps(result, ensure_ascii=False, default=str), trace, False
+
+
+def _context_from_tool_args(args: dict[str, Any]) -> str | None:
+    for key in ("codigo_prinex", "id", "query"):
+        val = args.get(key)
+        if val not in (None, ""):
+            return str(val)
+    frag = args.get("codigo_fragment")
+    if frag not in (None, "") and looks_like_prinex_code(str(frag)):
+        return str(frag)
+    return None
+
+
+def _is_transient_error(exc: Exception) -> bool:
+    text = f"{type(exc).__name__} {exc}".lower()
+    markers = ("timeout", "timed out", "connection", "503", "429", "temporarily", "overloaded")
+    return any(marker in text for marker in markers)
+
+
+def _chat_completion_with_retry(
+    messages: list[dict[str, Any]],
+    *,
+    usage_ctx: LlmUsageContext | None = None,
+    **kwargs: Any,
+):
+    """Completión con un reintento transitorio. Persiste uso si hay `usage_ctx`."""
+    last_exc: Exception | None = None
+    started = time.perf_counter()
+    for attempt in range(2):
+        try:
+            response = chat_completion(messages, **kwargs)
+            maybe_record_llm_usage(
+                response,
+                usage_ctx,
+                latency_ms=int((time.perf_counter() - started) * 1000),
+            )
+            return response
+        except Exception as exc:
+            last_exc = exc
+            if attempt == 0 and _is_transient_error(exc):
+                logger.warning("Reintentando chat_completion tras error transitorio", exc_info=exc)
+                continue
+            raise
+    if last_exc:
+        raise last_exc
+    raise RuntimeError("chat_completion sin resultado")
+
+
+def _classify_chat_error(
+    exc: Exception,
+    *,
+    correlation_id: str | None = None,
+    session_id: str | None = None,
+    agent_slug: str | None = None,
+    user_preview: str | None = None,
+    tools_trace: list[str] | None = None,
+) -> ChatTurnResult:
+    audit_ref = _log_chat_failure(
+        exc,
+        correlation_id=correlation_id,
+        session_id=session_id,
+        agent_slug=agent_slug,
+        user_preview=user_preview,
+        tools_trace=tools_trace,
+    )
+    detail = str(exc)[:120]
+    exc_name = type(exc).__name__
+    if not settings.llm_is_azure and (
+        "model" in detail.lower() and "not found" in detail.lower()
+    ):
+        return _error_result(
+            f"El modelo configurado no está disponible en {settings.llm_provider}. "
+            "Descárgalo (ollama pull <modelo>) o revisa el modelo del agente.",
+            detail=audit_ref,
+            error_code=ErrorCodes.CHAT_LLM_ERROR,
+        )
+    if "DefaultAzureCredential" in detail or "ClientAuthenticationError" in exc_name:
+        return _error_result(
+            "No se pudo autenticar con Azure OpenAI. "
+            "Configura AZURE_OPENAI_API_KEY en kiril/.env y reinicia el backend.",
+            detail=audit_ref,
+            error_code=ErrorCodes.CHAT_LLM_ERROR,
+        )
+    if _is_transient_error(exc):
+        return _error_result(
+            "La consulta tardó demasiado o el servicio no respondió. Inténtalo de nuevo en unos segundos.",
+            detail=audit_ref,
+            error_code=ErrorCodes.CHAT_LLM_TIMEOUT,
+        )
+    low = detail.lower()
+    if any(token in low for token in ("database", "mcp", "sql server", "sql")):
+        return _error_result(
+            "No pude consultar las bases de datos en este momento. Inténtalo de nuevo en unos segundos.",
+            detail=audit_ref,
+            error_code=ErrorCodes.CHAT_MCP_ERROR,
+        )
+    return _error_result(
+        "Ha ocurrido un error al procesar tu mensaje. Inténtalo de nuevo en unos segundos.",
+        detail=audit_ref,
+        error_code=ErrorCodes.CHAT_ENGINE_ERROR,
+    )
+
+
+def _run_tool_call(
+    tc: Any,
+    registry: dict[str, McpServer],
+    *,
+    db: Session | None = None,
+    run: Any = None,
+    session: Any = None,
+    agent: Any = None,
+) -> tuple[str, str, str | None, str | None, bool]:
+    try:
+        args = json.loads(tc.function.arguments or "{}")
+    except json.JSONDecodeError:
+        args = {}
+    ctx_hint = _context_from_tool_args(args)
+    tool_content, trace_label, denied = _execute_tool(
+        tc.function.name, args, registry, db=db, run=run, session=session, agent=agent
+    )
+    return tc.id, tool_content, trace_label, ctx_hint, denied
+
+
+def _iter_blocking_with_keepalives(
+    fn: Callable[[], Any],
+    *,
+    message: str,
+    interval: float = KEEPALIVE_INTERVAL_S,
+) -> Iterator[tuple[str, Any]]:
+    """Ejecuta `fn` en un hilo y emite keepalive mientras bloquea."""
+    outcome: dict[str, Any] = {}
+
+    def worker() -> None:
+        try:
+            outcome["value"] = fn()
+        except Exception as exc:
+            outcome["error"] = exc
+
+    thread = threading.Thread(target=worker, daemon=True)
+    thread.start()
+    while thread.is_alive():
+        thread.join(timeout=interval)
+        if thread.is_alive():
+            yield ("keepalive", {"message": message})
+    if "error" in outcome:
+        raise outcome["error"]
+    yield ("__result__", outcome["value"])
+
+
+def _validate_agent_chat(agent: Agent | None) -> ChatTurnResult | None:
+    if agent is None:
+        return _error_result("Este chat no tiene un agente asociado.")
+    if not settings.CHAT_LLM_ENABLED:
+        return _error_result(
+            "El motor conversacional está desactivado. Activa CHAT_LLM_ENABLED en la configuración del servidor.",
+            detail="CHAT_LLM_ENABLED=false",
+        )
+    if not settings.azure_llm_configured or get_azure_openai_client() is None:
+        if not settings.llm_is_azure:
+            return _error_result(
+                "El motor conversacional no está configurado. "
+                "Revisa LLM_BASE_URL y LLM_MODEL en kiril/.env (Ollama local) y reinicia el backend.",
+                detail="llm_local_missing",
+            )
+        has_key = bool((settings.AZURE_OPENAI_API_KEY or "").strip())
+        if not has_key:
+            return _error_result(
+                "El motor conversacional no está configurado. "
+                "Añade AZURE_OPENAI_API_KEY en kiril/.env y reinicia el backend (docker compose restart backend).",
+                detail="azure_openai_api_key_missing",
+            )
+        return _error_result(
+            "Azure OpenAI no está configurado. Revisa AZURE_OPENAI_ENDPOINT y AZURE_OPENAI_DEPLOYMENT.",
+            detail="azure_openai_missing",
+        )
+    return None
+
+
+def iter_agent_chat_events(
+    db: Session,
+    user_text: str,
+    session_ctx: str | None,
+    history: list[ConversationMessage] | None,
+    agent: Agent | None,
+    session_search_ctx: dict[str, str] | None = None,
+    *,
+    user: User | None = None,
+    correlation_id: str | None = None,
+    session_id: str | None = None,
+    session: ConversationSession | None = None,
+) -> Iterator[tuple[str, Any]]:
+    """Generador de eventos de progreso + resultado final ('result', ChatTurnResult)."""
+    err = _validate_agent_chat(agent)
+    if err:
+        yield ("result", err)
+        return
+
+    yield ("status", {"message": "Analizando tu consulta…"})
+
+    loaded = _load_agent_with_grants(db, agent)  # type: ignore[arg-type]
+    if not loaded:
+        yield ("result", _error_result("No se pudo cargar la configuración del agente."))
+        return
+
+    servers = _agent_servers(loaded)
+    agent_tool_access = resolve_agent_tool_access(loaded)
+    user_tool_access: UserToolAccess = resolve_user_tool_access(db, user)
+    tools, registry, restricted_tools = build_openai_tools(
+        servers,
+        loaded,
+        is_tool_allowed=_combined_tool_allowed(agent_tool_access, user_tool_access),
+    )
+
+    # Conocimiento: acceso efectivo = áreas del agente ∩ áreas del rol del usuario.
+    knowledge_access = combine_knowledge_access(
+        resolve_agent_knowledge_access(loaded),
+        resolve_user_knowledge_access(db, user),
+    )
+    tools = tools + build_knowledge_tool_schemas(knowledge_access)
+
+    new_ctx = session_ctx
+    new_search_ctx = merge_search_ctx(session_search_ctx, infer_search_ctx_from_user_text(user_text))
+
+    session_files = []
+    if session is not None:
+        from app.services.conversation_file_service import list_conversation_files
+
+        session_files = list_conversation_files(db, session)
+
+    from app.services.llm.agent_limits import (
+        chat_max_tokens,
+        chat_max_tool_rounds,
+        chat_max_tools_per_round,
+        resolve_llm_deployment,
+    )
+
+    max_rounds = chat_max_tool_rounds(loaded)
+    max_tools_round = chat_max_tools_per_round(loaded)
+    llm_deployment = resolve_llm_deployment(loaded)
+    messages: list[dict[str, Any]] = [
+        {
+            "role": "system",
+            "content": build_agent_system_prompt(
+                loaded,
+                session_ctx,
+                new_search_ctx,
+                restricted_tools=restricted_tools,
+                knowledge_access=knowledge_access,
+                session_files=session_files,
+                max_tools_per_round=max_tools_round,
+            ),
+        },
+        *_build_history(history or []),
+        {"role": "user", "content": user_text},
+    ]
+
+    trace: list[str] = []
+    tool_results: list[tuple[str, dict[str, Any]]] = []
+    completion_kwargs: dict[str, Any] = {
+        "temperature": 0.2,
+        "max_tokens": chat_max_tokens(loaded),
+        "deployment": llm_deployment,
+    }
+    if tools:
+        completion_kwargs["tools"] = tools
+
+    try:
+        for round_idx in range(max_rounds):
+            yield (
+                "llm_start",
+                {"round": round_idx + 1, "message": "Razonando y decidiendo qué fuentes consultar…"},
+            )
+            response = None
+            for kind, payload in _iter_blocking_with_keepalives(
+                lambda: _chat_completion_with_retry(
+                    messages,
+                    usage_ctx=LlmUsageContext(
+                        db=db,
+                        surface=LLM_SURFACE_CHAT,
+                        agent_id=str(loaded.id) if loaded.id else None,
+                        user_id=str(user.id) if user is not None else None,
+                        conversation_id=str(session_id) if session_id else None,
+                        deployment=llm_deployment,
+                    ),
+                    **completion_kwargs,
+                ),
+                message="Esperando respuesta del modelo…",
+            ):
+                if kind == "__result__":
+                    response = payload
+                else:
+                    yield kind, payload
+            assert response is not None
+            choice = response.choices[0]
+            msg = choice.message
+
+            if msg.tool_calls:
+                requested = list(msg.tool_calls)
+                tool_calls, dropped = _cap_tool_calls(requested, max_tools_round)
+                if dropped:
+                    logger.warning(
+                        "Turno de chat recortado: demasiadas tools en paralelo",
+                        extra_data={
+                            "requested": len(requested),
+                            "kept": len(tool_calls),
+                            "dropped": dropped,
+                            "session_id": session_id,
+                            "agent_slug": loaded.slug,
+                        },
+                    )
+                    yield (
+                        "status",
+                        {
+                            "message": (
+                                f"El modelo pidió {len(requested)} consultas a la vez; "
+                                f"se ejecutan las {len(tool_calls)} primeras."
+                            )
+                        },
+                    )
+                planned = [tc.function.name for tc in tool_calls]
+                yield ("tools_planned", {"tools": planned, "count": len(planned)})
+                messages.append(_assistant_message_dump(msg, tool_calls=tool_calls))
+
+                knowledge_calls = [
+                    tc for tc in tool_calls if tc.function.name in KNOWLEDGE_TOOL_NAMES
+                ]
+                mcp_calls = [
+                    tc for tc in tool_calls if tc.function.name not in KNOWLEDGE_TOOL_NAMES
+                ]
+
+                for tc in tool_calls:
+                    tool_name = tc.function.name
+                    server = registry.get(tool_name)
+                    yield (
+                        "tool_start",
+                        {
+                            "tool": tool_name,
+                            "server": server.slug if server else "conocimiento"
+                            if tool_name in KNOWLEDGE_TOOL_NAMES
+                            else None,
+                            "label": tool_progress_label(tool_name),
+                        },
+                    )
+
+                # Tools de conocimiento: internas y rápidas (blob), se ejecutan en
+                # el hilo principal porque la sesión de BD no es thread-safe.
+                for tc in knowledge_calls:
+                    tool_name = tc.function.name
+                    try:
+                        args = json.loads(tc.function.arguments or "{}")
+                    except json.JSONDecodeError:
+                        args = {}
+                    tool_content = execute_knowledge_tool(
+                        tool_name,
+                        args,
+                        knowledge_access,
+                        db=db,
+                        actor_label=loaded.name,
+                        correlation_id=correlation_id,
+                        agent_id=loaded.id,
+                        user_id=user.id if user is not None else None,
+                    )
+                    ok = True
+                    try:
+                        parsed = json.loads(tool_content)
+                        ok = bool(parsed.get("ok", True)) and "error" not in parsed
+                    except json.JSONDecodeError:
+                        ok = False
+                    trace_label = f"conocimiento · {tool_name}"
+                    trace.append(trace_label)
+                    yield ("tool_done", {"tool": tool_name, "trace": trace_label, "ok": ok})
+                    messages.append(_tool_result_message(tc.id, tool_content))
+
+                if not mcp_calls:
+                    continue
+
+                max_workers = min(6, len(mcp_calls))
+                tool_calls = mcp_calls
+                with ThreadPoolExecutor(max_workers=max_workers) as pool:
+                    future_map = {
+                        pool.submit(
+                            _run_tool_call,
+                            tc,
+                            registry,
+                            db=db,
+                            session=session,
+                            agent=loaded,
+                        ): tc
+                        for tc in tool_calls
+                    }
+                    pending = set(future_map.keys())
+                    while pending:
+                        done, pending = wait(
+                            pending,
+                            timeout=KEEPALIVE_INTERVAL_S,
+                            return_when=FIRST_COMPLETED,
+                        )
+                        if not done:
+                            yield ("keepalive", {"message": "Consultando fuentes de datos…"})
+                            continue
+                        for future in done:
+                            tc = future_map[future]
+                            tool_name = tc.function.name
+                            tc_id, tool_content, trace_label, ctx_hint, denied = future.result()
+                            ok = True
+                            try:
+                                parsed = json.loads(tool_content)
+                                ok = bool(parsed.get("ok", True)) and "error" not in parsed
+                                if ok:
+                                    tool_results.append((tool_name, parsed))
+                            except json.JSONDecodeError:
+                                ok = False
+                                parsed = {}
+                            if denied and trace_label:
+                                trace.append(trace_label)
+                            try:
+                                tool_args = json.loads(tc.function.arguments or "{}")
+                            except json.JSONDecodeError:
+                                tool_args = {}
+                            ctx_updates = search_ctx_from_tool_args(tool_name, tool_args)
+                            if ctx_updates:
+                                new_search_ctx = merge_search_ctx(new_search_ctx, ctx_updates)
+                            if ctx_hint:
+                                new_ctx = ctx_hint
+                            if trace_label:
+                                trace.append(trace_label)
+                            yield (
+                                "tool_done",
+                                {
+                                    "tool": tool_name,
+                                    "trace": trace_label,
+                                    "ok": ok,
+                                },
+                            )
+                            messages.append(_tool_result_message(tc_id, tool_content))
+                continue
+
+            final_text = (msg.content or "").strip()
+            if not final_text:
+                final_text = "No he podido generar una respuesta. ¿Puedes reformular la pregunta?"
+            content_blocks = (compose_content_blocks(loaded, tool_results) or []) + file_blocks_from_tool_payloads(
+                tool_results
+            )
+            show_trace = bool((loaded.response_config or {}).get("show_trace_in_html", True))
+            content_html = sanitize_html_pii(
+                markdown_to_safe_html(final_text) + (trace_html(trace, False) if show_trace else "")
+            )
+            detail_parts: list[str] = []
+            if new_ctx:
+                detail_parts.append(new_ctx)
+            if trace:
+                detail_parts.append(", ".join(trace))
+            elif not trace:
+                detail_parts.append("sin tools")
+            if restricted_tools:
+                detail_parts.append(f"recortadas: {', '.join(sorted(restricted_tools))}")
+            detail = " · ".join(detail_parts) if detail_parts else "—"
+            serialized_search = serialize_search_ctx(new_search_ctx)
+            yield (
+                "result",
+                ChatTurnResult(
+                    content_html=content_html,
+                    trace=trace,
+                    content_blocks=content_blocks,
+                    asset_ctx=new_ctx,
+                    search_ctx=serialized_search,
+                    audit_action="consulta · Azure OpenAI + MCP",
+                    audit_detail=detail[:500],
+                    audit_result="OK",
+                ),
+            )
+            return
+
+        yield (
+            "result",
+            ChatTurnResult(
+                content_html=markdown_to_safe_html(
+                    "He alcanzado el límite de consultas internas. Prueba una pregunta más concreta."
+                )
+                + trace_html(trace, False),
+                trace=trace,
+                content_blocks=(compose_content_blocks(loaded, tool_results) or [])
+                + file_blocks_from_tool_payloads(tool_results),
+                asset_ctx=new_ctx,
+                search_ctx=serialize_search_ctx(new_search_ctx),
+                audit_action="consulta · límite tools",
+                audit_detail=", ".join(trace),
+                audit_result="OK",
+            ),
+        )
+    except Exception as exc:
+        yield (
+            "result",
+            _classify_chat_error(
+                exc,
+                correlation_id=correlation_id,
+                session_id=session_id,
+                agent_slug=loaded.slug if loaded else None,
+                user_preview=user_text,
+                tools_trace=trace,
+            ),
+        )
+
+
+def respond_agent_chat(
+    db: Session,
+    user_text: str,
+    session_ctx: str | None,
+    history: list[ConversationMessage] | None,
+    agent: Agent | None,
+    session_search_ctx: dict[str, str] | None = None,
+    *,
+    user: User | None = None,
+    correlation_id: str | None = None,
+    session_id: str | None = None,
+    session: ConversationSession | None = None,
+) -> ChatTurnResult:
+    result: ChatTurnResult | None = None
+    for kind, payload in iter_agent_chat_events(
+        db,
+        user_text,
+        session_ctx,
+        history,
+        agent,
+        session_search_ctx=session_search_ctx,
+        user=user,
+        correlation_id=correlation_id,
+        session_id=session_id,
+        session=session,
+    ):
+        if kind == "result":
+            result = payload
+    assert result is not None
+    return result

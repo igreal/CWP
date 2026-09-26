@@ -1,0 +1,52 @@
+"""Modelos de dominio Kiril — agentes, MCP, capacidades, conocimiento."""
+from app.models.user import User
+from app.models.role import Role
+from app.models.permission import Permission
+from app.models.role_permission import RolePermission
+from app.models.agent import Agent, AgentMcpToolGrant
+from app.models.agent_access import AgentAccess
+from app.models.mcp_server import McpServer
+from app.models.mcp_tool import McpTool
+from app.models.role_mcp_grant import RoleMcpGrant, RoleMcpToolGrant
+from app.models.skill import Skill
+from app.models.skill_area import SkillArea
+from app.models.knowledge_doc import KnowledgeDoc
+from app.models.knowledge_area import AgentKnowledgeGrant, KnowledgeArea, RoleKnowledgeGrant
+from app.models.inbox_item import InboxItem
+from app.models.conversation import ConversationSession, ConversationMessage
+from app.models.conversation_file import ConversationFile
+from app.models.audit_event import AuditEvent
+from app.models.agent_run import AgentRun, AgentRunStep, AgentRunApproval
+from app.models.llm_usage import LlmPriceVersion, LlmUsageEvent
+from app.models.platform_runtime import PlatformRuntimeSettings
+
+__all__ = [
+    "User",
+    "Role",
+    "Permission",
+    "RolePermission",
+    "Agent",
+    "AgentAccess",
+    "AgentMcpToolGrant",
+    "McpServer",
+    "McpTool",
+    "RoleMcpGrant",
+    "RoleMcpToolGrant",
+    "Skill",
+    "SkillArea",
+    "KnowledgeDoc",
+    "KnowledgeArea",
+    "RoleKnowledgeGrant",
+    "AgentKnowledgeGrant",
+    "InboxItem",
+    "ConversationSession",
+    "ConversationMessage",
+    "ConversationFile",
+    "AuditEvent",
+    "AgentRun",
+    "AgentRunStep",
+    "AgentRunApproval",
+    "LlmPriceVersion",
+    "LlmUsageEvent",
+    "PlatformRuntimeSettings",
+]

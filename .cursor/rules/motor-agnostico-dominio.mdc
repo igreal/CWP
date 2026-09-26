@@ -1,0 +1,37 @@
+---
+description: El motor de ciclos es agnóstico al dominio. Lo de un agente vive en su skill/knowledge, no en Kiril ni en Utils.
+alwaysApply: true
+---
+
+# Motor agnóstico; dominio en el agente
+
+Kiril orquesta ciclos. No conoce VAyS, Anexo1, tubos ni ningún proceso de negocio.
+
+## Dónde va cada cosa
+
+| Capa | Qué puede saber |
+|---|---|
+| Motor (`agent_run_engine`, `cycle_briefing`, prompt de ciclo) | Tools de control, `paso:N`, claves de contexto, precondiciones, artefactos por `file_id`/`kind` |
+| Utils MCP (`excel_*`, `fs_*`) | Excel/ficheros genéricos: rango, filtro, cruzar, validar por **parámetros** (fila de cabecera, columnas, n hojas) |
+| MCP de dominio (SAREB, SAE, …) | Queries y contratos de ese sistema |
+| Skill + knowledge del agente | Formas de fichero, filas (A5), nombres, plantillas de negocio, `done_when` (artefacto / claves) |
+
+## Prohibido en motor / Utils
+
+- Nombres de proceso o fichero (`Anexo1`, `excel_trabajo_vays`, `tubo_vays`, «Excel de trabajo»).
+- Inyectar en el prompt de **todos** los ciclos cómo se lee un Excel concreto (`desde=A5`, «Particularidades»).
+- Inferir la fase del ciclo por «ya hay un .xlsx producto» o por un número fijo de skills.
+- «Si ya hay un Excel, no pidas otro» como regla global.
+- Plantillas de validación con semántica de un solo agente, salvo preset **opt-in** por nombre, sin asumir que es *el* proceso.
+
+## Permitido
+
+- Hints de error por **forma observada** (primera fila no parece cabecera; filtro dejó 0 filas), sin nombrar el proceso.
+- Presets de `excel_validar` invocados a propósito (`plantilla=tubo`), descritos por estructura, no por negocio.
+- Fixtures y tests con datos VAyS.
+
+## Si un ciclo VAyS (u otro) falla
+
+Arregla la **skill** o el **knowledge**. No parchees el system prompt del motor ni el schema de `excel_rango` para ese caso.
+
+Cierre de fase = `done_when` de la skill (extensiones de producto y/o claves de contexto). Sin `done_when`, el motor no infiere fase ni bloquea el cierre por «falta un Excel». Se edita en Capacidades → Cierre de fase.

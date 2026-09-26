@@ -1,0 +1,566 @@
+#!/usr/bin/env python3
+"""MCP utils · Excel y filesystem (transversal). JIRA/SFTP/correo: más adelante."""
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from mcp.server.fastmcp import FastMCP
+
+from shared.excel_utils import (
+    XLSX_MIME,
+    apply_derivadas,
+    assert_columnas_conservan_derivadas,
+    assert_filtro_dejo_filas,
+    cap_hojas,
+    data_row_count,
+    filter_filas,
+    parse_derivadas,
+    parse_filtro,
+    project_filas,
+    read_range,
+    validate_workbook,
+    workbook_metadata,
+    write_workbook_with_meta,
+)
+from shared.table_clean import clean_table
+from shared.fs_sandbox import (
+    DEPOSITO,
+    fs_root,
+    inspect_zip,
+    list_dir,
+    resolve_safe,
+    safe_filename,
+    sha256_file,
+    write_bytes,
+)
+
+mcp = FastMCP(
+    "Utils",
+    host=os.getenv("MCP_HOST", "0.0.0.0"),
+    port=int(os.getenv("MCP_UTILS_PORT", "8105")),
+)
+
+
+def _json(data: dict) -> str:
+    return json.dumps(data, ensure_ascii=False, default=str)
+
+
+def _b64_to_bytes(content_base64: str) -> bytes:
+    if not content_base64:
+        raise ValueError("Falta el contenido del fichero (content_base64). En un ciclo, pasa file_id.")
+    try:
+        return base64.b64decode(content_base64, validate=True)
+    except Exception as exc:
+        raise ValueError("content_base64 no es base64 válido") from exc
+
+
+def _artifact(filename: str, content: bytes | None, *, kind: str, key: str = "", custodiar: bool = True) -> dict:
+    payload: dict = {
+        "filename": safe_filename(filename),
+        "kind": kind,
+        "custodiar": custodiar,
+    }
+    if key:
+        payload["context_key"] = key
+    if content is not None:
+        payload["content_base64"] = base64.b64encode(content).decode("ascii")
+        lower = filename.lower()
+        if lower.endswith(".xlsx"):
+            payload["content_type"] = XLSX_MIME
+        elif lower.endswith(".csv"):
+            payload["content_type"] = "text/csv"
+        else:
+            payload["content_type"] = "application/octet-stream"
+        payload["sha256"] = hashlib.sha256(content).hexdigest()
+        payload["size_bytes"] = len(content)
+    return payload
+
+
+@mcp.tool(name="excel_metadatos")
+def excel_metadatos(file_id: str = "", content_base64: str = "") -> str:
+    """Forma del libro: hojas con ultima_fila, ultima_columna y dimensión. No lee celdas.
+
+    Llama esto ANTES de excel_rango para saber el tamaño de cada hoja.
+    """
+    try:
+        parsed = workbook_metadata(_b64_to_bytes(content_base64))
+        parsed["file_id"] = file_id or None
+        return _json(parsed)
+    except Exception as exc:
+        return _json({"ok": False, "error": str(exc)})
+
+
+@mcp.tool(name="excel_rango")
+def excel_rango(
+    file_id: str = "",
+    content_base64: str = "",
+    hoja: str | int = "",
+    desde: str = "A1",
+    hasta: str = "",
+) -> str:
+    """Celdas literales de un rango A1. Sin cabecera ni interpretación.
+
+    hoja vacía o 0 = primera; entero = índice 0-based; texto = nombre. hasta vacío = final de hoja, acotado por presupuesto de celdas.
+    Si la cabecera no está en A1, el llamante indica desde. No asumas una fila de negocio.
+    Celda vacía = null. Fechas en ISO, números como números. rango es lo realmente devuelto.
+    Si truncado, aviso indica la celda por la que continuar.
+    """
+    try:
+        parsed = read_range(
+            _b64_to_bytes(content_base64),
+            hoja=hoja,
+            desde=desde or "A1",
+            hasta=hasta,
+        )
+        parsed["file_id"] = file_id or None
+        return _json(parsed)
+    except Exception as exc:
+        return _json({"ok": False, "error": str(exc)})
+
+
+@mcp.tool(name="excel_validar")
+def excel_validar(
+    file_id: str = "",
+    content_base64: str = "",
+    plantilla: str = "",
+    hojas_min: int = 0,
+    columnas_json: str = "",
+    cabecera_fila: int = 0,
+    filas_vacias_json: str = "",
+    columnas_exactas: bool = False,
+) -> str:
+    """Valida estructura de un Excel. Las plantillas son presets (nº de hojas, fila de cabecera, filas vacías), no nombres de un ciclo. Las columnas se exigen con columnas_json, leídas en la fila de cabecera."""
+    try:
+        cols = json.loads(columnas_json) if columnas_json.strip() else None
+        if cols is not None and not isinstance(cols, list):
+            return _json({"ok": False, "error": "columnas_json debe ser una lista JSON de nombres"})
+        vacias = json.loads(filas_vacias_json) if filas_vacias_json.strip() else None
+        if vacias is not None and not isinstance(vacias, list):
+            return _json({"ok": False, "error": "filas_vacias_json debe ser una lista JSON de enteros"})
+        result = validate_workbook(
+            _b64_to_bytes(content_base64),
+            plantilla=plantilla,
+            hojas_min=hojas_min or None,
+            columnas_requeridas=cols,
+            cabecera_fila=cabecera_fila or None,
+            filas_vacias=vacias,
+            columnas_exactas=columnas_exactas,
+        )
+        result["file_id"] = file_id or None
+        return _json(result)
+    except Exception as exc:
+        return _json({"ok": False, "error": str(exc)})
+
+
+def _parse_hojas_arg(raw: Any, *, campo: str) -> list | None:
+    if raw is None or raw == "":
+        return None
+    if isinstance(raw, list):
+        return raw
+    if isinstance(raw, str):
+        parsed = json.loads(raw)
+        if not isinstance(parsed, list):
+            raise ValueError(f"{campo} debe ser una lista JSON")
+        return parsed
+    raise ValueError(f"{campo} debe ser una lista JSON")
+
+
+def _copy_filtro(raw: Any) -> dict | None:
+    try:
+        parsed = parse_filtro(raw)
+    except ValueError:
+        return raw if isinstance(raw, dict) else None
+    if parsed is None or not isinstance(raw, dict):
+        return None
+    return raw
+
+
+def _copy_derivadas(raw: Any) -> list | None:
+    try:
+        parsed = parse_derivadas(raw)
+    except ValueError:
+        return raw if isinstance(raw, list) else None
+    if parsed is None or not isinstance(raw, list):
+        return None
+    return parsed
+
+
+def _nombre_sanitized_aviso(pedido: str, guardado: str) -> str | None:
+    """Aviso si safe_filename cambió el nombre, salvo por añadir la extensión."""
+    raw = str(pedido or "").strip()
+    stored = str(guardado or "").strip()
+    if not raw or stored == raw:
+        return None
+    if not any(raw.lower().endswith(ext) for ext in (".xlsx", ".xls", ".xlsm", ".csv")):
+        for ext in (".xlsx", ".xls", ".xlsm", ".csv"):
+            if stored == f"{raw}{ext}":
+                return None
+    return (
+        f"El nombre pedido «{raw}» contenía caracteres no admitidos "
+        f"y se guardó como «{stored}»."
+    )
+
+
+def _merge_aviso(*parts: str | None) -> str | None:
+    texts = [p.strip() for p in parts if isinstance(p, str) and p.strip()]
+    if not texts:
+        return None
+    return " ".join(texts)
+
+
+def _referencias_meta(
+    hojas_ref: list | None,
+    resoluciones: list[dict] | None = None,
+) -> list[dict]:
+    by_hoja = {
+        str(item.get("hoja") or "").strip(): str(item.get("plantilla_hoja") or "").strip()
+        for item in (resoluciones or [])
+        if isinstance(item, dict) and str(item.get("hoja") or "").strip()
+        and str(item.get("plantilla_hoja") or "").strip()
+    }
+    out: list[dict] = []
+    for item in hojas_ref or []:
+        if not isinstance(item, dict):
+            continue
+        ref = {
+            "hoja": str(item.get("hoja") or item.get("nombre") or "").strip(),
+            "desde": str(item.get("desde") or "").strip(),
+        }
+        how = by_hoja.get(ref["hoja"])
+        if how:
+            ref["plantilla_hoja"] = how
+        cols = item.get("columnas")
+        if isinstance(cols, list) and cols:
+            ref["columnas"] = [str(c) for c in cols]
+        filtro = _copy_filtro(item.get("filtro"))
+        if filtro is not None:
+            ref["filtro"] = filtro
+        derivadas = _copy_derivadas(item.get("derivadas"))
+        if derivadas is not None:
+            ref["derivadas"] = derivadas
+        cruzar = item.get("cruzar")
+        if isinstance(cruzar, dict) and cruzar:
+            ref["cruzar"] = cruzar
+        for key in ("filas_entrada", "filas_salida", "derivadas_n", "cruzar_n", "cruzar_sin_pareja", "cabecera_fila"):
+            val = item.get(key)
+            if isinstance(val, bool) or not isinstance(val, (int, float)):
+                continue
+            ref[key] = int(val)
+        if isinstance(item.get("encabezado"), list):
+            ref["encabezado_filas"] = len(item["encabezado"])
+        elif isinstance(item.get("encabezado"), dict):
+            ref["encabezado"] = {
+                k: item["encabezado"][k]
+                for k in ("desde", "filas")
+                if k in item["encabezado"]
+            }
+        fmt = item.get("formato_fecha")
+        if isinstance(fmt, str) and fmt.strip():
+            ref["formato_fecha"] = fmt.strip()
+        out.append(ref)
+    return out
+
+
+def _ya_contado(item: dict) -> bool:
+    return (
+        isinstance(item.get("filas_entrada"), (int, float))
+        and not isinstance(item.get("filas_entrada"), bool)
+        and isinstance(item.get("filas_salida"), (int, float))
+        and not isinstance(item.get("filas_salida"), bool)
+    )
+
+
+def _ya_derivadas(item: dict) -> bool:
+    val = item.get("derivadas_n")
+    return isinstance(val, (int, float)) and not isinstance(val, bool)
+
+
+def _aplicar_filtro_hojas(hojas: list, refs: list | None) -> list:
+    """Aplica filtro y derivadas de cada referencia. Si Kiril ya lo hizo, no repite."""
+    if not refs:
+        return hojas
+    out = [dict(spec) for spec in hojas]
+    for i, item in enumerate(refs):
+        if i >= len(out) or not isinstance(item, dict):
+            continue
+        filas = out[i].get("filas") or out[i].get("rows") or []
+        if not isinstance(filas, list):
+            raise ValueError(f"filas de «{out[i].get('nombre') or item.get('hoja')}» debe ser una lista")
+        raw_filtro = item.get("filtro")
+        if parse_filtro(raw_filtro) is not None and not _ya_contado(item):
+            n_in = data_row_count(filas)
+            filtradas = filter_filas(filas, raw_filtro)
+            assert_filtro_dejo_filas(filas, filtradas, raw_filtro)
+            filas = filtradas
+            item["filas_entrada"] = n_in
+            item["filas_salida"] = data_row_count(filas)
+        parsed_der = parse_derivadas(item.get("derivadas"))
+        if parsed_der is not None and not _ya_derivadas(item):
+            filas = apply_derivadas(filas, parsed_der)
+            item["derivadas"] = parsed_der
+            item["derivadas_n"] = len(parsed_der)
+            cols = item.get("columnas")
+            if isinstance(cols, list) and cols:
+                wanted = [str(c).strip() for c in cols if str(c).strip()]
+                assert_columnas_conservan_derivadas(wanted, parsed_der)
+                filas = project_filas(filas, wanted)
+        cabecera = item.get("cabecera_fila")
+        if cabecera not in (None, "", 0):
+            out[i]["cabecera_fila"] = cabecera
+        encabezado = item.get("encabezado")
+        if isinstance(encabezado, list) and encabezado:
+            out[i]["encabezado"] = encabezado
+        fmt = item.get("formato_fecha")
+        if fmt not in (None, ""):
+            out[i]["formato_fecha"] = fmt
+        out[i] = {**out[i], "filas": filas}
+    return out
+
+
+@mcp.tool(name="excel_escribir")
+def excel_escribir(
+    nombre: str,
+    hojas_json: str = "",
+    hojas_ref: str = "",
+    hojas_payload: str = "",
+    key: str = "",
+    kind: str = "producto",
+    plantilla_file_id: str = "",
+    plantilla_base64: str = "",
+) -> str:
+    """Escribe un .xlsx. Tablas pequeñas: hojas_json. Resultados de tools del ciclo: hojas_ref (paso:N, columnas, filtro, cruzar, derivadas, cabecera_fila, encabezado y formato_fecha opcionales).
+    formato_fecha (p. ej. DD/MM/YYYY) es opt-in por hoja: convierte YYYY-MM-DD del encabezado a fecha Excel con ese formato. Sin él, las fechas se quedan en texto.
+    plantilla_file_id: .xlsx de formato (colores, anchos, formatos de número, autofiltro). Kiril inyecta los bytes. Sin plantilla, libro en blanco.
+    """
+    try:
+        refs = _parse_hojas_arg(hojas_ref, campo="hojas_ref") if hojas_ref else None
+        payload = _parse_hojas_arg(hojas_payload, campo="hojas_payload") if hojas_payload else None
+        small = _parse_hojas_arg(hojas_json, campo="hojas_json") if hojas_json else None
+        if refs is not None and payload is None:
+            return _json({
+                "ok": False,
+                "error": (
+                    "hojas_ref no llegó hidratado: Kiril debe inyectar las filas del paso. "
+                    "No se escribe un Excel vacío."
+                ),
+                "referencias": _referencias_meta(refs),
+            })
+        if (plantilla_file_id or "").strip() and not (plantilla_base64 or "").strip():
+            return _json({
+                "ok": False,
+                "error": (
+                    "plantilla_file_id no llegó hidratado: Kiril debe inyectar la plantilla. "
+                    "No se escribe un Excel sin el formato de la plantilla."
+                ),
+            })
+        if payload is None and small is None:
+            return _json({
+                "ok": False,
+                "error": "excel_escribir requiere hojas_ref (pasos del ciclo) o hojas_json (tabla pequeña)",
+            })
+        hojas = _aplicar_filtro_hojas(list(payload or []), refs)
+        if small:
+            hojas.extend(small)
+        if not hojas:
+            return _json({"ok": False, "error": "excel_escribir requiere al menos una hoja"})
+        hojas, cap = cap_hojas(hojas)
+        plantilla = _b64_to_bytes(plantilla_base64) if (plantilla_base64 or "").strip() else None
+        content, write_meta = write_workbook_with_meta(hojas, plantilla=plantilla)
+        requested = nombre if nombre.endswith(".xlsx") else f"{nombre}.xlsx"
+        fname = safe_filename(requested)
+        kind_ok = kind if kind in ("producto", "evidencia") else "producto"
+        result = {
+            "ok": True,
+            "nombre": fname,
+            "size_bytes": len(content),
+            "sha256": hashlib.sha256(content).hexdigest(),
+            "truncado": cap["truncado"],
+            "aviso": _merge_aviso(cap["aviso"], _nombre_sanitized_aviso(requested, fname)),
+            "celdas": cap["celdas"],
+            "_kiril_artifact": _artifact(fname, content, kind=kind_ok, key=key),
+        }
+        resoluciones = write_meta.get("resoluciones") if isinstance(write_meta, dict) else None
+        if refs is not None:
+            result["referencias"] = _referencias_meta(refs, resoluciones=resoluciones)
+        plantilla_info = write_meta.get("plantilla") if isinstance(write_meta, dict) else None
+        if plantilla_info:
+            result["plantilla"] = {
+                "hojas": plantilla_info.get("hojas") or [],
+                "aplicada": True,
+            }
+            if plantilla_info.get("resoluciones"):
+                result["plantilla"]["resoluciones"] = plantilla_info["resoluciones"]
+        return _json(result)
+    except Exception as exc:
+        return _json({"ok": False, "error": str(exc)})
+
+
+@mcp.tool(name="tabla_limpiar")
+def tabla_limpiar(
+    nombre_salida: str,
+    file_id: str = "",
+    content_base64: str = "",
+    nombre: str = "",
+    hoja: str | int = "",
+    cabecera_fila: int = 1,
+    quitar_vacias: str = "",
+    conservar_columna: str = "",
+    conservar_valores: str = "",
+    quitar_si_contiene_json: str = "",
+    key: str = "",
+    kind: str = "producto",
+) -> str:
+    """Limpia una tabla CSV o xlsx del ciclo y guarda el resultado con otro nombre, en el mismo formato. Las filas no pasan por el modelo.
+
+    Reglas por nombre de columna de la cabecera, en este orden:
+    quitar_vacias = lista de columnas; fuera la fila si alguna está vacía.
+    conservar_columna + conservar_valores = fuera la fila si el valor no está en la lista. conservar_valores admite la referencia {desde: paso:N, columna}.
+    quitar_si_contiene_json = {columna: [textos]}; fuera la fila si contiene alguno (literal).
+    Las filas totalmente en blanco se quitan siempre. cabecera_fila = fila de la cabecera (1 por defecto).
+    Devuelve recuentos por regla y los valores de la lista sin ninguna fila. El original no se toca.
+    """
+    try:
+        content = _b64_to_bytes(content_base64)
+        requested_name = nombre_salida or ""
+        out_name = safe_filename(requested_name)
+        name_aviso = _nombre_sanitized_aviso(requested_name, out_name)
+        if not out_name or out_name in (".", ".."):
+            return _json({"ok": False, "error": "nombre_salida es obligatorio"})
+        data, content_type, stats = clean_table(
+            content,
+            nombre=nombre or out_name,
+            hoja=hoja,
+            cabecera_fila=cabecera_fila or 1,
+            quitar_vacias=quitar_vacias,
+            conservar_columna=conservar_columna,
+            conservar_valores=conservar_valores,
+            quitar_si_contiene=quitar_si_contiene_json,
+        )
+        expected_ext = ".xlsx" if stats["formato"] == "xlsx" else ".csv"
+        if not out_name.lower().endswith(expected_ext):
+            return _json({
+                "ok": False,
+                "error": f"nombre_salida debe terminar en {expected_ext}: la entrada es {stats['formato']}",
+            })
+        kind_ok = kind if kind in ("producto", "evidencia") else "producto"
+        artifact = _artifact(out_name, data, kind=kind_ok, key=key)
+        artifact["content_type"] = content_type
+        cleaned = {
+            "ok": True,
+            "nombre": out_name,
+            "origen": nombre or None,
+            "file_id": file_id or None,
+            **stats,
+            "size_bytes": len(data),
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "_kiril_artifact": artifact,
+        }
+        if name_aviso:
+            cleaned["aviso"] = name_aviso
+        return _json(cleaned)
+    except Exception as exc:
+        return _json({"ok": False, "error": str(exc)})
+
+
+@mcp.tool(name="fs_listar")
+def fs_listar(ruta: str = "") -> str:
+    """Lista una carpeta del sandbox (inbox, work, deposito). Rutas relativas; no escapa."""
+    try:
+        return _json({"ok": True, "ruta": ruta or ".", "items": list_dir(ruta)})
+    except Exception as exc:
+        return _json({"ok": False, "error": str(exc)})
+
+
+@mcp.tool(name="fs_depositar")
+def fs_depositar(file_id: str = "", content_base64: str = "", nombre: str = "") -> str:
+    """Deposita un fichero del ciclo en deposito/. Efecto externo: PRINEX u otro proceso puede recogerlo."""
+    try:
+        content = _b64_to_bytes(content_base64)
+        fname = safe_filename(nombre or "deposito.bin")
+        rel = f"{DEPOSITO}/{fname}"
+        path = write_bytes(rel, content, allow_deposito=True)
+        return _json({
+            "ok": True,
+            "ruta": rel,
+            "sha256": sha256_file(path),
+            "size_bytes": path.stat().st_size,
+            "file_id": file_id or None,
+        })
+    except Exception as exc:
+        return _json({"ok": False, "error": str(exc)})
+
+
+@mcp.tool(name="fs_recoger")
+def fs_recoger(ruta: str, key: str = "") -> str:
+    """Recoge un fichero (o ZIP) del sandbox. No custodia el binario: evidencia = sha256 + listado."""
+    try:
+        path = resolve_safe(ruta)
+        if not path.is_file():
+            return _json({"ok": False, "error": f"No es un fichero: {ruta}"})
+        digest = sha256_file(path)
+        zip_info = inspect_zip(path)
+        artifact = {
+            "filename": path.name,
+            "kind": "evidencia",
+            "custodiar": False,
+            "sha256": digest,
+            "size_bytes": path.stat().st_size,
+        }
+        if key:
+            artifact["context_key"] = key
+        return _json({
+            "ok": True,
+            "ruta": str(path.relative_to(fs_root())).replace("\\", "/"),
+            "nombre": path.name,
+            "sha256": digest,
+            "size_bytes": path.stat().st_size,
+            **zip_info,
+            "_kiril_artifact": artifact,
+        })
+    except Exception as exc:
+        return _json({"ok": False, "error": str(exc)})
+
+
+@mcp.tool(name="fs_sanear_nombre")
+def fs_sanear_nombre(nombre: str) -> str:
+    """Normaliza un nombre de fichero (sin rutas ni caracteres peligrosos). No escribe nada."""
+    return _json({"ok": True, "original": nombre, "saneado": safe_filename(nombre)})
+
+
+@mcp.tool(name="fs_renombrar")
+def fs_renombrar(origen: str, destino: str) -> str:
+    """Renombra dentro de inbox/ o work/. El depósito no se toca por aquí (eso es fs_depositar)."""
+    try:
+        src = resolve_safe(origen, allow_deposito=False)
+        rel_dest = str(destino or "").replace("\\", "/").strip().lstrip("/")
+        parts = [p for p in rel_dest.split("/") if p and p not in (".",)]
+        root = parts[0] if parts and parts[0] in ("inbox", "work") else None
+        rest = "/".join(parts[1:] if root else parts)
+        sane_leaf = safe_filename(rest)
+        name_aviso = _nombre_sanitized_aviso(rest, sane_leaf) if rest else None
+        sane_dest = f"{root}/{sane_leaf}" if root else sane_leaf
+        dst = resolve_safe(sane_dest, allow_deposito=False)
+        if not src.exists():
+            return _json({"ok": False, "error": f"No existe {origen}"})
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        src.rename(dst)
+        rel = str(dst.relative_to(fs_root())).replace("\\", "/")
+        result = {"ok": True, "ruta": rel, "nombre": dst.name}
+        if name_aviso:
+            result["aviso"] = name_aviso
+        return _json(result)
+    except Exception as exc:
+        return _json({"ok": False, "error": str(exc)})
+
+
+if __name__ == "__main__":
+    mcp.run(transport="sse")
