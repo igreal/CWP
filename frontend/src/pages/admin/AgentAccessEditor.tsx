@@ -156,7 +156,7 @@ export function AgentAccessEditor({ slug, canEdit }: Props) {
         <Typography sx={{ fontSize: typeScale.body, color: colors.error.main, mb: 1 }}>{error}</Typography>
       )}
       {grants.length === 0 ? (
-        <Typography sx={{ fontSize: typeScale.body, color: '#2E3A45', mb: 1.5 }}>
+        <Typography sx={{ fontSize: typeScale.body, color: colors.text.primary, mb: 1.5 }}>
           Sin asignaciones. Solo super admin y administrador de plataforma pueden usarlo; asigna roles o usuarios para el resto.
         </Typography>
       ) : (
@@ -166,7 +166,7 @@ export function AgentAccessEditor({ slug, canEdit }: Props) {
               key={`${g.principal_type}-${g.principal_id}`}
               sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}
             >
-              <Typography sx={{ fontSize: typeScale.body, color: '#2E3A45' }}>
+              <Typography sx={{ fontSize: typeScale.body, color: colors.text.primary }}>
                 {g.principal_type === 'role' ? 'Rol' : 'Usuario'} · {g.principal_label} · {g.level}
               </Typography>
               {canEdit && (

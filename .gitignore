@@ -40,10 +40,6 @@ vm-secrets.json
 
 # Contexto operativo local (no subir al repo)
 .local/
-docs/
-scripts/sync_git.py
-scripts/azure_login.py
-.azure-pipelines/azure-context.json
 
 # Salidas de scripts de prueba / sondeo
 *-test-output.json

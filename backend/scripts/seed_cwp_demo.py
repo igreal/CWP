@@ -42,14 +42,12 @@ def _ensure_platform_super_admin(db) -> str:
     hashed_password = get_password_hash(spec["password"])
     user = db.query(User).filter(User.email == email).first()
     if user:
+        # Ya existe: se garantiza el rol, pero no se pisa la contraseña que haya cambiado.
         user.role_id = role.id
-        user.hashed_password = hashed_password
-        user.first_name = spec["first_name"]
-        user.last_name = spec["last_name"]
         user.is_superadmin = True
         user.is_active = True
         user.is_verified = True
-        return "updated"
+        return "exists"
 
     db.add(
         User(

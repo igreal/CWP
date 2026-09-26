@@ -535,7 +535,7 @@ export function AgentWizard({ mode, agent, open, onClose, onSaved }: Props) {
                       {name}
                     </MenuItem>
                   ))}
-                  <MenuItem value={LLM_CUSTOM}>Otro (nombre del deployment en Azure)</MenuItem>
+                  <MenuItem value={LLM_CUSTOM}>Otro modelo (nombre exacto)</MenuItem>
                 </Select>
               </FormControl>
               {form.llmCustomMode && (
@@ -545,7 +545,7 @@ export function AgentWizard({ mode, agent, open, onClose, onSaved }: Props) {
                   value={form.llmDeployment}
                   onChange={(e) => setForm((p) => ({ ...p, llmDeployment: e.target.value }))}
                   placeholder="mi-gpt-4.1"
-                  helperText="Debe coincidir exactamente con un deployment del recurso Azure OpenAI."
+                  helperText="Debe coincidir con un modelo disponible (ollama list) o un deployment de Azure."
                 />
               )}
               {!form.llmCustomMode && (

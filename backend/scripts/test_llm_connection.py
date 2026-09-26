@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Prueba conectividad Azure AI Foundry desde el host (sin Docker)."""
+"""Prueba la conexión con el LLM configurado (Ollama local u otro proveedor).
+
+    docker compose exec backend python scripts/test_llm_connection.py
+"""
 from __future__ import annotations
 
 import json

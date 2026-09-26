@@ -48,6 +48,14 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
+  const [oauthEnabled, setOauthEnabled] = useState(false);
+
+  useEffect(() => {
+    apiService
+      .getMicrosoftOAuthStatus()
+      .then(setOauthEnabled)
+      .catch(() => setOauthEnabled(false));
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,17 +113,17 @@ export function LoginPage() {
       <Typography
         sx={{
           fontFamily: typography.fontFamilyDisplay,
-          fontWeight: typography.fontWeight.bold,
-          fontSize: typography.fontSize.h2,
+          fontWeight: 300,
+          fontSize: '28px',
           color: colors.text.primary,
-          letterSpacing: '-0.02em',
-          mb: 0.5,
+          letterSpacing: '-0.01em',
+          mb: 1,
         }}
       >
         Acceso a {brandAssets.productName}
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Entra con tu cuenta corporativa de Microsoft.
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 6 }}>
+        {oauthEnabled ? 'Entra con tu cuenta corporativa o con tu email.' : 'Entra con tu email y contraseña.'}
       </Typography>
 
       {error && (
@@ -124,6 +132,8 @@ export function LoginPage() {
         </Alert>
       )}
 
+      {oauthEnabled && (
+      <>
       <Button
         fullWidth
         variant="contained"
@@ -133,11 +143,9 @@ export function LoginPage() {
         sx={{
           py: 1.15,
           mb: 2.5,
-          borderRadius: '4.8px',
-          fontFamily: typography.fontFamilyDisplay,
-          fontWeight: typography.fontWeight.semibold,
+          borderRadius: '999px',
           boxShadow: 'none',
-          '&:hover': { boxShadow: 'none', bgcolor: colors.primary.light },
+          '&:hover': { boxShadow: 'none', bgcolor: colors.primary.dark },
         }}
       >
         {oauthLoading ? (
@@ -148,11 +156,13 @@ export function LoginPage() {
       </Button>
 
       <Divider sx={{ mb: 2.5, color: colors.text.tertiary, fontSize: 12 }}>o con email</Divider>
+      </>
+      )}
 
       <Box component="form" onSubmit={handleSubmit} sx={{ ...authFormStackSx() }}>
         <CorporateTextField
           fullWidth
-          label="Email corporativo"
+          label="Email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -170,7 +180,7 @@ export function LoginPage() {
           <Box
             component={RouterLink}
             to="/recuperar-password"
-            sx={{ color: colors.primary.main, textDecoration: 'none' }}
+            sx={{ color: colors.text.secondary, textDecoration: 'none', '&:hover': { color: colors.text.primary } }}
           >
             ¿Olvidaste la contraseña?
           </Box>
@@ -178,15 +188,14 @@ export function LoginPage() {
         <Button
           fullWidth
           type="submit"
-          variant="outlined"
+          variant="contained"
           disabled={loading || oauthLoading}
           sx={{
-            py: 1.15,
-            borderRadius: '4.8px',
-            fontFamily: typography.fontFamilyDisplay,
-            fontWeight: typography.fontWeight.semibold,
+            height: 48,
+            mt: 2,
+            borderRadius: '999px',
             boxShadow: 'none',
-            '&:hover': { boxShadow: 'none' },
+            '&:hover': { boxShadow: 'none', bgcolor: colors.primary.dark },
           }}
         >
           {loading ? 'Entrando…' : 'Entrar'}

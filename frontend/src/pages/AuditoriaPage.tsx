@@ -144,7 +144,7 @@ export function AuditoriaPage() {
     <PageShell fullHeight>
       <PageHeader
         title="Auditoría"
-        subtitle="Trazas de consulta sin PII en claro. Filtra errores del motor conversacional (CHAT_xxx) para diagnosticar fallos de Mario."
+        subtitle="Trazas de consulta sin PII en claro. Filtra errores del motor conversacional (CHAT_xxx) para diagnosticar fallos de los agentes."
         toolbar={
           <PageToolbar>
             <CorporateToolbarSearchField

@@ -1,7 +1,7 @@
 import { Box, Paper, Typography } from '@mui/material';
 import { cwpTokens } from '../constants/nav';
 
-import { typeScale } from '../theme/designTokens';
+import { colors, typeScale } from '../theme/designTokens';
 
 interface Props {
   label: string;
@@ -12,11 +12,11 @@ interface Props {
 export function KpiCard({ label, value, sub }: Props) {
   return (
     <Paper sx={{ p: 2, border: `1px solid ${cwpTokens.gray}`, borderRadius: 2 }}>
-      <Typography sx={{ fontSize: typeScale.caption, color: '#7a8694', fontWeight: 600 }}>{label}</Typography>
+      <Typography sx={{ fontSize: typeScale.caption, color: colors.text.secondary, fontWeight: 600 }}>{label}</Typography>
       <Typography sx={{ fontFamily: cwpTokens.displayFamily, fontSize: typeScale.heading, fontWeight: 700, mt: 0.5 }}>
         {value}
       </Typography>
-      {sub && <Typography sx={{ fontSize: typeScale.micro, color: '#9aa5b1', mt: 0.5 }}>{sub}</Typography>}
+      {sub && <Typography sx={{ fontSize: typeScale.micro, color: colors.text.disabled, mt: 0.5 }}>{sub}</Typography>}
     </Paper>
   );
 }

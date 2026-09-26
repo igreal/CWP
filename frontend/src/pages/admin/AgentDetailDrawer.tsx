@@ -48,7 +48,7 @@ import {
   McpGrantDraft,
 } from './agentMcpGrants';
 
-import { typeScale } from '../../theme/designTokens';
+import { colors, typeScale } from '../../theme/designTokens';
 
 type Props = {
   agent: Agent | null;
@@ -402,7 +402,7 @@ export function AgentDetailDrawer({
           <Divider sx={{ mb: 2.5 }} />
 
           <SectionTitle title="Ejecución" mb={1} />
-          <Typography sx={{ fontSize: typeScale.body, color: '#2E3A45', mb: 2.5, lineHeight: 1.6 }}>
+          <Typography sx={{ fontSize: typeScale.body, color: colors.text.primary, mb: 2.5, lineHeight: 1.6 }}>
             {(() => {
               const cc = (agent.checkpoint_config ?? {}) as Record<string, unknown>;
               if (cc.type !== 'autonomous') return 'Solo consulta (sin ciclos).';
@@ -422,7 +422,7 @@ export function AgentDetailDrawer({
             sx={{
               fontSize: typeScale.body,
               whiteSpace: 'pre-wrap',
-              color: '#2E3A45',
+              color: colors.text.primary,
               mb: 2.5,
               lineHeight: 1.6,
               wordBreak: 'break-word',
@@ -434,13 +434,13 @@ export function AgentDetailDrawer({
           <SectionTitle title="Reglas" mb={1} />
           <Box component="ul" sx={{ m: 0, pl: 2.25, mb: 2.5 }}>
             {(agent.reglas ?? []).length === 0 ? (
-              <Typography sx={{ fontSize: typeScale.body, color: '#2E3A45' }}>—</Typography>
+              <Typography sx={{ fontSize: typeScale.body, color: colors.text.primary }}>—</Typography>
             ) : (
               agent.reglas.map((r) => (
                 <Typography
                   component="li"
                   key={r}
-                  sx={{ fontSize: typeScale.body, color: '#2E3A45', mb: 0.75, lineHeight: 1.55, wordBreak: 'break-word' }}
+                  sx={{ fontSize: typeScale.body, color: colors.text.primary, mb: 0.75, lineHeight: 1.55, wordBreak: 'break-word' }}
                 >
                   {r}
                 </Typography>
@@ -451,7 +451,7 @@ export function AgentDetailDrawer({
           <SectionTitle title="Conocimiento" mb={1} />
           <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', mb: 2.5 }}>
             {(agent.knowledge_grants ?? []).length === 0 ? (
-              <Typography sx={{ fontSize: typeScale.body, color: '#2E3A45' }}>—</Typography>
+              <Typography sx={{ fontSize: typeScale.body, color: colors.text.primary }}>—</Typography>
             ) : (
               agent.knowledge_grants.map((g) => (
                 <PlatformEntityChip
@@ -467,7 +467,7 @@ export function AgentDetailDrawer({
           <SectionTitle title="Capacidades" mb={1} />
           <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', mb: 2 }}>
             {agent.skill_slugs.length === 0 ? (
-              <Typography sx={{ fontSize: typeScale.body, color: '#2E3A45' }}>—</Typography>
+              <Typography sx={{ fontSize: typeScale.body, color: colors.text.primary }}>—</Typography>
             ) : (
               agent.skill_slugs.map((s) => (
                 <PlatformEntityChip key={s} kind="skill" slug={s} label={skillNames[s]} />
@@ -475,7 +475,7 @@ export function AgentDetailDrawer({
             )}
           </Box>
 
-          <Typography sx={{ fontSize: typeScale.caption, color: '#7a8694', mb: canEdit ? 2 : 0 }}>
+          <Typography sx={{ fontSize: typeScale.caption, color: colors.text.secondary, mb: canEdit ? 2 : 0 }}>
             Disparo: {formatAgentTrigger(agent.trigger_config)}
           </Typography>
 

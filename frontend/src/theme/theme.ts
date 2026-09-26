@@ -1,5 +1,5 @@
 /**
- * Tema corporativo — Identidad visual CWP / Aliseda
+ * Tema CWP · línea «Instrumento» (oscuro OLED, estilo Nothing)
  */
 
 import { createTheme, ThemeOptions } from '@mui/material/styles';
@@ -24,7 +24,8 @@ const typographyConfig: ThemeOptions['typography'] = {
   h1: {
     fontFamily: typography.fontFamily,
     fontSize: px(fs.h1),
-    fontWeight: typography.fontWeight.bold,
+    fontWeight: typography.fontWeight.regular,
+    letterSpacing: '-0.01em',
     color: colors.text.primary,
     lineHeight: lh.heading,
   },
@@ -77,10 +78,11 @@ const typographyConfig: ThemeOptions['typography'] = {
     lineHeight: lh.small,
   },
   button: {
-    fontFamily: typography.fontFamily,
-    textTransform: 'none',
-    fontWeight: typography.fontWeight.semibold,
-    fontSize: px(fs.body),
+    fontFamily: typography.fontFamilyMono,
+    textTransform: 'uppercase',
+    letterSpacing: '0.06em',
+    fontWeight: typography.fontWeight.regular,
+    fontSize: px(fs.caption),
     lineHeight: lh.tight,
   },
   caption: {
@@ -89,13 +91,13 @@ const typographyConfig: ThemeOptions['typography'] = {
     color: colors.text.secondary,
   },
   overline: {
-    fontFamily: typography.fontFamily,
+    fontFamily: typography.fontFamilyMono,
     fontSize: px(fs.eyebrow),
-    fontWeight: typography.fontWeight.bold,
+    fontWeight: typography.fontWeight.regular,
     letterSpacing: page.eyebrowLetterSpacing,
     lineHeight: lh.tight,
     textTransform: 'uppercase',
-    color: colors.primary.main,
+    color: colors.text.disabled,
   },
   subtitle1: {
     fontFamily: typography.fontFamily,
@@ -115,10 +117,11 @@ const typographyConfig: ThemeOptions['typography'] = {
 
 const createComponents = (mode: PaletteMode): ThemeOptions['components'] => {
   const isDark = mode === 'dark';
-  const dividerColor = isDark ? 'rgba(255,255,255,0.12)' : colors.border.subtle;
-  const appBarBg = colors.primary.main;
-  const appBarColor = colors.primary.contrastText;
-  const appBarBorder = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.15)';
+  void isDark;
+  const dividerColor = colors.border.subtle;
+  const appBarBg = colors.background.default;
+  const appBarColor = colors.text.primary;
+  const appBarBorder = colors.border.subtle;
 
   return {
     ...getInteractiveComponentOverrides(mode),
@@ -126,6 +129,8 @@ const createComponents = (mode: PaletteMode): ThemeOptions['components'] => {
       styleOverrides: {
         ':root': typeScaleCssVars,
         body: {
+          backgroundColor: colors.background.default,
+          color: colors.text.primary,
           fontFamily: typography.fontFamily,
           fontSize: px(fs.body),
           lineHeight: lh.body,
@@ -153,7 +158,7 @@ const createComponents = (mode: PaletteMode): ThemeOptions['components'] => {
           '& .MuiSvgIcon-root': { color: 'inherit' },
           '& .MuiTabs-root': { minHeight: spacing.headerHeight },
           '& .MuiTab-root': {
-            color: 'rgba(255,255,255,0.72)',
+            color: colors.text.secondary,
             minHeight: spacing.headerHeight,
             '&.Mui-selected': { color: appBarColor },
           },
@@ -223,7 +228,7 @@ const createComponents = (mode: PaletteMode): ThemeOptions['components'] => {
       styleOverrides: {
         root: {
           backgroundColor: colors.primary.main,
-          color: '#FFFFFF',
+          color: colors.primary.contrastText,
           width: 32,
           height: 32,
           fontSize: px(fs.small),
@@ -233,13 +238,17 @@ const createComponents = (mode: PaletteMode): ThemeOptions['components'] => {
     },
     MuiPaper: {
       styleOverrides: {
-        root: { borderRadius: radiusSm },
+        // MUI oscurece con un degradado de «elevación»: aquí las superficies son planas.
+        root: { borderRadius: radiusSm, backgroundImage: 'none' },
+        outlined: { borderColor: colors.border.subtle },
       },
     },
     MuiTooltip: {
       styleOverrides: {
         tooltip: {
-          backgroundColor: colors.background.dark,
+          backgroundColor: colors.background.button,
+          color: colors.text.primary,
+          border: `1px solid ${colors.border.strong}`,
           fontSize: px(fs.small),
           lineHeight: lh.small,
           borderRadius: radiusSm,
@@ -250,7 +259,9 @@ const createComponents = (mode: PaletteMode): ThemeOptions['components'] => {
       styleOverrides: {
         paper: {
           borderRadius: `${control.radiusDialog}px`,
-          boxShadow: shadows[3],
+          boxShadow: 'none',
+          border: `1px solid ${colors.border.strong}`,
+          backgroundColor: colors.background.paper,
           minWidth: 320,
         },
       },
@@ -260,7 +271,7 @@ const createComponents = (mode: PaletteMode): ThemeOptions['components'] => {
         root: {
           fontFamily: typography.fontFamilyDisplay,
           fontSize: px(fs.h3),
-          fontWeight: typography.fontWeight.bold,
+          fontWeight: typography.fontWeight.regular,
           lineHeight: lh.subheading,
           padding: `${spacing.xl}px ${spacing.xxl}px`,
           color: colors.text.primary,
@@ -284,7 +295,7 @@ const createComponents = (mode: PaletteMode): ThemeOptions['components'] => {
           padding: `${spacing.lg}px ${spacing.xxl}px`,
           gap: spacing.md,
           borderTop: `1px solid ${theme.palette.divider}`,
-          backgroundColor: colors.neutral.light,
+          backgroundColor: 'transparent',
         }),
       },
     },
@@ -327,7 +338,7 @@ const createThemeOptions = (mode: PaletteMode): ThemeOptions => {
         main: colors.primary.main,
         light: colors.primary.light,
         dark: colors.primary.dark,
-        contrastText: '#FFFFFF',
+        contrastText: colors.primary.contrastText,
       },
       secondary: colors.accentSecondary,
       success: colors.success,
@@ -335,13 +346,16 @@ const createThemeOptions = (mode: PaletteMode): ThemeOptions => {
       error: colors.error,
       info: colors.info,
       background: {
-        default: mode === 'dark' ? colors.background.dark : colors.background.default,
-        paper: mode === 'dark' ? '#2a2a2a' : '#FFFFFF',
+        default: colors.background.default,
+        paper: colors.background.paper,
       },
-      text: mode === 'dark'
-        ? { primary: '#FFFFFF', secondary: 'rgba(255,255,255,0.72)', disabled: colors.text.disabled }
-        : colors.text,
-      divider: mode === 'dark' ? 'rgba(255, 255, 255, 0.12)' : colors.border.subtle,
+      text: { primary: colors.text.primary, secondary: colors.text.secondary, disabled: colors.text.disabled },
+      divider: colors.border.subtle,
+      action: {
+        hover: 'rgba(255, 255, 255, 0.05)',
+        selected: 'rgba(255, 255, 255, 0.08)',
+        focus: 'rgba(255, 255, 255, 0.12)',
+      },
     },
     typography: {
       ...typographyConfig,
@@ -362,8 +376,9 @@ const createThemeOptions = (mode: PaletteMode): ThemeOptions => {
   };
 };
 
-export const theme = createTheme(createThemeOptions('light'));
-export const darkTheme = createTheme(createThemeOptions('dark'));
+/** CWP es oscuro por diseño: `theme` y `darkTheme` son el mismo tema. */
+export const theme = createTheme(createThemeOptions('dark'));
+export const darkTheme = theme;
 export type AppTheme = typeof theme;
 
 const borderDivider = colors.border.subtle;

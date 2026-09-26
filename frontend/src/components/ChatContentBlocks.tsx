@@ -18,9 +18,9 @@ export interface ContentBlock {
 }
 
 const ACCENT: Record<string, { border: string; title: string; bg: string }> = {
-  teal: { border: cwpTokens.teal, title: cwpTokens.teal, bg: 'rgba(229, 140, 0, 0.06)' },
+  teal: { border: cwpTokens.teal, title: cwpTokens.teal, bg: 'rgba(255, 255, 255, 0.04)' },
   amber: { border: colors.warning.main, title: colors.warning.main, bg: colors.warning.light },
-  violet: { border: cwpTokens.violet, title: cwpTokens.violet, bg: 'rgba(80, 58, 191, 0.06)' },
+  violet: { border: cwpTokens.violet, title: cwpTokens.violet, bg: 'rgba(255, 255, 255, 0.04)' },
   blue: { border: colors.info.main, title: colors.info.main, bg: colors.info.light },
 };
 
@@ -71,7 +71,7 @@ function SectionCard({ block }: { block: ContentBlock }) {
               <Typography component="span" sx={{ fontWeight: 600, color: cwpTokens.slate, minWidth: 0 }}>
                 {row.label}:
               </Typography>
-              <Typography component="span" sx={{ color: '#5c6773', wordBreak: 'break-word' }}>
+              <Typography component="span" sx={{ color: colors.text.secondary, wordBreak: 'break-word' }}>
                 {row.value}
               </Typography>
             </Box>
@@ -79,7 +79,7 @@ function SectionCard({ block }: { block: ContentBlock }) {
         </Box>
       )}
       {bullets.length > 0 && (
-        <Box component="ul" sx={{ m: 0, px: 2.25, py: 0.75, fontSize: typeScale.caption, color: '#5c6773' }}>
+        <Box component="ul" sx={{ m: 0, px: 2.25, py: 0.75, fontSize: typeScale.caption, color: colors.text.secondary }}>
           {bullets.map((item) => (
             <Box component="li" key={item} sx={{ mb: 0.35 }}>
               {item}

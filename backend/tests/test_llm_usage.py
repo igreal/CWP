@@ -314,6 +314,8 @@ def test_seed_prices_gpt54_mini_with_real_rate(db, monkeypatch):
 
 
 def test_unknown_deployment_is_not_priced_with_borrowed_rate(db, monkeypatch):
+    """Azure: un deployment sin tarifa conocida no recibe una tarifa prestada."""
+    monkeypatch.setattr(usage_mod.settings, "LLM_PROVIDER", "azure")
     monkeypatch.setattr(usage_mod.settings, "AZURE_OPENAI_DEPLOYMENT", "modelo-sin-tarifa")
     ensure_default_llm_prices(db)
     assert usage_mod.resolve_price(db, "modelo-sin-tarifa") is None
@@ -324,6 +326,19 @@ def test_unknown_deployment_is_not_priced_with_borrowed_rate(db, monkeypatch):
     summary = build_dashboard_summary(db, days=7)
     assert summary["usage"]["unpriced_calls"] == 1
     assert summary["usage"]["unpriced_deployments"] == ["modelo-sin-tarifa"]
+
+
+def test_local_model_gets_zero_price(db, monkeypatch):
+    """Proveedor local (Ollama): el modelo por defecto se registra a coste 0."""
+    from uuid import uuid4
+
+    model = f"local-{uuid4().hex[:6]}:7b"
+    monkeypatch.setattr(usage_mod.settings, "LLM_PROVIDER", "ollama")
+    monkeypatch.setattr(usage_mod.settings, "AZURE_OPENAI_DEPLOYMENT", model)
+    ensure_default_llm_prices(db)
+    price = usage_mod.resolve_price(db, model)
+    assert price is not None
+    assert price.input_per_1m == Decimal("0") and price.output_per_1m == Decimal("0")
 
 
 def test_recalculate_applies_new_rate_to_history(db, monkeypatch):

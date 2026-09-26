@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Motor agnóstico; dominio en el agente
 
-CWP orquesta ciclos. No conoce VAyS, Anexo1, tubos ni ningún proceso de negocio.
+CWP orquesta ciclos. No conoce ningún proceso de negocio concreto.
 
 ## Dónde va cada cosa
 
@@ -13,25 +13,23 @@ CWP orquesta ciclos. No conoce VAyS, Anexo1, tubos ni ningún proceso de negocio
 |---|---|
 | Motor (`agent_run_engine`, `cycle_briefing`, prompt de ciclo) | Tools de control, `paso:N`, claves de contexto, precondiciones, artefactos por `file_id`/`kind` |
 | Utils MCP (`excel_*`, `fs_*`) | Excel/ficheros genéricos: rango, filtro, cruzar, validar por **parámetros** (fila de cabecera, columnas, n hojas) |
-| MCP de dominio (SAREB, SAE, …) | Queries y contratos de ese sistema |
-| Skill + knowledge del agente | Formas de fichero, filas (A5), nombres, plantillas de negocio, `done_when` (artefacto / claves) |
+| MCP de dominio | Queries y contratos de ese sistema |
+| Skill + knowledge del agente | Formas de fichero, filas, nombres, plantillas de negocio, `done_when` (artefacto / claves) |
 
 ## Prohibido en motor / Utils
 
-- Nombres de proceso o fichero (`Anexo1`, `excel_trabajo_vays`, `tubo_vays`, «Excel de trabajo»).
-- Inyectar en el prompt de **todos** los ciclos cómo se lee un Excel concreto (`desde=A5`, «Particularidades»).
+- Nombres de proceso o de fichero de un cliente o de un agente concreto.
+- Inyectar en el prompt de **todos** los ciclos cómo se lee un Excel concreto.
 - Inferir la fase del ciclo por «ya hay un .xlsx producto» o por un número fijo de skills.
-- «Si ya hay un Excel, no pidas otro» como regla global.
-- Plantillas de validación con semántica de un solo agente, salvo preset **opt-in** por nombre, sin asumir que es *el* proceso.
+- Plantillas de validación con semántica de un solo agente, salvo preset **opt-in** por nombre.
 
 ## Permitido
 
-- Hints de error por **forma observada** (primera fila no parece cabecera; filtro dejó 0 filas), sin nombrar el proceso.
-- Presets de `excel_validar` invocados a propósito (`plantilla=tubo`), descritos por estructura, no por negocio.
-- Fixtures y tests con datos VAyS.
+- Hints de error por **forma observada** (primera fila no parece cabecera; filtro dejó 0 filas).
+- Presets de `excel_validar` invocados a propósito, descritos por estructura, no por negocio.
 
-## Si un ciclo VAyS (u otro) falla
+## Si un ciclo falla
 
-Arregla la **skill** o el **knowledge**. No parchees el system prompt del motor ni el schema de `excel_rango` para ese caso.
+Arregla la **skill** o el **knowledge**. No parchees el system prompt del motor ni el schema de las tools para ese caso.
 
-Cierre de fase = `done_when` de la skill (extensiones de producto y/o claves de contexto). Sin `done_when`, el motor no infiere fase ni bloquea el cierre por «falta un Excel». Se edita en Capacidades → Cierre de fase.
+Cierre de fase = `done_when` de la skill. Sin `done_when`, el motor no infiere fase. Se edita en Skills → Cierre de fase.

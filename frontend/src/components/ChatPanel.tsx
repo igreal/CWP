@@ -42,7 +42,7 @@ function formatTime(iso: string) {
 function statusChip(status: string) {
   if (status === 'complete') return <Chip size="small" label="Completado" color="success" />;
   if (status === 'running') return <Chip size="small" label="En conversación" color="warning" />;
-  return <Chip size="small" label="Nuevo chat" sx={{ bgcolor: cwpTokens.teal, color: '#fff' }} />;
+  return <Chip size="small" label="Nuevo chat" sx={{ bgcolor: colors.background.button, color: colors.text.primary, border: `1px solid ${colors.border.strong}` }} />;
 }
 
 const PENDING_USER_ID = '__pending_user__';
@@ -123,7 +123,7 @@ const bubbleMarkdownSx = {
     color: colors.warning.dark,
   },
   '& .pii-mask': {
-    bgcolor: '#ffe082',
+    bgcolor: colors.warning.light,
     px: 0.5,
     borderRadius: 0.5,
     fontSize: typeScale.caption,
@@ -160,9 +160,9 @@ function ChatMessageBubble({
           lineHeight: 1.55,
           opacity: isPending ? 0.92 : 1,
           bgcolor:
-            msg.role === 'user' ? colors.primary.main : msg.role === 'system' ? '#eef2f7' : '#fff',
-          color: msg.role === 'user' ? colors.primary.contrastText : cwpTokens.slate,
-          border: msg.role === 'agent' ? `1px solid ${cwpTokens.gray}` : 'none',
+            msg.role === 'user' ? colors.background.button : msg.role === 'system' ? colors.background.secondary : colors.background.paper,
+          color: colors.text.primary,
+          border: `1px solid ${msg.role === 'user' ? colors.border.strong : colors.border.subtle}`,
           ...(msg.role === 'user' ? {} : bubbleMarkdownSx),
         }}
       >
@@ -364,9 +364,9 @@ export function ChatPanel({
         </Typography>
         {statusChip(session.status)}
         {session.asset_ctx ? (
-          <Chip size="small" label={`Contexto: ${session.asset_ctx}`} sx={{ bgcolor: cwpTokens.teal, color: '#fff' }} />
+          <Chip size="small" label={`Contexto: ${session.asset_ctx}`} sx={{ bgcolor: colors.background.button, color: colors.text.primary, border: `1px solid ${colors.border.strong}` }} />
         ) : (
-          <Typography sx={{ fontSize: typeScale.caption, color: '#9aa5b1' }}>Sin contexto de sesión</Typography>
+          <Typography sx={{ fontSize: typeScale.caption, color: colors.text.disabled }}>Sin contexto de sesión</Typography>
         )}
       </Box>
 
@@ -395,10 +395,10 @@ export function ChatPanel({
                 mb: 1.5,
                 px: 1.5,
                 py: 1.25,
-                bgcolor: '#fff',
+                bgcolor: colors.background.paper,
                 border: `1px solid ${cwpTokens.gray}`,
                 borderRadius: 2,
-                boxShadow: '0 1px 2px rgba(15,23,42,0.04)',
+                boxShadow: 'none',
               }}
             >
               <Typography sx={{ fontSize: typeScale.caption, fontWeight: 600, color: cwpTokens.teal, mb: 0.75 }}>
@@ -412,7 +412,7 @@ export function ChatPanel({
                     alignItems: 'center',
                     gap: 1,
                     py: 0.35,
-                    color: step.status === 'error' ? '#c62828' : '#5c6773',
+                    color: step.status === 'error' ? colors.error.main : colors.text.secondary,
                   }}
                 >
                   {step.status === 'running' ? (
@@ -428,7 +428,7 @@ export function ChatPanel({
             </Box>
           )}
           {sending && activitySteps.length === 0 && (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#7a8694', fontSize: typeScale.body, mt: 0.5 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: colors.text.secondary, fontSize: typeScale.body, mt: 0.5 }}>
               <CircularProgress size={14} color="secondary" />
               Iniciando consulta…
             </Box>
@@ -464,8 +464,8 @@ export function ChatPanel({
       )}
 
       {sendError && (
-        <Box sx={{ px: isPage ? 2.5 : 2, py: 1, bgcolor: '#fff3e0', borderTop: `1px solid ${cwpTokens.gray}` }}>
-          <Typography sx={{ fontSize: typeScale.caption, color: '#e65100' }}>{sendError}</Typography>
+        <Box sx={{ px: isPage ? 2.5 : 2, py: 1, bgcolor: colors.warning.light, borderTop: `1px solid ${cwpTokens.gray}` }}>
+          <Typography sx={{ fontSize: typeScale.caption, color: colors.warning.main }}>{sendError}</Typography>
         </Box>
       )}
 

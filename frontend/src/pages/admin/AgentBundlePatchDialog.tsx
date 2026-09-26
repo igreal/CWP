@@ -9,7 +9,7 @@ import {
 } from '../../components/ui';
 import { CorporateDialog, DialogSection } from '../../components/ui/dialog';
 import { cwpTokens } from '../../constants/nav';
-import { typeScale } from '../../theme/designTokens';
+import { colors, typeScale } from '../../theme/designTokens';
 
 type Props = {
   slug: string;
@@ -178,7 +178,7 @@ export function AgentBundlePatchDialog({ slug, open, onClose, onApplied }: Props
 function PatchChangesTable({ rows }: { rows: AgentBundlePatchChange[] }) {
   if (rows.length === 0) {
     return (
-      <Typography sx={{ fontSize: typeScale.body, color: '#2E3A45' }}>Sin cambios.</Typography>
+      <Typography sx={{ fontSize: typeScale.body, color: colors.text.primary }}>Sin cambios.</Typography>
     );
   }
   return (
@@ -197,7 +197,7 @@ function PatchChangesTable({ rows }: { rows: AgentBundlePatchChange[] }) {
             <TableRow
               key={`${row.op}-${row.target}-${row.field}`}
               sx={{
-                bgcolor: row.status === 'changed' ? 'rgba(25, 118, 210, 0.04)' : undefined,
+                bgcolor: row.status === 'changed' ? 'rgba(255, 255, 255, 0.04)' : undefined,
                 opacity: row.status === 'unchanged' ? 0.55 : 1,
               }}
             >

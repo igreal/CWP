@@ -265,6 +265,24 @@ def ensure_default_llm_prices(db: Session) -> int:
         )
         created += 1
         known.add(row["deployment"])
+    # Modelo local (Ollama / OpenAI-compatible): coste por token 0, registrado para que
+    # el Centro de mando no lo marque como «sin tarifa». Editable desde Ajustes.
+    from app.core.config import settings as _settings
+
+    local_model = (_settings.llm_default_model or "").strip()
+    if not _settings.llm_is_azure and local_model and local_model not in known:
+        db.add(
+            LlmPriceVersion(
+                deployment=local_model,
+                input_per_1m=Decimal("0"),
+                output_per_1m=Decimal("0"),
+                cached_per_1m=None,
+                currency="USD",
+                effective_from=SEED_EFFECTIVE_FROM,
+            )
+        )
+        created += 1
+        known.add(local_model)
     if created:
         db.flush()
     return created

@@ -1,6 +1,7 @@
 /**
- * Design Tokens — Identidad visual Aliseda Inmobiliaria (Brickee DS)
- * Fuente: Manual de identidad visual corporativa Aliseda v1.2 · junio 2026
+ * Design Tokens — CWP · Cognition Workers Platform
+ * Línea «Instrumento»: negro OLED, tipografía como jerarquía (Space Grotesk / Space Mono,
+ * Doto para momentos hero), color solo para estado y el rojo como única interrupción.
  */
 
 import {
@@ -22,164 +23,169 @@ export {
 export type { TypeScaleToken } from './typographyScale';
 
 export const colors = {
-  /** Naranja institucional — CTAs, enlaces, acentos, punto del logotipo */
+  /** Acción principal: blanco sobre negro (botones pill, foco). */
   primary: {
-    main: '#E58C00',
-    light: '#F37520',
-    dark: '#B86F00',
-    contrastText: '#FFFFFF',
+    main: '#FFFFFF',
+    light: '#FFFFFF',
+    dark: '#D6D6D6',
+    contrastText: '#000000',
   },
 
   logo: {
-    main: '#20242D',
-    light: '#FFF5E5',
-    dark: '#15181E',
-    contrastText: '#FFFFFF',
-    dot: '#E58C00',
-    onPrimary: '#FFF5E5',
+    main: '#FFFFFF',
+    light: '#FFFFFF',
+    dark: '#000000',
+    contrastText: '#000000',
+    /** El punto rojo: la única interrupción de la marca. */
+    dot: '#D71921',
+    onPrimary: '#000000',
     onAccent: '#FFFFFF',
   },
 
   accent: {
-    main: '#E58C00',
-    light: '#F37520',
-    dark: '#B86F00',
+    main: '#D71921',
+    light: '#FF5A5F',
+    dark: '#A8131A',
     contrastText: '#FFFFFF',
   },
 
   accentSecondary: {
-    main: '#5F6C87',
-    light: '#7886A0',
-    dark: '#4A5469',
-    contrastText: '#FFFFFF',
+    main: '#9A9A9A',
+    light: '#B8B8B8',
+    dark: '#6E6E6E',
+    contrastText: '#000000',
   },
 
   ink: {
-    main: '#20242D',
-    soft: '#353C4B',
+    main: '#FFFFFF',
+    soft: '#B8B8B8',
   },
 
   text: {
-    primary: '#20242D',
-    secondary: 'rgba(32, 36, 45, 0.72)',
-    disabled: '#96A1B5',
-    hint: 'rgba(32, 36, 45, 0.5)',
-    helper: 'rgba(32, 36, 45, 0.72)',
-    tertiary: '#96A1B5',
+    primary: '#E8E8E8',
+    secondary: '#9A9A9A',
+    disabled: '#6E6E6E',
+    hint: '#6E6E6E',
+    helper: '#9A9A9A',
+    tertiary: '#6E6E6E',
   },
 
   icon: {
-    default: '#20242D',
-    highlighted: '#E58C00',
-    disabled: '#96A1B5',
+    default: '#E8E8E8',
+    highlighted: '#FFFFFF',
+    disabled: '#6E6E6E',
   },
 
   tab: {
-    default: 'rgba(32, 36, 45, 0.72)',
-    selected: '#E58C00',
-    disabled: '#96A1B5',
+    default: '#9A9A9A',
+    selected: '#FFFFFF',
+    disabled: '#6E6E6E',
   },
 
   link: {
-    main: '#E58C00',
-    hover: '#F37520',
-    active: '#B86F00',
+    main: '#E8E8E8',
+    hover: '#FFFFFF',
+    active: '#D6D6D6',
   },
 
   border: {
-    subtle: '#E1E4EA',
-    strong: '#CBCBCB',
+    subtle: '#1F1F1F',
+    strong: '#3A3A3A',
   },
 
   background: {
-    default: '#FFFFFF',
-    paper: '#FFFFFF',
-    secondary: '#FFF8F1',
-    elevated: '#FFFFFF',
-    dark: '#20242D',
-    button: '#EBEBEB',
-    crema: '#FFF8F1',
-    cremaHover: '#FFEBCC',
+    default: '#000000',
+    paper: '#0B0B0B',
+    secondary: '#111111',
+    elevated: '#111111',
+    dark: '#000000',
+    button: '#1A1A1A',
+    crema: '#111111',
+    cremaHover: '#1A1A1A',
   },
 
   neutral: {
-    main: '#E1E4EA',
-    light: '#FFF8F1',
-    dark: '#CBCBCB',
+    main: '#262626',
+    light: '#0B0B0B',
+    dark: '#3A3A3A',
   },
 
   slate: {
-    main: '#5F6C87',
-    dark: '#4A5469',
+    main: '#9A9A9A',
+    dark: '#6E6E6E',
   },
 
   success: {
-    main: '#428542',
-    light: '#E8F5E8',
-    dark: '#2E5E2E',
-    contrastText: '#FFFFFF',
+    main: '#4FBF72',
+    light: 'rgba(79, 191, 114, 0.12)',
+    dark: '#3A9A58',
+    contrastText: '#000000',
   },
   warning: {
-    main: '#B45309',
-    light: '#FEF8F4',
-    dark: '#92400E',
-    contrastText: '#FFFFFF',
+    main: '#E3A93B',
+    light: 'rgba(227, 169, 59, 0.12)',
+    dark: '#B8842A',
+    contrastText: '#000000',
   },
   error: {
-    main: '#C62828',
-    light: '#FDE8EC',
-    dark: '#8E0000',
+    main: '#FF5A5F',
+    light: 'rgba(215, 25, 33, 0.14)',
+    dark: '#D71921',
     contrastText: '#FFFFFF',
   },
   info: {
-    main: '#24B4E0',
-    light: '#E8F7FC',
-    dark: '#017194',
-    contrastText: '#FFFFFF',
+    main: '#8FB3E0',
+    light: 'rgba(143, 179, 224, 0.12)',
+    dark: '#6A8FBF',
+    contrastText: '#000000',
   },
 
   highlight: {
-    yellow: '#FFE153',
-    blue: '#24B4E0',
-    purple: '#503ABF',
+    yellow: '#E3A93B',
+    blue: '#8FB3E0',
+    purple: '#B8B8B8',
   },
 
+  /** Datos: primero opacidad (blanco 100/60/30), después color de estado. */
   chartPalette: [
-    '#E58C00', '#20242D', '#5F6C87', '#24B4E0', '#428542',
-    '#FFE153', '#503ABF', '#96A1B5', '#FFF8F1', '#15181E',
+    '#FFFFFF', 'rgba(255,255,255,0.6)', 'rgba(255,255,255,0.3)', '#4FBF72', '#E3A93B',
+    '#FF5A5F', '#8FB3E0', '#9A9A9A', '#3A3A3A', '#6E6E6E',
   ] as const,
 
   badge: {
-    success: { main: '#428542', light: '#E8F5E8', dark: '#2E5E2E', contrastText: '#ffffff', vibrant: '#428542' },
-    error: { main: '#C62828', light: '#FDE8EC', dark: '#8E0000', contrastText: '#ffffff', vibrant: '#C62828' },
-    warning: { main: '#B45309', light: '#FEF8F4', dark: '#92400E', contrastText: '#ffffff', vibrant: '#B45309' },
-    info: { main: '#24B4E0', light: '#E8F7FC', dark: '#017194', contrastText: '#ffffff', vibrant: '#24B4E0' },
-    accent: { main: '#E58C00', light: 'rgba(229, 140, 0, 0.08)', dark: '#B86F00', contrastText: '#ffffff', vibrant: '#E58C00' },
-    accentSecondary: { main: '#5F6C87', light: '#F0F2F5', dark: '#4A5469', contrastText: '#ffffff', vibrant: '#5F6C87' },
-    neutral: { main: '#96A1B5', light: '#FFF8F1', dark: '#20242D', contrastText: '#20242D', subtle: '#FFF8F1' },
+    success: { main: '#4FBF72', light: 'rgba(79, 191, 114, 0.12)', dark: '#4FBF72', contrastText: '#000000', vibrant: '#4FBF72' },
+    error: { main: '#FF5A5F', light: 'rgba(215, 25, 33, 0.14)', dark: '#FF5A5F', contrastText: '#FFFFFF', vibrant: '#D71921' },
+    warning: { main: '#E3A93B', light: 'rgba(227, 169, 59, 0.12)', dark: '#E3A93B', contrastText: '#000000', vibrant: '#E3A93B' },
+    info: { main: '#8FB3E0', light: 'rgba(143, 179, 224, 0.12)', dark: '#8FB3E0', contrastText: '#000000', vibrant: '#8FB3E0' },
+    accent: { main: '#FFFFFF', light: 'rgba(255, 255, 255, 0.08)', dark: '#FFFFFF', contrastText: '#000000', vibrant: '#FFFFFF' },
+    accentSecondary: { main: '#9A9A9A', light: 'rgba(255, 255, 255, 0.06)', dark: '#B8B8B8', contrastText: '#000000', vibrant: '#9A9A9A' },
+    neutral: { main: '#9A9A9A', light: '#111111', dark: '#E8E8E8', contrastText: '#E8E8E8', subtle: '#111111' },
   },
 
-  /** Chrome de navegación — sidebar crema Brickee DS */
+  /** Chrome de navegación — negro OLED, texto como jerarquía. */
   sidebar: {
-    bg: '#FFF8F1',
-    border: '#E1E4EA',
-    text: '#20242D',
-    textMuted: '#5F6C87',
-    textDisabled: '#96A1B5',
-    activeBg: 'rgba(229, 140, 0, 0.08)',
-    activeAccent: '#E58C00',
-    hoverBg: 'rgba(229, 140, 0, 0.05)',
+    bg: '#000000',
+    border: '#1F1F1F',
+    text: '#FFFFFF',
+    textMuted: '#9A9A9A',
+    textDisabled: '#6E6E6E',
+    activeBg: 'transparent',
+    activeAccent: '#FFFFFF',
+    hoverBg: 'rgba(255, 255, 255, 0.04)',
   },
 };
 
 export const typography = {
-  /** Roboto — componentes Material (manual §5.3) */
-  fontFamily: '"Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-  /** ES Rebond Grotesque — UI e interfaz (fallback: Plus Jakarta Sans) */
-  fontFamilyDisplay: '"Plus Jakarta Sans", "ES Rebond Grotesque", Arial, sans-serif',
-  /** New Spirit — display hero (fallback: Fraunces) */
-  fontFamilyHighlight: '"Fraunces", "New Spirit", Georgia, serif',
-  fontWeight: { regular: 400, medium: 500, semibold: 600, bold: 700, black: 800 },
+  /** Space Grotesk — cuerpo e interfaz */
+  fontFamily: '"Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  /** Space Grotesk — títulos */
+  fontFamilyDisplay: '"Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif',
+  /** Doto — matriz de puntos, solo para cifras hero y la marca */
+  fontFamilyHighlight: '"Doto", "Space Mono", monospace',
+  /** Space Mono — etiquetas, metadatos, cifras */
+  fontFamilyMono: '"Space Mono", ui-monospace, "SFMono-Regular", Menlo, monospace',
+  /** Disciplina Nothing: solo Regular y Medium (lo «bold» se expresa con tamaño y espacio). */
+  fontWeight: { regular: 400, medium: 500, semibold: 500, bold: 500, black: 500 },
   fontSize: {
     display: typeScaleCss('display'),
     h1: typeScaleCss('heading'),
@@ -222,24 +228,24 @@ export const spacing = {
   xl: 16,
   xxl: 24,
   xxxl: 32,
-  headerHeight: 72,
-  sidebarWidth: 280,
+  headerHeight: 64,
+  sidebarWidth: 232,
 };
 
 export const page = {
-  titleFontWeight: typography.fontWeight.bold,
+  titleFontWeight: typography.fontWeight.regular,
   titleLetterSpacing: '-0.02em',
-  eyebrowLetterSpacing: '0.12em',
+  eyebrowLetterSpacing: '0.1em',
   blockGap: 2,
 } as const;
 
 export const kpi = {
-  valueFontWeight: typography.fontWeight.black,
+  valueFontWeight: typography.fontWeight.regular,
   labelFontWeight: typography.fontWeight.regular,
   valueFontSize: typography.fontSize.h4,
   gridSpacing: 1,
   gridSpacingCard: 1.5,
-  cellCardPadding: 2,
+  cellCardPadding: 4,
   cellPadding: 1,
   labelMarginTop: 0.5,
   extraMarginTop: 0.5,
@@ -259,7 +265,7 @@ export const chart = {
 } as const;
 
 export const shape = {
-  borderRadius: { none: 0, small: 8, medium: 12, large: 16, xlarge: 24, round: '50%', button: 4.8 },
+  borderRadius: { none: 0, small: 8, medium: 12, large: 16, xlarge: 16, round: '50%', button: 999 },
   borderWidth: { thin: 1, medium: 1, thick: 2 },
 };
 
@@ -268,8 +274,8 @@ export const callout = {
   borderWidth: 4,
   radius: shape.borderRadius.medium,
   brand: {
-    border: colors.primary.main,
-    background: 'rgba(229, 140, 0, 0.08)',
+    border: colors.border.strong,
+    background: colors.background.paper,
   },
   info: {
     border: colors.info.main,
@@ -288,12 +294,12 @@ export const table = {
   headerRowHeightSmall: 36,
   cellPadding: '10px 14px',
   cellPaddingSmall: '6px 10px',
-  /** Gris neutro — mejor contraste con texto naranja que el fondo crema corporativo */
-  headerBackground: '#F5F5F5',
-  headerColor: colors.primary.dark,
+  /** Cabecera: etiqueta monoespaciada gris sobre negro */
+  headerBackground: colors.background.default,
+  headerColor: colors.text.disabled,
   headerFontSize: typeScaleCss('caption'),
   headerFontSizeSmall: typeScaleCss('micro'),
-  headerBorderBottom: `2px solid ${colors.border.strong}`,
+  headerBorderBottom: `1px solid ${colors.border.strong}`,
   bodyFontSize: typography.fontSize.small,
   bodyFontSizeSmall: typography.fontSize.small,
   bodyColor: colors.text.primary,
@@ -305,7 +311,8 @@ export const table = {
   chipFontSize: typeScaleCss('caption'),
   chipFontSizeSmall: typeScaleCss('micro'),
   bodyRowBackground: colors.background.paper,
-  zebraRowBackground: '#FAFAFA',
+  /** Sin cebra: filas idénticas, separadas por línea */
+  zebraRowBackground: colors.background.paper,
 } as const;
 
 export const control = {
@@ -316,14 +323,14 @@ export const control = {
   radiusPanel: 8,
   radiusDialog: 12,
   radiusCard: 16,
-  radiusButton: 4.8,
+  radiusButton: 999,
   paddingX: 12,
   paddingXButton: 16,
   paddingY: 6,
   fontSize: typeScale.caption,
   fontSizeDense: typeScale.caption,
   labelFontSize: typography.fontSize.body,
-  fontWeight: 600,
+  fontWeight: 500,
   fontWeightControl: 400,
   iconSize: 20,
   iconSizeDense: 18,
@@ -334,7 +341,7 @@ export const control = {
 } as const;
 
 export const chip = {
-  borderRadius: 12,
+  borderRadius: 999,
   borderRadiusInteractive: control.radius,
   height: table.chipHeight,
   heightSmall: table.chipHeightSmall,
@@ -361,27 +368,22 @@ export const dialog = {
   gridSpacing: spacing.xl / spacing.unit,
 } as const;
 
-export const shadows = [
-  'none',
-  '0 4px 16px rgba(229, 140, 0, 0.08)',
-  '0 12px 32px rgba(32, 36, 45, 0.10)',
-  '0 16px 40px rgba(32, 36, 45, 0.12)',
-  '0 24px 48px rgba(32, 36, 45, 0.16)',
-  ...Array(20).fill('none'),
-] as any;
+/** Sin sombras: superficies planas separadas por borde. */
+export const shadows = Array(25).fill('none') as any;
 
+/** Sin degradados: se conservan las claves como planos para compatibilidad. */
 export const gradients = {
-  primary: 'linear-gradient(135deg, #15181E 0%, #20242D 55%, #E58C00 100%)',
-  primaryReverse: 'linear-gradient(135deg, #E58C00 0%, #20242D 45%, #15181E 100%)',
-  ink: 'linear-gradient(135deg, #15181E 0%, #20242D 100%)',
-  accent: 'linear-gradient(135deg, #B86F00 0%, #E58C00 100%)',
-  accentSecondary: 'linear-gradient(135deg, #4A5469 0%, #5F6C87 100%)',
+  primary: '#000000',
+  primaryReverse: '#000000',
+  ink: '#000000',
+  accent: '#D71921',
+  accentSecondary: '#111111',
   logo: 'none',
   logoToPrimary: 'none',
-  hero: 'linear-gradient(135deg, #15181E 0%, #20242D 55%, #E58C00 100%)',
-  heroOverlay: 'linear-gradient(135deg, rgba(21, 24, 30, 0.88) 0%, rgba(32, 36, 45, 0.72) 45%, rgba(229, 140, 0, 0.35) 100%)',
-  overlay: 'rgba(0, 0, 0, 0.32)',
-  overlayLight: 'rgba(255, 255, 255, 0.92)',
+  hero: '#000000',
+  heroOverlay: 'rgba(0, 0, 0, 0.6)',
+  overlay: 'rgba(0, 0, 0, 0.72)',
+  overlayLight: 'rgba(0, 0, 0, 0.92)',
 };
 
 export const authBackgroundGradients: Record<string, string> = {
@@ -425,44 +427,45 @@ export const transitions = {
 };
 
 export const logoPaths = {
-  horizontal: '/assets/logos/logo-aliseda-default.svg',
-  horizontalOnPrimary: '/assets/logos/logo-aliseda-light.svg',
-  light: '/assets/logos/logo-aliseda-light.svg',
-  dark: '/assets/logos/logo-aliseda-default.svg',
-  lightPng: '/assets/logos/logo-aliseda-default.svg',
-  darkPng: '/assets/logos/logo-aliseda-default.svg',
-  watermark: '/assets/logos/logo-watermark.svg',
-  favicon: '/assets/logos/favicon.ico',
-  mobile: '/assets/logos/logo-aliseda-default.svg',
-  mobileOnPrimary: '/assets/logos/logo-aliseda-light.svg',
-  vertical: '/assets/logos/logo-aliseda-default.svg',
+  horizontal: '/assets/logos/cwp-logo.svg',
+  horizontalOnPrimary: '/assets/logos/cwp-logo.svg',
+  light: '/assets/logos/cwp-logo.svg',
+  dark: '/assets/logos/cwp-logo-dark.svg',
+  lightPng: '/assets/logos/cwp-logo.svg',
+  darkPng: '/assets/logos/cwp-logo-dark.svg',
+  watermark: '/assets/logos/cwp-mark.svg',
+  favicon: '/assets/logos/favicon.svg',
+  mobile: '/assets/logos/cwp-mark.svg',
+  mobileOnPrimary: '/assets/logos/cwp-mark.svg',
+  vertical: '/assets/logos/cwp-logo.svg',
 };
 
 export const brandAssets = {
-  loginHero: '/assets/images/aliseda-login-hero.jpg',
+  loginHero: '',
   productName: 'CWP',
-  companyName: 'Aliseda Inmobiliaria',
+  productLongName: 'Cognition Workers Platform',
+  companyName: 'Cognition Workers',
 };
 
 export type ThemeMode = 'light' | 'dark';
 
 export function getThemeColors(mode: ThemeMode) {
-  const isDark = mode === 'dark';
+  void mode;
   return {
     background: {
-      default: isDark ? colors.background.dark : colors.background.default,
-      paper: isDark ? colors.background.dark : colors.background.paper,
-      secondary: isDark ? colors.ink.soft : colors.background.secondary,
-      alternate: isDark ? colors.background.dark : colors.background.secondary,
+      default: colors.background.default,
+      paper: colors.background.paper,
+      secondary: colors.background.secondary,
+      alternate: colors.background.secondary,
       hover: colors.background.button,
       dark: colors.background.dark,
     },
     text: {
-      primary: isDark ? '#F5F8FB' : colors.text.primary,
-      secondary: isDark ? 'rgba(255, 255, 255, 0.72)' : colors.text.secondary,
-      hint: isDark ? 'rgba(255, 255, 255, 0.5)' : colors.text.hint,
+      primary: colors.text.primary,
+      secondary: colors.text.secondary,
+      hint: colors.text.hint,
       disabled: colors.text.disabled,
-      helper: isDark ? 'rgba(255, 255, 255, 0.72)' : colors.text.helper,
+      helper: colors.text.helper,
     },
   };
 }
@@ -472,7 +475,7 @@ export const CHART_PALETTE = colors.chartPalette;
 /** Compatibilidad legacy */
 export const cwpTokens = {
   blue: colors.ink.main,
-  teal: colors.primary.main,
+  teal: colors.text.primary,
   violet: colors.highlight.purple,
   slate: colors.text.primary,
   cloud: colors.background.secondary,

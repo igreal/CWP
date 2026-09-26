@@ -1,5 +1,5 @@
 /**
- * Estilos de superficies (paneles, diálogos) — CWP / Aliseda
+ * Estilos de superficies (paneles, diálogos) — CWP
  */
 
 import { SxProps, Theme } from '@mui/material/styles';
@@ -253,9 +253,9 @@ export const pageSectionCardContentSx = {
  * Sombras de tarjeta del manual (--shadow-sm / --shadow-md, tinte naranja corporativo).
  */
 export const brandCardShadow = {
-  sm: '0 4px 16px rgba(229, 140, 0, 0.08)',
-  md: '0 12px 32px rgba(32, 36, 45, 0.10)',
-  hoverBg: 'rgba(229, 140, 0, 0.05)',
+  sm: 'none',
+  md: 'none',
+  hoverBg: 'rgba(255, 255, 255, 0.04)',
 } as const;
 
 /** Contenedor de icono en tarjetas de Resumen (equivalente a `.card__img-wrap`). */
@@ -279,11 +279,11 @@ function resumenSurfaceColors(theme: Theme) {
   const isDark = theme.palette.mode === 'dark';
   return {
     paper: isDark ? colors.background.dark : colors.background.paper,
-    border: isDark ? 'rgba(255, 255, 255, 0.14)' : colors.border.subtle,
-    borderStrong: isDark ? 'rgba(255, 255, 255, 0.22)' : colors.border.strong,
-    hoverBg: isDark ? 'rgba(229, 140, 0, 0.14)' : brandCardShadow.hoverBg,
-    shadowSm: isDark ? '0 4px 16px rgba(0, 0, 0, 0.35)' : brandCardShadow.sm,
-    shadowMd: isDark ? '0 12px 32px rgba(0, 0, 0, 0.45)' : brandCardShadow.md,
+    border: isDark ? colors.border.subtle : colors.border.subtle,
+    borderStrong: isDark ? colors.border.strong : colors.border.strong,
+    hoverBg: isDark ? 'rgba(255, 255, 255, 0.06)' : brandCardShadow.hoverBg,
+    shadowSm: isDark ? 'none' : brandCardShadow.sm,
+    shadowMd: isDark ? 'none' : brandCardShadow.md,
   };
 }
 

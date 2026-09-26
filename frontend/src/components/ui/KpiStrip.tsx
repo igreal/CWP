@@ -72,15 +72,17 @@ const KpiValue: React.FC<{ value: React.ReactNode; unit?: string; valueColor?: s
   <Typography
     component="div"
     sx={{
-      fontSize: kpiTokens.valueFontSize,
+      fontFamily: typography.fontFamilyMono,
+      fontSize: '28px',
       fontWeight: kpiTokens.valueFontWeight,
-      lineHeight: typography.lineHeight.tight,
+      lineHeight: 1.15,
+      letterSpacing: '-0.01em',
       color: valueColor ?? 'text.primary',
     }}
   >
     {value}
     {unit ? (
-      <Typography component="span" variant="caption" color="text.secondary" sx={{ fontWeight: 600, ml: 0.5 }}>
+      <Typography component="span" variant="caption" color="text.secondary" sx={{ fontWeight: 400, ml: 1 }}>
         {unit}
       </Typography>
     ) : null}
@@ -93,9 +95,13 @@ const KpiLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     color="text.secondary"
     sx={{
       display: 'block',
-      mt: kpiTokens.labelMarginTop,
+      mt: 1,
+      fontFamily: typography.fontFamilyMono,
+      fontSize: '11px',
+      letterSpacing: '0.08em',
+      textTransform: 'uppercase',
       fontWeight: kpiTokens.labelFontWeight,
-      lineHeight: 1.25,
+      lineHeight: 1.35,
     }}
   >
     {children}

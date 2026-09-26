@@ -33,7 +33,7 @@ export const PageShell: React.FC<PageShellProps> = ({
         minHeight: 0,
         boxSizing: 'border-box',
       }),
-      ...(!flush && { p: 3 }),
+      ...(!flush && { px: 12, pt: 8, pb: 10 }),
       ...(maxWidth ? { maxWidth } : {}),
       ...sx,
     }}

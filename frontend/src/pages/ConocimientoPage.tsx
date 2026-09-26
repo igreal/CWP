@@ -377,7 +377,7 @@ export function ConocimientoPage() {
     <PageShell fullHeight>
       <PageHeader
         title="Conocimiento"
-        subtitle="Grafo de conocimiento en Blob Storage: áreas segmentadas con .md navegables y plantillas que los agentes consultan bajo demanda."
+        subtitle="Grafo de conocimiento en el almacén local: áreas segmentadas con .md navegables y plantillas que los agentes consultan bajo demanda."
         toolbar={
           <PageToolbar>
             <CorporateToolbarSearchField

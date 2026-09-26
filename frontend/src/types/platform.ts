@@ -426,7 +426,7 @@ export interface DashboardSummary {
   mcp_tools: number;
   skills: number;
   knowledge_areas: number;
-  /** rolling = últimos N días; month = mes natural en curso (como la factura de Azure). */
+  /** rolling = últimos N días; month = mes natural en curso (mes natural). */
   period: DashboardPeriodKind;
   period_days: number;
   period_start: string | null;

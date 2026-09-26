@@ -83,13 +83,13 @@ def main() -> None:
                 "No inventar datos: pedirlos con las tools de control.",
             ],
             trigger_config={"type": "manual"},
-            checkpoint_config={"type": "autonomous", "approvers": ["isabel"], "max_turns": 20},
+            checkpoint_config={"type": "autonomous", "approvers": ["admin"], "max_turns": 20},
             routing_users=[],
         )
         agent.skills.append(skill)
         db.add(agent)
         db.commit()
-        print("Seed ciclo: agente ciclo_ensayo creado (modo ejecutable, aprobadores: isabel).")
+        print("Seed ciclo: agente ciclo_ensayo creado (modo ejecutable, aprobadores: admin).")
     finally:
         db.close()
 

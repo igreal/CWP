@@ -85,7 +85,7 @@ const getStylesForType = (type: BadgeType, theme: Theme, shadow?: boolean): Badg
   };
 
   if (shadow) {
-    baseStyles.boxShadow = '0 2px 4px rgba(0, 0, 0, 0.1)';
+    baseStyles.boxShadow = 'none';
   }
 
   const badge = theme.custom.colors.badge;

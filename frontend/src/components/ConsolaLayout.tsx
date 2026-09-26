@@ -40,6 +40,7 @@ export function ConsolaLayout() {
       sx={{
         display: 'grid',
         gridTemplateColumns: `${spacing.sidebarWidth}px 1fr`,
+        bgcolor: colors.background.default,
         height: '100vh',
         overflow: 'hidden',
       }}
@@ -55,32 +56,18 @@ export function ConsolaLayout() {
           borderRight: `1px solid ${colors.sidebar.border}`,
         }}
       >
-        <Box sx={{ p: 2.2, pb: 1.5, borderBottom: `1px solid ${colors.sidebar.border}` }}>
-          <Box component="img" src={logoPaths.horizontal} alt="Aliseda" sx={{ height: 32, width: 'auto', display: 'block' }} />
-          <Typography sx={{ fontSize: typography.fontSize.caption, color: colors.sidebar.textMuted, mt: 1, lineHeight: 1.4 }}>
-            {brandAssets.productName} · Plataforma de agentes · v{APP_VERSION}
+        <Box sx={{ px: 6, pt: 8, pb: 10, display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <Box component="img" src={logoPaths.horizontal} alt={brandAssets.productName} sx={{ height: 26, width: 'auto', display: 'block', alignSelf: 'flex-start' }} />
+          <Typography sx={{ ...monoLabelSx, color: colors.sidebar.textDisabled }}>
+            {brandAssets.productLongName}
           </Typography>
         </Box>
 
-        {visibleNav.map((group) => (
-          <Box key={group.section} sx={{ px: 1.2, pt: 1.5 }}>
-            <Typography
-              sx={{
-                fontSize: typography.fontSize.eyebrow,
-                letterSpacing: pageEyebrowSpacing,
-                textTransform: 'uppercase',
-                color: colors.sidebar.textMuted,
-                px: 1.2,
-                pb: 0.6,
-                fontWeight: typography.fontWeight.semibold,
-                fontFamily: typography.fontFamilyDisplay,
-              }}
-            >
-              {group.section}
-            </Typography>
-            {group.items.map((item) => {
-              const Icon = item.icon;
-              return (
+        <Box component="nav" aria-label="Navegación principal" sx={{ display: 'flex', flexDirection: 'column', gap: 7, px: 6 }}>
+          {visibleNav.map((group) => (
+            <Box key={group.section} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <Typography sx={{ ...monoLabelSx, color: colors.sidebar.textDisabled }}>{group.section}</Typography>
+              {group.items.map((item) => (
                 <Box
                   key={item.id}
                   component={NavLink}
@@ -88,46 +75,40 @@ export function ConsolaLayout() {
                   sx={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 1.2,
-                    px: 1.4,
-                    py: 1,
-                    borderRadius: `${shapeRadiusSm}px`,
-                    mb: 0.2,
+                    gap: 2,
+                    ml: -3,
                     textDecoration: 'none',
-                    color: colors.sidebar.text,
-                    fontSize: typography.fontSize.body,
-                    fontWeight: typography.fontWeight.medium,
-                    fontFamily: typography.fontFamilyDisplay,
-                    '&.active': {
-                      bgcolor: colors.sidebar.activeBg,
-                      color: colors.primary.main,
-                      boxShadow: `inset 3px 0 0 ${colors.sidebar.activeAccent}`,
+                    color: colors.sidebar.textMuted,
+                    fontSize: '15px',
+                    fontFamily: typography.fontFamily,
+                    transition: 'color 120ms ease-out',
+                    '&::before': {
+                      content: '""',
+                      width: 4,
+                      height: 4,
+                      borderRadius: '50%',
+                      bgcolor: 'transparent',
+                      flexShrink: 0,
                     },
-                    '&:hover': { bgcolor: colors.sidebar.hoverBg },
-                    '& .MuiSvgIcon-root': { fontSize: 18, opacity: 0.88 },
+                    '&.active': { color: colors.sidebar.text },
+                    '&.active::before': { bgcolor: colors.sidebar.activeAccent },
+                    '&:hover': { color: colors.sidebar.text },
                   }}
                 >
-                  <Icon fontSize="small" />
                   {item.label}
                 </Box>
-              );
-            })}
-          </Box>
-        ))}
+              ))}
+            </Box>
+          ))}
+        </Box>
 
-        <Box
-          sx={{
-            mt: 'auto',
-            p: 2,
-            fontSize: typography.fontSize.caption,
-            color: colors.sidebar.textDisabled,
-            borderTop: `1px solid ${colors.sidebar.border}`,
-            lineHeight: 1.45,
-          }}
-        >
-          {IS_DEMO ? 'Entorno demo' : 'Entorno de desarrollo'}
-          <br />
-          {brandAssets.companyName}
+        <Box sx={{ mt: 'auto', px: 6, py: 8, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+          <Typography sx={{ ...monoLabelSx, color: colors.sidebar.textDisabled }}>
+            {(user?.display_name || '—').toUpperCase()} · {(user?.role_name || '—').toUpperCase()}
+          </Typography>
+          <Typography sx={{ ...monoLabelSx, color: colors.sidebar.textDisabled }}>
+            V{APP_VERSION} · {IS_DEMO ? 'DEMO' : 'ON-PREM'}
+          </Typography>
         </Box>
       </Box>
 
@@ -136,31 +117,29 @@ export function ConsolaLayout() {
           component="header"
           sx={{
             height: spacing.headerHeight,
-            bgcolor: colors.background.paper,
+            bgcolor: colors.background.default,
             borderBottom: `1px solid ${colors.border.subtle}`,
             display: 'flex',
             alignItems: 'center',
-            px: 3,
-            gap: 1.5,
+            px: 12,
+            gap: 3,
             flexShrink: 0,
           }}
         >
-          <Typography variant="body2" color="text.secondary" sx={{ fontFamily: typography.fontFamilyDisplay }}>
-            Consola
+          <Typography sx={{ ...monoLabelSx, color: colors.text.disabled }}>
+            CONSOLA
             {currentSection ? (
-              <>
+              <Box component="span" sx={{ color: colors.text.primary }}>
                 {' / '}
-                <Typography component="span" variant="body2" color="text.primary" fontWeight={600}>
-                  {currentSection.label}
-                </Typography>
-              </>
+                {currentSection.label.toUpperCase()}
+              </Box>
             ) : null}
           </Typography>
           <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 1 }}>
             {canViewTab('inbox') && <PendingActionsBell />}
             <CorporateBadge variant="role" label={user?.role_name || '—'} showIcon={false} shadow={false} />
             <IconButton onClick={(e) => setAnchor(e.currentTarget)} size="small" aria-label="Menú de usuario">
-              <Avatar sx={{ width: 34, height: 34, bgcolor: colors.primary.main, fontSize: typeScale.body }}>{initials}</Avatar>
+              <Avatar sx={{ width: 34, height: 34, bgcolor: colors.primary.main, color: colors.primary.contrastText, fontFamily: typography.fontFamilyMono, fontSize: typeScale.caption }}>{initials}</Avatar>
             </IconButton>
             <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)}>
               <MenuItem disabled sx={{ opacity: 1 }}>
@@ -203,5 +182,11 @@ export function ConsolaLayout() {
   );
 }
 
-const pageEyebrowSpacing = '0.12em';
-const shapeRadiusSm = 8;
+/** Etiqueta terciaria: Space Mono, mayúsculas, tracking amplio. */
+const monoLabelSx = {
+  fontFamily: typography.fontFamilyMono,
+  fontSize: '11px',
+  letterSpacing: '0.1em',
+  lineHeight: 1.4,
+  textTransform: 'uppercase' as const,
+};

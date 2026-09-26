@@ -1,40 +1,48 @@
-# Design system CWP · Aliseda Inmobiliaria
+# Design system CWP · línea «Instrumento»
 
-Identidad visual según **Manual de Identidad Visual Corporativa v1.2** (Brickee DS).
+Oscuro OLED, inspirado en el lenguaje de Nothing / Teenage Engineering: la tipografía hace la jerarquía, el color solo codifica estado y el rojo es la única interrupción.
 
 ## Fuente de verdad
 
 | Archivo | Contenido |
 |---------|-----------|
 | `designTokens.ts` | Colores, tipografía, espaciado, logos |
-| `theme.ts` | Tema MUI + overrides |
+| `theme.ts` | Tema MUI (modo oscuro) + overrides |
+| `src/index.css` | Tipografías autoalojadas (@fontsource) y base |
 
-## Paleta principal
+## Paleta
 
 | Token | HEX | Uso |
 |-------|-----|-----|
-| Naranja | `#E58C00` | CTAs, enlaces, acentos, cabeceras tabla |
-| Ink | `#20242D` | Texto principal, wordmark |
-| Pizarra | `#5F6C87` | Texto secundario |
-| Crema UI | `#FFF8F1` | Sidebar, fondos de sección |
-| Amarillo | `#FFE153` | Selección de texto |
+| Fondo | `#000000` | Lienzo, sidebar, cabecera |
+| Superficie | `#0B0B0B` / `#111111` | Tarjetas, diálogos |
+| Borde | `#1F1F1F` / `#3A3A3A` | Separación (sin sombras) |
+| Texto | `#E8E8E8` · `#9A9A9A` · `#6E6E6E` | Primario · secundario · terciario |
+| Acción | `#FFFFFF` sobre negro | Botón principal (pill) |
+| Rojo | `#D71921` | Interrupción: «te espera», error. Nunca decorativo |
+| Estado | `#4FBF72` · `#E3A93B` · `#FF5A5F` | OK · espera · fallo, aplicado al valor |
 
 ## Tipografía
 
-- **Roboto** — cuerpo y Material UI
-- **Plus Jakarta Sans** — UI/títulos (fallback de ES Rebond Grotesque)
-- **Fraunces** — display hero login (fallback de New Spirit)
+- **Space Grotesk** (300/400/500) — cuerpo, títulos.
+- **Space Mono** — etiquetas en MAYÚSCULAS, cifras, botones, metadatos.
+- **Doto** — matriz de puntos, solo marca y cifras hero.
 
-Cuando estén disponibles los WOFF2 oficiales, copiarlos a `public/assets/fonts/` y actualizar `@font-face` en `index.css`.
+Pesos: solo Regular y Medium. La jerarquía se expresa con tamaño y espacio.
+
+## Reglas
+
+- Sin degradados, sin sombras, sin cebra en tablas.
+- Botones: pill (999px). Tarjetas: radio ≤ 16px.
+- Una sola ruptura por pantalla (una cifra grande, un punto rojo).
 
 ## Assets
 
-- Logos: `public/assets/logos/`
-- Hero login: `public/assets/images/aliseda-login-hero.jpg`
+- Logos (SVG de matriz de puntos): `public/assets/logos/cwp-logo.svg`, `cwp-logo-dark.svg`, `cwp-mark.svg`, `favicon.svg`.
 
 ## Variables de entorno
 
 | Variable | Uso |
 |----------|-----|
-| `VITE_DEMO_MODE=true` | Credenciales demo en login |
-| `VITE_APP_VERSION=0.2` | Versión en sidebar |
+| `VITE_DEMO_MODE=true` | Credenciales del superadmin pre-rellenadas en el login |
+| `VITE_APP_VERSION` | Versión en la barra lateral |

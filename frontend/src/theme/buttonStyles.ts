@@ -62,7 +62,7 @@ function filterPresetToneColors(tone: FilterPresetTone) {
     case 'error':
       return { main: colors.error.main, contrast: colors.error.contrastText };
     case 'warning':
-      return { main: colors.warning.main, contrast: colors.warning.contrastText, text: colors.warning.dark };
+      return { main: colors.warning.main, contrast: colors.warning.contrastText, text: colors.warning.main };
     case 'success':
       return { main: colors.success.main, contrast: colors.success.contrastText };
     case 'default':

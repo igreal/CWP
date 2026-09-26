@@ -15,25 +15,25 @@ const alertSurface: Record<
 > = {
   success: {
     bg: colors.success.light,
-    text: colors.success.dark,
+    text: colors.success.main,
     icon: colors.success.main,
     border: alpha(colors.success.main, 0.4),
   },
   warning: {
-    bg: '#fff4e5',
-    text: colors.warning.dark,
+    bg: 'rgba(227, 169, 59, 0.10)',
+    text: colors.warning.main,
     icon: colors.warning.main,
     border: alpha(colors.warning.main, 0.45),
   },
   error: {
-    bg: '#fde8ec',
-    text: colors.error.dark,
+    bg: 'rgba(215, 25, 33, 0.12)',
+    text: colors.error.main,
     icon: colors.error.main,
     border: alpha(colors.error.main, 0.4),
   },
   info: {
-    bg: '#e8f4f8',
-    text: colors.info.dark,
+    bg: 'rgba(143, 179, 224, 0.10)',
+    text: colors.info.main,
     icon: colors.info.main,
     border: alpha(colors.info.main, 0.4),
   },

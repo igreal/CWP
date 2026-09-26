@@ -109,9 +109,9 @@ function Bubble({
           px: 1.75,
           py: 1.25,
           borderRadius: 2,
-          bgcolor: accent ? colors.background.cremaHover : align === 'right' ? colors.primary.main : colors.background.paper,
-          color: align === 'right' && !accent ? colors.primary.contrastText : colors.text.primary,
-          border: align === 'right' && !accent ? 'none' : `1px solid ${colors.border.subtle}`,
+          bgcolor: accent ? colors.background.cremaHover : align === 'right' ? colors.background.button : colors.background.paper,
+          color: colors.text.primary,
+          border: `1px solid ${align === 'right' && !accent ? colors.border.strong : colors.border.subtle}`,
         }}
       >
         {children}

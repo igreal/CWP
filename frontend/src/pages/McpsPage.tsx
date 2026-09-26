@@ -330,8 +330,8 @@ export function McpsPage() {
 
       {runtime && !runtime.live_enabled && (
         <CorporateCallout variant="warning" sx={{ mb: 2, flexShrink: 0 }}>
-          Las tools MCP están <strong>desactivadas</strong> (<code>MCP_LIVE_ENABLED=false</code>). Mario sigue
-          respondiendo con Azure OpenAI, pero sin datos reales de SQL. Activa live en <code>cwp/.env</code> y
+          Las tools MCP están <strong>desactivadas</strong> (<code>MCP_LIVE_ENABLED=false</code>). Los agentes
+          siguen respondiendo con el LLM, pero sin datos de los conectores. Activa live en <code>.env</code> y
           reinicia el backend.
         </CorporateCallout>
       )}

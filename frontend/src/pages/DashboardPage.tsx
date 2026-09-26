@@ -237,13 +237,13 @@ export function DashboardPage() {
 
           <PageContentSection
             title="Coste por modelo"
-            subtitle="Deployment Azure usado en cada llamada, con la tarifa vigente en el momento del evento."
+            subtitle="Modelo usado en cada llamada, con la tarifa vigente en el momento del evento (0 en modelos locales)."
           >
             {byModel.length === 0 ? (
               <EmptyState
                 icon={<AssessmentOutlinedIcon />}
                 title="Sin desglose por modelo"
-                description="Las llamadas se agrupan por el deployment Azure vigente en cada evento."
+                description="Las llamadas se agrupan por el modelo usado en cada evento."
               />
             ) : (
               <CorporateTable

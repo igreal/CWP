@@ -43,7 +43,7 @@ export function RecoverPasswordPage() {
       <Paper elevation={0} sx={{ width: '100%', maxWidth: 440, ...createAuthPaperStyles(theme) }}>
         <Box sx={{ ...authPaperPaddingSx() }}>
           {!isDesktop && (
-            <Box component="img" src={logoPaths.horizontal} alt="Aliseda" sx={{ height: 32, width: 'auto', mb: 2 }} />
+            <Box component="img" src={logoPaths.horizontal} alt={brandAssets.productName} sx={{ height: 32, width: 'auto', mb: 2 }} />
           )}
           <Typography
             sx={{

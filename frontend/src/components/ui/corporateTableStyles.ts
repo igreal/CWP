@@ -324,7 +324,7 @@ export function getCorporateTableDensitySx(
     },
     [`${tableBodyRow}:hover > .MuiTableCell-root:not(.${CORPORATE_TABLE_DETAIL_PANEL_CLASS})`]: {
       backgroundColor: (theme) =>
-        theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(229, 140, 0, 0.06)',
+        theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(255, 255, 255, 0.04)',
     },
     [`${tableBodyRow} > .MuiTableCell-root:not(.${CORPORATE_TABLE_DETAIL_PANEL_CLASS})`]: {
       transition: 'background-color 150ms ease',
