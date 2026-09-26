@@ -440,7 +440,7 @@ export const logoPaths = {
 
 export const brandAssets = {
   loginHero: '/assets/images/aliseda-login-hero.jpg',
-  productName: 'Kiril',
+  productName: 'CWP',
   companyName: 'Aliseda Inmobiliaria',
 };
 
@@ -470,7 +470,7 @@ export function getThemeColors(mode: ThemeMode) {
 export const CHART_PALETTE = colors.chartPalette;
 
 /** Compatibilidad legacy */
-export const kirilTokens = {
+export const cwpTokens = {
   blue: colors.ink.main,
   teal: colors.primary.main,
   violet: colors.highlight.purple,

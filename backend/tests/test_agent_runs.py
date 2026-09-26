@@ -1491,9 +1491,9 @@ def test_tool_result_recorded_on_ok_true_and_ok_false(db, monkeypatch):
                 "data": {
                     "ok": False,
                     "error": "hojas_json debe ser una lista JSON",
-                    "filas": [{"email": "rosa@aliseda.com", "dni": "12345678Z"}],
+                    "filas": [{"email": "rosa@cognitionworkers.com", "dni": "12345678Z"}],
                     "content_base64": "LEAK",
-                    "_kiril_artifact": {"content_base64": "NOPE", "filename": "no.xlsx"},
+                    "_cwp_artifact": {"content_base64": "NOPE", "filename": "no.xlsx"},
                 },
             }
             return json.dumps(payload, ensure_ascii=False), name, False
@@ -1547,8 +1547,8 @@ def test_tool_result_recorded_on_ok_true_and_ok_false(db, monkeypatch):
     assert fail_steps[0].title == f"tool fallida: {fail_tool.name}"
     assert "content_base64" not in json.dumps(fail_detail)
     assert "12345678Z" not in json.dumps(fail_detail)
-    assert "rosa@aliseda.com" not in json.dumps(fail_detail)
-    assert "_kiril_artifact" not in json.dumps(fail_detail)
+    assert "rosa@cognitionworkers.com" not in json.dumps(fail_detail)
+    assert "_cwp_artifact" not in json.dumps(fail_detail)
 
     events = db.query(AuditEvent).filter(AuditEvent.correlation_id == run.correlation_id).all()
     details = [e.detail or "" for e in events]

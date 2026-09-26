@@ -4,7 +4,7 @@ from typing import List
 import os
 
 # PostgreSQL local (ZGX / Docker). SQL Server sigue soportado vía DATABASE_URL mssql+pyodbc://…
-_DEFAULT_LOCAL_DATABASE_URL = "postgresql+psycopg://kiril:kiril@127.0.0.1:5433/kiril"
+_DEFAULT_LOCAL_DATABASE_URL = "postgresql+psycopg://cwp:cwp@127.0.0.1:5433/cwp"
 
 LLM_PROVIDERS = ("ollama", "openai", "azure")
 _DEFAULT_DEV_JWT_SECRET = "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6"
@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     MICROSOFT_DEFAULT_ROLE: str = "operador"
 
     # Organización que aparece en el system prompt de los agentes.
-    KIRIL_ORG_NAME: str = "Aliseda Inmobiliaria"
+    CWP_ORG_NAME: str = "Cognition Workers"
 
     # Proveedor LLM: ollama (local, por defecto) · openai (cualquier API compatible:
     # vLLM, LM Studio, llama.cpp…) · azure (Azure OpenAI / AI Foundry, stack original).
@@ -65,7 +65,7 @@ class Settings(BaseSettings):
     AZURE_OPENAI_API_VERSION: str = "2024-10-21"
     AZURE_OPENAI_UAMI_CLIENT_ID: str = ""  # opcional; user-assigned managed identity en Azure
 
-    # MCP externos (servidores Aliseda en mcp-servers/)
+    # MCP externos (servidores en mcp-servers/)
     MCP_LIVE_ENABLED: bool = False
     MCP_DEFAULT_HOST: str = "host.docker.internal"
 
@@ -122,7 +122,7 @@ class Settings(BaseSettings):
     # Token opcional para POST /api/runs/tick desde un cron externo (header X-Tick-Token).
     RUNS_TICK_TOKEN: str = ""
 
-    # Ficheros de ciclos (B1) — Azure Blob Storage (staakirilpro) / Azurite en local.
+    # Ficheros de ciclos (B1) — Azure Blob Storage (staacwppro) / Azurite en local.
     # auto: azure si hay AZURE_STORAGE_* configurado. En production sin almacén
     # el arranque FALLA (fail-closed): memoria solo en tests/CI.
     RUN_FILES_BACKEND: str = "auto"  # auto | local | azure | memory

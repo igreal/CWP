@@ -1,7 +1,7 @@
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import { Box, CircularProgress, TextField, Typography } from '@mui/material';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { colors, kirilTokens, typography, typeScale } from '../../theme/designTokens';
+import { colors, cwpTokens, typography, typeScale } from '../../theme/designTokens';
 import { growingMultilineFieldSx } from '../../theme/interactiveControls';
 import { RunDetail, RunFile, RunWaitingRequest } from '../../types/runs';
 import { KnowledgeMarkdown } from '../knowledge/KnowledgeMarkdown';
@@ -322,7 +322,7 @@ function ThreadEvent({ item, actions }: { item: ThreadItem; actions: RunThreadAc
 
   if (item.kind === 'tools') {
     return (
-      <Box sx={{ mb: 1.5, px: 1.5, py: 1.1, bgcolor: colors.background.paper, border: `1px solid ${kirilTokens.gray}`, borderRadius: 2 }}>
+      <Box sx={{ mb: 1.5, px: 1.5, py: 1.1, bgcolor: colors.background.paper, border: `1px solid ${cwpTokens.gray}`, borderRadius: 2 }}>
         <Typography sx={{ fontSize: typeScale.caption, fontWeight: 600, color: colors.primary.main, mb: 0.5 }}>{item.title}</Typography>
         {item.tools.map((tool) => (
           <Typography key={tool.title} sx={{ fontSize: typeScale.caption, color: 'text.secondary', lineHeight: 1.45 }}>
@@ -379,7 +379,7 @@ function ThreadEvent({ item, actions }: { item: ThreadItem; actions: RunThreadAc
   if (item.kind === 'working') {
     const activity = item.activity ?? [];
     return (
-      <Box sx={{ mb: 1.5, px: 1.5, py: 1.25, bgcolor: colors.background.paper, border: `1px solid ${kirilTokens.gray}`, borderRadius: 2 }}>
+      <Box sx={{ mb: 1.5, px: 1.5, py: 1.25, bgcolor: colors.background.paper, border: `1px solid ${cwpTokens.gray}`, borderRadius: 2 }}>
         <Typography sx={{ fontSize: typeScale.caption, fontWeight: 600, color: colors.primary.main, mb: 0.75 }}>
           {activity.length > 0 ? 'Trabajando en el ciclo' : item.title}
         </Typography>

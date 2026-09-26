@@ -25,10 +25,10 @@ def setup_db():
         ensure_permissions_catalog(db)
         ensure_system_roles_permissions(db)
         role = db.query(Role).filter(Role.name == SYSTEM_ROLE_OPERADOR).first()
-        if role and not db.query(User).filter(User.email == "oauth.op@aliseda.com").first():
+        if role and not db.query(User).filter(User.email == "oauth.op@cognitionworkers.com").first():
             db.add(
                 User(
-                    email="oauth.op@aliseda.com",
+                    email="oauth.op@cognitionworkers.com",
                     hashed_password=get_password_hash(DEMO_PASSWORD),
                     first_name="OAuth",
                     last_name="Operador",
@@ -79,7 +79,7 @@ def test_oauth_callback_existing_user(monkeypatch):
 
     async def fake_exchange(_code: str):
         return {
-            "email": "oauth.op@aliseda.com",
+            "email": "oauth.op@cognitionworkers.com",
             "first_name": "OAuth",
             "last_name": "Operador",
             "microsoft_id": "ms-oid-1",
@@ -108,7 +108,7 @@ def test_oauth_callback_auto_provision(monkeypatch):
 
     async def fake_exchange(_code: str):
         return {
-            "email": "nuevo.oauth@aliseda.com",
+            "email": "nuevo.oauth@cognitionworkers.com",
             "first_name": "Nueva",
             "last_name": "Cuenta",
             "microsoft_id": "ms-oid-new",
@@ -125,7 +125,7 @@ def test_oauth_callback_auto_provision(monkeypatch):
     assert r.status_code == 302
     db = SessionLocal()
     try:
-        user = db.query(User).filter(User.email == "nuevo.oauth@aliseda.com").first()
+        user = db.query(User).filter(User.email == "nuevo.oauth@cognitionworkers.com").first()
         assert user is not None
         assert user.auth_provider == "microsoft"
         assert user.oauth_provider_id == "ms-oid-new"
@@ -150,7 +150,7 @@ def test_oauth_callback_not_provisioned(monkeypatch):
     _enable_oauth(monkeypatch, auto_provision=False)
 
     async def fake_exchange(_code: str):
-        return {"email": "desconocido@aliseda.com", "microsoft_id": "x"}
+        return {"email": "desconocido@cognitionworkers.com", "microsoft_id": "x"}
 
     monkeypatch.setattr("app.api.auth.exchange_code_for_microsoft_user", fake_exchange)
     state = generate_oauth_state()

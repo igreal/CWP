@@ -459,7 +459,7 @@ def test_storage_backend_selection(monkeypatch):
     reset_run_file_storage()
     assert isinstance(get_run_file_storage(), MemoryRunFileStorage)
 
-    monkeypatch.setattr(settings, "AZURE_STORAGE_ACCOUNT_URL", "https://staakirilpro.blob.core.windows.net")
+    monkeypatch.setattr(settings, "AZURE_STORAGE_ACCOUNT_URL", "https://staacwppro.blob.core.windows.net")
     reset_run_file_storage()
     from app.services.run_file_storage import AzureBlobRunFileStorage
 
@@ -529,20 +529,20 @@ def test_prompt_lista_ficheros_disponibles_con_nombre_y_tipo(db):
     agent = db.query(Agent).filter(Agent.id == run.agent_id).one()
     save_run_file(
         db, run,
-        filename="Bucket_20260714_Anexo1_AAII_Anticipa para VAyS.xlsx",
+        filename="Bucket_20260714_Anexo1_AAII_Norte para VAyS.xlsx",
         content=b"PK\x03\x04fake-xlsx",
         content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         kind="aportacion",
         origin="persona",
         uploaded_by=user.id,
-        context_key="bucket_20260714_anexo1_aaii_anticipa_para_vays",
+        context_key="bucket_20260714_anexo1_aaii_norte_para_vays",
     )
     prompt = agent_run_engine.build_run_system_prompt(db, agent, run)
     assert "FICHEROS YA DISPONIBLES EN ESTE CICLO" in prompt
-    assert "Bucket_20260714_Anexo1_AAII_Anticipa para VAyS.xlsx" in prompt
+    assert "Bucket_20260714_Anexo1_AAII_Norte para VAyS.xlsx" in prompt
     assert "xlsx" in prompt
     assert "pedir de nuevo un fichero del mismo tipo" in prompt
-    assert "bucket_20260714_anexo1_aaii_anticipa_para_vays" in prompt
+    assert "bucket_20260714_anexo1_aaii_norte_para_vays" in prompt
     assert "nota, un resumen o un CSV corto" in prompt
     assert "excel_escribir" in prompt
     assert "Para entregar un artefacto que las personas deban descargar usa" not in prompt

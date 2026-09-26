@@ -15,7 +15,7 @@ import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { apiService } from '../services/api';
 import { ChatMessage, ChatSession } from '../types/inbox';
-import { kirilTokens } from '../constants/nav';
+import { cwpTokens } from '../constants/nav';
 import { colors, typeScale } from '../theme/designTokens';
 import { CorporateConfirmDialog } from './ui/dialog';
 import { ChatContentBlocks } from './ChatContentBlocks';
@@ -42,7 +42,7 @@ function formatTime(iso: string) {
 function statusChip(status: string) {
   if (status === 'complete') return <Chip size="small" label="Completado" color="success" />;
   if (status === 'running') return <Chip size="small" label="En conversación" color="warning" />;
-  return <Chip size="small" label="Nuevo chat" sx={{ bgcolor: kirilTokens.teal, color: '#fff' }} />;
+  return <Chip size="small" label="Nuevo chat" sx={{ bgcolor: cwpTokens.teal, color: '#fff' }} />;
 }
 
 const PENDING_USER_ID = '__pending_user__';
@@ -55,7 +55,7 @@ const bubbleMarkdownSx = {
     mt: 1,
     fontSize: typeScale.body,
     fontWeight: 700,
-    fontFamily: kirilTokens.displayFamily,
+    fontFamily: cwpTokens.displayFamily,
     '&:first-of-type': { mt: 0 },
   },
   '& ul, & ol': { m: 0, mb: 0.75, pl: 2.25 },
@@ -80,7 +80,7 @@ const bubbleMarkdownSx = {
   '& .chat-md-table': {
     overflowX: 'auto',
     my: 1,
-    border: `1px solid ${kirilTokens.gray}`,
+    border: `1px solid ${cwpTokens.gray}`,
     borderRadius: 1,
   },
   '& table': {
@@ -90,7 +90,7 @@ const bubbleMarkdownSx = {
     my: 0,
   },
   '& th, & td': {
-    borderBottom: `1px solid ${kirilTokens.gray}`,
+    borderBottom: `1px solid ${cwpTokens.gray}`,
     px: 1.25,
     py: 0.7,
     textAlign: 'left',
@@ -111,7 +111,7 @@ const bubbleMarkdownSx = {
     py: 0.25,
     borderRadius: 1,
     bgcolor: colors.background.secondary,
-    color: kirilTokens.teal,
+    color: cwpTokens.teal,
     fontFamily: 'monospace',
   },
   '& .pill.p-amber': {
@@ -161,8 +161,8 @@ function ChatMessageBubble({
           opacity: isPending ? 0.92 : 1,
           bgcolor:
             msg.role === 'user' ? colors.primary.main : msg.role === 'system' ? '#eef2f7' : '#fff',
-          color: msg.role === 'user' ? colors.primary.contrastText : kirilTokens.slate,
-          border: msg.role === 'agent' ? `1px solid ${kirilTokens.gray}` : 'none',
+          color: msg.role === 'user' ? colors.primary.contrastText : cwpTokens.slate,
+          border: msg.role === 'agent' ? `1px solid ${cwpTokens.gray}` : 'none',
           ...(msg.role === 'user' ? {} : bubbleMarkdownSx),
         }}
       >
@@ -310,13 +310,13 @@ export function ChatPanel({
         sx={{
           px: isPage ? 2.5 : 2,
           py: 1.5,
-          borderBottom: `1px solid ${kirilTokens.gray}`,
+          borderBottom: `1px solid ${cwpTokens.gray}`,
           display: 'flex',
           alignItems: 'center',
           gap: 1,
         }}
       >
-        <Typography sx={{ fontFamily: kirilTokens.displayFamily, fontWeight: 700, flex: 1 }}>
+        <Typography sx={{ fontFamily: cwpTokens.displayFamily, fontWeight: 700, flex: 1 }}>
           {session.agent_icon} Chat · {session.agent_name}
         </Typography>
         {onResetSession && (
@@ -351,7 +351,7 @@ export function ChatPanel({
         sx={{
           px: isPage ? 2.5 : 2,
           py: 1,
-          borderBottom: `1px solid ${kirilTokens.gray}`,
+          borderBottom: `1px solid ${cwpTokens.gray}`,
           display: 'flex',
           flexWrap: 'wrap',
           gap: 1,
@@ -364,7 +364,7 @@ export function ChatPanel({
         </Typography>
         {statusChip(session.status)}
         {session.asset_ctx ? (
-          <Chip size="small" label={`Contexto: ${session.asset_ctx}`} sx={{ bgcolor: kirilTokens.teal, color: '#fff' }} />
+          <Chip size="small" label={`Contexto: ${session.asset_ctx}`} sx={{ bgcolor: cwpTokens.teal, color: '#fff' }} />
         ) : (
           <Typography sx={{ fontSize: typeScale.caption, color: '#9aa5b1' }}>Sin contexto de sesión</Typography>
         )}
@@ -396,12 +396,12 @@ export function ChatPanel({
                 px: 1.5,
                 py: 1.25,
                 bgcolor: '#fff',
-                border: `1px solid ${kirilTokens.gray}`,
+                border: `1px solid ${cwpTokens.gray}`,
                 borderRadius: 2,
                 boxShadow: '0 1px 2px rgba(15,23,42,0.04)',
               }}
             >
-              <Typography sx={{ fontSize: typeScale.caption, fontWeight: 600, color: kirilTokens.teal, mb: 0.75 }}>
+              <Typography sx={{ fontSize: typeScale.caption, fontWeight: 600, color: cwpTokens.teal, mb: 0.75 }}>
                 Trabajando en tu consulta
               </Typography>
               {activitySteps.map((step) => (
@@ -445,7 +445,7 @@ export function ChatPanel({
             display: 'flex',
             flexWrap: 'wrap',
             gap: 0.75,
-            borderTop: `1px solid ${kirilTokens.gray}`,
+            borderTop: `1px solid ${cwpTokens.gray}`,
           }}
         >
           {suggestions.map((s) => (
@@ -455,7 +455,7 @@ export function ChatPanel({
               variant="outlined"
               onClick={() => handleSend(s)}
               disabled={sending || resetting}
-              sx={{ textTransform: 'none', fontSize: typeScale.micro, borderColor: kirilTokens.gray }}
+              sx={{ textTransform: 'none', fontSize: typeScale.micro, borderColor: cwpTokens.gray }}
             >
               {s}
             </Button>
@@ -464,7 +464,7 @@ export function ChatPanel({
       )}
 
       {sendError && (
-        <Box sx={{ px: isPage ? 2.5 : 2, py: 1, bgcolor: '#fff3e0', borderTop: `1px solid ${kirilTokens.gray}` }}>
+        <Box sx={{ px: isPage ? 2.5 : 2, py: 1, bgcolor: '#fff3e0', borderTop: `1px solid ${cwpTokens.gray}` }}>
           <Typography sx={{ fontSize: typeScale.caption, color: '#e65100' }}>{sendError}</Typography>
         </Box>
       )}
@@ -472,7 +472,7 @@ export function ChatPanel({
       <Box
         sx={{
           p: isPage ? 2.5 : 2,
-          borderTop: `1px solid ${kirilTokens.gray}`,
+          borderTop: `1px solid ${cwpTokens.gray}`,
           display: 'flex',
           flexDirection: 'column',
           gap: 1,

@@ -48,7 +48,7 @@ export function UsuariosPage() {
       <PageHeader
         eyebrow="Sistema"
         title="Usuarios y roles"
-        subtitle="Gestión de identidades y permisos RBAC de la plataforma Kiril."
+        subtitle="Gestión de identidades y permisos RBAC de la plataforma CWP."
         footer={
           <Tabs
             value={tab}

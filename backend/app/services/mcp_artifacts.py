@@ -1,14 +1,14 @@
 """Puente entre tools MCP que producen/leen ficheros y el registro de la plataforma.
 
-El binario viaja por el canal MCP (SSE), nunca por el modelo. Kiril hidrata
+El binario viaja por el canal MCP (SSE), nunca por el modelo. CWP hidrata
 ``file_id`` → ``content_base64`` antes de llamar, y si la respuesta trae
-``_kiril_artifact`` lo registra (ciclo o conversación) y deja solo la referencia.
+``_cwp_artifact`` lo registra (ciclo o conversación) y deja solo la referencia.
 
 Las filas de un Excel de trabajo siguen la misma regla: el modelo nombra el paso
-(``hojas_ref`` / ``paso:N``); Kiril inyecta ``hojas_payload`` por el canal MCP.
+(``hojas_ref`` / ``paso:N``); CWP inyecta ``hojas_payload`` por el canal MCP.
 
 Los argumentos de entrada también: el modelo nombra ``{desde: paso:N, columna}``
-y Kiril sustituye por los valores reales. No sabe qué es cada columna; solo
+y CWP sustituye por los valores reales. No sabe qué es cada columna; solo
 resuelve «la columna X del paso N».
 """
 from __future__ import annotations
@@ -40,7 +40,7 @@ from app.services.run_file_storage import RunFileStorageError, get_run_file_stor
 
 logger = get_logger(__name__)
 
-ARTIFACT_KEY = "_kiril_artifact"
+ARTIFACT_KEY = "_cwp_artifact"
 CONTENT_B64_KEY = "content_base64"
 HOJAS_PAYLOAD_KEY = "hojas_payload"
 HIDDEN_RESULT_KEYS = (ARTIFACT_KEY, CONTENT_B64_KEY, "_content_base64", HOJAS_PAYLOAD_KEY)

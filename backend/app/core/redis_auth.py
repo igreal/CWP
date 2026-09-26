@@ -2,7 +2,7 @@
 
 Por qué existe este módulo
 --------------------------
-``REDIS-KIRIL-PRO`` tiene ``disableAccessKeyAuthentication: true``: la
+``REDIS-CWP-PRO`` tiene ``disableAccessKeyAuthentication: true``: la
 autenticación por clave de acceso está deshabilitada a propósito y el servidor
 rechaza cualquier clave, sea o no la correcta, con::
 

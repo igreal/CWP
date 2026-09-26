@@ -9,7 +9,7 @@ from app.core.security import verify_token, verify_csrf_token
 from app.models.user import User
 from app.models.role import Role
 from app.utils.role_helpers import load_role_permissions
-from app.core import kiril_permissions as kp
+from app.core import cwp_permissions as kp
 
 security = HTTPBearer(auto_error=False)
 

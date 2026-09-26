@@ -1,4 +1,4 @@
-"""Modelos de dominio Kiril — agentes, MCP, capacidades, conocimiento."""
+"""Modelos de dominio CWP — agentes, MCP, capacidades, conocimiento."""
 from app.models.user import User
 from app.models.role import Role
 from app.models.permission import Permission

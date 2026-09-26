@@ -117,7 +117,7 @@ def test_ingest_registers_xlsx_and_strips_binary(db):
         "tool": "excel_escribir",
         "data": {
             "ok": True,
-            "_kiril_artifact": {
+            "_cwp_artifact": {
                 "filename": "tubo.xlsx",
                 "content_base64": "UEsA",  # PK-ish stub; decode of "PK\x00"
                 "kind": "producto",
@@ -130,11 +130,11 @@ def test_ingest_registers_xlsx_and_strips_binary(db):
     # Valid base64 of b"PK"
     import base64
 
-    result["data"]["_kiril_artifact"]["content_base64"] = base64.b64encode(b"PK-xlsx").decode("ascii")
+    result["data"]["_cwp_artifact"]["content_base64"] = base64.b64encode(b"PK-xlsx").decode("ascii")
     out = ingest_mcp_result(db, run, agent, result)
     ref = out["data"]["fichero"]
     assert ref["nombre"] == "tubo.xlsx"
-    assert "_kiril_artifact" not in out["data"]
+    assert "_cwp_artifact" not in out["data"]
     rf = get_run_file(db, run, ref["file_id"])
     assert rf is not None and rf.origin == "agente"
     assert run.context["tubo"]["file_id"] == rf.id
@@ -143,7 +143,7 @@ def test_ingest_registers_xlsx_and_strips_binary(db):
 def test_sanitize_drops_reserved_keys():
     clean = sanitize_mcp_result({
         "ok": True,
-        "data": {"hola": 1, "_kiril_artifact": {"content_base64": "xx"}, "content_base64": "yy"},
+        "data": {"hola": 1, "_cwp_artifact": {"content_base64": "xx"}, "content_base64": "yy"},
     })
     assert clean["data"] == {"hola": 1}
 
@@ -153,7 +153,7 @@ def test_ingest_metadata_only_package(db):
     result = {
         "ok": True,
         "data": {
-            "_kiril_artifact": {
+            "_cwp_artifact": {
                 "filename": "paquete.zip",
                 "kind": "evidencia",
                 "custodiar": False,

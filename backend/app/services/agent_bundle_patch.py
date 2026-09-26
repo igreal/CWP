@@ -1,6 +1,6 @@
 """Parche quirúrgico de agente + skills (solo superadmin).
 
-No reimporta el dump TXT. Acepta un JSON KIRIL_AGENT_PATCH y lo contrasta
+No reimporta el dump TXT. Acepta un JSON CWP_AGENT_PATCH y lo contrasta
 contra el estado vivo. Knowledge, MCP y alta/baja de skills quedan fuera.
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ from app.services.agent_catalog_service import is_archived
 from app.services.agent_config_audit import audit_agent_config
 from app.services.skill_done_when import normalize_done_when
 
-PATCH_KIND = "KIRIL_AGENT_PATCH"
+PATCH_KIND = "CWP_AGENT_PATCH"
 PATCH_VERSION = 1
 OP_UPDATE_AGENT = "update_agent"
 OP_UPDATE_SKILL = "update_skill"
@@ -103,7 +103,7 @@ def parse_patch_text(raw: str) -> dict[str, Any]:
     except json.JSONDecodeError as exc:
         raise BundlePatchError(
             [
-                "El parche debe ser JSON (KIRIL_AGENT_PATCH). "
+                "El parche debe ser JSON (CWP_AGENT_PATCH). "
                 f"No se pudo leer: {exc.msg} (línea {exc.lineno})."
             ]
         ) from exc

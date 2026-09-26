@@ -1,9 +1,9 @@
-name: kiril
+name: cwp
 
 # Stack local on-prem (ZGX · ARM64 / GB10):
 #   PostgreSQL 16 + Redis + API FastAPI + consola React.
 #   LLM: Ollama local (ya desplegado en ~/stack-llm) vía su API OpenAI-compatible.
-#   Ficheros de ciclos y conocimiento: disco local (volumen kiril_files → /data/kiril).
+#   Ficheros de ciclos y conocimiento: disco local (volumen cwp_files → /data/cwp).
 # Todas las imágenes son multi-arquitectura: no hay dependencias amd64.
 
 services:
@@ -11,9 +11,9 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-kiril}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kiril}
-      POSTGRES_DB: ${POSTGRES_DB:-kiril}
+      POSTGRES_USER: ${POSTGRES_USER:-cwp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cwp}
+      POSTGRES_DB: ${POSTGRES_DB:-cwp}
     ports:
       # Solo en loopback: la base no se expone a la LAN.
       - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
@@ -45,7 +45,7 @@ services:
       # Ollama y los MCP corren en el host (o en otros compose): se alcanzan por aquí.
       - "host.docker.internal:host-gateway"
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-kiril}:${POSTGRES_PASSWORD:-kiril}@postgres:5432/${POSTGRES_DB:-kiril}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-cwp}:${POSTGRES_PASSWORD:-cwp}@postgres:5432/${POSTGRES_DB:-cwp}
       REDIS_URL: redis://redis:6379/0
       REDIS_USE_ENTRA_ID: "0"
       JWT_SECRET: ${JWT_SECRET:-a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6}
@@ -57,13 +57,13 @@ services:
       FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://127.0.0.1:5179}
       PUBLIC_BACKEND_BASE_URL: ${PUBLIC_BACKEND_BASE_URL:-http://127.0.0.1:8003}
       MICROSOFT_OAUTH_ENABLED: ${MICROSOFT_OAUTH_ENABLED:-false}
-      KIRIL_ORG_NAME: ${KIRIL_ORG_NAME:-Aliseda Inmobiliaria}
-      KIRIL_DEV_RELOAD: ${KIRIL_DEV_RELOAD:-1}
-      KIRIL_SEED_DEMO_USERS: ${KIRIL_SEED_DEMO_USERS:-1}
-      KIRIL_SEED_CONSULTA_ACTIVOS: ${KIRIL_SEED_CONSULTA_ACTIVOS:-0}
-      KIRIL_SYNC_MCP_LOCAL: ${KIRIL_SYNC_MCP_LOCAL:-0}
-      KIRIL_SYNC_CONSULTA_ACTIVOS: ${KIRIL_SYNC_CONSULTA_ACTIVOS:-0}
-      KIRIL_SEED_CICLO_ENSAYO: ${KIRIL_SEED_CICLO_ENSAYO:-1}
+      CWP_ORG_NAME: ${CWP_ORG_NAME:-Cognition Workers}
+      CWP_DEV_RELOAD: ${CWP_DEV_RELOAD:-1}
+      CWP_SEED_DEMO_USERS: ${CWP_SEED_DEMO_USERS:-1}
+      CWP_SEED_CONSULTA_ACTIVOS: ${CWP_SEED_CONSULTA_ACTIVOS:-0}
+      CWP_SYNC_MCP_LOCAL: ${CWP_SYNC_MCP_LOCAL:-0}
+      CWP_SYNC_CONSULTA_ACTIVOS: ${CWP_SYNC_CONSULTA_ACTIVOS:-0}
+      CWP_SEED_CICLO_ENSAYO: ${CWP_SEED_CICLO_ENSAYO:-1}
       # LLM local (Ollama). Ver .env.example.
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
       LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
@@ -94,7 +94,7 @@ services:
       MCP_TOOL_CACHE_ENABLED: ${MCP_TOOL_CACHE_ENABLED:-true}
       MCP_TOOL_CACHE_TTL_SECONDS: ${MCP_TOOL_CACHE_TTL_SECONDS:-900}
       # Almacén en disco (ciclos/ y knowledge/ bajo esta raíz).
-      LOCAL_STORAGE_ROOT: /data/kiril
+      LOCAL_STORAGE_ROOT: /data/cwp
     ports:
       - "${BACKEND_PORT:-8003}:8000"
     volumes:
@@ -102,7 +102,7 @@ services:
       - ./backend/scripts:/app/scripts
       - ./backend/alembic:/app/alembic
       - ./backend/tests:/app/tests
-      - kiril_files:/data/kiril
+      - cwp_files:/data/cwp
     depends_on:
       postgres:
         condition: service_healthy
@@ -128,5 +128,5 @@ services:
 
 volumes:
   postgres_data:
-  kiril_files:
+  cwp_files:
   frontend_node_modules:

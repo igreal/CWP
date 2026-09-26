@@ -1,5 +1,5 @@
 import { Box, Chip, Typography } from '@mui/material';
-import { colors, kirilTokens, typeScale } from '../theme/designTokens';
+import { colors, cwpTokens, typeScale } from '../theme/designTokens';
 
 export interface ContentBlockRow {
   label: string;
@@ -18,9 +18,9 @@ export interface ContentBlock {
 }
 
 const ACCENT: Record<string, { border: string; title: string; bg: string }> = {
-  teal: { border: kirilTokens.teal, title: kirilTokens.teal, bg: 'rgba(229, 140, 0, 0.06)' },
+  teal: { border: cwpTokens.teal, title: cwpTokens.teal, bg: 'rgba(229, 140, 0, 0.06)' },
   amber: { border: colors.warning.main, title: colors.warning.main, bg: colors.warning.light },
-  violet: { border: kirilTokens.violet, title: kirilTokens.violet, bg: 'rgba(80, 58, 191, 0.06)' },
+  violet: { border: cwpTokens.violet, title: cwpTokens.violet, bg: 'rgba(80, 58, 191, 0.06)' },
   blue: { border: colors.info.main, title: colors.info.main, bg: colors.info.light },
 };
 
@@ -34,7 +34,7 @@ function SectionCard({ block }: { block: ContentBlock }) {
       sx={{
         mt: 1.25,
         borderRadius: 1.5,
-        border: `1px solid ${kirilTokens.gray}`,
+        border: `1px solid ${cwpTokens.gray}`,
         borderLeft: `3px solid ${accent.border}`,
         bgcolor: accent.bg,
         overflow: 'hidden',
@@ -48,7 +48,7 @@ function SectionCard({ block }: { block: ContentBlock }) {
             fontSize: typeScale.caption,
             fontWeight: 700,
             color: accent.title,
-            borderBottom: rows.length || bullets.length ? `1px solid ${kirilTokens.gray}` : 'none',
+            borderBottom: rows.length || bullets.length ? `1px solid ${cwpTokens.gray}` : 'none',
           }}
         >
           {block.title}
@@ -68,7 +68,7 @@ function SectionCard({ block }: { block: ContentBlock }) {
                 flexWrap: 'wrap',
               }}
             >
-              <Typography component="span" sx={{ fontWeight: 600, color: kirilTokens.slate, minWidth: 0 }}>
+              <Typography component="span" sx={{ fontWeight: 600, color: cwpTokens.slate, minWidth: 0 }}>
                 {row.label}:
               </Typography>
               <Typography component="span" sx={{ color: '#5c6773', wordBreak: 'break-word' }}>

@@ -2,7 +2,7 @@
 
 Interfaz estrecha (save/load/delete por referencia opaca) para que el resto del
 motor no sepa dónde viven los bytes:
-- PRO: Azure Blob Storage (`staakirilpro`, contenedor `ciclos`) por connection
+- PRO: Azure Blob Storage (`staacwppro`, contenedor `ciclos`) por connection
   string con clave de cuenta (secreto de la Container App); la vía de Managed
   Identity (ACCOUNT_URL + DefaultAzureCredential) queda disponible para cuando
   exista el rol de plano de datos.

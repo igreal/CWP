@@ -16,7 +16,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import { CorporateButton, CorporateCallout, CorporateTextField, SectionTitle } from '../ui';
 import { DialogSection } from '../ui/dialog';
 import { dialogFormStackSx } from '../ui/dialog/dialogStyles';
-import { colors, kirilTokens, typeScale } from '../../theme/designTokens';
+import { colors, cwpTokens, typeScale } from '../../theme/designTokens';
 import { StatusChip } from '../StatusChip';
 import { DONE_WHEN_PRODUCT_EXTS, Skill, SkillDoneWhen, SkillPayload } from '../../types/platform';
 import { formatDoneWhenLines } from './skillCatalogUtils';
@@ -209,7 +209,7 @@ export function SkillDrawer({
         sx={{
           px: 3,
           py: 2,
-          borderBottom: `1px solid ${kirilTokens.gray}`,
+          borderBottom: `1px solid ${cwpTokens.gray}`,
           display: 'flex',
           alignItems: 'flex-start',
           justifyContent: 'space-between',

@@ -64,7 +64,7 @@ const LLM_PLATFORM = '__platform__';
 const LLM_CUSTOM = '__custom__';
 const FALLBACK_LLM_DEPLOYMENTS = ['gpt-4.1-mini', 'gpt-4.1', 'gpt-4o-mini', 'gpt-5.4-mini'];
 
-const ALCANCE_OPTIONS = ['Anticipa', 'Aliseda'];
+const ALCANCE_OPTIONS = ['Interno', 'Clientes'];
 
 type WizardMode = 'create' | 'edit';
 

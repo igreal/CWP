@@ -1,5 +1,5 @@
 /**
- * Estilos de superficies (paneles, diálogos) — Kiril / Aliseda
+ * Estilos de superficies (paneles, diálogos) — CWP / Aliseda
  */
 
 import { SxProps, Theme } from '@mui/material/styles';

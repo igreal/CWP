@@ -31,7 +31,7 @@ export function ResponsiblePicker({
   onUserIdChange,
   displayLabel,
   label = 'Responsable',
-  helperText = 'Usuario activo de Kiril (obligatorio para gobernanza)',
+  helperText = 'Usuario activo de CWP (obligatorio para gobernanza)',
   fullWidth = true,
   disabled = false,
   required = false,

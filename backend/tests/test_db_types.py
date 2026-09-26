@@ -170,7 +170,7 @@ def test_ci_like_compiles_on_mssql():
     from app.core.sql_compat import ci_like
     from app.models.user import User
 
-    stmt = select(User).where(ci_like(User.email, "%Kiril%"))
+    stmt = select(User).where(ci_like(User.email, "%CWP%"))
     sql = str(stmt.compile(dialect=mssql.dialect(), compile_kwargs={"literal_binds": True}))
     assert "ILIKE" not in sql.upper()
     assert "LIKE" in sql.upper()

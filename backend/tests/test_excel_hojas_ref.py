@@ -1,4 +1,4 @@
-"""excel_escribir por referencias: el modelo nombra el paso; Kiril inyecta las filas."""
+"""excel_escribir por referencias: el modelo nombra el paso; CWP inyecta las filas."""
 import json
 from uuid import uuid4
 
@@ -151,7 +151,7 @@ def _store_ok_filas(db, run: AgentRun, seq: int, filas: list, *, tool: str = "qu
 
 def _perimetro_filas(ids: list[str]) -> list[dict]:
     return [
-        {"ID_ACTIVO_SAREB": i, "DES_SERVICER_COMERCIAL": "Anticipa", "ESTRATEGIA": "VAyS"}
+        {"ID_ACTIVO_SAREB": i, "DES_SERVICER_COMERCIAL": "Norte", "ESTRATEGIA": "VAyS"}
         for i in ids
     ]
 
@@ -867,13 +867,13 @@ def test_hydrate_hojas_ref_cruzar_between_steps(db):
         "ID_SAREB", "COD_INMUEBLE_COMPLETO",
         "DES_SERVICER_COMERCIAL", "ESTRATEGIA",
     ]
-    assert [row[2] for row in payload[0]["filas"][1:]] == ["Anticipa"] * 5
+    assert [row[2] for row in payload[0]["filas"][1:]] == ["Norte"] * 5
     assert [row[3] for row in payload[0]["filas"][1:]] == ["VAyS"] * 5
     refs = json.loads(args["hojas_ref"])
     assert refs[0]["cruzar_n"] == 2
     assert refs[0]["cruzar"]["desde"] == "paso:12"
     dumped = json.dumps(refs)
-    assert "Anticipa" not in dumped
+    assert "Norte" not in dumped
     assert "6674" not in dumped
 
 
@@ -967,7 +967,7 @@ def _anexo1_rango(ids: list[int]) -> list[list]:
     ]]
     for n, i in enumerate(ids):
         estrategia = ("A12", "A14", "B14")[n % 3]
-        filas.append([i, "SMO Anticipa-Aliseda", estrategia, None, None, f"'{i}',", None, None])
+        filas.append([i, "SMO Norte-Sur", estrategia, None, None, f"'{i}',", None, None])
     filas.append([None] * 8)
     return filas
 
@@ -1035,7 +1035,7 @@ def test_bucket_arrastra_servicer_y_estrategia_desde_anexo1_numerico(db):
     assert err is None, err
     filas = json.loads(args[HOJAS_PAYLOAD_KEY])[0]["filas"]
     assert filas[0] == _BUCKET_COLS
-    assert [r[1] for r in filas[1:]] == ["SMO Anticipa-Aliseda"] * 3
+    assert [r[1] for r in filas[1:]] == ["SMO Norte-Sur"] * 3
     assert [r[2] for r in filas[1:]] == ["A12", "A14", "B14"]
     assert json.loads(args["hojas_ref"])[0]["cruzar_sin_pareja"] == 0
 

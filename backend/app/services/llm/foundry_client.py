@@ -1,4 +1,4 @@
-"""Cliente LLM de Kiril (API chat.completions de OpenAI).
+"""Cliente LLM de CWP (API chat.completions de OpenAI).
 
 Proveedores (LLM_PROVIDER):
   - ollama (por defecto): Ollama local vía su endpoint OpenAI-compatible

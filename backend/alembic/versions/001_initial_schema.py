@@ -1,4 +1,4 @@
-"""Esquema inicial Kiril — SQL Server / Azure SQL.
+"""Esquema inicial CWP — SQL Server / Azure SQL.
 
 Sustituye el historial incremental 001–011. Bases ya migradas al head anterior
 deben recrearse o ejecutar: alembic stamp 001_initial_schema

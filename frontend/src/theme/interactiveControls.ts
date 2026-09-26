@@ -1,5 +1,5 @@
 /**
- * Sistema unificado de controles interactivos Kiril.
+ * Sistema unificado de controles interactivos CWP.
  * Altura, tipografía, bordes, hover y estados compartidos entre botones, selects, toggles, etc.
  */
 

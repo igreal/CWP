@@ -1,4 +1,4 @@
-"""Cliente MCP (SSE) para servidores externos registrados en Kiril."""
+"""Cliente MCP (SSE) para servidores externos registrados en CWP."""
 from __future__ import annotations
 
 import asyncio

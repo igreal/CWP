@@ -11,7 +11,7 @@ from app.core.database import Base, SessionLocal, engine
 from app.models.skill import Skill
 from app.services import platform_catalog_service as catalog
 
-USER = SimpleNamespace(email="import.test@kiril.local")
+USER = SimpleNamespace(email="import.test@cognitionworkers.com")
 
 
 @pytest.fixture(scope="module", autouse=True)

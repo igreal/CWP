@@ -8,7 +8,7 @@ import {
   CorporateTextField,
 } from '../../components/ui';
 import { CorporateDialog, DialogSection } from '../../components/ui/dialog';
-import { kirilTokens } from '../../constants/nav';
+import { cwpTokens } from '../../constants/nav';
 import { typeScale } from '../../theme/designTokens';
 
 type Props = {
@@ -21,7 +21,7 @@ type Props = {
 function examplePatch(slug: string): string {
   return JSON.stringify(
     {
-      KIRIL_AGENT_PATCH: 1,
+      CWP_AGENT_PATCH: 1,
       target_slug: slug,
       ops: [
         {
@@ -142,7 +142,7 @@ export function AgentBundlePatchDialog({ slug, open, onClose, onApplied }: Props
         </Alert>
       )}
 
-      <DialogSection title="Parche" subtitle="JSON KIRIL_AGENT_PATCH. target_slug debe ser este agente.">
+      <DialogSection title="Parche" subtitle="JSON CWP_AGENT_PATCH. target_slug debe ser este agente.">
         <CorporateTextField
           value={text}
           onChange={(e) => {
@@ -182,7 +182,7 @@ function PatchChangesTable({ rows }: { rows: AgentBundlePatchChange[] }) {
     );
   }
   return (
-    <Box sx={{ border: `1px solid ${kirilTokens.gray}`, borderRadius: 1, overflow: 'auto' }}>
+    <Box sx={{ border: `1px solid ${cwpTokens.gray}`, borderRadius: 1, overflow: 'auto' }}>
       <Table size="small">
         <TableHead>
           <TableRow>

@@ -37,7 +37,7 @@ def main() -> None:
                 name="Proceso de ensayo en tres etapas",
                 version="v1",
                 status="prototipo",
-                owner="Plataforma Kiril",
+                owner="Plataforma CWP",
                 summary="Proceso de ensayo del motor de ciclos: preparación, aprobación intermedia y cierre.",
                 description=(
                     "Proceso a ejecutar cuando se lance un ciclo:\n"
@@ -70,8 +70,8 @@ def main() -> None:
             icon="🔁",
             type="own",
             mode="reactive",
-            owner="Plataforma Kiril",
-            alcance=["Kiril"],
+            owner="Plataforma CWP",
+            alcance=["CWP"],
             status="prototipo",
             enabled=True,
             mission=(

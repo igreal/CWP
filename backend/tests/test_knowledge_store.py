@@ -282,13 +282,14 @@ def test_escribir_exige_motivo():
 
 
 def test_lectura_trunca_documentos_largos(monkeypatch):
-    monkeypatch.setattr(settings, "KNOWLEDGE_READ_MAX_CHARS", 50)
-    get_knowledge_storage().save("legal/largo.md", ("a" * 500).encode("utf-8"))
+    # El knob tiene mínimo 500 (platform_runtime_settings): el techo real es ese.
+    monkeypatch.setattr(settings, "KNOWLEDGE_READ_MAX_CHARS", 500)
+    get_knowledge_storage().save("legal/largo.md", ("a" * 5000).encode("utf-8"))
     result = json.loads(
         execute_knowledge_tool(KNOWLEDGE_LEER, {"ruta": "legal/largo.md"}, _access(_legal()))
     )
     assert result["truncado"] is True
-    assert len(result["contenido"]) <= 50
+    assert len(result["contenido"]) <= 500
 
 
 # ---------------------------------------------------------------------------

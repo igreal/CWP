@@ -17,7 +17,7 @@ limiter = Limiter(key_func=get_remote_address)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("Iniciando Kiril API", extra_data={"environment": settings.ENVIRONMENT})
+    logger.info("Iniciando CWP API", extra_data={"environment": settings.ENVIRONMENT})
     # Fail-closed: en production, sin la configuración obligatoria no se arranca.
     from app.core.startup_checks import ensure_production_config
 
@@ -28,11 +28,11 @@ async def lifespan(app: FastAPI):
     start_run_ticker()
     yield
     stop_run_ticker()
-    logger.info("Cerrando Kiril API")
+    logger.info("Cerrando CWP API")
 
 
 app = FastAPI(
-    title="Kiril API",
+    title="CWP API",
     description="Plataforma de agentes gobernados — control plane",
     version="0.1.0",
     lifespan=lifespan,
@@ -55,7 +55,7 @@ app.add_middleware(
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "service": "kiril-api"}
+    return {"status": "ok", "service": "cwp-api"}
 
 
 @app.get("/health/ready")
@@ -84,11 +84,11 @@ async def health_ready():
     except Exception as exc:
         checks["redis"] = f"error: {exc}"
     ready = all(value == "ok" for value in checks.values())
-    return {"status": "ok" if ready else "degraded", "service": "kiril-api", "checks": checks}
+    return {"status": "ok" if ready else "degraded", "service": "cwp-api", "checks": checks}
 
 
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
-# Entra (OAUTHKIRIL) redirige a https://be-kiril.anticipa.com/oauth/callback
+# Entra ID (si se activa) redirige a <PUBLIC_BACKEND_BASE_URL>/oauth/callback
 app.add_api_route(
     "/oauth/callback",
     auth.microsoft_oauth_callback,

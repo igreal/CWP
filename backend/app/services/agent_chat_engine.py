@@ -414,7 +414,7 @@ def _classify_chat_error(
     if "DefaultAzureCredential" in detail or "ClientAuthenticationError" in exc_name:
         return _error_result(
             "No se pudo autenticar con Azure OpenAI. "
-            "Configura AZURE_OPENAI_API_KEY en kiril/.env y reinicia el backend.",
+            "Configura AZURE_OPENAI_API_KEY en cwp/.env y reinicia el backend.",
             detail=audit_ref,
             error_code=ErrorCodes.CHAT_LLM_ERROR,
         )
@@ -496,14 +496,14 @@ def _validate_agent_chat(agent: Agent | None) -> ChatTurnResult | None:
         if not settings.llm_is_azure:
             return _error_result(
                 "El motor conversacional no está configurado. "
-                "Revisa LLM_BASE_URL y LLM_MODEL en kiril/.env (Ollama local) y reinicia el backend.",
+                "Revisa LLM_BASE_URL y LLM_MODEL en cwp/.env (Ollama local) y reinicia el backend.",
                 detail="llm_local_missing",
             )
         has_key = bool((settings.AZURE_OPENAI_API_KEY or "").strip())
         if not has_key:
             return _error_result(
                 "El motor conversacional no está configurado. "
-                "Añade AZURE_OPENAI_API_KEY en kiril/.env y reinicia el backend (docker compose restart backend).",
+                "Añade AZURE_OPENAI_API_KEY en cwp/.env y reinicia el backend (docker compose restart backend).",
                 detail="azure_openai_api_key_missing",
             )
         return _error_result(

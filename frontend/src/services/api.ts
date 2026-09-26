@@ -98,8 +98,8 @@ function createStreamTimeoutController(): StreamTimeoutController {
   return { signal: controller.signal, touch, dispose };
 }
 
-const OAUTH_ACCESS_KEY = 'kiril_oauth_access';
-const OAUTH_REFRESH_KEY = 'kiril_oauth_refresh';
+const OAUTH_ACCESS_KEY = 'cwp_oauth_access';
+const OAUTH_REFRESH_KEY = 'cwp_oauth_refresh';
 
 let memoryAccessToken: string | null = null;
 let memoryRefreshToken: string | null = null;
@@ -231,8 +231,8 @@ class ApiService {
 
       // Tras recargar la página el token CSRF sólo vive en memoria, y ahí se pierde.
       // La cookie `csrf_token` se emite con httponly=false, pero pertenece al dominio
-      // del backend (be-kiril…), así que `document.cookie` NUNCA la ve desde el front
-      // (kiril…): el double-submit no puede funcionar entre subdominios distintos.
+      // del backend (be-cwp…), así que `document.cookie` NUNCA la ve desde el front
+      // (cwp…): el double-submit no puede funcionar entre subdominios distintos.
       // Sin esto, la primera petición mutante después de cada recarga sale sin token,
       // el backend responde 403 y — si es multipart — el FormData ya no se puede
       // reenviar, así que el usuario tiene que repetir la subida a mano.

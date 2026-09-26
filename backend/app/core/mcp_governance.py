@@ -3,17 +3,17 @@
 Valores canónicos de ``mcp_tools.governance``:
 
 - ``read`` — consulta. No modifica. La cubre el nivel «todas las de lectura».
-- ``write`` — escritura interna: modifica algo **dentro de Kiril** (p. ej.
+- ``write`` — escritura interna: modifica algo **dentro de CWP** (p. ej.
   producir un Excel del ciclo). Exige concesión tool a tool. Se ejecuta
   también en modo prueba: el ensayo tiene que producir el tubo y el stock.
-- ``external`` — efecto externo: puede tener efecto **fuera de Kiril**
-  (JIRA, depósito que recoge PRINEX, SFTP). Exige concesión tool a tool.
+- ``external`` — efecto externo: puede tener efecto **fuera de CWP**
+  (JIRA, un depósito que recoge otro sistema, SFTP). Exige concesión tool a tool.
   En modo prueba va en seco.
 - ``legacy`` — oculta al modelo (retrocompat).
 - ``""`` — sin clasificar. Fail-closed: no se ofrece ni se ejecuta.
 
 La concesión mira «¿modifica algo?» (read vs write/external).
-El modo prueba mira «¿puede esto tener efecto fuera de Kiril?» (solo external).
+El modo prueba mira «¿puede esto tener efecto fuera de CWP?» (solo external).
 
 Cualquier valor desconocido se trata como sin clasificar, no como lectura.
 """

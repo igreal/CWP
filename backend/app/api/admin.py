@@ -23,7 +23,7 @@ from app.core.mcp_access import (
 from app.core.mcp_governance import is_offered_to_model
 from app.core.system_role_permissions import SYSTEM_ROLE_ADMIN, SYSTEM_ROLE_SUPER_ADMIN
 from app.core.system_role_mcp_grants import RoleMcpGrantTarget, apply_role_mcp_grants
-from app.core import kiril_permissions as kp
+from app.core import cwp_permissions as kp
 from app.core.page_permissions import with_implied_view_permissions
 from app.core.security import get_password_hash, sanitize_text
 from app.core.sql_compat import ci_like

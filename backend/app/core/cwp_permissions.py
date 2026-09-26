@@ -1,4 +1,4 @@
-"""Permisos granulares de la plataforma Kiril."""
+"""Permisos granulares de la plataforma CWP."""
 
 from app.core.page_permissions import (
     ASSIGNABLE_PAGE_VIEW_PERMISSION_NAMES,

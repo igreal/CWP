@@ -61,10 +61,10 @@ def setup_db():
         ensure_permissions_catalog(db)
         ensure_system_roles_permissions(db)
         admin_role = db.query(Role).filter(Role.name == "admin").first()
-        if admin_role and not db.query(User).filter(User.email == "test.admin.agents@kiril.local").first():
+        if admin_role and not db.query(User).filter(User.email == "test.admin.agents@cognitionworkers.com").first():
             db.add(
                 User(
-                    email="test.admin.agents@kiril.local",
+                    email="test.admin.agents@cognitionworkers.com",
                     hashed_password=get_password_hash(DEMO_PASSWORD),
                     first_name="Test",
                     last_name="AdminAgents",
@@ -160,15 +160,16 @@ def test_update_agent_identity_and_context(db: Session, seed_catalog):
         {
             "name": "Agente Renombrado",
             "owner_user_id": str(owner.id),
-            "alcance": ["Aliseda"],
+            "alcance": ["Sur"],
             "skill_slugs": [seed_catalog["skill"].slug],
             "knowledge_grants": [],
         },
     )
     assert updated.name == "Agente Renombrado"
     assert updated.owner_user_id == str(owner.id)
-    assert updated.owner == owner.email
-    assert updated.alcance == ["Aliseda"]
+    # El texto de responsable se deriva del usuario vinculado (nombre visible).
+    assert updated.owner
+    assert updated.alcance == ["Sur"]
     assert [s.slug for s in updated.skills] == [seed_catalog["skill"].slug]
     assert updated.knowledge_grants == []
 
@@ -229,7 +230,7 @@ def _make_user(db: Session, email: str) -> User:
 
 def test_delete_agent_removes_conversations(db: Session):
     agent = create_agent(db, {"name": "Agente Con Sesiones"})
-    user = _make_user(db, "sess.owner@kiril.local")
+    user = _make_user(db, "sess.owner@cognitionworkers.com")
     session = ConversationSession(
         correlation_id="corr-test-delete-conv",
         user_id=user.id,

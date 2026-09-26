@@ -34,7 +34,7 @@ import {
   CorporateCallout,
   SectionTitle,
 } from '../../components/ui';
-import { kirilTokens } from '../../constants/nav';
+import { cwpTokens } from '../../constants/nav';
 import { formatAgentTrigger } from '../../utils/agentUtils';
 import { PlatformEntityChip } from '../../components/platform/PlatformEntityChip';
 import { AgentWizard } from './AgentEditWizard';
@@ -229,7 +229,7 @@ export function AgentDetailDrawer({
           sx={{
             px: 3,
             py: 2,
-            borderBottom: `1px solid ${kirilTokens.gray}`,
+            borderBottom: `1px solid ${cwpTokens.gray}`,
             display: 'flex',
             alignItems: 'flex-start',
             justifyContent: 'space-between',
@@ -242,7 +242,7 @@ export function AgentDetailDrawer({
               sx={{
                 fontSize: typeScale.title,
                 fontWeight: 700,
-                color: kirilTokens.blue,
+                color: cwpTokens.blue,
                 lineHeight: 1.35,
                 wordBreak: 'break-word',
               }}
@@ -280,7 +280,7 @@ export function AgentDetailDrawer({
                     </CorporateButton>
                   </span>
                 </Tooltip>
-                <Tooltip title="Aplica un KIRIL_AGENT_PATCH (JSON) sobre el estado actual. No escribe knowledge.">
+                <Tooltip title="Aplica un CWP_AGENT_PATCH (JSON) sobre el estado actual. No escribe knowledge.">
                   <span>
                     <CorporateButton
                       size="small"
@@ -355,7 +355,7 @@ export function AgentDetailDrawer({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                borderColor: kirilTokens.gray,
+                borderColor: cwpTokens.gray,
               }}
             >
               <FormControlLabel

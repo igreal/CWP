@@ -22,8 +22,8 @@ from app.services.agent_catalog_service import create_agent
 from app.services.knowledge_storage import get_knowledge_storage, reset_knowledge_storage
 
 DEMO_PASSWORD = "DemoValid1!"
-ADMIN_EMAIL = "test.admin.bundle@kiril.local"
-SUPER_EMAIL = "test.super.bundle@kiril.local"
+ADMIN_EMAIL = "test.admin.bundle@cognitionworkers.com"
+SUPER_EMAIL = "test.super.bundle@cognitionworkers.com"
 
 
 @pytest.fixture(scope="module")
@@ -150,7 +150,7 @@ def test_render_bundle_includes_agent_skill_and_knowledge(db: Session):
     agent = get_agent(db, slug)
     assert agent is not None
     text = render_agent_bundle_txt(db, agent)
-    assert "KIRIL_AGENT_BUNDLE v1" in text
+    assert "CWP_AGENT_BUNDLE v1" in text
     assert f"agente: {slug}" in text
     assert "Misión de ensayo para dump." in text
     assert "Regla A del agente" in text
@@ -164,7 +164,7 @@ def test_render_bundle_includes_agent_skill_and_knowledge(db: Session):
     assert "PK" not in text
     assert "SECCIÓN: SKILLS" in text
     assert "SECCIÓN: KNOWLEDGE" in text
-    assert "FIN KIRIL_AGENT_BUNDLE" in text
+    assert "FIN CWP_AGENT_BUNDLE" in text
 
 
 def test_export_requires_auth(client: TestClient):

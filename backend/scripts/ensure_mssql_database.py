@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Crea la base Kiril en SQL Server si no existe (Docker local / CI / primer arranque).
+"""Crea la base CWP en SQL Server si no existe (Docker local / CI / primer arranque).
 
 Si la base ya está disponible (Azure SQL) no hace nada.
 """

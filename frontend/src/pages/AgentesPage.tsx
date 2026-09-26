@@ -20,7 +20,7 @@ import { apiService } from '../services/api';
 import { Agent, AgentBrief } from '../types/platform';
 import { CorporateButton, PageHeader, PageShell } from '../components/ui';
 import { StatusChip, TypeChip } from '../components/StatusChip';
-import { kirilTokens } from '../constants/nav';
+import { cwpTokens } from '../constants/nav';
 import { useAuth } from '../contexts/AuthContext';
 import { AgentDetailDrawer } from './admin/AgentDetailDrawer';
 import { AgentWizard } from './admin/AgentEditWizard';
@@ -162,7 +162,7 @@ export function AgentesPage() {
       />
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
-      <Paper sx={{ border: `1px solid ${kirilTokens.gray}`, overflow: 'hidden' }}>
+      <Paper sx={{ border: `1px solid ${cwpTokens.gray}`, overflow: 'hidden' }}>
         <List disablePadding>
           {agents.map((a) => (
             <ListItemButton key={a.slug} onClick={() => openDetail(a.slug)} divider>

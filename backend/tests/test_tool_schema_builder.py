@@ -191,6 +191,8 @@ def test_execute_tool_stringifies_numeric_cp_before_mcp(monkeypatch):
         return {"ok": True, "data": {}}
 
     monkeypatch.setattr(settings, "MCP_LIVE_ENABLED", True)
+    # Sin caché: un resultado cacheado en Redis por otra ejecución saltaría la llamada.
+    monkeypatch.setattr(settings, "MCP_TOOL_CACHE_ENABLED", False)
     monkeypatch.setattr(agent_chat_engine, "call_mcp_tool", _capture)
     content, _label, denied = _execute_tool(
         "resumen_ocupacion_zona",

@@ -1,4 +1,4 @@
-"""Convierte tools MCP de Kiril en schemas OpenAI function calling."""
+"""Convierte tools MCP de CWP en schemas OpenAI function calling."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -162,7 +162,7 @@ _EXTRA_PARAMS: dict[str, dict[str, Any]] = {
                 '"cabecera_fila":5,'
                 '"encabezado":{"desde":"paso:4","filas":4}}]. '
                 "El modelo nombra la hoja, el paso, un filtro, un cruce y derivadas opcionales; "
-                "Kiril inyecta las filas. "
+                "CWP inyecta las filas. "
                 "filtro: clave = columna del resultado, valor = literal o lista (OR); "
                 "varias claves, AND. Comparación exacta de texto. "
                 "cruzar: left join con otro paso (clave_izq del actual = clave_der del otro); "
@@ -247,7 +247,7 @@ _QUERY_ONLY_TOOLS = {"resolve_asset_id", "get_asset_full_dossier"}
 _HIDDEN_TOOL_PARAMS = {
     "content_base64",
     "_content_base64",
-    "_kiril_artifact",
+    "_cwp_artifact",
     "hojas_payload",
     "plantilla_base64",
 }
@@ -265,7 +265,7 @@ _PASO_REF_OBJECT = {
     "type": "object",
     "description": (
         "Referencia a un paso anterior del mismo ciclo. "
-        "Kiril inyecta los valores de esa columna; no copies el resultado."
+        "CWP inyecta los valores de esa columna; no copies el resultado."
     ),
     "properties": {
         "desde": {
@@ -283,7 +283,7 @@ _PASO_REF_OBJECT = {
 
 
 def _with_paso_ref_alt(schema: dict[str, Any]) -> dict[str, Any]:
-    """El modelo puede pasar el literal o {desde, columna}. Kiril resuelve lo segundo."""
+    """El modelo puede pasar el literal o {desde, columna}. CWP resuelve lo segundo."""
     props = schema.get("properties")
     if not isinstance(props, dict):
         return schema
@@ -323,7 +323,7 @@ def _schema_from_discover(tool: McpTool) -> dict[str, Any] | None:
 
 
 def _strip_hidden_params(schema: dict[str, Any]) -> dict[str, Any]:
-    """El modelo no debe ver el canal de binarios entre Kiril y el MCP."""
+    """El modelo no debe ver el canal de binarios entre CWP y el MCP."""
     props = schema.get("properties")
     if not isinstance(props, dict):
         return schema

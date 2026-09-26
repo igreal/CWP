@@ -126,11 +126,11 @@ def test_tool_devuelve_artefacto_y_no_filas():
     ))
     assert out["ok"] is True, out
     assert out["filas_salida"] == 2
-    art = out["_kiril_artifact"]
+    art = out["_cwp_artifact"]
     assert art["filename"] == "AAII_9930_20260916_1030.csv"
     assert art["content_type"] == "text/csv"
     assert art["context_key"] == "inventario_aaii"
-    visible = json.dumps({k: v for k, v in out.items() if k != "_kiril_artifact"})
+    visible = json.dumps({k: v for k, v in out.items() if k != "_cwp_artifact"})
     assert "doc1.pdf" not in visible and "MT01" not in visible
 
 

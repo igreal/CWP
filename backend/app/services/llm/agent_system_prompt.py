@@ -78,9 +78,9 @@ def build_agent_system_prompt(
 
     reglas_txt = _format_reglas(agent.reglas or [])
     ctx = (
-        f"Activo en contexto (ID Prinex): {session_ctx}"
+        f"Elemento en contexto: {session_ctx}"
         if session_ctx
-        else "Aún no hay activo en contexto en esta sesión."
+        else "Aún no hay ningún elemento en contexto en esta sesión."
     )
     search_txt = format_search_ctx_for_prompt(search_ctx)
     mission = agent.mission or "Asistir al usuario dentro de tu ámbito configurado."
@@ -102,7 +102,7 @@ def build_agent_system_prompt(
     knowledge_block = knowledge_prompt_section(knowledge_access)
 
     sections = [
-        f"Eres el agente «{agent.name}» de {settings.KIRIL_ORG_NAME}.",
+        f"Eres el agente «{agent.name}» de {settings.CWP_ORG_NAME}.",
         f"Misión:\n{mission}",
         f"Reglas operativas:\n{reglas_txt}",
         "- Usa las funciones disponibles (tools) para obtener datos reales cuando existan. No inventes cifras ni hechos.",

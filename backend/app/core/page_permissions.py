@@ -1,4 +1,4 @@
-"""Permisos por pantalla de la consola Kiril (VIEW_PAGE_* / EDIT_PAGE_*)."""
+"""Permisos por pantalla de la consola CWP (VIEW_PAGE_* / EDIT_PAGE_*)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -37,15 +37,15 @@ def _page(view_id: str, section: PageSectionId, label_key: str, *, assignable: b
 
 
 PAGE_PERMISSION_DEFS: Tuple[PagePermissionDef, ...] = (
-    _page("inbox", "trabajo", "kiril.menu.inbox"),
-    _page("dashboard", "supervision", "kiril.menu.dashboard"),
-    _page("auditoria", "supervision", "kiril.menu.auditoria"),
-    _page("agentes", "plataforma", "kiril.menu.agentes"),
-    _page("capacidades", "plataforma", "kiril.menu.capacidades"),
-    _page("mcps", "plataforma", "kiril.menu.mcps"),
-    _page("conocimiento", "plataforma", "kiril.menu.conocimiento"),
-    _page("usuarios", "sistema", "kiril.menu.usuarios"),
-    _page("config", "sistema", "kiril.menu.config"),
+    _page("inbox", "trabajo", "cwp.menu.inbox"),
+    _page("dashboard", "supervision", "cwp.menu.dashboard"),
+    _page("auditoria", "supervision", "cwp.menu.auditoria"),
+    _page("agentes", "plataforma", "cwp.menu.agentes"),
+    _page("capacidades", "plataforma", "cwp.menu.capacidades"),
+    _page("mcps", "plataforma", "cwp.menu.mcps"),
+    _page("conocimiento", "plataforma", "cwp.menu.conocimiento"),
+    _page("usuarios", "sistema", "cwp.menu.usuarios"),
+    _page("config", "sistema", "cwp.menu.config"),
 )
 
 PAGE_SECTION_ORDER: Tuple[PageSectionId, ...] = (
@@ -130,7 +130,7 @@ def tabs_from_page_permission_names(names: set[str]) -> List[str]:
 
 
 def role_has_page_access(names: set[str], view_id: str) -> bool:
-    from app.core.kiril_permissions import role_has_any_permission
+    from app.core.cwp_permissions import role_has_any_permission
 
     expanded = expand_page_permission_names(names)
     page = PAGE_DEF_BY_VIEW_ID.get(view_id)

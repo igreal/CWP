@@ -102,7 +102,7 @@ def test_format_bundle_includes_agent_skill_and_knowledge_text():
         generated="2026-09-17T12:00:00Z",
     )
 
-    assert "KIRIL_AGENT_BUNDLE v1" in text
+    assert "CWP_AGENT_BUNDLE v1" in text
     assert "generado: 2026-09-17T12:00:00Z" in text
     assert "Misión de ensayo para dump." in text
     assert "Regla A del agente" in text
@@ -119,4 +119,4 @@ def test_format_bundle_includes_agent_skill_and_knowledge_text():
     assert "SECCIÓN: SKILLS" in text
     assert "SECCIÓN: KNOWLEDGE" in text
     assert "llm_deployment: (plataforma)" in text
-    assert "FIN KIRIL_AGENT_BUNDLE" in text
+    assert "FIN CWP_AGENT_BUNDLE" in text

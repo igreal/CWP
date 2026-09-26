@@ -10,7 +10,7 @@ import {
 } from '@mui/material';
 import { useCallback, useEffect, useState } from 'react';
 import { apiService } from '../services/api';
-import { kirilTokens } from '../constants/nav';
+import { cwpTokens } from '../constants/nav';
 import type { LlmPriceVersion, PlatformRuntime } from '../types/platform';
 import { useAuth } from '../contexts/AuthContext';
 import { canEditPage } from '../utils/pagePermissions';
@@ -256,7 +256,7 @@ export function ConfigPage() {
 
   return (
     <Box sx={{ maxWidth: 880, mx: 'auto', py: 1 }}>
-      <Typography variant="h5" sx={{ fontFamily: kirilTokens.displayFamily, fontWeight: 700, mb: 0.5 }}>
+      <Typography variant="h5" sx={{ fontFamily: cwpTokens.displayFamily, fontWeight: 700, mb: 0.5 }}>
         Ajustes de plataforma
       </Typography>
       <Typography sx={{ color: 'text.secondary', mb: 3, fontSize: typeScale.body }}>

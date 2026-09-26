@@ -11,14 +11,14 @@ export function setCsrfToken(token: string | null): void {
 /**
  * OJO: en el despliegue actual esto devuelve siempre null. La cookie `csrf_token`
  * se emite con httponly=false (auth.py), pero desde el dominio del backend
- * (be-kiril.anticipa.com), y el front vive en kiril.anticipa.com: `document.cookie`
+ * (api.<dominio>), y el front vive en otro subdominio: `document.cookie`
  * no ve cookies de otro host. Verificado en producción el 28/08/2026 —
  * `document.cookie` está vacío.
  *
  * No es un fallback en el que se pueda confiar. El token real llega por el header
  * `X-CSRF-Token` de /auth/login y /auth/refresh, y vive en memoria. Si algún día se
  * quiere el double-submit de verdad, la cookie tendría que emitirse con
- * domain=".anticipa.com".
+ * domain=".<dominio>".
  */
 export function readCsrfFromCookie(): string | null {
   const match = document.cookie.match(/(?:^|;\s*)csrf_token=([^;]+)/);

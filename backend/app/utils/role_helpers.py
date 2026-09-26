@@ -5,14 +5,14 @@ from typing import Any, Dict, List, Set
 
 from sqlalchemy.orm import Session
 
-from app.core import kiril_permissions as kp
+from app.core import cwp_permissions as kp
 from app.core.page_permissions import tabs_from_page_permission_names
 from app.models.permission import Permission
 from app.models.role import Role
 from app.models.role_permission import RolePermission
 from app.models.user import User
 
-KIRIL_TABS_ALL = [
+CWP_TABS_ALL = [
     "inbox",
     "dashboard",
     "auditoria",
@@ -65,7 +65,7 @@ def _permission_names_for_user(user: User, db: Session) -> Set[str]:
 
 def build_tabs_permitidas(user: User, db: Session) -> List[str]:
     if _is_superadmin_user(user, db):
-        return list(KIRIL_TABS_ALL)
+        return list(CWP_TABS_ALL)
     names = _permission_names_for_user(user, db)
     if not names:
         return ["inbox"]

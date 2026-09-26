@@ -1,13 +1,13 @@
 """Comprobaciones de arranque: configuración obligatoria en production.
 
 Varias variables existían en código y nunca llegaron a PRO por la pipeline
-(AZURE_STORAGE_*, KIRIL_SEED_CICLO_ENSAYO…). Este módulo es la lista canónica
+(AZURE_STORAGE_*, CWP_SEED_CICLO_ENSAYO…). Este módulo es la lista canónica
 de lo que production exige: si falta algo, el arranque FALLA en voz alta en
 vez de degradar en silencio (fail-closed).
 
 Notas:
 - JWT_SECRET y DATABASE_URL ya se validan en Settings (forbid_dev_defaults_in_production).
-- KIRIL_SEED_CICLO_ENSAYO no es obligatoria: es una decisión (sembrar o no el
+- CWP_SEED_CICLO_ENSAYO no es obligatoria: es una decisión (sembrar o no el
   agente de ensayo en PRO). Va en la pipeline para que la decisión sea visible,
   pero su ausencia equivale a "no sembrar", que es un estado válido.
 - RUNS_TICK_TOKEN solo es obligatoria si el ticker en proceso está apagado:
@@ -35,7 +35,7 @@ def production_config_errors() -> list[str]:
         )
 
     # Invariante: debe existir al menos un mecanismo de despertar esperas. Con el
-    # ticker en proceso activo (default, y ca-kiril-be-pro tiene minReplicas: 1)
+    # ticker en proceso activo (default, y ca-cwp-be-pro tiene minReplicas: 1)
     # el tick externo es opcional; sin ticker, el token pasa a ser obligatorio.
     if not settings.RUNS_TICKER_ENABLED and not (settings.RUNS_TICK_TOKEN or "").strip():
         errors.append(
@@ -72,5 +72,5 @@ def ensure_production_config() -> None:
         detail = "\n".join(f"  - {e}" for e in errors)
         raise RuntimeError(
             f"Configuración obligatoria ausente en production ({len(errors)}):\n{detail}\n"
-            "Revisa el variable group Kiril-Infrastructure y la pipeline de despliegue."
+            "Revisa el variable group CWP-Infrastructure y la pipeline de despliegue."
         )

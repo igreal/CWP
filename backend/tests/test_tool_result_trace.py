@@ -43,7 +43,7 @@ def _record(monkeypatch, *, name: str, content: str, extra=None, audit_action=No
     return step, captured
 
 
-def test_filter_filas_kiril_and_trace_counts():
+def test_filter_filas_cwp_and_trace_counts():
     filas = []
     for codigo in ["PK-001", "PK-002", "PK-003", "PK-004", "PK-005"]:
         filas.append({"CODIGO_INMUEBLE_COMPLETO": codigo, "SOCIEDAD": "SAREB S.A."})
@@ -113,7 +113,7 @@ def test_summarize_ok_false_uses_inner_data_not_transport_ok():
         "data": {
             "ok": False,
             "error": "hojas_json debe ser una lista JSON",
-            "filas": [{"email": "rosa@aliseda.com", "dni": "12345678Z"}],
+            "filas": [{"email": "rosa@cognitionworkers.com", "dni": "12345678Z"}],
             CONTENT_B64_KEY: "LEAK",
         },
     })
@@ -124,7 +124,7 @@ def test_summarize_ok_false_uses_inner_data_not_transport_ok():
     assert "artifact" not in out
     dumped = json.dumps(out)
     assert CONTENT_B64_KEY not in dumped
-    assert "rosa@aliseda.com" not in dumped
+    assert "rosa@cognitionworkers.com" not in dumped
     assert "12345678Z" not in dumped
     assert "filas" not in dumped
     assert audit_tool_detail("excel_escribir", out) == (

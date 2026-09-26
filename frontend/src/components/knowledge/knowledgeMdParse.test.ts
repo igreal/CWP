@@ -14,7 +14,7 @@ describe('parseInlines', () => {
   });
 
   it('solo deja http(s) o rutas relativas', () => {
-    expect(safeMarkdownHref('https://aliseda.es/doc')).toBe('https://aliseda.es/doc');
+    expect(safeMarkdownHref('https://cognitionworkers.com/doc')).toBe('https://cognitionworkers.com/doc');
     expect(safeMarkdownHref('./estado.md')).toBe('./estado.md');
     expect(safeMarkdownHref('javascript:alert(1)')).toBeNull();
     expect(safeMarkdownHref('data:text/html,x')).toBeNull();

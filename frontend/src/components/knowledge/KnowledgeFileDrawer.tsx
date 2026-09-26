@@ -12,7 +12,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import DownloadIcon from '@mui/icons-material/Download';
 import EditIcon from '@mui/icons-material/Edit';
 import { CorporateButton, CorporateTableChip, CorporateTextField } from '../ui';
-import { colors, kirilTokens, typeScale } from '../../theme/designTokens';
+import { colors, cwpTokens, typeScale } from '../../theme/designTokens';
 import type { KnowledgeFile } from '../../types/platform';
 import { KnowledgeMarkdown } from './KnowledgeMarkdown';
 
@@ -75,7 +75,7 @@ export function KnowledgeFileDrawer({
         sx={{
           px: 3,
           py: 2,
-          borderBottom: `1px solid ${kirilTokens.gray}`,
+          borderBottom: `1px solid ${cwpTokens.gray}`,
           display: 'flex',
           alignItems: 'flex-start',
           justifyContent: 'space-between',

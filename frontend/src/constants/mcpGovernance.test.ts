@@ -20,10 +20,10 @@ describe('suggestToolGovernance', () => {
     expect(suggestToolGovernance('fs_listar')).toBe(GOVERNANCE_READ);
   });
 
-  it('reserva escritura interna a efectos solo de Kiril', () => {
+  it('reserva escritura interna a efectos solo de CWP', () => {
     expect(suggestToolGovernance('excel_escribir')).toBe(GOVERNANCE_WRITE);
     expect(suggestToolGovernance('fs_renombrar')).toBe(GOVERNANCE_WRITE);
-    expect(suggestToolGovernance('aliseda_tubo')).toBe(GOVERNANCE_WRITE);
+    expect(suggestToolGovernance('interno_tubo')).toBe(GOVERNANCE_WRITE);
   });
 
   it('marca depósito y mutaciones externas como efecto externo', () => {

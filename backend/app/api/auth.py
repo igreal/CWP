@@ -668,8 +668,8 @@ async def refresh(
         )
     
     # Rotación: el token usado deja de valer. La sesión nueva va en cookies y
-    # también en X-Access-Token / X-Refresh-Token: el front (kiril.anticipa.com)
-    # no puede leer las cookies de be-kiril; sin el header, sessionStorage se
+    # también en X-Access-Token / X-Refresh-Token: el front (otro subdominio)
+    # no puede leer las cookies de be-cwp; sin el header, sessionStorage se
     # queda con el refresh ya invalidado y el siguiente /auth/me acaba en 401.
     delete_refresh_token(refresh_token)
 

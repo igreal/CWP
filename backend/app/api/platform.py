@@ -401,7 +401,7 @@ async def post_agent_bundle_patch(
     db: Session = Depends(get_db),
     user=Depends(require_superadmin_with_csrf),
 ):
-    """Preview o apply de un KIRIL_AGENT_PATCH (agente + skills). Solo superadmin."""
+    """Preview o apply de un CWP_AGENT_PATCH (agente + skills). Solo superadmin."""
     from app.services.agent_bundle_patch import (
         BundlePatchError,
         apply_bundle_patch,
@@ -767,7 +767,7 @@ async def discover_mcp_server_tools(
     db: Session = Depends(get_db),
     _user=Depends(require_page_edit("mcps")),
 ):
-    """Conecta al MCP, lista tools remotas y sincroniza el catálogo en Kiril."""
+    """Conecta al MCP, lista tools remotas y sincroniza el catálogo en CWP."""
     server = mcp_catalog.get_mcp_server(db, slug)
     if not server:
         raise HTTPException(status_code=404, detail="Conector MCP no encontrado")

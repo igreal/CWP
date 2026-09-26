@@ -285,7 +285,7 @@ def _ya_derivadas(item: dict) -> bool:
 
 
 def _aplicar_filtro_hojas(hojas: list, refs: list | None) -> list:
-    """Aplica filtro y derivadas de cada referencia. Si Kiril ya lo hizo, no repite."""
+    """Aplica filtro y derivadas de cada referencia. Si CWP ya lo hizo, no repite."""
     if not refs:
         return hojas
     out = [dict(spec) for spec in hojas]
@@ -339,7 +339,7 @@ def excel_escribir(
 ) -> str:
     """Escribe un .xlsx. Tablas pequeñas: hojas_json. Resultados de tools del ciclo: hojas_ref (paso:N, columnas, filtro, cruzar, derivadas, cabecera_fila, encabezado y formato_fecha opcionales).
     formato_fecha (p. ej. DD/MM/YYYY) es opt-in por hoja: convierte YYYY-MM-DD del encabezado a fecha Excel con ese formato. Sin él, las fechas se quedan en texto.
-    plantilla_file_id: .xlsx de formato (colores, anchos, formatos de número, autofiltro). Kiril inyecta los bytes. Sin plantilla, libro en blanco.
+    plantilla_file_id: .xlsx de formato (colores, anchos, formatos de número, autofiltro). CWP inyecta los bytes. Sin plantilla, libro en blanco.
     """
     try:
         refs = _parse_hojas_arg(hojas_ref, campo="hojas_ref") if hojas_ref else None
@@ -349,7 +349,7 @@ def excel_escribir(
             return _json({
                 "ok": False,
                 "error": (
-                    "hojas_ref no llegó hidratado: Kiril debe inyectar las filas del paso. "
+                    "hojas_ref no llegó hidratado: CWP debe inyectar las filas del paso. "
                     "No se escribe un Excel vacío."
                 ),
                 "referencias": _referencias_meta(refs),
@@ -358,7 +358,7 @@ def excel_escribir(
             return _json({
                 "ok": False,
                 "error": (
-                    "plantilla_file_id no llegó hidratado: Kiril debe inyectar la plantilla. "
+                    "plantilla_file_id no llegó hidratado: CWP debe inyectar la plantilla. "
                     "No se escribe un Excel sin el formato de la plantilla."
                 ),
             })
@@ -386,7 +386,7 @@ def excel_escribir(
             "truncado": cap["truncado"],
             "aviso": _merge_aviso(cap["aviso"], _nombre_sanitized_aviso(requested, fname)),
             "celdas": cap["celdas"],
-            "_kiril_artifact": _artifact(fname, content, kind=kind_ok, key=key),
+            "_cwp_artifact": _artifact(fname, content, kind=kind_ok, key=key),
         }
         resoluciones = write_meta.get("resoluciones") if isinstance(write_meta, dict) else None
         if refs is not None:
@@ -462,7 +462,7 @@ def tabla_limpiar(
             **stats,
             "size_bytes": len(data),
             "sha256": hashlib.sha256(data).hexdigest(),
-            "_kiril_artifact": artifact,
+            "_cwp_artifact": artifact,
         }
         if name_aviso:
             cleaned["aviso"] = name_aviso
@@ -482,7 +482,7 @@ def fs_listar(ruta: str = "") -> str:
 
 @mcp.tool(name="fs_depositar")
 def fs_depositar(file_id: str = "", content_base64: str = "", nombre: str = "") -> str:
-    """Deposita un fichero del ciclo en deposito/. Efecto externo: PRINEX u otro proceso puede recogerlo."""
+    """Deposita un fichero del ciclo en deposito/. Efecto externo: otro sistema puede recogerlo."""
     try:
         content = _b64_to_bytes(content_base64)
         fname = safe_filename(nombre or "deposito.bin")
@@ -524,7 +524,7 @@ def fs_recoger(ruta: str, key: str = "") -> str:
             "sha256": digest,
             "size_bytes": path.stat().st_size,
             **zip_info,
-            "_kiril_artifact": artifact,
+            "_cwp_artifact": artifact,
         })
     except Exception as exc:
         return _json({"ok": False, "error": str(exc)})

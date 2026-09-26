@@ -16,7 +16,7 @@ def owner_display_label(user: User) -> str:
 def resolve_owner_user(db: Session, user_id: str) -> User:
     uid = str(user_id or "").strip()
     if not uid:
-        raise ValueError("El responsable debe ser un usuario de Kiril")
+        raise ValueError("El responsable debe ser un usuario de CWP")
     user = (
         db.query(User)
         .filter(User.id == uid, User.deleted_at.is_(None), User.is_active == True)  # noqa: E712
@@ -62,7 +62,7 @@ def apply_owner_from_payload(db: Session, entity: Any, data: dict[str, Any]) -> 
         return
     if "owner" in data and data.get("owner") is not None:
         raise ValueError(
-            "El responsable debe ser un usuario de Kiril (owner_user_id o email en import)"
+            "El responsable debe ser un usuario de CWP (owner_user_id o email en import)"
         )
 
 

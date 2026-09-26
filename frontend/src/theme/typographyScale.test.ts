@@ -15,8 +15,8 @@ describe('typeScale', () => {
   });
 
   it('expone variables CSS para cada peldaño', () => {
-    expect(typeScaleCssVars['--kiril-fs-body']).toBe(`${typeScale.body}px`);
-    expect(typeScaleCssVars['--kiril-fs-page']).toBe(`${typeScale.page}px`);
+    expect(typeScaleCssVars['--cwp-fs-body']).toBe(`${typeScale.body}px`);
+    expect(typeScaleCssVars['--cwp-fs-page']).toBe(`${typeScale.page}px`);
   });
 
   it('acerca tamaños ad hoc al peldaño más cercano', () => {

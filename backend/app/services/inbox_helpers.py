@@ -13,10 +13,9 @@ from app.models.conversation import ConversationSession
 from app.models.inbox_item import InboxItem
 from app.models.user import User
 
-ROUTING_KEY_BY_EMAIL: dict[str, str] = {
-    "isabel.garcia@aliseda.es": "isabel",
-    "jorge.admin@aliseda.es": "jorge",
-}
+# Claves de routing explícitas por email (opcional). Sin entrada, la clave es
+# «admin» para administradores o la primera parte del email (isabel.garcia → isabel).
+ROUTING_KEY_BY_EMAIL: dict[str, str] = {}
 
 # Fixtures de demo (seed_inbox_demo); no forman parte del historial personal.
 DEMO_INBOX_SLUGS: frozenset[str] = frozenset({"npl-demo", "npl-readme"})

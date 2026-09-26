@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepara la base de datos de Kiril antes de las migraciones.
+"""Prepara la base de datos de CWP antes de las migraciones.
 
 - PostgreSQL (por defecto en local / ZGX): espera a que el servidor acepte
   conexiones y crea la base si no existe.

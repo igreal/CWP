@@ -1,5 +1,5 @@
 import { Box, Link, Typography } from '@mui/material';
-import { colors, kirilTokens, typeScale } from '../../theme/designTokens';
+import { colors, cwpTokens, typeScale } from '../../theme/designTokens';
 import { parseKnowledgeMarkdown, safeMarkdownHref, type MdInline } from './knowledgeMdParse';
 
 function Inlines({ parts }: { parts: MdInline[] }) {
@@ -98,7 +98,7 @@ export function KnowledgeMarkdown({
       sx={{
         fontSize: bodySize,
         lineHeight: bubble ? 1.55 : 1.6,
-        color: bubble ? 'inherit' : kirilTokens.slate,
+        color: bubble ? 'inherit' : cwpTokens.slate,
         '& > :first-of-type': { mt: 0 },
         ...(bubble ? { '& > :last-child': { mb: 0 } } : {}),
       }}

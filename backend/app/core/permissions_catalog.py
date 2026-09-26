@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
-from app.core.kiril_permissions import LEGACY_PROMOTE_USERS, PERMISSIONS_SEED
+from app.core.cwp_permissions import LEGACY_PROMOTE_USERS, PERMISSIONS_SEED
 from app.core.logger import get_logger
 from app.models.permission import Permission
 

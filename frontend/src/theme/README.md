@@ -1,4 +1,4 @@
-# Design system Kiril · Aliseda Inmobiliaria
+# Design system CWP · Aliseda Inmobiliaria
 
 Identidad visual según **Manual de Identidad Visual Corporativa v1.2** (Brickee DS).
 

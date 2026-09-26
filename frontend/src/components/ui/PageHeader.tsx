@@ -1,5 +1,5 @@
 /**
- * Encabezado estándar de página Kiril.
+ * Encabezado estándar de página CWP.
  */
 
 import React from 'react';

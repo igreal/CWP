@@ -1,4 +1,4 @@
-"""Tests básicos de auth y permisos Kiril."""
+"""Tests básicos de auth y permisos CWP."""
 import pytest
 from fastapi.testclient import TestClient
 
@@ -44,7 +44,7 @@ def setup_db():
 def test_health():
     r = client.get("/health")
     assert r.status_code == 200
-    assert r.json()["service"] == "kiril-api"
+    assert r.json()["service"] == "cwp-api"
 
 
 def test_microsoft_oauth_status_public():
@@ -66,7 +66,7 @@ def test_login_and_access():
 
 
 def test_refresh_returns_rotated_tokens_in_headers(monkeypatch):
-    """El front cross-origin no ve cookies de be-kiril; el refresh nuevo va en header."""
+    """El front cross-origin no ve cookies de be-cwp; el refresh nuevo va en header."""
     tokens: dict[str, str] = {}
 
     def store_token(token: str, user_id: str) -> None:

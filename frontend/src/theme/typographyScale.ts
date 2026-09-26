@@ -1,5 +1,5 @@
 /**
- * Escala tipográfica Kiril — única fuente de tamaños de texto.
+ * Escala tipográfica CWP — única fuente de tamaños de texto.
  *
  * Base 14px, razón ~1.125–1.25 (pasos enteros, sin medios píxeles).
  * Los componentes deben usar `typeScale.*` o variantes MUI; no inventar px.
@@ -77,22 +77,22 @@ export function typeScaleCss(token: TypeScaleToken): `${number}px` {
 
 /** Variables CSS de la escala — inyectar en `:root` vía CssBaseline. */
 export const typeScaleCssVars: Record<string, string> = {
-  '--kiril-fs-micro': typeScaleCss('micro'),
-  '--kiril-fs-caption': typeScaleCss('caption'),
-  '--kiril-fs-body': typeScaleCss('body'),
-  '--kiril-fs-subtitle': typeScaleCss('subtitle'),
-  '--kiril-fs-title': typeScaleCss('title'),
-  '--kiril-fs-page': typeScaleCss('page'),
-  '--kiril-fs-heading': typeScaleCss('heading'),
-  '--kiril-fs-display': typeScaleCss('display'),
-  '--kiril-lh-micro': String(typeLineHeight.micro),
-  '--kiril-lh-caption': String(typeLineHeight.caption),
-  '--kiril-lh-body': String(typeLineHeight.body),
-  '--kiril-lh-subtitle': String(typeLineHeight.subtitle),
-  '--kiril-lh-title': String(typeLineHeight.title),
-  '--kiril-lh-page': String(typeLineHeight.page),
-  '--kiril-lh-heading': String(typeLineHeight.heading),
-  '--kiril-lh-display': String(typeLineHeight.display),
+  '--cwp-fs-micro': typeScaleCss('micro'),
+  '--cwp-fs-caption': typeScaleCss('caption'),
+  '--cwp-fs-body': typeScaleCss('body'),
+  '--cwp-fs-subtitle': typeScaleCss('subtitle'),
+  '--cwp-fs-title': typeScaleCss('title'),
+  '--cwp-fs-page': typeScaleCss('page'),
+  '--cwp-fs-heading': typeScaleCss('heading'),
+  '--cwp-fs-display': typeScaleCss('display'),
+  '--cwp-lh-micro': String(typeLineHeight.micro),
+  '--cwp-lh-caption': String(typeLineHeight.caption),
+  '--cwp-lh-body': String(typeLineHeight.body),
+  '--cwp-lh-subtitle': String(typeLineHeight.subtitle),
+  '--cwp-lh-title': String(typeLineHeight.title),
+  '--cwp-lh-page': String(typeLineHeight.page),
+  '--cwp-lh-heading': String(typeLineHeight.heading),
+  '--cwp-lh-display': String(typeLineHeight.display),
 };
 
 export const TYPE_SCALE_STEPS = SCALE_STEPS;

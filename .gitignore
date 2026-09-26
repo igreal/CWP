@@ -38,7 +38,7 @@ deploy-output.json
 vm-secrets.json
 *.local.ps1
 
-# Contexto operativo Cervellia (no subir al repo Aliseda)
+# Contexto operativo local (no subir al repo)
 .local/
 docs/
 scripts/sync_git.py

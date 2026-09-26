@@ -1,5 +1,5 @@
 /**
- * Utilidades para trabajar con el tema Kiril.
+ * Utilidades para trabajar con el tema CWP.
  */
 
 import { Theme } from '@mui/material/styles';

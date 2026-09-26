@@ -15,7 +15,7 @@ from app.services import skill_area_service as areas
 
 
 class _User:
-    email = "test.skills@kiril.local"
+    email = "test.skills@cognitionworkers.com"
     name = "Test Skills"
 
 

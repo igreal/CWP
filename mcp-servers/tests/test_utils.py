@@ -51,7 +51,7 @@ def _anexo1_like_workbook(n_activos: int = 63) -> bytes:
         ["", "", ""],
         list(ANEXO1_HEADERS),
     ]
-    data = [[f"ID-{i:03d}", "Anticipa", "VAyS"] for i in range(1, n_activos + 1)]
+    data = [[f"ID-{i:03d}", "Norte", "VAyS"] for i in range(1, n_activos + 1)]
     return write_workbook([{"nombre": "Perímetro", "filas": preamble + data}])
 
 
@@ -366,7 +366,7 @@ def test_utils_server_excel_escribir_artifact(sandbox):
     )
     data = json.loads(raw)
     assert data["ok"] is True
-    art = data["_kiril_artifact"]
+    art = data["_cwp_artifact"]
     assert art["context_key"] == "tubo"
     assert art["custodiar"] is True
     decoded = base64.b64decode(art["content_base64"])
@@ -410,7 +410,7 @@ def test_excel_escribir_hojas_json_small_table(sandbox):
     data = json.loads(raw)
     assert data["ok"] is True
     assert data.get("referencias") is None
-    content = base64.b64decode(data["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data["_cwp_artifact"]["content_base64"])
     parsed = read_range(content, hoja="Reservados")
     assert parsed["celdas"] == [["id"], ["1"], ["2"]]
 
@@ -433,7 +433,7 @@ def test_excel_escribir_hojas_payload_five_real_assets(sandbox):
 
     ids = ["6674", "5319", "6003", "8257", "8982"]
     perimetro = [["ID_ACTIVO_SAREB", "DES_SERVICER_COMERCIAL", "ESTRATEGIA"]] + [
-        [i, "Anticipa", "VAyS"] for i in ids
+        [i, "Norte", "VAyS"] for i in ids
     ]
     bucket = [["ID_SAREB", "COD_INMUEBLE_COMPLETO", "DES_BUCKET_BALANCE"]] + [
         [i, f"CH-{i}", "Activo"] for i in ids
@@ -458,7 +458,7 @@ def test_excel_escribir_hojas_payload_five_real_assets(sandbox):
     assert data["ok"] is True
     assert data["referencias"][0]["desde"] == "paso:7"
     assert "6674" not in json.dumps(data["referencias"])
-    content = base64.b64decode(data["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data["_cwp_artifact"]["content_base64"])
     peri = read_range(content, hoja="Perimetro")
     assert [row[0] for row in peri["celdas"][1:]] == ids
     assert peri["filas_devueltas"] == 6
@@ -478,7 +478,7 @@ def test_excel_escribir_hojas_payload_63_wide_ps(sandbox):
     data = json.loads(raw)
     assert data["ok"] is True
     assert data["truncado"] is False
-    content = base64.b64decode(data["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data["_cwp_artifact"]["content_base64"])
     parsed = read_range(content, hoja="PS", hasta="A64")
     assert parsed["filas_devueltas"] == 64
     assert parsed["celdas"][1][0] == "6000-0"
@@ -548,7 +548,7 @@ def test_excel_escribir_hojas_ref_filtro_diez_a_cinco(sandbox):
     assert ref["filas_salida"] == 5
     dumped = json.dumps(data["referencias"])
     assert "PK-000" not in dumped
-    content = base64.b64decode(data["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data["_cwp_artifact"]["content_base64"])
     parsed = read_range(content, hoja="PS")
     assert parsed["filas_devueltas"] == 6
     assert [row[0] for row in parsed["celdas"][1:]] == codigos
@@ -556,7 +556,7 @@ def test_excel_escribir_hojas_ref_filtro_diez_a_cinco(sandbox):
 
 
 def test_excel_escribir_respeta_recuento_ya_aplicado(sandbox):
-    """Si Kiril ya recortó, la traza conserva 10→5 y no vuelve a filtrar."""
+    """Si CWP ya recortó, la traza conserva 10→5 y no vuelve a filtrar."""
     from servers.utils_server import excel_escribir
 
     ps = [["CODIGO", "SOCIEDAD"]] + [[f"PK-{i:03d}", "SAREB S.A."] for i in range(5)]
@@ -575,7 +575,7 @@ def test_excel_escribir_respeta_recuento_ya_aplicado(sandbox):
     assert data["ok"] is True
     assert data["referencias"][0]["filas_entrada"] == 10
     assert data["referencias"][0]["filas_salida"] == 5
-    content = base64.b64decode(data["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data["_cwp_artifact"]["content_base64"])
     parsed = read_range(content, hoja="PS")
     assert parsed["filas_devueltas"] == 6
 
@@ -593,7 +593,7 @@ def test_excel_escribir_sin_filtro_igual_que_hoy(sandbox):
     assert data["ok"] is True
     assert "filtro" not in data["referencias"][0]
     assert "filas_entrada" not in data["referencias"][0]
-    content = base64.b64decode(data["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data["_cwp_artifact"]["content_base64"])
     parsed = read_range(content, hoja="PS")
     assert parsed["filas_devueltas"] == 5
 
@@ -642,7 +642,7 @@ def test_excel_escribir_filtro_or_and(sandbox):
     )
     data_and = json.loads(raw_and)
     assert data_and["referencias"][0]["filas_salida"] == 1
-    content = base64.b64decode(data_and["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data_and["_cwp_artifact"]["content_base64"])
     parsed = read_range(content, hoja="T")
     assert parsed["celdas"][1] == ["1", "A", "ok"]
 
@@ -663,7 +663,7 @@ def test_excel_escribir_filtro_63_activos(sandbox):
     assert data["ok"] is True
     assert data["referencias"][0]["filas_entrada"] == 126
     assert data["referencias"][0]["filas_salida"] == 63
-    content = base64.b64decode(data["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data["_cwp_artifact"]["content_base64"])
     parsed = read_range(content, hoja="PS", hasta="A64")
     assert parsed["filas_devueltas"] == 64
     assert [row[0] for row in parsed["celdas"][1:]] == ids
@@ -891,7 +891,7 @@ def test_excel_escribir_derivadas_three_forms(sandbox):
     dumped = json.dumps(data["referencias"])
     assert "AB-01-99" not in dumped
     assert "ALFA" not in dumped
-    content = base64.b64decode(data["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data["_cwp_artifact"]["content_base64"])
     parsed = read_range(content, hoja="T")
     assert parsed["celdas"] == [["ALIAS", "P1", "FIJO"], ["ALFA", "AB", "K"], ["BETA", "CD", "K"]]
 
@@ -907,7 +907,7 @@ def test_excel_escribir_sin_derivadas_igual_que_hoy(sandbox):
     )
     data = json.loads(raw)
     assert "derivadas" not in data["referencias"][0]
-    content = base64.b64decode(data["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data["_cwp_artifact"]["content_base64"])
     assert read_range(content, hoja="T")["celdas"] == filas
 
 
@@ -928,7 +928,7 @@ def test_excel_escribir_respeta_derivadas_ya_aplicadas(sandbox):
     data = json.loads(raw)
     assert data["ok"] is True
     assert data["referencias"][0]["derivadas_n"] == 1
-    content = base64.b64decode(data["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data["_cwp_artifact"]["content_base64"])
     assert read_range(content, hoja="T")["celdas"] == filas
 
 
@@ -968,7 +968,7 @@ def test_excel_escribir_tubo_julio_63(sandbox):
     dumped = json.dumps(data)
     assert '"filas"' not in dumped or "referencias" in dumped
     assert "VI-000-042-928-588" not in json.dumps(data["referencias"])
-    content = base64.b64decode(data["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data["_cwp_artifact"]["content_base64"])
     parsed = read_range(content, hoja="Tubo")
     assert parsed["celdas"] == expected
 
@@ -1027,7 +1027,7 @@ def test_excel_escribir_layout_y_derivadas_omitidas(sandbox):
     )
     data = json.loads(raw)
     assert data["ok"] is True
-    content = base64.b64decode(data["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data["_cwp_artifact"]["content_base64"])
     parsed = read_range(content, hoja="Bucket")
     assert parsed["celdas"][0][0] == "Particularidades"
     assert parsed["celdas"][4] == ["ID_SAREB", "RESERVADO"]
@@ -1067,8 +1067,8 @@ def test_utils_server_fs_recoger_zip_metadata(sandbox):
     data = json.loads(fs_recoger("inbox/paquete.zip", key="paquete"))
     assert data["ok"] is True
     assert data["es_zip"] is True
-    assert data["_kiril_artifact"]["custodiar"] is False
-    assert data["_kiril_artifact"]["sha256"] == data["sha256"]
+    assert data["_cwp_artifact"]["custodiar"] is False
+    assert data["_cwp_artifact"]["sha256"] == data["sha256"]
 
 
 def test_derivada_mapa_traduce_y_no_estima():
@@ -1304,7 +1304,7 @@ def test_excel_escribir_con_plantilla_base64(sandbox):
     )
     data = json.loads(raw)
     assert data["ok"] is True
-    content = base64.b64decode(data["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data["_cwp_artifact"]["content_base64"])
     from openpyxl import load_workbook as _lw
     ws = _lw(io.BytesIO(content))["Datos"]
     assert ws["A1"].fill.patternType == "solid"
@@ -1353,7 +1353,7 @@ def test_excel_escribir_plantilla_tres_hojas_nombre_ajeno_falla(sandbox):
     )
     data = json.loads(raw)
     assert data["ok"] is False
-    assert "_kiril_artifact" not in data
+    assert "_cwp_artifact" not in data
     assert "Tubo" in data["error"]
     assert "plantilla_file_id" in data["error"]
     assert "Perímetro" in data["error"] or "Perimetro" in data["error"]
@@ -1372,7 +1372,7 @@ def test_excel_escribir_plantilla_unica_renombra_y_conserva_formato(sandbox):
     assert data["ok"] is True
     assert data["plantilla"]["aplicada"] is True
     assert data["plantilla"]["resoluciones"] == [{"hoja": "Tubo", "plantilla_hoja": "unica"}]
-    content = base64.b64decode(data["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data["_cwp_artifact"]["content_base64"])
     from openpyxl import load_workbook as _lw
     wb = _lw(io.BytesIO(content))
     assert wb.sheetnames == ["Tubo"]
@@ -1399,7 +1399,7 @@ def test_excel_escribir_plantilla_tres_hojas_exactas(sandbox):
     assert data["ok"] is True
     hows = [item["plantilla_hoja"] for item in data["plantilla"]["resoluciones"]]
     assert hows == ["exacta", "exacta", "exacta"]
-    content = base64.b64decode(data["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data["_cwp_artifact"]["content_base64"])
     from openpyxl import load_workbook as _lw
     assert _lw(io.BytesIO(content)).sheetnames == ["Perímetro", "Bucket", "PS"]
 
@@ -1414,7 +1414,7 @@ def test_excel_escribir_sin_plantilla_sigue_creando_hojas(sandbox):
     data = json.loads(raw)
     assert data["ok"] is True
     assert "plantilla" not in data
-    content = base64.b64decode(data["_kiril_artifact"]["content_base64"])
+    content = base64.b64decode(data["_cwp_artifact"]["content_base64"])
     from openpyxl import load_workbook as _lw
     assert _lw(io.BytesIO(content)).sheetnames == ["Tubo"]
 

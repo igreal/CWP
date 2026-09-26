@@ -94,7 +94,7 @@ def test_render_txt_includes_mission_prompt_and_tools():
         "errors": [],
     }
     txt = _render_txt(data, run, [], [])
-    assert "KIRIL · TRAZABILIDAD DE CICLO" in txt
+    assert "CWP · TRAZABILIDAD DE CICLO" in txt
     assert "corr-traza-1" in txt
     assert "Ejecutar el proceso de ensayo de trazabilidad." in txt
     assert "solicitar_datos" in txt

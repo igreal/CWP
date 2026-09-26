@@ -8,9 +8,9 @@ import HubIcon from '@mui/icons-material/Hub';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import GroupIcon from '@mui/icons-material/Group';
 import SettingsIcon from '@mui/icons-material/Settings';
-export { colors, spacing, typography, kirilTokens } from '../theme/designTokens';
+export { colors, spacing, typography, cwpTokens } from '../theme/designTokens';
 
-export const KIRIL_NAV = [
+export const CWP_NAV = [
   { section: 'Mi trabajo', items: [{ id: 'inbox', label: 'Mi inbox', path: '/app/inbox', icon: InboxIcon }] },
   {
     section: 'Supervisión',
@@ -37,17 +37,17 @@ export const KIRIL_NAV = [
   },
 ] as const;
 
-export type KirilTabId = (typeof KIRIL_NAV)[number]['items'][number]['id'];
+export type CWPTabId = (typeof CWP_NAV)[number]['items'][number]['id'];
 
 export type NavItem = {
-  id: KirilTabId;
+  id: CWPTabId;
   label: string;
   path: string;
   icon: SvgIconComponent;
 };
 
-export function getVisibleNav(canViewTab: (id: KirilTabId) => boolean) {
-  return KIRIL_NAV.map((group) => ({
+export function getVisibleNav(canViewTab: (id: CWPTabId) => boolean) {
+  return CWP_NAV.map((group) => ({
     ...group,
     items: group.items.filter((item) => canViewTab(item.id)),
   })).filter((group) => group.items.length > 0);

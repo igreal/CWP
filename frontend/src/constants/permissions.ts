@@ -1,7 +1,7 @@
-import { KIRIL_NAV } from './nav';
+import { CWP_NAV } from './nav';
 
 const PAGE_LABEL_BY_ID: Record<string, string> = {};
-for (const group of KIRIL_NAV) {
+for (const group of CWP_NAV) {
   for (const item of group.items) {
     PAGE_LABEL_BY_ID[item.id] = item.label;
   }

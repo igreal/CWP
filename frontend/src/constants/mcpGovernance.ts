@@ -7,7 +7,7 @@ export const GOVERNANCE_UNCLASSIFIED = '';
 /** Valor de <Select>: el vacío nativo lo trata MUI como «sin valor». */
 export const GOVERNANCE_SELECT_UNCLASSIFIED = 'unclassified';
 
-export const GOVERNANCE_QUESTION = '¿Puede esto tener efecto fuera de Kiril?';
+export const GOVERNANCE_QUESTION = '¿Puede esto tener efecto fuera de CWP?';
 
 export const GOVERNANCE_OPTIONS = [
   {
@@ -23,7 +23,7 @@ export const GOVERNANCE_OPTIONS = [
   {
     value: GOVERNANCE_WRITE,
     label: 'escritura interna',
-    hint: 'Modifica algo dentro de Kiril (p. ej. produce un Excel). Se ejecuta también en modo prueba.',
+    hint: 'Modifica algo dentro de CWP (p. ej. produce un Excel). Se ejecuta también en modo prueba.',
   },
   {
     value: GOVERNANCE_EXTERNAL,
@@ -86,7 +86,7 @@ export function unclassifiedToolCount(tools: Array<{ governance?: string | null 
   return tools.filter((t) => isUnclassifiedGovernance(t.governance)).length;
 }
 
-/** Escritura que solo afecta a ficheros o estado de Kiril. */
+/** Escritura que solo afecta a ficheros o estado de CWP. */
 const INTERNAL_WRITE_NAME_TOKENS = [
   'excel_escribir',
   'fs_renombrar',
@@ -96,7 +96,7 @@ const INTERNAL_WRITE_NAME_TOKENS = [
   'generar_fichero',
 ] as const;
 
-/** Verbos que escriben fuera de Kiril (depósito PRINEX, correo, JIRA). */
+/** Verbos que escriben fuera de CWP (depósito PRINEX, correo, JIRA). */
 const EXTERNAL_NAME_TOKENS = [
   'depositar',
   'crear',

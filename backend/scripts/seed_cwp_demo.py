@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Usuario inicial Kiril — único superadmin de plataforma."""
+"""Usuario inicial CWP — único superadmin de plataforma.
+
+Email y contraseña configurables con CWP_ADMIN_EMAIL / CWP_ADMIN_PASSWORD.
+"""
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -19,10 +23,10 @@ from app.models.role import Role
 from app.models.user import User
 
 PLATFORM_SUPER_ADMIN = {
-    "email": "kiril@aliseda.com",
-    "first_name": "Kiril",
-    "last_name": "Aliseda",
-    "password": "K1r1lAl1s3da2026#",
+    "email": os.getenv("CWP_ADMIN_EMAIL", "admin@cognitionworkers.com"),
+    "first_name": "Admin",
+    "last_name": "CWP",
+    "password": os.getenv("CWP_ADMIN_PASSWORD", "CwpAdmin2026#"),
     "role": SYSTEM_ROLE_SUPER_ADMIN,
 }
 

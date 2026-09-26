@@ -12,15 +12,15 @@
 }
 
 :root {
-  --kiril-fs-micro: 11px;
-  --kiril-fs-caption: 12px;
-  --kiril-fs-body: 14px;
-  --kiril-fs-subtitle: 16px;
-  --kiril-fs-title: 18px;
-  --kiril-fs-page: 22px;
-  --kiril-fs-heading: 28px;
-  --kiril-fs-display: 32px;
-  --kiril-lh-body: 1.62;
+  --cwp-fs-micro: 11px;
+  --cwp-fs-caption: 12px;
+  --cwp-fs-body: 14px;
+  --cwp-fs-subtitle: 16px;
+  --cwp-fs-title: 18px;
+  --cwp-fs-page: 22px;
+  --cwp-fs-heading: 28px;
+  --cwp-fs-display: 32px;
+  --cwp-lh-body: 1.62;
 }
 
 body {
@@ -28,8 +28,8 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-weight: 400;
-  font-size: var(--kiril-fs-body);
-  line-height: var(--kiril-lh-body);
+  font-size: var(--cwp-fs-body);
+  line-height: var(--cwp-lh-body);
   color: #20242d;
   background-color: #ffffff;
 }

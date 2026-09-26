@@ -1,11 +1,11 @@
 ---
-description: El motor de ciclos es agnóstico al dominio. Lo de un agente vive en su skill/knowledge, no en Kiril ni en Utils.
+description: El motor de ciclos es agnóstico al dominio. Lo de un agente vive en su skill/knowledge, no en CWP ni en Utils.
 alwaysApply: true
 ---
 
 # Motor agnóstico; dominio en el agente
 
-Kiril orquesta ciclos. No conoce VAyS, Anexo1, tubos ni ningún proceso de negocio.
+CWP orquesta ciclos. No conoce VAyS, Anexo1, tubos ni ningún proceso de negocio.
 
 ## Dónde va cada cosa
 

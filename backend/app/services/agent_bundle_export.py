@@ -81,7 +81,7 @@ def format_agent_bundle(
     )
     stamp = generated or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     lines: list[str] = [
-        f"KIRIL_AGENT_BUNDLE v{BUNDLE_VERSION}",
+        f"CWP_AGENT_BUNDLE v{BUNDLE_VERSION}",
         f"generado: {stamp}",
         f"agente: {snapshot.slug} · {snapshot.name}",
         "",
@@ -114,7 +114,7 @@ def format_agent_bundle(
     lines.extend(knowledge_sections)
     lines.append("")
     lines.append(_SEP)
-    lines.append("FIN KIRIL_AGENT_BUNDLE")
+    lines.append("FIN CWP_AGENT_BUNDLE")
     lines.append(_SEP)
     return "\n".join(lines) + "\n"
 

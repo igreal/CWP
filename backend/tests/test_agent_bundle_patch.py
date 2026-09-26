@@ -1,4 +1,4 @@
-"""Parche KIRIL_AGENT_PATCH: parseo y preview sin SQL Server."""
+"""Parche CWP_AGENT_PATCH: parseo y preview sin SQL Server."""
 from __future__ import annotations
 
 import json
@@ -45,7 +45,7 @@ def _agent(**overrides):
 
 def _patch(**overrides) -> str:
     data = {
-        "KIRIL_AGENT_PATCH": 1,
+        "CWP_AGENT_PATCH": 1,
         "target_slug": "de-vays",
         "ops": [
             {
@@ -62,7 +62,7 @@ def test_parse_accepts_fenced_json_and_comments():
     raw = """
 # nota
 ```json
-{"KIRIL_AGENT_PATCH": 1, "target_slug": "de-vays", "ops": []}
+{"CWP_AGENT_PATCH": 1, "target_slug": "de-vays", "ops": []}
 ```
 """
     data = parse_patch_text(raw)
@@ -71,7 +71,7 @@ def test_parse_accepts_fenced_json_and_comments():
 
 def test_parse_rejects_yaml_looking_text():
     try:
-        parse_patch_text("KIRIL_AGENT_PATCH: 1\ntarget_slug: de-vays\n")
+        parse_patch_text("CWP_AGENT_PATCH: 1\ntarget_slug: de-vays\n")
     except BundlePatchError as exc:
         assert "JSON" in exc.errors[0]
     else:

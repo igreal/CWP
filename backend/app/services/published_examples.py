@@ -26,7 +26,7 @@ _SKIP_ARG_KEYS = {
     "_content_base64",
     "hojas_payload",
     "file_id",
-    "_kiril_artifact",
+    "_cwp_artifact",
 }
 
 _SPLIT_RE = re.compile(r"[,;\s]+")

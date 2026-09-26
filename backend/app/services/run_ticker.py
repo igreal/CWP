@@ -69,7 +69,7 @@ def start_run_ticker() -> None:
     if _thread and _thread.is_alive():
         return
     _stop.clear()
-    _thread = threading.Thread(target=_loop, name="kiril-run-ticker", daemon=True)
+    _thread = threading.Thread(target=_loop, name="cwp-run-ticker", daemon=True)
     _thread.start()
 
 

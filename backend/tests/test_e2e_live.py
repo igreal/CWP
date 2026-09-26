@@ -9,11 +9,11 @@ import os
 import httpx
 import pytest
 
-ADMIN_EMAIL = "kiril@aliseda.com"
-ADMIN_PASSWORD = "K1r1lAl1s3da2026#"
+ADMIN_EMAIL = "admin@cognitionworkers.com"
+ADMIN_PASSWORD = "CwpAdmin2026#"
 
 _CANDIDATES = [
-    os.environ.get("KIRIL_E2E_BASE_URL", "").rstrip("/"),
+    os.environ.get("CWP_E2E_BASE_URL", "").rstrip("/"),
     "http://127.0.0.1:8000",
     "http://127.0.0.1:8003",
     "http://127.0.0.1:8008",
@@ -26,7 +26,7 @@ def _live_base() -> str | None:
             continue
         try:
             r = httpx.get(f"{url}/health", timeout=2.0)
-            if r.status_code == 200 and r.json().get("service") == "kiril-api":
+            if r.status_code == 200 and r.json().get("service") == "cwp-api":
                 return url
         except Exception:
             continue
@@ -37,7 +37,7 @@ def _live_base() -> str | None:
 def live():
     base = _live_base()
     if not base:
-        pytest.skip("API local no disponible (levanta `docker compose up` en kiril/)")
+        pytest.skip("API local no disponible (levanta `docker compose up` en cwp/)")
     with httpx.Client(base_url=base, timeout=30.0, follow_redirects=True) as client:
         yield client
 
@@ -66,7 +66,7 @@ def test_live_sql_sensitive_reads(live: httpx.Client):
     reads = [
         "/api/access/me",
         "/api/auth/me",
-        "/api/admin/users?q=kiril&is_active=true",
+        "/api/admin/users?q=cwp&is_active=true",
         "/api/admin/roles",
         "/api/admin/permissions",
         "/api/platform/dashboard/summary",

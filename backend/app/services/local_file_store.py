@@ -1,8 +1,8 @@
 """Almacén de bytes en disco local (sustituto de Azure Blob en el despliegue on-prem).
 
 Lo usan run_file_storage y knowledge_storage cuando el backend es «local».
-Cada «contenedor» es una carpeta bajo LOCAL_STORAGE_ROOT (p. ej. /data/kiril/ciclos,
-/data/kiril/knowledge), montada como volumen Docker o carpeta del NAS.
+Cada «contenedor» es una carpeta bajo LOCAL_STORAGE_ROOT (p. ej. /data/cwp/ciclos,
+/data/cwp/knowledge), montada como volumen Docker o carpeta del NAS.
 
 Las referencias llegan de orígenes no siempre confiables (rutas de conocimiento
 pedidas por el LLM): toda ruta se resuelve y se comprueba que queda dentro de la

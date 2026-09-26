@@ -1,5 +1,5 @@
 /**
- * Tema corporativo — Identidad visual Kiril / Aliseda
+ * Tema corporativo — Identidad visual CWP / Aliseda
  */
 
 import { createTheme, ThemeOptions } from '@mui/material/styles';

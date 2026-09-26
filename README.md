@@ -1,4 +1,4 @@
-# Kiril · Plataforma de agentes (desarrollo local)
+# CWP · Plataforma de agentes (desarrollo local)
 
 ## Despliegue on-prem (ZGX · ARM64) — PostgreSQL + Ollama
 
@@ -8,7 +8,7 @@ Desde esta versión el stack local no depende de Azure ni de imágenes amd64:
 |---|---|---|
 | Base de datos | SQL Server 2022 (amd64) | **PostgreSQL 16** (`postgres:16-alpine`) |
 | LLM | Azure OpenAI / AI Foundry | **Ollama** local vía API OpenAI-compatible (`LLM_PROVIDER=ollama`) |
-| Ficheros de ciclos y conocimiento | Azure Blob / Azurite | **Disco local** (`LOCAL_STORAGE_ROOT`, volumen `kiril_files`) |
+| Ficheros de ciclos y conocimiento | Azure Blob / Azurite | **Disco local** (`LOCAL_STORAGE_ROOT`, volumen `cwp_files`) |
 | Driver | ODBC 18 (repo Microsoft amd64) | `psycopg` (wheel ARM64) |
 
 Azure sigue soportado: `LLM_PROVIDER=azure` + variables `AZURE_OPENAI_*`, y `DATABASE_URL=mssql+pyodbc://…` (requiere reinstalar `pyodbc` y el driver ODBC).
@@ -17,7 +17,7 @@ Azure sigue soportado: `LLM_PROVIDER=azure` + variables `AZURE_OPENAI_*`, y `DAT
 
 El servicio Ollama (en `~/stack-llm`) debe:
 
-- Escuchar en `0.0.0.0:11434` (o compartir red Docker con Kiril y usar `LLM_BASE_URL=http://ollama:11434/v1`).
+- Escuchar en `0.0.0.0:11434` (o compartir red Docker con CWP y usar `LLM_BASE_URL=http://ollama:11434/v1`).
 - Tener el modelo descargado: `ollama pull gpt-oss:120b` (o el que fijes en `LLM_MODEL`).
 - **Contexto ampliado**: `OLLAMA_CONTEXT_LENGTH=32768` o más. El prompt de un ciclo con resultados de tools supera el contexto por defecto y Ollama lo truncaría en silencio.
 - `OLLAMA_NUM_PARALLEL=2` si varios usuarios/agentes van a usarlo a la vez. Con `OLLAMA_MAX_LOADED_MODELS=1`, conviene que todos los agentes usen el mismo modelo.
@@ -25,7 +25,7 @@ El servicio Ollama (en `~/stack-llm`) debe:
 ### Arranque
 
 ```bash
-cd kiril
+cd cwp
 cp .env.example .env        # revisa LLM_MODEL y JWT_SECRET
 docker compose up --build -d
 docker compose logs -f backend
@@ -34,8 +34,8 @@ docker compose logs -f backend
 Comprobación: consola http://127.0.0.1:5179 → **Ajustes** → «Probar LLM» (o `POST /api/platform/llm/ping`).
 El selector de modelo de cada agente lista los modelos que expone Ollama (`GET /v1/models`).
 
-Semillas por defecto en local: usuario `kiril@aliseda.com` y el agente de ensayo `ciclo_ensayo` (motor de ciclos, sin MCP).
-Mario y los MCP de Aliseda quedan desactivados (`KIRIL_SEED_CONSULTA_ACTIVOS=0`, `KIRIL_SYNC_*=0`) porque dependen de las BBDD SQL Server del cliente.
+Semillas por defecto en local: usuario `admin@cognitionworkers.com` y el agente de ensayo `ciclo_ensayo` (motor de ciclos, sin MCP).
+Mario y los MCP de Aliseda quedan desactivados (`CWP_SEED_CONSULTA_ACTIVOS=0`, `CWP_SYNC_*=0`) porque dependen de las BBDD SQL Server del cliente.
 
 > Si venías de un volumen de SQL Server, no hay migración de datos: el esquema se crea limpio en PostgreSQL con `alembic upgrade head`.
 
@@ -48,7 +48,7 @@ Docker Desktop necesita **≥ 4 GB de RAM** (SQL Server pide ~2 GB). El primer a
 ## Arranque
 
 ```bash
-cd kiril
+cd cwp
 cp .env.example .env
 docker compose up --build
 ```
@@ -65,9 +65,9 @@ Si venías de un volumen anterior, recrea datos con `docker compose down -v` —
 
 | Email | Rol | Contraseña |
 |-------|-----|------------|
-| kiril@aliseda.com | Super Admin | K1r1lAl1s3da2026# |
+| admin@cognitionworkers.com | Super Admin | CwpAdmin2026# |
 
-El resto de usuarios se crean desde la plataforma. En **producción** no se siembra salvo `KIRIL_SEED_DEMO_USERS=1`.
+El resto de usuarios se crean desde la plataforma. En **producción** no se siembra salvo `CWP_SEED_DEMO_USERS=1`.
 
 ## Primer admin (instalación vacía)
 
@@ -79,10 +79,10 @@ curl http://127.0.0.1:8003/api/auth/setup-token
 ## Estructura
 
 ```
-kiril/
+cwp/
 ├── docker-compose.yml
 ├── backend/          FastAPI + SQL Server + Redis + RBAC
-└── frontend/         React + MUI (consola Kiril)
+└── frontend/         React + MUI (consola CWP)
 ```
 
 ## Fase actual (v0.3)
@@ -91,9 +91,9 @@ Plataforma de agentes con **Mario** (consulta de activos · Azure OpenAI + tools
 
 ### MCP Aliseda (servidores externos)
 
-Cuatro servidores MCP en [`../mcp-servers/`](../mcp-servers/README.md) (SSE · puertos 8101–8104). Kiril los registra con `scripts/sync_mcp_local.py`.
+Cuatro servidores MCP en [`../mcp-servers/`](../mcp-servers/README.md) (SSE · puertos 8101–8104). CWP los registra con `scripts/sync_mcp_local.py`.
 
-En `kiril/.env`:
+En `cwp/.env`:
 
 ```env
 MCP_LIVE_ENABLED=true
@@ -109,10 +109,10 @@ Con `CHAT_LLM_ENABLED=true` y `AZURE_OPENAI_API_KEY`, el inbox usa **function ca
 
 ### Demo conversacional
 
-1. Rellena `AZURE_OPENAI_API_KEY` en `kiril/.env`.
+1. Rellena `AZURE_OPENAI_API_KEY` en `cwp/.env`.
 2. Activa MCP live y LLM (ver arriba).
 3. Levanta `mcp-servers` (8101–8104).
-4. Entra como `kiril@aliseda.com` → **Mi inbox** → chat **Mario**.
+4. Entra como `admin@cognitionworkers.com` → **Mi inbox** → chat **Mario**.
 5. Activo de prueba: `VI-007-006-001-00C`.
 
 | Pantalla | Estado |
@@ -132,7 +132,7 @@ Con `CHAT_LLM_ENABLED=true` y `AZURE_OPENAI_API_KEY`, el inbox usa **function ca
 
 ## Azure OpenAI / AI Foundry
 
-El stack local corre en Docker; las llamadas al LLM van al recurso Azure OpenAI del tenant. No commitear la API key: solo en `kiril/.env` (gitignored).
+El stack local corre en Docker; las llamadas al LLM van al recurso Azure OpenAI del tenant. No commitear la API key: solo en `cwp/.env` (gitignored).
 
 ### Autenticación según entorno
 
@@ -144,9 +144,9 @@ El stack local corre en Docker; las llamadas al LLM van al recurso Azure OpenAI 
 
 ## Microsoft Entra ID
 
-El login corporativo usa la app `OAUTHKIRIL` (tenant Aliseda). El client secret no va en el repo: se inyecta desde `KV-KIRIL-PRO` (`secret-oauth`).
+El login corporativo usa la app `OAUTHCWP` (tenant Aliseda). El client secret no va en el repo: se inyecta desde `KV-CWP-PRO` (`secret-oauth`).
 
-Redirect URI de producción: `https://be-kiril.anticipa.com/oauth/callback`. En local, registrar también `http://127.0.0.1:8003/oauth/callback` y poner `MICROSOFT_OAUTH_ENABLED=true` más el secret en `kiril/.env`.
+Redirect URI de producción: `https://be-cwp.anticipa.com/oauth/callback`. En local, registrar también `http://127.0.0.1:8003/oauth/callback` y poner `MICROSOFT_OAUTH_ENABLED=true` más el secret en `cwp/.env`.
 
 Rol necesario: **Cognitive Services OpenAI User** (o Azure AI User) sobre el recurso Foundry.
 
@@ -175,7 +175,7 @@ O como admin en la API (requiere sesión):
 - `GET /api/platform/llm/status`
 - `POST /api/platform/llm/ping`
 
-Kiril usa Azure OpenAI en el inbox cuando `CHAT_LLM_ENABLED=true`. En pruebas, no enviar PII real hasta validar el enmascarado.
+CWP usa Azure OpenAI en el inbox cuando `CHAT_LLM_ENABLED=true`. En pruebas, no enviar PII real hasta validar el enmascarado.
 
 ## Tests backend
 
@@ -186,4 +186,4 @@ docker compose exec backend pytest tests/ -q
 docker compose exec backend python scripts/test_mcp_all.py
 ```
 
-CI/CD: Azure DevOps (`dev.azure.com/aliseda/KIRIL`). Pipelines en [`.azure-pipelines/`](../.azure-pipelines/README.md) (`ci.yml` en PR; `deploy-app-prod.yml` al push a `main` hacia `RG-KIRIL-PRO`). Auth en PRO sigue siendo JWT hasta cablear Entra ID.
+CI/CD: Azure DevOps (`dev.azure.com/aliseda/CWP`). Pipelines en [`.azure-pipelines/`](../.azure-pipelines/README.md) (`ci.yml` en PR; `deploy-app-prod.yml` al push a `main` hacia `RG-CWP-PRO`). Auth en PRO sigue siendo JWT hasta cablear Entra ID.

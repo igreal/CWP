@@ -17,7 +17,8 @@ from app.models.role_mcp_grant import RoleMcpGrant, RoleMcpToolGrant
 
 logger = get_logger(__name__)
 
-MCP_SERVER_SLUGS = ("activos", "prinex", "judicial", "ocupacion")
+# Servidores MCP locales con grant por defecto para los roles de sistema.
+MCP_SERVER_SLUGS = ("utils",)
 
 SYSTEM_ROLE_MCP_GRANTS: dict[str, dict[str, str]] = {
     SYSTEM_ROLE_OPERADOR: {slug: MCP_ACCESS_ALL for slug in MCP_SERVER_SLUGS},

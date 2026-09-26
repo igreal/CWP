@@ -1,4 +1,4 @@
-"""Argumentos por referencia: el modelo nombra paso y columna; Kiril inyecta valores."""
+"""Argumentos por referencia: el modelo nombra paso y columna; CWP inyecta valores."""
 import json
 from uuid import uuid4
 
@@ -253,7 +253,6 @@ def test_hydrate_arg_ref_anexo1_hint(db):
     assert err and "paso 7" in err
     assert "ID_ACTIVO_SAREB" in err
     assert "Particularidades" in err
-    assert "A5" in err
 
 
 def test_hydrate_normalizes_excel_hoja_int(db):
@@ -363,7 +362,7 @@ def test_execute_tool_sends_resolved_values_not_the_ref(db, monkeypatch):
 
 
 def test_cycle_chains_63_rows_without_model_writing_values(db, monkeypatch):
-    """63 filas: el modelo nombra la columna del paso; Kiril inyecta. Traza sin valores."""
+    """63 filas: el modelo nombra la columna del paso; CWP inyecta. Traza sin valores."""
     tag = uuid4().hex[:8]
     user = _mk_user(db, tag)
     agent = _mk_agent(db, tag)

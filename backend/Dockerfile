@@ -13,7 +13,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ .
 
 RUN chmod +x /app/entrypoint.sh && sed -i 's/\r$//' /app/entrypoint.sh \
-    && mkdir -p /data/kiril
+    && mkdir -p /data/cwp
 
 EXPOSE 8000
 ENTRYPOINT ["bash", "/app/entrypoint.sh"]
