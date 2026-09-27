@@ -551,6 +551,21 @@ def _has_live_running_cycle(db: Session, agent_id: str) -> bool:
 def delete_agent(db: Session, agent: Agent) -> None:
     """Baja definitiva del agente con su historial (conversaciones y ciclos).
 
+    Confirma la transacción y después borra los binarios del historial.
+    """
+    blob_refs = delete_agent_rows(db, agent)
+    db.commit()
+    # Tras confirmar la baja en BD, limpiar binarios; si falla, quedan huérfanos
+    # inofensivos (se registra aviso), nunca una baja a medias.
+    _purge_history_blobs(blob_refs)
+
+
+def delete_agent_rows(db: Session, agent: Agent) -> list[str]:
+    """Borra el agente y su historial SIN confirmar; devuelve los binarios a purgar.
+
+    Para cargas masivas en una sola transacción (p. ej. sustituir la organización):
+    quien llama confirma y, solo entonces, purga los binarios devueltos.
+
     Los ciclos abiertos (espera, pausa, cierre propuesto, running sin lease)
     se eliminan con el agente. Solo se bloquea si el motor está avanzando un
     ciclo con lease vivo: borrar esas filas a mitad de ronda rompería la
@@ -654,7 +669,5 @@ def delete_agent(db: Session, agent: Agent) -> None:
     db.expire(agent)
 
     db.delete(agent)
-    db.commit()
-    # Tras confirmar la baja en BD, limpiar binarios; si falla, quedan huérfanos
-    # inofensivos (se registra aviso), nunca una baja a medias.
-    _purge_history_blobs(blob_refs)
+    db.flush()
+    return blob_refs

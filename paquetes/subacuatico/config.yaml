@@ -1,0 +1,77 @@
+# Copia este fichero a config.yaml y ajústalo.
+# Cualquier valor puede sobrescribirse con variables de entorno (ver README).
+
+paquete: ./paquete                 # carpeta con los .md de Subacuático.com
+
+base_datos:
+  dsn: postgresql://cwp:CAMBIAR@localhost:5432/cwp     # o variable de entorno CWP_DSN
+  crear_esquema_referencia: true   # ejecuta schema.sql si las tablas de mapping.yaml no existen
+
+copia_seguridad:
+  carpeta: ./backups
+  usar_pg_dump: true               # si no hay pg_dump, exporta las tablas mapeadas a JSON
+
+# Personas que ocupan cada rol humano (usuarios/emails de CWP)
+humanos:                           # «Nombre <email>», email o nombre; null = puesto vacante
+  HUM-01: Israel <igreal@gmail.com> # Dirección General y Comercial
+  HUM-02: null                     # Dirección Creativa
+  HUM-03: null                     # Dirección Editorial
+  HUM-04: null                     # Cuentas y Crecimiento
+  HUM-05: Israel <igreal@gmail.com> # Plataforma IA y Cumplimiento
+  HUM-06: null                     # Panel científico-técnico (externo)
+
+# Autonomía al cargar. El diseño establece N0 (sombra) para todos.
+# forzar_nivel: null | N1 | N2 | N3  -> nunca supera autonomia_maxima de cada agente.
+autonomia:
+  forzar_nivel: null
+
+# Estado de los agentes tras la carga: detenido | activo
+estado_agentes: detenido
+# Tareas programadas (triggers.yaml): se cargan desactivadas salvo que pongas true
+activar_triggers: false
+
+# Añadir al system prompt de cada agente las líneas rojas y reglas de escalado
+# (útil si CWP no inyecta por sí mismo los guardarraíles globales)
+compilar_prompts: true
+
+# CWP: publicar las skills al cargarlas (si no, quedan en borrador y no entran en el prompt)
+publicar_skills: true
+
+modelos:
+  ollama_url: http://localhost:11434
+  llm: null                        # null = el LLM_MODEL de CWP; o fija uno de `ollama list`
+  embeddings:
+    activar: false                 # genera embeddings de la base de conocimiento al cargar
+    url: http://localhost:11435    # instancia separada de embeddings (ver 07-implantacion)
+    modelo: null
+  comfyui_url: http://localhost:8188
+  perfiles:                        # temperatura por agente (07-implantacion/02)
+    rigor:          {temperatura: 0.1, agentes: [DW-00, DW-02, DW-04, DW-09, DW-15, DW-16]}
+    redaccion:      {temperatura: 0.5, agentes: [DW-03, DW-08, DW-13, DW-14, DW-17]}
+    creativo:       {temperatura: 0.7, agentes: [DW-01, DW-05, DW-06, DW-07]}
+    conversacional: {temperatura: 0.4, agentes: [DW-10, DW-12]}
+    analisis:       {temperatura: 0.1, agentes: [DW-11]}
+
+# Endpoints de los servidores MCP que ya tengas levantados.
+# Los que tengan URL se marcan 'configurado'; `check` los comprueba y los pasa a 'activo'.
+mcp_endpoints:
+  MCP-CWP-CORE: null
+  MCP-RAG: null
+  MCP-COMFYUI: null
+  MCP-DAM: null
+  MCP-PROCEDENCIA: null
+  MCP-BIODIVERSIDAD: null
+  MCP-WEB: null
+  MCP-GEO: null
+  MCP-OCEANO: null
+  MCP-CMS: null
+  MCP-REDES: null
+  MCP-NEWSLETTER: null
+  MCP-ANALITICA: null
+  MCP-SEO: null
+  MCP-VOZ: null
+  MCP-RENDER: null
+  MCP-EMAIL: null
+  MCP-ODOO: null
+  MCP-FIRMA: null
+  MCP-ADS: null
