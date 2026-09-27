@@ -136,6 +136,10 @@ def test_apply_replaces_org_in_one_transaction(tmp_path, monkeypatch):
         assert db.query(OrgPersonAgent).filter(OrgPersonAgent.person_id == editor.id).count() == 5
         dw03 = db.query(Agent).filter(Agent.slug == "dw-03-redactor-editorial").one()
         assert dw03.enabled is False
+        # La ficha del agente se puede serializar (reglas como texto)
+        from app.services.agent_catalog_service import agent_to_out
+        assert all(isinstance(r, str) for r in dw03.reglas)
+        agent_to_out(dw03, db=db)
         assert {s.slug for s in dw03.skills} >= {"sk-redactar-articulo"}
         assert dw03.trigger_config == {"programadas": []} or "programadas" in dw03.trigger_config
         # Segunda pasada: idempotente (sustituye, no duplica)

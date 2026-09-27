@@ -518,7 +518,8 @@ def build_plan(paq: Any, bundle: dict[str, Any], cfg: dict[str, Any]) -> Plan:
                 "name": _clip(f"{a['id']} {a['name']}", 200),
                 "area": a.get("area"),
                 "mission": a["system_prompt"],
-                "reglas": reglas,
+                # AgentOut.reglas es list[str]
+                "reglas": [f"{r['label']}: {r['detail']}" for r in reglas],
                 "enabled": enabled,
                 "owner": sup["name"] if sup else None,
                 "llm": llm,
