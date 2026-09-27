@@ -38,6 +38,8 @@ def _page(view_id: str, section: PageSectionId, label_key: str, *, assignable: b
 
 PAGE_PERMISSION_DEFS: Tuple[PagePermissionDef, ...] = (
     _page("inbox", "trabajo", "cwp.menu.inbox"),
+    _page("organigrama", "organizacion", "cwp.menu.organigrama"),
+    _page("procesos", "organizacion", "cwp.menu.procesos"),
     _page("dashboard", "supervision", "cwp.menu.dashboard"),
     _page("auditoria", "supervision", "cwp.menu.auditoria"),
     _page("agentes", "plataforma", "cwp.menu.agentes"),
@@ -50,6 +52,7 @@ PAGE_PERMISSION_DEFS: Tuple[PagePermissionDef, ...] = (
 
 PAGE_SECTION_ORDER: Tuple[PageSectionId, ...] = (
     "trabajo",
+    "organizacion",
     "supervision",
     "plataforma",
     "sistema",

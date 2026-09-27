@@ -51,6 +51,11 @@ if _seed_enabled "${CWP_SEED_CICLO_ENSAYO:-}" && [ -f scripts/seed_ciclo_ensayo.
   _run_startup_script scripts/seed_ciclo_ensayo.py
 fi
 
+if _seed_enabled "${CWP_SEED_ORG_DEMO:-}" && [ -f scripts/seed_org_gestoria.py ]; then
+  echo "Sembrando organización de ejemplo (gestoría)..."
+  _run_startup_script scripts/seed_org_gestoria.py
+fi
+
 if [ -f scripts/clean_inbox_demo_fixtures.py ]; then
   echo "Eliminando fixtures demo del inbox (si existen)..."
   _run_startup_script scripts/clean_inbox_demo_fixtures.py

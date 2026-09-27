@@ -1,0 +1,153 @@
+"""Organización híbrida y mapa de procesos (CWM · organigrama híbrido, DARA, autonomía).
+
+- Unidades (dirección, áreas, equipos) en árbol.
+- Puestos con job description y responsabilidades; cada responsabilidad lleva su
+  decisión DARA, nivel de autonomía actual y objetivo, y el digital worker que la asume.
+- Personas que ocupan los puestos y digital workers (agentes CWP) de los que son
+  responsables o que usan.
+- Procesos con carriles (personas, equipos, agentes, sistemas, externos) y pasos
+  (tareas, acciones, decisiones, esperas, aprobaciones) con el mismo modelo de gap.
+"""
+from __future__ import annotations
+
+import uuid
+from datetime import datetime
+
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Unicode, UnicodeText
+from sqlalchemy.orm import relationship
+
+from app.core.database import Base
+from app.core.db_types import GUID, PortableJSON
+
+
+def _uuid() -> str:
+    return str(uuid.uuid4())
+
+
+class OrgUnit(Base):
+    __tablename__ = "org_units"
+
+    id = Column(GUID(), primary_key=True, default=_uuid)
+    slug = Column(String(80), unique=True, nullable=False, index=True)
+    name = Column(Unicode(200), nullable=False)
+    # direccion · area · equipo
+    kind = Column(String(32), nullable=False, default="area")
+    parent_id = Column(GUID(), ForeignKey("org_units.id", ondelete="SET NULL"), nullable=True, index=True)
+    description = Column(UnicodeText, nullable=True)
+    sort_order = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    positions = relationship("OrgPosition", back_populates="unit")
+
+
+class OrgPosition(Base):
+    """Puesto de trabajo (no la persona): misión, job description y responsabilidades."""
+
+    __tablename__ = "org_positions"
+
+    id = Column(GUID(), primary_key=True, default=_uuid)
+    code = Column(String(40), unique=True, nullable=False, index=True)
+    title = Column(Unicode(200), nullable=False)
+    unit_id = Column(GUID(), ForeignKey("org_units.id", ondelete="SET NULL"), nullable=True, index=True)
+    reports_to_id = Column(GUID(), ForeignKey("org_positions.id", ondelete="SET NULL"), nullable=True, index=True)
+    mission = Column(UnicodeText, nullable=True)
+    description = Column(UnicodeText, nullable=True)
+    # [{id, text, dara, current_level, target_level, agent_id, dedicacion_pct}]
+    responsibilities = Column(PortableJSON, nullable=False, default=list)
+    competencies = Column(PortableJSON, nullable=False, default=list)
+    kpis = Column(PortableJSON, nullable=False, default=list)
+    systems = Column(PortableJSON, nullable=False, default=list)
+    sort_order = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    unit = relationship("OrgUnit", back_populates="positions")
+    people = relationship("OrgPerson", back_populates="position")
+
+
+class OrgPerson(Base):
+    __tablename__ = "org_people"
+
+    id = Column(GUID(), primary_key=True, default=_uuid)
+    full_name = Column(Unicode(200), nullable=False)
+    email = Column(String(255), nullable=True)
+    position_id = Column(GUID(), ForeignKey("org_positions.id", ondelete="SET NULL"), nullable=True, index=True)
+    user_id = Column(GUID(), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    location = Column(Unicode(120), nullable=True)
+    is_active = Column(Boolean, nullable=False, default=True)
+    sort_order = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    position = relationship("OrgPosition", back_populates="people")
+    agent_links = relationship("OrgPersonAgent", back_populates="person", cascade="all, delete-orphan")
+
+
+class OrgPersonAgent(Base):
+    """Digital worker asociado a una persona: responsable (CWM regla 1) o usuario."""
+
+    __tablename__ = "org_person_agents"
+
+    person_id = Column(GUID(), ForeignKey("org_people.id", ondelete="CASCADE"), primary_key=True)
+    agent_id = Column(GUID(), ForeignKey("agents.id", ondelete="CASCADE"), primary_key=True)
+    # responsable · usa
+    relation = Column(String(32), nullable=False, default="responsable")
+
+    person = relationship("OrgPerson", back_populates="agent_links")
+    agent = relationship("Agent")
+
+
+class OrgProcess(Base):
+    __tablename__ = "org_processes"
+
+    id = Column(GUID(), primary_key=True, default=_uuid)
+    code = Column(String(40), unique=True, nullable=False, index=True)
+    name = Column(Unicode(200), nullable=False)
+    unit_id = Column(GUID(), ForeignKey("org_units.id", ondelete="SET NULL"), nullable=True, index=True)
+    owner_position_id = Column(GUID(), ForeignKey("org_positions.id", ondelete="SET NULL"), nullable=True)
+    trigger = Column(UnicodeText, nullable=True)
+    description = Column(UnicodeText, nullable=True)
+    frequency = Column(Unicode(80), nullable=True)
+    volume_month = Column(Integer, nullable=True)
+    # borrador · activo · en_rediseno
+    status = Column(String(32), nullable=False, default="activo")
+    # [{key, name, kind: humano|agente|sistema|externo, position_id?, agent_id?}]
+    lanes = Column(PortableJSON, nullable=False, default=list)
+    sort_order = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    steps = relationship(
+        "OrgProcessStep",
+        back_populates="process",
+        cascade="all, delete-orphan",
+        order_by="OrgProcessStep.position",
+    )
+
+
+class OrgProcessStep(Base):
+    __tablename__ = "org_process_steps"
+
+    id = Column(GUID(), primary_key=True, default=_uuid)
+    process_id = Column(GUID(), ForeignKey("org_processes.id", ondelete="CASCADE"), nullable=False, index=True)
+    position = Column(Integer, nullable=False, default=0)
+    key = Column(String(40), nullable=False)
+    name = Column(Unicode(200), nullable=False)
+    # inicio · tarea · accion · decision · espera · aprobacion · fin
+    kind = Column(String(32), nullable=False, default="tarea")
+    lane_key = Column(String(40), nullable=True)
+    description = Column(UnicodeText, nullable=True)
+    dara = Column(String(32), nullable=True)
+    current_level = Column(Integer, nullable=False, default=0)
+    target_level = Column(Integer, nullable=False, default=0)
+    agent_id = Column(GUID(), ForeignKey("agents.id", ondelete="SET NULL"), nullable=True)
+    tools = Column(PortableJSON, nullable=False, default=list)
+    sla = Column(Unicode(120), nullable=True)
+    duration_min = Column(Integer, nullable=True)
+    # [{to: key, label?}] · vacío = siguiente paso en orden
+    next = Column(PortableJSON, nullable=False, default=list)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    process = relationship("OrgProcess", back_populates="steps")

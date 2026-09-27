@@ -39,7 +39,8 @@ def test_oauth_provider_id_uses_filtered_unique_index():
 def test_alembic_linear_history():
     cfg = Config(str(BACKEND / "alembic.ini"))
     script = ScriptDirectory.from_config(cfg)
-    assert script.get_heads() == ["019_agent_llm_deployment"]
+    assert script.get_heads() == ["020_org_processes"]
+    assert script.get_revision("020_org_processes").down_revision == "019_agent_llm_deployment"
     rev19 = script.get_revision("019_agent_llm_deployment")
     assert rev19.down_revision == "018_platform_runtime_settings"
     rev18 = script.get_revision("018_platform_runtime_settings")

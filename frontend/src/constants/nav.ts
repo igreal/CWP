@@ -8,10 +8,19 @@ import HubIcon from '@mui/icons-material/Hub';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import GroupIcon from '@mui/icons-material/Group';
 import SettingsIcon from '@mui/icons-material/Settings';
+import AccountTreeIcon from '@mui/icons-material/AccountTree';
+import AltRouteIcon from '@mui/icons-material/AltRoute';
 export { colors, spacing, typography, cwpTokens } from '../theme/designTokens';
 
 export const CWP_NAV = [
   { section: 'Mi trabajo', items: [{ id: 'inbox', label: 'Mi inbox', path: '/app/inbox', icon: InboxIcon }] },
+  {
+    section: 'Organización',
+    items: [
+      { id: 'organigrama', label: 'Organigrama', path: '/app/organigrama', icon: AccountTreeIcon },
+      { id: 'procesos', label: 'Procesos', path: '/app/procesos', icon: AltRouteIcon },
+    ],
+  },
   {
     section: 'Supervisión',
     items: [

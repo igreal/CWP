@@ -17,6 +17,8 @@ import { McpsPage } from './pages/McpsPage';
 import { UsuariosPage } from './pages/UsuariosPage';
 import { AuditoriaPage } from './pages/AuditoriaPage';
 import { ConfigPage } from './pages/ConfigPage';
+import { OrganigramaPage } from './pages/OrganigramaPage';
+import { ProcesosPage } from './pages/ProcesosPage';
 import { useAuth } from './contexts/AuthContext';
 
 const DevCiclosPage = import.meta.env.DEV
@@ -61,6 +63,9 @@ export default function App() {
             <Route path="inbox" element={<TabGuard tab="inbox"><InboxPage /></TabGuard>} />
             <Route path="inbox/runs/:runId" element={<TabGuard tab="inbox"><RunPage /></TabGuard>} />
             <Route path="inbox/chats/:chatId" element={<TabGuard tab="inbox"><ChatPage /></TabGuard>} />
+            <Route path="organigrama" element={<TabGuard tab="organigrama"><OrganigramaPage /></TabGuard>} />
+            <Route path="procesos" element={<TabGuard tab="procesos"><ProcesosPage /></TabGuard>} />
+            <Route path="procesos/:processId" element={<TabGuard tab="procesos"><ProcesosPage /></TabGuard>} />
             <Route path="dashboard" element={<TabGuard tab="dashboard"><DashboardPage /></TabGuard>} />
             <Route path="auditoria" element={<TabGuard tab="auditoria"><AuditoriaPage /></TabGuard>} />
             <Route path="agentes" element={<TabGuard tab="agentes"><AgentesPage /></TabGuard>} />

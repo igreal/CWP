@@ -56,6 +56,21 @@ Para abrir la consola desde otra máquina (Tailscale, Cloudflare Tunnel) añade 
 3. **Conectores MCP**: `utils` aparece registrado; clasifica sus tools (lectura / escritura interna / efecto externo) antes de concederlas.
 4. **Agentes → Nuevo agente**: misión, reglas, skills, conocimiento, permisos MCP y aprobadores.
 
+## Organización híbrida y procesos
+
+Dos pantallas en **Organización** convierten CWP en el mapa de la empresa de digital workers (metodología CWM):
+
+- **Organigrama**: unidades, puestos con su job description (misión, descripción, responsabilidades, competencias, indicadores, sistemas), personas y los digital workers de los que cada persona es responsable o que usa. Vistas de jerarquía, unidades con su gap, digital workers (a quién pertenecen y qué cubren) y alertas.
+- **Procesos**: carriles (personas, digital workers, sistemas, externos) y pasos (tareas, acciones de sistema, decisiones, esperas, aprobaciones). El diagrama de carriles se genera solo a partir de la lista de pasos.
+
+Cada responsabilidad y cada paso lleva decisión **DARA** (delegar, automatizar, rediseñar, abandonar, mantener) y autonomía **hoy → objetivo** (0 manual · 1 asistido · 2 sombra · 3 HITL · 4 HOTL · 5 HOOTL). Con eso CWP calcula:
+
+- Avance hacia el objetivo IA, gap en niveles y unidades de trabajo con gap, por puesto, unidad, proceso y total.
+- **Digital workers por construir**: trabajo delegado con objetivo ≥ sombra sin agente asignado.
+- Alertas CWM: digital worker sin responsable humano (regla 1), aprobaciones en carril de agente, puestos vacantes, procesos sin dueño y la regla de honestidad DARA (menos del 10 % a rediseñar o abandonar).
+
+Datos de ejemplo: una gestoría para autónomos y pymes (`CWP_SEED_ORG_DEMO=1`). Solo se siembra si no hay organigrama; pon `0` cuando cargues el tuyo. Permisos: `VIEW/EDIT_PAGE_ORGANIGRAMA` y `VIEW/EDIT_PAGE_PROCESOS` (operador y auditor ven; admin edita).
+
 ## Gobierno
 
 - Cada tool MCP se clasifica: `read`, `write` (escritura interna), `external` (efecto fuera de CWP), `legacy` o sin clasificar. Lo no clasificado no se ofrece ni se ejecuta.

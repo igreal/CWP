@@ -49,12 +49,20 @@ def system_role_permission_names(role_name: str) -> frozenset[str]:
     if role_name == SYSTEM_ROLE_ADMIN:
         return frozenset(all_view | all_edit)
     if role_name == SYSTEM_ROLE_OPERADOR:
-        return frozenset({page_view_permission_name("inbox")})
+        return frozenset(
+            {
+                page_view_permission_name("inbox"),
+                page_view_permission_name("organigrama"),
+                page_view_permission_name("procesos"),
+            }
+        )
     if role_name == SYSTEM_ROLE_AUDITOR:
         return frozenset(
             {
                 page_view_permission_name("dashboard"),
                 page_view_permission_name("auditoria"),
+                page_view_permission_name("organigrama"),
+                page_view_permission_name("procesos"),
             }
         )
     return frozenset()

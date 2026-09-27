@@ -7,10 +7,11 @@ for (const group of CWP_NAV) {
   }
 }
 
-export const PERMISSION_SECTION_ORDER = ['trabajo', 'supervision', 'plataforma', 'sistema'] as const;
+export const PERMISSION_SECTION_ORDER = ['trabajo', 'organizacion', 'supervision', 'plataforma', 'sistema'] as const;
 
 export const PERMISSION_SECTION_LABELS: Record<string, string> = {
   trabajo: 'Mi trabajo',
+  organizacion: 'Organización',
   supervision: 'Supervisión',
   plataforma: 'Plataforma',
   sistema: 'Sistema',
@@ -18,6 +19,8 @@ export const PERMISSION_SECTION_LABELS: Record<string, string> = {
 
 const PAGE_SECTION: Record<string, string> = {
   inbox: 'trabajo',
+  organigrama: 'organizacion',
+  procesos: 'organizacion',
   dashboard: 'supervision',
   auditoria: 'supervision',
   agentes: 'plataforma',

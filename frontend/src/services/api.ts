@@ -44,6 +44,17 @@ import {
   SendMessageResult,
 } from '../types/inbox';
 import { AgentRun, RunDetail, RunFile, RunStreamEvent } from '../types/runs';
+import type {
+  OrgChart,
+  OrgMeta,
+  OrgOverview,
+  PersonPayload,
+  PositionPayload,
+  ProcessDetail,
+  ProcessPayload,
+  ProcessSummary,
+  UnitPayload,
+} from '../types/org';
 import {
   addCsrfToHeaders,
   getCsrfToken,
@@ -1278,6 +1289,89 @@ class ApiService {
       throw new Error('La consulta terminó sin respuesta del agente.');
     }
     return finalResult;
+  }
+
+  // ─── Organización híbrida y procesos ───
+
+  async getOrgMeta(): Promise<OrgMeta> {
+    const { data } = await this.api.get('/org/meta');
+    return data;
+  }
+
+  async getOrgOverview(): Promise<OrgOverview> {
+    const { data } = await this.api.get('/org/overview');
+    return data;
+  }
+
+  async getOrgChart(): Promise<OrgChart> {
+    const { data } = await this.api.get('/org/chart');
+    return data;
+  }
+
+  async createOrgUnit(payload: UnitPayload): Promise<{ id: string }> {
+    const { data } = await this.api.post('/org/units', payload);
+    return data;
+  }
+
+  async updateOrgUnit(id: string, payload: Partial<UnitPayload>): Promise<{ id: string }> {
+    const { data } = await this.api.patch(`/org/units/${id}`, payload);
+    return data;
+  }
+
+  async deleteOrgUnit(id: string): Promise<void> {
+    await this.api.delete(`/org/units/${id}`);
+  }
+
+  async createOrgPosition(payload: PositionPayload): Promise<{ id: string }> {
+    const { data } = await this.api.post('/org/positions', payload);
+    return data;
+  }
+
+  async updateOrgPosition(id: string, payload: Partial<PositionPayload>): Promise<{ id: string }> {
+    const { data } = await this.api.patch(`/org/positions/${id}`, payload);
+    return data;
+  }
+
+  async deleteOrgPosition(id: string): Promise<void> {
+    await this.api.delete(`/org/positions/${id}`);
+  }
+
+  async createOrgPerson(payload: PersonPayload): Promise<{ id: string }> {
+    const { data } = await this.api.post('/org/people', payload);
+    return data;
+  }
+
+  async updateOrgPerson(id: string, payload: Partial<PersonPayload>): Promise<{ id: string }> {
+    const { data } = await this.api.patch(`/org/people/${id}`, payload);
+    return data;
+  }
+
+  async deleteOrgPerson(id: string): Promise<void> {
+    await this.api.delete(`/org/people/${id}`);
+  }
+
+  async listProcesses(): Promise<ProcessSummary[]> {
+    const { data } = await this.api.get('/org/processes');
+    return data;
+  }
+
+  async getProcess(id: string): Promise<ProcessDetail> {
+    const { data } = await this.api.get(`/org/processes/${id}`);
+    return data;
+  }
+
+  async createProcess(payload: ProcessPayload): Promise<ProcessDetail> {
+    const { data } = await this.api.post('/org/processes', payload);
+    return data;
+  }
+
+  async updateProcess(id: string, payload: ProcessPayload): Promise<ProcessDetail> {
+    const { data } = await this.api.put(`/org/processes/${id}`, payload);
+    return data;
+  }
+
+  async deleteProcess(id: string): Promise<void> {
+    await this.api.delete(`/org/processes/${id}`);
   }
 
   async listAuditEvents(options: { limit?: number; chatErrorsOnly?: boolean } = {}): Promise<AuditEvent[]> {

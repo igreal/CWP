@@ -84,6 +84,7 @@ services:
       CWP_SEED_DEMO_USERS: ${CWP_SEED_DEMO_USERS:-1}
       CWP_SEED_CICLO_ENSAYO: ${CWP_SEED_CICLO_ENSAYO:-1}
       CWP_SYNC_MCP_LOCAL: ${CWP_SYNC_MCP_LOCAL:-1}
+      CWP_SEED_ORG_DEMO: ${CWP_SEED_ORG_DEMO:-1}
       # LLM local (Ollama)
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
       LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434/v1}

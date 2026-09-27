@@ -19,6 +19,7 @@ from app.models.audit_event import AuditEvent
 from app.models.agent_run import AgentRun, AgentRunStep, AgentRunApproval
 from app.models.llm_usage import LlmPriceVersion, LlmUsageEvent
 from app.models.platform_runtime import PlatformRuntimeSettings
+from app.models.org import OrgUnit, OrgPosition, OrgPerson, OrgPersonAgent, OrgProcess, OrgProcessStep
 
 __all__ = [
     "User",
@@ -49,4 +50,10 @@ __all__ = [
     "LlmPriceVersion",
     "LlmUsageEvent",
     "PlatformRuntimeSettings",
+    "OrgUnit",
+    "OrgPosition",
+    "OrgPerson",
+    "OrgPersonAgent",
+    "OrgProcess",
+    "OrgProcessStep",
 ]
