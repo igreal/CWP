@@ -1,7 +1,8 @@
 import { ReactNode } from 'react';
 import { Box, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { authPaperPaddingSx } from '../theme/surfaceStyles';
-import { brandAssets, colors, logoPaths, typography } from '../theme/designTokens';
+import { brandAssets, colors, typography } from '../theme/designTokens';
+import { CwpLogo } from './CwpLogo';
 
 interface AuthSplitLayoutProps {
   children: ReactNode;
@@ -52,12 +53,7 @@ export function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
           </Box>
 
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6, bgcolor: colors.background.default, alignSelf: 'flex-start', pr: 8, py: 4 }}>
-            <Box
-              component="img"
-              src={logoPaths.horizontal}
-              alt={brandAssets.productName}
-              sx={{ height: { md: 72, lg: 96 }, width: 'auto', alignSelf: 'flex-start' }}
-            />
+            <CwpLogo height={88} />
             <Typography
               component="h1"
               sx={{
@@ -104,7 +100,7 @@ export function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
         >
           <Box sx={{ ...authPaperPaddingSx() }}>
             {!isDesktop && (
-              <Box component="img" src={logoPaths.horizontal} alt={brandAssets.productName} sx={{ height: 28, width: 'auto', mb: 3 }} />
+              <CwpLogo height={28} sx={{ mb: 6 }} />
             )}
             {children}
           </Box>

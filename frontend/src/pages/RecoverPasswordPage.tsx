@@ -3,9 +3,10 @@ import { Link as RouterLink } from 'react-router-dom';
 import { Alert, Box, Button, Paper, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { CorporateTextField } from '../components/ui/CorporateTextField';
 import { authFormStackSx, authPaperPaddingSx } from '../theme/surfaceStyles';
-import { brandAssets, colors, logoPaths, typography } from '../theme/designTokens';
+import { brandAssets, colors, typography } from '../theme/designTokens';
 import { createAuthPaperStyles } from '../theme/utils';
 import { apiService } from '../services/api';
+import { CwpLogo } from '../components/CwpLogo';
 
 export function RecoverPasswordPage() {
   const theme = useTheme();
@@ -43,7 +44,7 @@ export function RecoverPasswordPage() {
       <Paper elevation={0} sx={{ width: '100%', maxWidth: 440, ...createAuthPaperStyles(theme) }}>
         <Box sx={{ ...authPaperPaddingSx() }}>
           {!isDesktop && (
-            <Box component="img" src={logoPaths.horizontal} alt={brandAssets.productName} sx={{ height: 32, width: 'auto', mb: 2 }} />
+            <CwpLogo height={28} sx={{ mb: 6 }} />
           )}
           <Typography
             sx={{

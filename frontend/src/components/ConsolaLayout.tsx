@@ -10,10 +10,11 @@ import {
 import LogoutIcon from '@mui/icons-material/Logout';
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { brandAssets, colors, logoPaths, spacing, typography, typeScale } from '../theme/designTokens';
+import { brandAssets, colors, spacing, typography, typeScale } from '../theme/designTokens';
 import { getVisibleNav } from '../constants/nav';
 import { CorporateBadge } from './ui/CorporateBadge';
 import { PendingActionsBell } from './PendingActionsBell';
+import { CwpLogo } from './CwpLogo';
 
 const APP_VERSION = import.meta.env.VITE_APP_VERSION ?? '0.2';
 const IS_DEMO = import.meta.env.VITE_DEMO_MODE === 'true';
@@ -57,7 +58,7 @@ export function ConsolaLayout() {
         }}
       >
         <Box sx={{ px: 6, pt: 8, pb: 10, display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <Box component="img" src={logoPaths.horizontal} alt={brandAssets.productName} sx={{ height: 26, width: 'auto', display: 'block', alignSelf: 'flex-start' }} />
+          <CwpLogo height={26} />
           <Typography sx={{ ...monoLabelSx, color: colors.sidebar.textDisabled }}>
             {brandAssets.productLongName}
           </Typography>
