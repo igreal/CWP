@@ -3,14 +3,14 @@
  * digital workers asociados y avance de IA en cada nodo.
  */
 import React, { useMemo } from 'react';
-import { Box, Stack, Typography } from '@mui/material';
+import { Box, Stack, Tooltip, Typography } from '@mui/material';
 import { colors } from '../../theme/designTokens';
 import type { OrgPositionOut, OrgUnitOut } from '../../types/org';
 import { AgentDot, MonoLabel, SegmentBar, Tag } from './orgUi';
 
 const LINE = `1px solid ${colors.border.strong}`;
 const GAP_Y = '20px';
-const CARD_W = 216;
+const CARD_W = 190;
 
 type Props = {
   positions: OrgPositionOut[];
@@ -43,7 +43,7 @@ export function OrgTree({ positions, units, highlightUnitIds, selectedId, onSele
     const kids = trail.has(p.id) ? [] : children.get(p.id) ?? [];
     const nextTrail = new Set(trail).add(p.id);
     return (
-      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0, width: 'max-content' }}>
         <PositionCard
           p={p}
           unitName={p.unit_id ? unitName.get(p.unit_id) : undefined}
@@ -54,7 +54,7 @@ export function OrgTree({ positions, units, highlightUnitIds, selectedId, onSele
         {kids.length > 0 && (
           <>
             <Box sx={{ width: '1px', height: GAP_Y, borderLeft: LINE }} />
-            <Box sx={{ display: 'flex', alignItems: 'flex-start' }}>
+            <Box sx={{ display: 'flex', alignItems: 'flex-start', width: 'max-content' }}>
               {kids.map((k) => (
                 <Box
                   key={k.id}
@@ -62,7 +62,7 @@ export function OrgTree({ positions, units, highlightUnitIds, selectedId, onSele
                     position: 'relative',
                     flexShrink: 0,
                     pt: GAP_Y,
-                    px: 2,
+                    px: 1.5,
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
@@ -102,7 +102,7 @@ export function OrgTree({ positions, units, highlightUnitIds, selectedId, onSele
     <Box sx={{ overflowX: 'auto', pb: 4 }}>
       <Stack direction="row" spacing={8} sx={{ width: 'max-content', minWidth: '100%', justifyContent: 'center', pt: 2 }}>
         {roots.map((r) => (
-          <Box key={r.id}>{renderNode(r, new Set())}</Box>
+          <Box key={r.id} sx={{ flexShrink: 0 }}>{renderNode(r, new Set())}</Box>
         ))}
       </Stack>
     </Box>
@@ -157,8 +157,12 @@ function PositionCard({
       }}
     >
       <Stack direction="row" justifyContent="space-between" alignItems="baseline" spacing={1}>
-        <MonoLabel sx={{ color: colors.text.primary }}>{p.code}</MonoLabel>
-        {unitName ? <MonoLabel sx={{ fontSize: '10px', textAlign: 'right' }}>{unitName}</MonoLabel> : null}
+        <MonoLabel sx={{ color: colors.text.primary, whiteSpace: 'nowrap', flexShrink: 0 }}>{p.code}</MonoLabel>
+        {unitName ? (
+          <MonoLabel sx={{ fontSize: '10px', textAlign: 'right', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>
+            {unitName}
+          </MonoLabel>
+        ) : null}
       </Stack>
       <Typography sx={{ fontSize: '15px', lineHeight: 1.3, mt: 1, color: colors.text.primary, fontWeight: 500 }}>
         {p.title}
@@ -186,13 +190,15 @@ function PositionCard({
       <Box sx={{ mt: 2.5 }}>
         <SegmentBar value={m.avance_pct} segments={16} height={4} />
         <Stack direction="row" justifyContent="space-between" sx={{ mt: 1 }}>
-          <MonoLabel sx={{ fontSize: '10px' }}>IA {m.avance_pct == null ? '—' : `${m.avance_pct} %`}</MonoLabel>
+          <MonoLabel sx={{ fontSize: '10px', whiteSpace: 'nowrap' }}>IA {m.avance_pct == null ? '—' : `${m.avance_pct} %`}</MonoLabel>
           {m.dw_por_construir > 0 ? (
             <Stack direction="row" spacing={0.75} alignItems="center">
               <Box sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: colors.accent.main }} />
-              <MonoLabel sx={{ fontSize: '10px', color: colors.accent.light }}>
-                {m.dw_por_construir} DW por construir
-              </MonoLabel>
+              <Tooltip title={`${m.dw_por_construir} digital worker(s) por construir`} arrow>
+                <MonoLabel sx={{ fontSize: '10px', color: colors.accent.light, whiteSpace: 'nowrap' }}>
+                  Falta{m.dw_por_construir > 1 ? 'n' : ''} {m.dw_por_construir} DW
+                </MonoLabel>
+              </Tooltip>
             </Stack>
           ) : (
             <MonoLabel sx={{ fontSize: '10px' }}>{m.con_gap} con gap</MonoLabel>
