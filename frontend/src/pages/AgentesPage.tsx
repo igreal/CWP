@@ -22,8 +22,7 @@ import { CorporateButton, PageHeader, PageShell } from '../components/ui';
 import { StatusChip, TypeChip } from '../components/StatusChip';
 import { cwpTokens } from '../constants/nav';
 import { useAuth } from '../contexts/AuthContext';
-import { AgentDetailDrawer } from './admin/AgentDetailDrawer';
-import { AgentWizard } from './admin/AgentEditWizard';
+import { AgentEditor } from './admin/AgentEditor';
 
 function canEditAgents(user: ReturnType<typeof useAuth>['user'], access: ReturnType<typeof useAuth>['access']) {
   return Boolean(
@@ -40,7 +39,6 @@ export function AgentesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [agents, setAgents] = useState<AgentBrief[]>([]);
-  const [skillNames, setSkillNames] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<Agent | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
@@ -62,13 +60,6 @@ export function AgentesPage() {
     } catch {
       setError('No se pudo cargar la ficha del agente.');
     }
-  }, []);
-
-  useEffect(() => {
-    apiService
-      .listSkills()
-      .then((items) => setSkillNames(Object.fromEntries(items.map((s) => [s.slug, s.name]))))
-      .catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -183,20 +174,21 @@ export function AgentesPage() {
         </List>
       </Paper>
 
-      <AgentDetailDrawer
+      <AgentEditor
+        mode="edit"
         agent={selected}
         open={!!selected}
         canEdit={canEdit}
-        skillNames={skillNames}
         onClose={closeDetail}
         onSaved={handleSaved}
         onDeleted={handleDeleted}
       />
 
-      <AgentWizard
+      <AgentEditor
         mode="create"
         agent={null}
         open={createOpen}
+        canEdit={canEdit}
         onClose={() => setCreateOpen(false)}
         onSaved={handleCreated}
       />
