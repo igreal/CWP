@@ -41,7 +41,7 @@ case "${1:-up}" in
     ;;
   dev)
     ensure_env; check_ollama
-    docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+    docker compose -f docker-compose.yml $( [ -f docker-compose.override.yml ] && echo -f docker-compose.override.yml ) -f docker-compose.dev.yml up --build
     ;;
   down)
     docker compose down
