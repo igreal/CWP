@@ -6,6 +6,7 @@
 #   ./cwp.sh logs     sigue los logs del backend
 #   ./cwp.sh status   estado de servicios, API y LLM
 #   ./cwp.sh test     tests del backend dentro del contenedor
+#   ./cwp.sh export   copia de base de datos y ficheros para llevar a otro equipo (cwp-mac.sh import)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -57,7 +58,18 @@ case "${1:-up}" in
   test)
     docker compose exec backend pytest tests -q
     ;;
+  export)
+    mkdir -p backups
+    base="backups/cwp-export-$(date +%Y%m%d-%H%M%S)"
+    docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner' > "$base.sql"
+    docker compose exec -T backend tar czf - -C /data cwp > "$base-ficheros.tgz"
+    grep -E '^CWP_ORG_NAME=' .env > "$base.meta" 2>/dev/null || true
+    tar czf "$base.tgz" -C backups "$(basename "$base").sql" "$(basename "$base")-ficheros.tgz" "$(basename "$base").meta"
+    rm -f "$base.sql" "$base-ficheros.tgz" "$base.meta"
+    echo "· Exportado: $base.tgz ($(du -h "$base.tgz" | cut -f1))"
+    echo "  En el Mac: ./cwp-mac.sh import $(basename "$base").tgz"
+    ;;
   *)
-    sed -n '2,9p' "$0"; exit 1
+    sed -n '2,10p' "$0"; exit 1
     ;;
 esac

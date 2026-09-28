@@ -49,6 +49,33 @@ Acceso inicial: `admin@cognitionworkers.com` / `CwpAdmin2026#` (configurable con
 
 Para abrir la consola desde otra máquina (Tailscale, Cloudflare Tunnel) añade su URL a `ALLOWED_ORIGINS` y `FRONTEND_BASE_URL` en `.env` y reinicia (`./cwp.sh up`).
 
+## Arranque en macOS (Apple Silicon)
+
+Todo en local: CWP en Docker y **gpt-oss** en Ollama. Requisitos: Docker Desktop (u OrbStack) arrancado y, si falta Ollama, Homebrew (el script lo instala).
+
+```bash
+./cwp-mac.sh up            # Ollama + modelo + CWP; abre http://127.0.0.1:5179
+./cwp-mac.sh status        # contenedores, API, Ollama y modelo en memoria
+./cwp-mac.sh modelo gpt-oss:120b   # cambiar de modelo
+./cwp-mac.sh down          # parar (datos y modelo se conservan)
+```
+
+- **Ollama nativo (por defecto)**: Ollama.app con GPU Metal; CWP lo alcanza en `host.docker.internal:11434`. Docker Desktop no da GPU a los contenedores, así que Ollama dentro de Docker iría solo con CPU. El script fija en la app `OLLAMA_CONTEXT_LENGTH`, `KEEP_ALIVE`, `NUM_PARALLEL` y flash attention, y la reinicia.
+- **Ollama en Docker** (`OLLAMA_MODO=docker` en `.env.mac`): perfil `ollama` de `docker-compose.mac.yml`. Sin instalar nada fuera de Docker, pero lento; asigna RAM a Docker Desktop.
+- **Modelo según la RAM** (se decide al crear `.env.mac`): `gpt-oss:20b` (≈14 GB, Macs de 24 GB o más) o `gpt-oss:120b` (≈65 GB, 96 GB o más).
+- `docker-compose.mac.yml` sustituye al override del ZGX (no usa la red `stack-llm`).
+
+**Llevar la organización del ZGX al Mac**
+
+```bash
+# ZGX
+./cwp.sh export                                   # backups/cwp-export-AAAAMMDD-HHMMSS.tgz
+# Mac (copia el .tgz a la carpeta de CWP)
+./cwp-mac.sh import cwp-export-AAAAMMDD-HHMMSS.tgz
+```
+
+Sustituye base de datos y ficheros (agentes, organigrama, procesos, conocimiento, ciclos). Los usuarios y contraseñas pasan a ser los del ZGX.
+
 ## Primeros pasos
 
 1. **Ajustes → Probar LLM**: confirma proveedor, modelo y respuesta.

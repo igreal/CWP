@@ -1,0 +1,10 @@
+.git
+.cursor
+.env
+.env.*
+backups
+**/node_modules
+frontend/dist
+**/__pycache__
+**/.pytest_cache
+**/*.pyc
