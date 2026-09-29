@@ -1,0 +1,14 @@
+- {id: TRG-DW00-PARTE, agent: DW-00, cron: 30 7 * * 1-5, task: 'Parte diario: expedientes
+    en curso, plazos en riesgo y aprobaciones pendientes.'}
+- {id: TRG-DW01-NORMATIVA, agent: DW-01, cron: 0 8 * * 1-5, task: 'Revisión de publicaciones
+    de AEMPS, EMA y DOUE.'}
+- {id: TRG-DW09-LITERATURA, agent: DW-09, cron: 0 9 * * 1, task: Búsqueda semanal
+    de literatura por principio activo.}
+- {id: TRG-DW10-COBERTURA, agent: DW-10, cron: 0 7 * * *, task: Cobertura de stock
+    por referencia y alertas de rotura.}
+- {id: TRG-DW11-LICITACIONES, agent: DW-11, cron: 0 8 * * 1-5, task: Nuevas licitaciones
+    publicadas.}
+- {id: TRG-DW14-OOS, agent: DW-14, cron: '*/30 7-20 * * 1-5', task: 'Nuevos resultados
+    LIMS: OOS y OOT.'}
+- {id: TRG-DW15-AUDITORIA, agent: DW-15, cron: 0 18 * * 5, task: Auditoría semanal
+    por muestreo de trazas ALCOA+.}
