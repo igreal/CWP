@@ -60,3 +60,9 @@ mcp-test-output.json
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Copias, exportaciones y datos locales (no van al repositorio)
+backups/
+datos/
+*.sql
+*.tgz
