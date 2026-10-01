@@ -10,6 +10,8 @@
 """
 from __future__ import annotations
 
+from sqlalchemy import UniqueConstraint
+
 import uuid
 from datetime import datetime
 
@@ -17,6 +19,7 @@ from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, U
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
+from app.core.tenancy import TenantScoped
 from app.core.db_types import GUID, PortableJSON
 
 
@@ -24,11 +27,12 @@ def _uuid() -> str:
     return str(uuid.uuid4())
 
 
-class OrgUnit(Base):
+class OrgUnit(TenantScoped, Base):
     __tablename__ = "org_units"
+    __table_args__ = (UniqueConstraint("tenant_id", "slug", name="uq_org_units_tenant_slug"),)
 
     id = Column(GUID(), primary_key=True, default=_uuid)
-    slug = Column(String(80), unique=True, nullable=False, index=True)
+    slug = Column(String(80), nullable=False, index=True)
     name = Column(Unicode(200), nullable=False)
     # direccion · area · equipo
     kind = Column(String(32), nullable=False, default="area")
@@ -41,13 +45,14 @@ class OrgUnit(Base):
     positions = relationship("OrgPosition", back_populates="unit")
 
 
-class OrgPosition(Base):
+class OrgPosition(TenantScoped, Base):
     """Puesto de trabajo (no la persona): misión, job description y responsabilidades."""
 
     __tablename__ = "org_positions"
+    __table_args__ = (UniqueConstraint("tenant_id", "code", name="uq_org_positions_tenant_code"),)
 
     id = Column(GUID(), primary_key=True, default=_uuid)
-    code = Column(String(40), unique=True, nullable=False, index=True)
+    code = Column(String(40), nullable=False, index=True)
     title = Column(Unicode(200), nullable=False)
     unit_id = Column(GUID(), ForeignKey("org_units.id", ondelete="SET NULL"), nullable=True, index=True)
     reports_to_id = Column(GUID(), ForeignKey("org_positions.id", ondelete="SET NULL"), nullable=True, index=True)
@@ -66,7 +71,7 @@ class OrgPosition(Base):
     people = relationship("OrgPerson", back_populates="position")
 
 
-class OrgPerson(Base):
+class OrgPerson(TenantScoped, Base):
     __tablename__ = "org_people"
 
     id = Column(GUID(), primary_key=True, default=_uuid)
@@ -84,7 +89,7 @@ class OrgPerson(Base):
     agent_links = relationship("OrgPersonAgent", back_populates="person", cascade="all, delete-orphan")
 
 
-class OrgPersonAgent(Base):
+class OrgPersonAgent(TenantScoped, Base):
     """Digital worker asociado a una persona: responsable (CWM regla 1) o usuario."""
 
     __tablename__ = "org_person_agents"
@@ -98,11 +103,12 @@ class OrgPersonAgent(Base):
     agent = relationship("Agent")
 
 
-class OrgProcess(Base):
+class OrgProcess(TenantScoped, Base):
     __tablename__ = "org_processes"
+    __table_args__ = (UniqueConstraint("tenant_id", "code", name="uq_org_processes_tenant_code"),)
 
     id = Column(GUID(), primary_key=True, default=_uuid)
-    code = Column(String(40), unique=True, nullable=False, index=True)
+    code = Column(String(40), nullable=False, index=True)
     name = Column(Unicode(200), nullable=False)
     unit_id = Column(GUID(), ForeignKey("org_units.id", ondelete="SET NULL"), nullable=True, index=True)
     owner_position_id = Column(GUID(), ForeignKey("org_positions.id", ondelete="SET NULL"), nullable=True)
@@ -126,7 +132,7 @@ class OrgProcess(Base):
     )
 
 
-class OrgProcessStep(Base):
+class OrgProcessStep(TenantScoped, Base):
     __tablename__ = "org_process_steps"
 
     id = Column(GUID(), primary_key=True, default=_uuid)

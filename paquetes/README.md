@@ -10,12 +10,30 @@ El `cwp_load.py` original escribe en un esquema de referencia `cwp.*` que la con
 | Roles humanos HUM-xx | Puestos con su job description; personas desde `config.yaml → humanos` |
 | Digital workers DW-xx | Agentes (prompt compilado con guardarraíles, reglas, skills, MCP y conocimiento) + responsabilidad delegada en el puesto supervisor + su persona como responsable |
 | Skills SK-* | Skills publicadas, en áreas por categoría |
-| MCP-* | Conectores MCP con sus tools sin clasificar (fail-closed); activos solo si tienen endpoint en `config.yaml` |
+| MCP-* | Conectores MCP con sus tools; activos si tienen endpoint (`config.yaml → mcp_endpoints` o `endpoint:` en el .md). Si la tabla de tools trae columna **Gobierno** (`read`/`write`/`external`), quedan clasificadas; si no, sin clasificar (fail-closed). Tras la carga se descubren en vivo sus esquemas |
+| Permisos MCP de cada DW | Si los *scopes* son nombres de tools clasificadas: concesión tool a tool (nivel «custom»); si no, por servidor |
 | Conocimiento, SOP, plantillas, fichas | Áreas de conocimiento en disco; cada agente lee las suyas y la de organización |
 | Procedimientos SOP-* | Procesos con carriles y pasos |
 | Tareas programadas | Guardadas en la ficha del agente, sin ejecutar |
 
 Los agentes quedan **pausados** y con autonomía objetivo según su máximo (N0 sombra · N1 HITL · N2 HOTL · N3 HOOTL).
+
+## Kits disponibles
+
+| Kit | Organización |
+|---|---|
+| `fincas` | Administración de Fincas Pisuerga · despacho de administración de comunidades (Gmail, Sheets, Docs, ContaPlus) |
+| `subacuatico` | Subacuático.com · medio, estudio sintético y agencia de buceo |
+| `farma-genericos` | Laboratorio de genéricos |
+
+Opciones de `config.yaml` para una sustitución completa: `borrar_conocimiento_anterior: true` (borra todas las áreas de conocimiento salvo «general»), `conceder_rol_operador: true` (el rol operador recibe las tools y el conocimiento del paquete), `responsable_por_defecto` (usuario al que quedan los agentes si el email de su persona no existe en CWP).
+
+## Uso en el Mac
+
+```bash
+./cwp-mac.sh cargar paquetes/fincas plan
+./cwp-mac.sh cargar paquetes/fincas            # apply
+```
 
 ## Uso (en el ZGX)
 

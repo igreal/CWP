@@ -1,0 +1,280 @@
+"""Integraciones por empresa (Google Workspace/Gmail) y contexto para los MCP compartidos.
+
+Los conectores de Gmail, Sheets, Docs y ContaPlus son servicios únicos de la plataforma.
+Cada llamada lleva el argumento oculto ``cwp_ctx`` con la empresa y, si la tool es de
+Google, un token de acceso vigente de la cuenta que esa empresa conectó. El modelo no ve
+ni puede fijar ese argumento: se elimina lo que envíe y se inyecta aquí.
+"""
+from __future__ import annotations
+
+import json
+import time
+import uuid
+from datetime import datetime
+from typing import Any, Optional
+from urllib.parse import urlencode
+
+from jose import JWTError, jwt
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.core.crypto import decrypt_json, encrypt_json
+from app.core.logger import get_logger
+from app.core.tenancy import current_tenant_id
+from app.models.tenant import Tenant, TenantIntegration
+
+logger = get_logger(__name__)
+
+CTX_ARG = "cwp_ctx"
+GOOGLE = "google"
+GOOGLE_SCOPES = [
+    "openid",
+    "email",
+    "https://www.googleapis.com/auth/gmail.modify",
+    "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/documents",
+    "https://www.googleapis.com/auth/drive",
+]
+GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+GOOGLE_REVOKE_URL = "https://oauth2.googleapis.com/revoke"
+_GOOGLE_TOOL_PREFIXES = ("gmail_", "sheets_", "docs_", "drive_", "google_")
+_STATE_AUD = "cwp-google-oauth"
+
+
+class IntegrationError(RuntimeError):
+    pass
+
+
+# ─────────────────────────── contexto MCP ───────────────────────────
+
+
+def tool_accepts_ctx(input_schema: Any) -> bool:
+    if not isinstance(input_schema, dict):
+        return False
+    props = input_schema.get("properties") or {}
+    return isinstance(props, dict) and CTX_ARG in props
+
+
+def _is_google_tool(tool_name: str, server_slug: str = "") -> bool:
+    name = (tool_name or "").lower()
+    slug = (server_slug or "").lower()
+    return name.startswith(_GOOGLE_TOOL_PREFIXES) or any(k in slug for k in ("gmail", "sheets", "docs", "google"))
+
+
+def build_mcp_ctx(db: Session, tool_name: str, server_slug: str = "") -> Optional[str]:
+    """JSON de ``cwp_ctx`` para la empresa actual (None fuera de contexto de empresa)."""
+    tid = current_tenant_id()
+    if not tid:
+        return None
+    tenant = db.get(Tenant, tid)
+    if tenant is None:
+        return None
+    legacy = (tenant.settings or {}).get("storage_prefix", None) == ""
+    ctx: dict[str, Any] = {"tenant": tenant.slug, "tenant_id": str(tenant.id), "legacy": legacy, "google": None}
+    if _is_google_tool(tool_name, server_slug):
+        try:
+            tok = google_access_token(db)
+        except IntegrationError as exc:
+            logger.warning("Token de Google no disponible", extra_data={"tenant": tenant.slug, "error": str(exc)})
+            tok = None
+        if tok:
+            ctx["google"] = {"token": tok}
+    return json.dumps(ctx, ensure_ascii=False)
+
+
+def apply_ctx(db: Session, tool: Any, server: Any, tool_name: str, args: dict[str, Any]) -> dict[str, Any]:
+    """Quita cualquier ``cwp_ctx`` enviado por el modelo e inyecta el de la empresa si la tool lo admite."""
+    out = {k: v for k, v in (args or {}).items() if k != CTX_ARG}
+    schema = getattr(tool, "input_schema", None) if tool is not None else None
+    if db is not None and tool_accepts_ctx(schema):
+        ctx = build_mcp_ctx(db, tool_name, getattr(server, "slug", ""))
+        if ctx:
+            out[CTX_ARG] = ctx
+    return out
+
+
+# ─────────────────────────── Google OAuth (web) ───────────────────────────
+
+
+def google_oauth_enabled() -> bool:
+    return bool(settings.GOOGLE_OAUTH_CLIENT_ID and settings.GOOGLE_OAUTH_CLIENT_SECRET)
+
+
+def google_redirect_uri() -> str:
+    from app.services.tenant_service import platform_url
+
+    return platform_url("/api/public/google/callback")
+
+
+def _sign_state(tenant_id: str, user_id: str) -> str:
+    from app.core.security import store_oauth_state
+
+    nonce = uuid.uuid4().hex
+    store_oauth_state(nonce, GOOGLE)
+    payload = {
+        "tid": str(tenant_id),
+        "uid": str(user_id),
+        "n": nonce,
+        "aud": _STATE_AUD,
+        "exp": int(time.time()) + 600,
+    }
+    return jwt.encode(payload, settings.JWT_SECRET, algorithm="HS256")
+
+
+def verify_state(state: str) -> dict[str, Any]:
+    from app.core.security import consume_oauth_state
+
+    try:
+        data = jwt.decode(state, settings.JWT_SECRET, algorithms=["HS256"], audience=_STATE_AUD)
+    except JWTError as exc:
+        raise IntegrationError("Enlace de autorización no válido o caducado.") from exc
+    if not consume_oauth_state(str(data.get("n") or ""), GOOGLE):
+        raise IntegrationError("Este enlace de autorización ya se usó o caducó.")
+    return data
+
+
+def google_authorize_url(tenant_id: str, user_id: str, login_hint: str = "") -> str:
+    if not google_oauth_enabled():
+        raise IntegrationError("La plataforma no tiene configurado el cliente OAuth de Google.")
+    params = {
+        "client_id": settings.GOOGLE_OAUTH_CLIENT_ID,
+        "redirect_uri": google_redirect_uri(),
+        "response_type": "code",
+        "scope": " ".join(GOOGLE_SCOPES),
+        "access_type": "offline",
+        "prompt": "consent",
+        "include_granted_scopes": "true",
+        "state": _sign_state(tenant_id, user_id),
+    }
+    if login_hint:
+        params["login_hint"] = login_hint
+    return f"{GOOGLE_AUTH_URL}?{urlencode(params)}"
+
+
+def _http_post(url: str, data: dict[str, Any]) -> dict[str, Any]:
+    import httpx
+
+    resp = httpx.post(url, data=data, timeout=20)
+    try:
+        body = resp.json()
+    except ValueError:
+        body = {"error": resp.text[:200]}
+    if resp.status_code >= 400:
+        raise IntegrationError(f"Google respondió {resp.status_code}: {body.get('error_description') or body.get('error')}")
+    return body
+
+
+def _email_from_id_token(id_token: str) -> Optional[str]:
+    try:
+        return jwt.get_unverified_claims(id_token).get("email")
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def exchange_code(db: Session, code: str) -> TenantIntegration:
+    """Canjea el código OAuth y guarda los tokens cifrados (en la empresa del contexto)."""
+    body = _http_post(
+        GOOGLE_TOKEN_URL,
+        {
+            "code": code,
+            "client_id": settings.GOOGLE_OAUTH_CLIENT_ID,
+            "client_secret": settings.GOOGLE_OAUTH_CLIENT_SECRET,
+            "redirect_uri": google_redirect_uri(),
+            "grant_type": "authorization_code",
+        },
+    )
+    integ = get_integration(db, GOOGLE)
+    previous = decrypt_json(integ.data_enc) if integ and integ.data_enc else {}
+    refresh = body.get("refresh_token") or previous.get("refresh_token")
+    if not refresh:
+        raise IntegrationError("Google no devolvió un refresh token. Revoca el acceso de CWP en tu cuenta y repite.")
+    data = {
+        "refresh_token": refresh,
+        "access_token": body.get("access_token"),
+        "expires_at": time.time() + int(body.get("expires_in") or 3600) - 60,
+        "scope": body.get("scope"),
+    }
+    account = _email_from_id_token(body.get("id_token") or "")
+    if integ is None:
+        integ = TenantIntegration(provider=GOOGLE)
+        db.add(integ)
+    integ.status = "conectado"
+    integ.account = account or integ.account
+    integ.data_enc = encrypt_json(data)
+    integ.connected_at = datetime.utcnow()
+    db.commit()
+    db.refresh(integ)
+    return integ
+
+
+def get_integration(db: Session, provider: str) -> Optional[TenantIntegration]:
+    return db.query(TenantIntegration).filter(TenantIntegration.provider == provider).first()
+
+
+def google_access_token(db: Session) -> Optional[str]:
+    """Token de acceso vigente de la empresa actual (renueva y persiste si caducó)."""
+    integ = get_integration(db, GOOGLE)
+    if integ is None or integ.status != "conectado" or not integ.data_enc:
+        return None
+    data = decrypt_json(integ.data_enc) or {}
+    if data.get("access_token") and float(data.get("expires_at") or 0) > time.time():
+        return data["access_token"]
+    if not google_oauth_enabled():
+        raise IntegrationError("Cliente OAuth de Google no configurado en la plataforma.")
+    try:
+        body = _http_post(
+            GOOGLE_TOKEN_URL,
+            {
+                "refresh_token": data.get("refresh_token"),
+                "client_id": settings.GOOGLE_OAUTH_CLIENT_ID,
+                "client_secret": settings.GOOGLE_OAUTH_CLIENT_SECRET,
+                "grant_type": "refresh_token",
+            },
+        )
+    except IntegrationError:
+        integ.status = "error"
+        db.commit()
+        raise
+    data["access_token"] = body.get("access_token")
+    data["expires_at"] = time.time() + int(body.get("expires_in") or 3600) - 60
+    integ.data_enc = encrypt_json(data)
+    db.commit()
+    return data["access_token"]
+
+
+def disconnect(db: Session, provider: str) -> bool:
+    integ = get_integration(db, provider)
+    if integ is None:
+        return False
+    data = decrypt_json(integ.data_enc) if integ.data_enc else {}
+    if provider == GOOGLE and data.get("refresh_token"):
+        try:
+            _http_post(GOOGLE_REVOKE_URL, {"token": data["refresh_token"]})
+        except Exception:  # noqa: BLE001
+            pass
+    db.delete(integ)
+    db.commit()
+    return True
+
+
+def integrations_summary(db: Session) -> list[dict[str, Any]]:
+    integ = get_integration(db, GOOGLE)
+    return [
+        {
+            "provider": GOOGLE,
+            "nombre": "Google (Gmail, Sheets, Docs, Drive)",
+            "disponible": google_oauth_enabled(),
+            "estado": integ.status if integ else "desconectado",
+            "cuenta": integ.account if integ else None,
+            "conectado_en": integ.connected_at.isoformat() if integ and integ.connected_at else None,
+        },
+        {
+            "provider": "contaplus",
+            "nombre": "ContaPlus (ficheros DBF por comunidad)",
+            "disponible": True,
+            "estado": "ficheros",
+            "cuenta": None,
+            "conectado_en": None,
+        },
+    ]

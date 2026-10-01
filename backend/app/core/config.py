@@ -97,6 +97,35 @@ class Settings(BaseSettings):
     )
 
     # Motor de ejecución de ciclos (agent_runs)
+    # ── Multiempresa y comercialización ─────────────────────────────────────
+    # Empresa por defecto (slug) cuando la petición no trae empresa (instalación
+    # de una sola empresa, localhost). Vacío = obligatorio subdominio o cabecera.
+    CWP_DEFAULT_TENANT: str = "principal"
+    # Dominio base de la plataforma online (p. ej. cognitionworkers.com): la empresa
+    # es el subdominio (acme.cognitionworkers.com). Vacío = sin subdominios.
+    CWP_BASE_DOMAIN: str = ""
+    # Subdominios reservados de la plataforma (no son empresas).
+    CWP_RESERVED_SUBDOMAINS: str = "www,app,api,admin,panel,static,mail,status,docs"
+    # Permitir elegir empresa con la cabecera X-CWP-Tenant (desarrollo, API interna).
+    CWP_ALLOW_TENANT_HEADER: bool = True
+    # PostgreSQL Row-Level Security como segunda barrera de aislamiento.
+    CWP_DB_RLS: bool = True
+    # Clave de cifrado de secretos en BD (claves de IA, tokens OAuth). Vacío = JWT_SECRET.
+    CWP_SECRETS_KEY: str = ""
+    # URL pública de la plataforma raíz (alta, callbacks OAuth, Stripe). P. ej. https://cognitionworkers.com
+    PLATFORM_BASE_URL: str = ""
+    # Alta pública de empresas desde la web
+    PUBLIC_SIGNUP_ENABLED: bool = False
+    # Stripe (cobros). Sin STRIPE_SECRET_KEY los planes de pago quedan en «pendiente de pago».
+    STRIPE_SECRET_KEY: str = ""
+    STRIPE_WEBHOOK_SECRET: str = ""
+    STRIPE_PUBLISHABLE_KEY: str = ""
+    # Google OAuth de la plataforma (Gmail, Sheets, Docs, Drive por empresa)
+    GOOGLE_OAUTH_CLIENT_ID: str = ""
+    GOOGLE_OAUTH_CLIENT_SECRET: str = ""
+    # Datos de ContaPlus por empresa (volumen compartido con mcp-contaplus)
+    CONTAPLUS_DATA_ROOT: str = "/data/contaplus"
+
     RUNS_TICKER_ENABLED: bool = True
     RUNS_TICKER_INTERVAL_S: int = 60
     # Rondas de LLM por avance antes de escalar sin tool de control.

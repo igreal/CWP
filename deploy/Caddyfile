@@ -1,0 +1,36 @@
+# CWP · plataforma multiempresa. Un certificado por subdominio, emitido al primer acceso
+# y solo si el backend confirma que la empresa existe (/api/public/tls-ask).
+{
+	email {$ACME_EMAIL}
+	on_demand_tls {
+		ask http://backend:8000/api/public/tls-ask
+	}
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	request_body {
+		max_size 210MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	reverse_proxy frontend:80 {
+		header_up Host {host}
+		header_up X-Forwarded-Host {host}
+		flush_interval -1
+		transport http {
+			read_timeout 330s
+		}
+	}
+}
+
+http:// {
+	redir https://{host}{uri} permanent
+}

@@ -23,6 +23,8 @@ export default defineConfig(({ mode }) => {
         '/api': {
           target: proxyTarget,
           changeOrigin: true,
+          // Conserva el host original (empresa por subdominio) al pasar por el proxy.
+          xfwd: true,
           secure: false,
           timeout: 300_000,
           proxyTimeout: 300_000,

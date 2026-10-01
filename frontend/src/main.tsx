@@ -5,7 +5,10 @@ import { CssBaseline, ThemeProvider } from '@mui/material';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { theme } from './theme';
+import { installThemeMode } from './theme/themeMode';
 import './index.css';
+
+installThemeMode();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

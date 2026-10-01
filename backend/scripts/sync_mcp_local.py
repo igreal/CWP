@@ -137,4 +137,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    from app.services.tenant_service import each_tenant_main
+
+    each_tenant_main(main)

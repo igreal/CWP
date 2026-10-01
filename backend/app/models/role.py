@@ -1,15 +1,18 @@
+from sqlalchemy import UniqueConstraint
 from sqlalchemy import Column, String, Boolean, DateTime, Text
 from sqlalchemy.orm import relationship
 import uuid
 from datetime import datetime
 from app.core.database import Base
+from app.core.tenancy import TenantScoped
 from app.core.db_types import GUID
 
-class Role(Base):
-    __tablename__ = "roles"  # Mantener nombre original para compatibilidad
+class Role(TenantScoped, Base):
+    __tablename__ = "roles"
+    __table_args__ = (UniqueConstraint("tenant_id", "name", name="uq_roles_tenant_name"),)  # Mantener nombre original para compatibilidad
     
     id = Column(GUID(), primary_key=True, default=lambda: str(uuid.uuid4()))
-    name = Column(String(100), unique=True, nullable=False, index=True)
+    name = Column(String(100), nullable=False, index=True)
     description = Column(Text, nullable=True)
     is_system = Column(Boolean, default=False, nullable=False)  # Roles del sistema no se pueden eliminar
     is_active = Column(Boolean, default=True, nullable=False)
@@ -17,7 +20,6 @@ class Role(Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
     
     # Relaciones
-    users = relationship("User", back_populates="role")
     permissions = relationship(
         "Permission",
         secondary="role_permissions",

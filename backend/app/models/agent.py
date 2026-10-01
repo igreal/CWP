@@ -1,9 +1,11 @@
+from sqlalchemy import UniqueConstraint
 from sqlalchemy import Boolean, Column, DateTime, String, Table, ForeignKey, Unicode, UnicodeText
 from sqlalchemy.orm import relationship
 import uuid
 from datetime import datetime
 
 from app.core.database import Base
+from app.core.tenancy import TenantScoped, _default_tenant_id
 from app.core.db_types import GUID, PortableJSON
 
 agent_skills = Table(
@@ -11,6 +13,7 @@ agent_skills = Table(
     Base.metadata,
     Column("agent_id", GUID(), ForeignKey("agents.id"), primary_key=True),
     Column("skill_id", GUID(), ForeignKey("skills.id"), primary_key=True),
+    Column("tenant_id", GUID(), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True, default=_default_tenant_id),
 )
 
 agent_knowledge = Table(
@@ -18,6 +21,7 @@ agent_knowledge = Table(
     Base.metadata,
     Column("agent_id", GUID(), ForeignKey("agents.id"), primary_key=True),
     Column("knowledge_id", GUID(), ForeignKey("knowledge_docs.id"), primary_key=True),
+    Column("tenant_id", GUID(), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True, default=_default_tenant_id),
 )
 
 skill_knowledge = Table(
@@ -25,14 +29,16 @@ skill_knowledge = Table(
     Base.metadata,
     Column("skill_id", GUID(), ForeignKey("skills.id"), primary_key=True),
     Column("knowledge_id", GUID(), ForeignKey("knowledge_docs.id"), primary_key=True),
+    Column("tenant_id", GUID(), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True, default=_default_tenant_id),
 )
 
 
-class Agent(Base):
+class Agent(TenantScoped, Base):
     __tablename__ = "agents"
+    __table_args__ = (UniqueConstraint("tenant_id", "slug", name="uq_agents_tenant_slug"),)
 
     id = Column(GUID(), primary_key=True, default=lambda: str(uuid.uuid4()))
-    slug = Column(String(80), unique=True, nullable=False, index=True)
+    slug = Column(String(80), nullable=False, index=True)
     name = Column(Unicode(200), nullable=False)
     icon = Column(Unicode(16), nullable=True)
     type = Column(String(32), nullable=False, default="own")
@@ -63,7 +69,7 @@ class Agent(Base):
     access_grants = relationship("AgentAccess", back_populates="agent", cascade="all, delete-orphan")
 
 
-class AgentMcpGrant(Base):
+class AgentMcpGrant(TenantScoped, Base):
     __tablename__ = "agent_mcp_grants"
 
     agent_id = Column(GUID(), ForeignKey("agents.id"), primary_key=True)
@@ -74,7 +80,7 @@ class AgentMcpGrant(Base):
     mcp_server = relationship("McpServer", back_populates="agent_grants")
 
 
-class AgentMcpToolGrant(Base):
+class AgentMcpToolGrant(TenantScoped, Base):
     """Allowlist por tool; solo aplica cuando el grant del servidor es custom."""
 
     __tablename__ = "agent_mcp_tool_grants"

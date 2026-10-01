@@ -1,5 +1,5 @@
 import { Box, Chip, Typography } from '@mui/material';
-import { colors, cwpTokens, typeScale } from '../theme/designTokens';
+import { colors, cwpTokens, overlay, typeScale } from '../theme/designTokens';
 
 export interface ContentBlockRow {
   label: string;
@@ -18,9 +18,9 @@ export interface ContentBlock {
 }
 
 const ACCENT: Record<string, { border: string; title: string; bg: string }> = {
-  teal: { border: cwpTokens.teal, title: cwpTokens.teal, bg: 'rgba(255, 255, 255, 0.04)' },
+  teal: { border: cwpTokens.teal, title: cwpTokens.teal, bg: overlay(0.04) },
   amber: { border: colors.warning.main, title: colors.warning.main, bg: colors.warning.light },
-  violet: { border: cwpTokens.violet, title: cwpTokens.violet, bg: 'rgba(255, 255, 255, 0.04)' },
+  violet: { border: cwpTokens.violet, title: cwpTokens.violet, bg: overlay(0.04) },
   blue: { border: colors.info.main, title: colors.info.main, bg: colors.info.light },
 };
 

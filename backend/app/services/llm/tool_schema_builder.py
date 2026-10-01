@@ -250,6 +250,7 @@ _HIDDEN_TOOL_PARAMS = {
     "_cwp_artifact",
     "hojas_payload",
     "plantilla_base64",
+    "cwp_ctx",
 }
 _PASO_REF_SKIP_PARAMS = {
     *_HIDDEN_TOOL_PARAMS,

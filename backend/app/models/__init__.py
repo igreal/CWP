@@ -19,6 +19,7 @@ from app.models.audit_event import AuditEvent
 from app.models.agent_run import AgentRun, AgentRunStep, AgentRunApproval
 from app.models.llm_usage import LlmPriceVersion, LlmUsageEvent
 from app.models.platform_runtime import PlatformRuntimeSettings
+from app.models.tenant import Tenant, TenantMembership, Plan, LlmProvider, TenantIntegration, BillingEvent
 from app.models.org import OrgUnit, OrgPosition, OrgPerson, OrgPersonAgent, OrgProcess, OrgProcessStep
 
 __all__ = [
@@ -56,4 +57,12 @@ __all__ = [
     "OrgPersonAgent",
     "OrgProcess",
     "OrgProcessStep",
+    "Tenant",
+    "TenantMembership",
+    "Plan",
+    "LlmProvider",
+    "TenantIntegration",
+    "BillingEvent",
 ]
+from app.models.agent_schedule import AgentScheduleState
+from app.models.case import Case, CaseStep, CaseEvent

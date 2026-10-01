@@ -49,6 +49,7 @@ export function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
   const [oauthEnabled, setOauthEnabled] = useState(false);
+  const [empresas, setEmpresas] = useState<{ slug: string; nombre: string; url: string }[]>([]);
 
   useEffect(() => {
     apiService
@@ -97,12 +98,22 @@ export function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setEmpresas([]);
     setLoading(true);
     try {
       await login(email, password);
       navigate('/app', { replace: true });
-    } catch {
-      setError('Credenciales inválidas o servicio no disponible.');
+    } catch (err) {
+      const resp = (err as { response?: { status?: number; data?: { detail?: unknown } } }).response;
+      const detail = resp?.data?.detail as { message?: string; empresas?: { slug: string; nombre: string; url: string }[] } | string | undefined;
+      if (resp && (resp.status === 409 || resp.status === 403) && detail && typeof detail === 'object') {
+        setEmpresas(detail.empresas || []);
+        setError(detail.message || 'No perteneces a esta empresa.');
+      } else if (resp?.status === 402) {
+        setError('La suscripción de esta empresa no está activa. Contacta con su responsable.');
+      } else {
+        setError('Credenciales inválidas o servicio no disponible.');
+      }
     } finally {
       setLoading(false);
     }
@@ -127,8 +138,19 @@ export function LoginPage() {
       </Typography>
 
       {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
+        <Alert severity={empresas.length ? 'info' : 'error'} sx={{ mb: 2, '& .MuiAlert-message': { width: '100%', display: 'block' } }}>
+          <Box>{error}</Box>
+          {empresas.length > 0 && (
+            <Box component="ul" sx={{ m: 0, mt: 1, pl: 2.5 }}>
+              {empresas.map((e) => (
+                <li key={e.slug}>
+                  <Box component="a" href={e.url} sx={{ color: 'inherit', fontWeight: 600 }}>
+                    {e.nombre}
+                  </Box>
+                </li>
+              ))}
+            </Box>
+          )}
         </Alert>
       )}
 

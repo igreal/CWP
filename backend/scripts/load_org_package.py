@@ -53,7 +53,16 @@ def main() -> None:
     ap.add_argument("--config")
     ap.add_argument("--ensayo", action="store_true", help="carga completa y revierte al final")
     ap.add_argument("--yes", action="store_true", help="no pedir confirmación")
+    ap.add_argument("--empresa", help="slug de la empresa destino (por defecto, la empresa por defecto)")
     args = ap.parse_args()
+
+    from app.services.tenant_service import default_tenant_scope
+
+    with default_tenant_scope(args.empresa) as tid:
+        _run(args, tid)
+
+
+def _run(args, tenant_id: str) -> None:
 
     from app.core.database import SessionLocal
     from app.services import org_package_loader as L
@@ -73,6 +82,8 @@ def main() -> None:
         print("\n== Se sustituye en CWP ==")
         for k, v in L.current_counts(db).items():
             print(f"  {k:<36} {v:>5} se borran")
+        extra = " y TODAS las áreas de conocimiento salvo «general»" if plan.purge_knowledge else ""
+        print(f"  (se borran también las áreas de conocimiento del paquete{extra})")
         print("  (se conservan: usuarios y roles, conector utils, área de conocimiento «general», auditoría y consumo LLM)")
         if args.comando == "plan":
             print("\nNada se ha modificado.")
@@ -98,10 +109,19 @@ def main() -> None:
             db.rollback()
             print("  ✔ Ensayo completo sin errores: transacción revertida (nada ha cambiado).")
             return
+        from app.models.tenant import Tenant
+
+        t = db.get(Tenant, tenant_id)
+        if t is not None:
+            t.settings = {**(t.settings or {}), "org_name": plan.org_name, "paquete": plan.org_id}
         db.commit()
         print("  ✔ Base de datos cargada y verificada")
+        if plan.purged_prefixes:
+            print(f"  ✔ {L.purge_files(plan)} documentos de la organización anterior eliminados del almacén")
         n = L.write_files(plan)
         print(f"  ✔ {n} documentos escritos en el almacén de conocimiento")
+        for line in L.discover_tools(db, plan):
+            print(f"  {line}")
         if blobs:
             from app.services.agent_catalog_service import _purge_history_blobs
 
@@ -113,7 +133,8 @@ def main() -> None:
     print("\n== Siguiente paso ==")
     estado = "activos" if cfg.get("estado_agentes") == "activo" else "detenidos (desactivados en la consola)"
     print(f"  Agentes {estado}; tareas programadas guardadas en su ficha, sin ejecutar.")
-    print("  Conectores MCP sin endpoint quedan inactivos; sus tools, sin clasificar (fail-closed).")
+    print("  Conectores MCP con endpoint: activos y con sus tools clasificadas según el paquete.")
+    print("  Conectores MCP sin endpoint quedan inactivos; sus tools sin clasificar no se ofrecen (fail-closed).")
     print(f"  Recomendado: CWP_ORG_NAME={plan.org_name} en .env (nombre en el prompt de los agentes).")
 
 

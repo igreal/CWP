@@ -1,18 +1,21 @@
+from sqlalchemy import UniqueConstraint
 from sqlalchemy import Column, DateTime, String, Text
 from sqlalchemy.orm import relationship
 import uuid
 from datetime import datetime
 
 from app.core.database import Base
+from app.core.tenancy import TenantScoped
 from app.core.db_types import GUID, PortableJSON
 from app.models.agent import agent_knowledge, skill_knowledge
 
 
-class KnowledgeDoc(Base):
+class KnowledgeDoc(TenantScoped, Base):
     __tablename__ = "knowledge_docs"
+    __table_args__ = (UniqueConstraint("tenant_id", "slug", name="uq_knowledge_docs_tenant_slug"),)
 
     id = Column(GUID(), primary_key=True, default=lambda: str(uuid.uuid4()))
-    slug = Column(String(80), unique=True, nullable=False, index=True)
+    slug = Column(String(80), nullable=False, index=True)
     name = Column(String(200), nullable=False)
     type = Column(String(32), nullable=False, default="criterio")
     version = Column(String(16), nullable=False, default="v1")

@@ -4,10 +4,11 @@ import uuid
 from datetime import datetime
 
 from app.core.database import Base
+from app.core.tenancy import TenantScoped
 from app.core.db_types import GUID
 
 
-class AgentAccess(Base):
+class AgentAccess(TenantScoped, Base):
     """Quién puede usar o editar un agente (rol o usuario)."""
 
     __tablename__ = "agent_access"

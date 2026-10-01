@@ -1,0 +1,70 @@
+"""Contexto de empresa en los MCP compartidos (plataforma multiempresa).
+
+CWP añade a cada llamada el argumento oculto ``cwp_ctx`` (JSON) cuando la tool lo
+declara. El modelo nunca lo ve ni lo rellena: lo inyecta el backend.
+
+    {"tenant": "acme", "tenant_id": "…", "legacy": false,
+     "google": {"token": "<access token>", "account": "info@acme.es"} | null}
+
+Sin contexto (instalación de una sola empresa) los conectores funcionan como antes:
+token.json, recursos.json y carpeta de ContaPlus en la raíz de sus volúmenes.
+"""
+from __future__ import annotations
+
+import contextvars
+import functools
+import inspect
+import json
+import re
+from typing import Any, Callable, Optional
+
+_ctx: contextvars.ContextVar[Optional[dict[str, Any]]] = contextvars.ContextVar("cwp_mcp_ctx", default=None)
+_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
+
+
+def current() -> Optional[dict[str, Any]]:
+    return _ctx.get()
+
+
+def tenant_slug() -> Optional[str]:
+    """Slug de la empresa, o None si es la empresa heredada/instalación de una sola empresa."""
+    c = _ctx.get()
+    if not c or c.get("legacy"):
+        return None
+    slug = str(c.get("tenant") or "")
+    return slug if _SLUG_RE.match(slug) else None
+
+
+def google_token() -> Optional[str]:
+    c = _ctx.get() or {}
+    g = c.get("google") or {}
+    return g.get("token") or None
+
+
+def _parse(raw: str) -> Optional[dict[str, Any]]:
+    if not raw:
+        return None
+    try:
+        data = json.loads(raw)
+    except (TypeError, json.JSONDecodeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def tenant_tool(fn: Callable[..., Any]) -> Callable[..., Any]:
+    """Añade el parámetro oculto ``cwp_ctx`` a una tool y fija el contexto durante la llamada."""
+    sig = inspect.signature(fn)
+    params = list(sig.parameters.values())
+    params.append(inspect.Parameter("cwp_ctx", inspect.Parameter.POSITIONAL_OR_KEYWORD, default="", annotation=str))
+
+    @functools.wraps(fn)
+    def wrapper(*args: Any, cwp_ctx: str = "", **kwargs: Any) -> Any:
+        token = _ctx.set(_parse(cwp_ctx))
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            _ctx.reset(token)
+
+    wrapper.__signature__ = sig.replace(parameters=params)  # type: ignore[attr-defined]
+    wrapper.__annotations__ = {**getattr(fn, "__annotations__", {}), "cwp_ctx": str}
+    return wrapper

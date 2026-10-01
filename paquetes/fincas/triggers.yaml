@@ -1,0 +1,13 @@
+# Tareas programadas de los agentes (cron, zona Europe/Madrid).
+# Se guardan en la ficha del agente; se activan con `activar_triggers: true` en config.yaml
+# cuando la tasa de aceptación de borradores lo justifique (ver 07-implantacion).
+- {id: TRG-DW00-PARTE-DIARIO,   agent: DW-00, cron: "45 7 * * 1-5",  task: "Parte diario de operaciones (SK-PARTE-DIARIO)."}
+- {id: TRG-DW00-PARTE-SEMANAL,  agent: DW-00, cron: "0 8 * * 1",     task: "Parte semanal con KPIs (KB-KPIS)."}
+- {id: TRG-DW01-CORREO-MANANA,  agent: DW-01, cron: "30 8 * * 1-5",  task: "Clasificar el correo entrante sin tratar (SOP-01)."}
+- {id: TRG-DW01-CORREO-TARDE,   agent: DW-01, cron: "30 16 * * 1-5", task: "Clasificar el correo entrante sin tratar (SOP-01)."}
+- {id: TRG-DW03-SEGUIMIENTO,    agent: DW-03, cron: "0 10 * * 1-5",  task: "Seguimiento de incidencias abiertas y siniestros > 30 días."}
+- {id: TRG-DW05-FACTURAS,       agent: DW-05, cron: "0 11 * * 1-5",  task: "Contabilizar facturas recibidas (label:CWP/factura -label:CWP/tratado)."}
+- {id: TRG-DW05-CIERRE,         agent: DW-05, cron: "0 9 2 * *",     task: "Cierre contable mensual y conciliación bancaria (SOP-05)."}
+- {id: TRG-DW06-MOROSIDAD,      agent: DW-06, cron: "0 9 * * 2",     task: "Control semanal de morosidad de todas las comunidades (SK-CONTROL-MOROSIDAD)."}
+- {id: TRG-DW08-CALENDARIO,     agent: DW-08, cron: "0 9 * * 1",     task: "Revisión semanal del calendario de obligaciones y seguros."}
+- {id: TRG-DW09-INFORMES,       agent: DW-09, cron: "0 10 5 * *",    task: "Informes mensuales a los presidentes (SK-INFORME-PRESIDENTE)."}

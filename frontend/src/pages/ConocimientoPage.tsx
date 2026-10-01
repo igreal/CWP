@@ -376,7 +376,7 @@ export function ConocimientoPage() {
   return (
     <PageShell fullHeight>
       <PageHeader
-        title="Conocimiento"
+        title="Conocimiento General"
         subtitle="Grafo de conocimiento en el almacén local: áreas segmentadas con .md navegables y plantillas que los agentes consultan bajo demanda."
         toolbar={
           <PageToolbar>

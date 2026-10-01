@@ -1,0 +1,75 @@
+"""Resolución de la empresa de cada petición.
+
+Orden:
+1. Subdominio de CWP_BASE_DOMAIN (acme.cognitionworkers.com → «acme»).
+2. Cabecera X-CWP-Tenant (si CWP_ALLOW_TENANT_HEADER; desarrollo y API).
+3. Dominio raíz de la plataforma o subdominio reservado → sin empresa (web pública,
+   alta, superadmin, webhooks).
+4. Cualquier otro host (localhost, IP, dominio propio de una instalación) → empresa
+   por defecto (CWP_DEFAULT_TENANT), si está configurada.
+
+Una empresa que no existe → 404. Empresa suspendida o cancelada → 402 salvo en
+autenticación y suscripción (para que pueda pagar y reactivarse).
+"""
+from __future__ import annotations
+
+from starlette.responses import JSONResponse
+from starlette.types import ASGIApp, Receive, Scope, Send
+
+from app.core.config import settings
+from app.core.tenancy import reset_current_tenant, set_current_tenant
+
+# Rutas que funcionan aunque la empresa no esté al corriente de pago
+_ALWAYS_ALLOWED = ("/api/auth/", "/api/tenant/billing", "/api/tenant/info", "/health")
+
+
+class TenantMiddleware:
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] not in ("http", "websocket"):
+            await self.app(scope, receive, send)
+            return
+        from app.core.database import SessionLocal
+        from app.core.tenancy import system_scope
+        from app.services.tenant_service import get_tenant_ref, slug_from_host
+
+        headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
+        host = headers.get("x-forwarded-host") or headers.get("host") or ""
+        path = scope.get("path", "")
+
+        slug, platform_host = slug_from_host(host)
+        if slug is None and settings.CWP_ALLOW_TENANT_HEADER and headers.get("x-cwp-tenant"):
+            slug = headers["x-cwp-tenant"].strip().lower()
+        elif slug is None and not platform_host:
+            slug = (settings.CWP_DEFAULT_TENANT or "").strip().lower() or None
+
+        ref = None
+        if slug:
+            with system_scope():
+                db = SessionLocal()
+                try:
+                    ref = get_tenant_ref(db, slug)
+                finally:
+                    db.close()
+            if ref is None:
+                resp = JSONResponse({"detail": "Empresa no encontrada", "code": "tenant_not_found"}, status_code=404)
+                await resp(scope, receive, send)
+                return
+            if not ref.usable and path.startswith("/api/") and not path.startswith(_ALWAYS_ALLOWED):
+                resp = JSONResponse(
+                    {"detail": "La suscripción de la empresa no está activa", "code": "tenant_inactive",
+                     "status": ref.status},
+                    status_code=402,
+                )
+                await resp(scope, receive, send)
+                return
+
+        scope.setdefault("state", {})
+        scope["state"]["tenant"] = ref
+        token = set_current_tenant(ref.id if ref else None)
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            reset_current_tenant(token)

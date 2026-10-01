@@ -8,13 +8,17 @@ import {
   MenuItem,
 } from '@mui/material';
 import LogoutIcon from '@mui/icons-material/Logout';
-import { useState } from 'react';
+import MenuOpenIcon from '@mui/icons-material/MenuOpen';
+import MenuIcon from '@mui/icons-material/Menu';
+import { Tooltip } from '@mui/material';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { brandAssets, colors, spacing, typography, typeScale } from '../theme/designTokens';
 import { getVisibleNav } from '../constants/nav';
 import { CorporateBadge } from './ui/CorporateBadge';
 import { PendingActionsBell } from './PendingActionsBell';
 import { CwpLogo } from './CwpLogo';
+import { ThemeMenuButton } from './ThemeMenuButton';
 
 const APP_VERSION = import.meta.env.VITE_APP_VERSION ?? '0.2';
 const IS_DEMO = import.meta.env.VITE_DEMO_MODE === 'true';
@@ -23,7 +27,23 @@ export function ConsolaLayout() {
   const { user, logout, canViewTab } = useAuth();
   const location = useLocation();
   const [anchor, setAnchor] = useState<null | HTMLElement>(null);
-  const visibleNav = getVisibleNav(canViewTab);
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    try {
+      const v = localStorage.getItem(SIDEBAR_KEY);
+      if (v === '1' || v === '0') return v === '1';
+    } catch {
+      // sin almacenamiento
+    }
+    return typeof window !== 'undefined' && window.innerWidth < 900;
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_KEY, collapsed ? '1' : '0');
+    } catch {
+      // sin almacenamiento
+    }
+  }, [collapsed]);
+  const visibleNav = getVisibleNav(canViewTab, { operator: Boolean(user?.is_platform_operator) });
 
   const initials = user?.display_name
     ?.split(' ')
@@ -40,7 +60,8 @@ export function ConsolaLayout() {
     <Box
       sx={{
         display: 'grid',
-        gridTemplateColumns: `${spacing.sidebarWidth}px 1fr`,
+        gridTemplateColumns: `${collapsed ? RAIL_WIDTH : spacing.sidebarWidth}px 1fr`,
+        transition: 'grid-template-columns 160ms ease-out',
         bgcolor: colors.background.default,
         height: '100vh',
         overflow: 'hidden',
@@ -54,16 +75,55 @@ export function ConsolaLayout() {
           display: 'flex',
           flexDirection: 'column',
           overflowY: 'auto',
+          overflowX: 'hidden',
           borderRight: `1px solid ${colors.sidebar.border}`,
         }}
       >
-        <Box sx={{ px: 6, pt: 8, pb: 10, display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <CwpLogo height={26} />
-          <Typography sx={{ ...monoLabelSx, color: colors.sidebar.textDisabled }}>
-            {brandAssets.productLongName}
-          </Typography>
-        </Box>
+        {collapsed ? (
+          <Box sx={{ pt: 8, pb: 6, display: 'flex', justifyContent: 'center' }}>
+            <CwpLogo height={22} markOnly />
+          </Box>
+        ) : (
+          <Box sx={{ px: 6, pt: 8, pb: 10, display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <CwpLogo height={26} />
+            <Typography sx={{ ...monoLabelSx, color: colors.sidebar.textDisabled }}>
+              {brandAssets.productLongName}
+            </Typography>
+          </Box>
+        )}
 
+        {collapsed ? (
+          <Box component="nav" aria-label="Navegación principal" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+            {visibleNav.map((group, gi) => (
+              <Box key={group.section} sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, pt: gi ? 2 : 0, borderTop: gi ? `1px solid ${colors.sidebar.border}` : 'none', width: 40 }}>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Tooltip key={item.id} title={item.label} placement="right">
+                      <Box
+                        component={NavLink}
+                        to={item.path}
+                        aria-label={item.label}
+                        sx={{
+                          width: 40,
+                          height: 40,
+                          display: 'grid',
+                          placeItems: 'center',
+                          borderRadius: '10px',
+                          color: colors.sidebar.textMuted,
+                          '&:hover': { color: colors.sidebar.text, bgcolor: colors.sidebar.hoverBg },
+                          '&.active': { color: colors.sidebar.text, bgcolor: colors.sidebar.hoverBg, boxShadow: `inset 2px 0 0 ${colors.sidebar.activeAccent}` },
+                        }}
+                      >
+                        <Icon fontSize="small" />
+                      </Box>
+                    </Tooltip>
+                  );
+                })}
+              </Box>
+            ))}
+          </Box>
+        ) : (
         <Box component="nav" aria-label="Navegación principal" sx={{ display: 'flex', flexDirection: 'column', gap: 7, px: 6 }}>
           {visibleNav.map((group) => (
             <Box key={group.section} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -102,8 +162,9 @@ export function ConsolaLayout() {
             </Box>
           ))}
         </Box>
+        )}
 
-        <Box sx={{ mt: 'auto', px: 6, py: 8, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+        <Box sx={{ mt: 'auto', px: 6, py: 8, display: collapsed ? 'none' : 'flex', flexDirection: 'column', gap: 1.5 }}>
           <Typography sx={{ ...monoLabelSx, color: colors.sidebar.textDisabled }}>
             {(user?.display_name || '—').toUpperCase()} · {(user?.role_name || '—').toUpperCase()}
           </Typography>
@@ -122,11 +183,21 @@ export function ConsolaLayout() {
             borderBottom: `1px solid ${colors.border.subtle}`,
             display: 'flex',
             alignItems: 'center',
-            px: 12,
+            px: { xs: 3, md: 12 },
             gap: 3,
             flexShrink: 0,
           }}
         >
+          <Tooltip title={collapsed ? 'Mostrar menú' : 'Ocultar menú'}>
+            <IconButton
+              size="small"
+              onClick={() => setCollapsed((c) => !c)}
+              aria-label={collapsed ? 'Mostrar menú lateral' : 'Ocultar menú lateral'}
+              aria-expanded={!collapsed}
+            >
+              {collapsed ? <MenuIcon fontSize="small" /> : <MenuOpenIcon fontSize="small" />}
+            </IconButton>
+          </Tooltip>
           <Typography sx={{ ...monoLabelSx, color: colors.text.disabled }}>
             CONSOLA
             {currentSection ? (
@@ -137,6 +208,7 @@ export function ConsolaLayout() {
             ) : null}
           </Typography>
           <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 1 }}>
+            <ThemeMenuButton />
             {canViewTab('inbox') && <PendingActionsBell />}
             <CorporateBadge variant="role" label={user?.role_name || '—'} showIcon={false} shadow={false} />
             <IconButton onClick={(e) => setAnchor(e.currentTarget)} size="small" aria-label="Menú de usuario">
@@ -182,6 +254,9 @@ export function ConsolaLayout() {
     </Box>
   );
 }
+
+const SIDEBAR_KEY = 'cwp_sidebar_collapsed';
+const RAIL_WIDTH = 64;
 
 /** Etiqueta terciaria: Space Mono, mayúsculas, tracking amplio. */
 const monoLabelSx = {

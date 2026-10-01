@@ -212,25 +212,55 @@ def chat_completion(
     max_tokens: int = 900,
     deployment: str | None = None,
 ):
-    """Una ronda de chat completions (opcionalmente con tools)."""
-    client = get_azure_openai_client()  # alias de get_llm_client (parcheable en tests)
-    if client is None:
-        raise RuntimeError(f"LLM ({settings.llm_provider}) no configurado o sin credenciales")
+    """Una ronda de chat completions (opcionalmente con tools).
 
-    model = (deployment or "").strip() or settings.llm_default_model
-    kwargs: dict = {
-        "model": model,
-        "messages": messages,
-        "temperature": temperature,
-        **_token_limit_kwargs(max_tokens, deployment=model),
-    }
+    Multiempresa: el modelo («proveedor:modelo») se resuelve con el conector de IA
+    configurable (llm_router): proveedor de la plataforma, plan y cuota de la empresa.
+    Sin proveedores configurados en BD se usa la configuración clásica de .env.
+    """
+    resolved = _route(deployment)
+    if resolved is not None and resolved.provider is not None:
+        from app.services.llm.llm_router import client_for
+
+        prov = resolved.provider
+        client = client_for(prov)
+        model = resolved.model
+        is_azure = prov.kind == "azure"
+        kwargs: dict = {"model": model, "messages": messages, "temperature": temperature}
+        kwargs.update({"max_completion_tokens": max_tokens} if (is_azure and "gpt-5" in model.lower())
+                      else {"max_tokens": max_tokens})
+    else:
+        client = get_azure_openai_client()  # alias de get_llm_client (parcheable en tests)
+        if client is None:
+            raise RuntimeError(f"LLM ({settings.llm_provider}) no configurado o sin credenciales")
+        model = (resolved.model if resolved is not None else "") or (deployment or "").strip() or settings.llm_default_model
+        is_azure = settings.llm_is_azure
+        kwargs = {
+            "model": model,
+            "messages": messages,
+            "temperature": temperature,
+            **_token_limit_kwargs(max_tokens, deployment=model),
+        }
     if tools:
         kwargs["tools"] = tools
         kwargs["tool_choice"] = tool_choice or "auto"
     response = client.chat.completions.create(**kwargs)
-    if not settings.llm_is_azure:
+    if not is_azure:
         _clean_reasoning(response)
     return response
+
+
+def _route(deployment: str | None):
+    """Resuelve proveedor/modelo y comprueba la cuota de la empresa (sesión corta)."""
+    from app.core.database import SessionLocal
+    from app.services.llm.llm_router import check_quota, resolve
+
+    db = SessionLocal()
+    try:
+        check_quota(db)
+        return resolve(db, deployment)
+    finally:
+        db.close()
 
 
 _THINK_RE = re.compile(r"<think>.*?</think>\s*", re.DOTALL | re.IGNORECASE)

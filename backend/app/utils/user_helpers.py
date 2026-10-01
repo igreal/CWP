@@ -32,6 +32,7 @@ def build_user_out(user: User, db: Session) -> UserOut:
         is_superadmin=bool(user.is_superadmin) or (role.name == "super_admin" if role else False),
         is_platform_admin=bool(user.is_superadmin)
         or (role.name in ("super_admin", "admin") if role else False),
+        is_platform_operator=bool(user.is_superadmin),
         permissions=permission_names,
         is_active=user.is_active,
         is_verified=user.is_verified,

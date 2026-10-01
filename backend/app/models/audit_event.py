@@ -5,10 +5,11 @@ from sqlalchemy import Column, DateTime, ForeignKey, String, Unicode, UnicodeTex
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
+from app.core.tenancy import TenantScoped
 from app.core.db_types import GUID
 
 
-class AuditEvent(Base):
+class AuditEvent(TenantScoped, Base):
     __tablename__ = "audit_events"
 
     id = Column(GUID(), primary_key=True, default=lambda: str(uuid.uuid4()))

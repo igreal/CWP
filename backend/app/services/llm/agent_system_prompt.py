@@ -12,6 +12,12 @@ from typing import Any
 from app.core.config import settings
 from app.models.agent import Agent
 from app.models.skill import Skill
+
+
+def _org_name() -> str:
+    from app.services.tenant_service import current_org_name
+
+    return current_org_name()
 from app.services.skill_done_when import format_done_when_lines
 
 
@@ -102,7 +108,7 @@ def build_agent_system_prompt(
     knowledge_block = knowledge_prompt_section(knowledge_access)
 
     sections = [
-        f"Eres el agente «{agent.name}» de {settings.CWP_ORG_NAME}.",
+        f"Eres el agente «{agent.name}» de {_org_name()}.",
         f"Misión:\n{mission}",
         f"Reglas operativas:\n{reglas_txt}",
         "- Usa las funciones disponibles (tools) para obtener datos reales cuando existan. No inventes cifras ni hechos.",

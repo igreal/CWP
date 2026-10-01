@@ -8,6 +8,8 @@ export interface User {
   role_name?: string | null;
   is_superadmin: boolean;
   is_platform_admin: boolean;
+  /** Operador de la plataforma multiempresa (no el responsable de una empresa). */
+  is_platform_operator?: boolean;
   permissions: string[];
   is_active: boolean;
 }

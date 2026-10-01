@@ -7,6 +7,8 @@
 #   ./cwp.sh status   estado de servicios, API y LLM
 #   ./cwp.sh test     tests del backend dentro del contenedor
 #   ./cwp.sh export   copia de base de datos y ficheros para llevar a otro equipo (cwp-mac.sh import)
+#   ./cwp.sh migrar <carpeta CWP anterior>   trae sus datos a esta instalación (pasan a la empresa «principal»)
+#   ./cwp.sh contaplus-demo | google-autorizar | google-preparar [--demo]   conectores del despacho (ver cwp-mac.sh)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -17,11 +19,37 @@ ensure_env() {
     sed -i "s/^JWT_SECRET=.*/JWT_SECRET=${secret}/" .env
     echo "· .env creado a partir de .env.example (JWT_SECRET aleatorio). Revisa LLM_MODEL."
   fi
+  # Multiempresa: clave de cifrado de secretos (claves de IA, tokens de Google). Se genera una vez.
+  if ! grep -qE '^CWP_SECRETS_KEY=.+' .env; then
+    key=$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 48)
+    if grep -qE '^CWP_SECRETS_KEY=' .env; then sed -i "s/^CWP_SECRETS_KEY=.*/CWP_SECRETS_KEY=${key}/" .env
+    else printf '\nCWP_SECRETS_KEY=%s\n' "$key" >> .env; fi
+    echo "· CWP_SECRETS_KEY generada en .env (no la cambies: cifra las claves guardadas)."
+  fi
+}
+
+env_get() { grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2-; }
+
+wait_api() {
+  local port i; port=$(env_get BACKEND_PORT); port=${port:-8003}
+  for i in $(seq 1 90); do
+    curl -fsS -m 3 "http://127.0.0.1:${port}/health" >/dev/null 2>&1 && return 0
+    sleep 2
+  done
+  return 1
+}
+
+show_urls() {
+  local fp dom; fp=$(env_get FRONTEND_PORT); fp=${fp:-5179}; dom=$(env_get CWP_BASE_DOMAIN)
+  echo "· Consola (empresa por defecto): http://127.0.0.1:${fp}"
+  if [ -n "$dom" ]; then
+    echo "· Empresas: http://<empresa>.${dom}   ·   operador: http://$(env_get CWP_DEFAULT_TENANT || echo principal).${dom} → Plataforma"
+  fi
 }
 
 check_ollama() {
   local base model
-  base=$(grep -E '^LLM_BASE_URL=' .env | cut -d= -f2- | sed 's#host.docker.internal#127.0.0.1#')
+  base=$(grep -E '^LLM_BASE_URL=' .env | cut -d= -f2- | sed -e 's#host.docker.internal#127.0.0.1#' -e 's#//ollama:#//127.0.0.1:#')
   model=$(grep -E '^LLM_MODEL=' .env | cut -d= -f2-)
   if curl -fsS -m 5 "${base%/}/models" >/tmp/cwp_models.json 2>/dev/null; then
     if grep -q "\"${model}\"" /tmp/cwp_models.json; then
@@ -37,8 +65,10 @@ check_ollama() {
 case "${1:-up}" in
   up)
     ensure_env; check_ollama
+    mkdir -p datos/google datos/contaplus/empresas datos/contaplus/enlace
     docker compose up --build -d
-    echo "· Consola: http://127.0.0.1:$(grep -E '^FRONTEND_PORT=' .env | cut -d= -f2 || echo 5179)"
+    wait_api || { echo "! La API no responde. Mira ./cwp.sh logs"; exit 1; }
+    show_urls
     ;;
   dev)
     ensure_env; check_ollama
@@ -69,7 +99,47 @@ case "${1:-up}" in
     echo "· Exportado: $base.tgz ($(du -h "$base.tgz" | cut -f1))"
     echo "  En el Mac: ./cwp-mac.sh import $(basename "$base").tgz"
     ;;
+  migrar)
+    src="${2:-}"
+    [ -n "$src" ] && [ -f "$src/docker-compose.yml" ] || { echo "Uso: ./cwp.sh migrar <carpeta del CWP anterior>"; exit 1; }
+    src=$(cd "$src" && pwd)
+    [ "$src" != "$(pwd)" ] || { echo "La carpeta de origen es esta misma."; exit 1; }
+    ensure_env
+    printf 'Se SUSTITUYEN la base de datos y los ficheros de esta instalación por los de %s\n(el origen no se modifica). Escribe MIGRAR: ' "$src"
+    read -r r; [ "$r" = "MIGRAR" ] || { echo "Cancelado."; exit 1; }
+    mkdir -p backups; base="backups/migracion-$(date +%Y%m%d-%H%M%S)"
+    echo "· Copiando datos de $src…"
+    (cd "$src" && docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner') > "$base.sql"
+    (cd "$src" && docker compose exec -T backend tar czf - -C /data cwp) > "$base-ficheros.tgz"
+    org=$(grep -E '^CWP_ORG_NAME=' "$src/.env" 2>/dev/null | cut -d= -f2- || true)
+    [ -n "$org" ] && { sed -i "s/^CWP_ORG_NAME=.*/CWP_ORG_NAME=${org}/" .env; echo "· CWP_ORG_NAME=${org}"; }
+    echo "· Restaurando en esta instalación (esquema vacío; las migraciones 021+ se aplican al arrancar)…"
+    docker compose stop backend frontend >/dev/null 2>&1 || true
+    docker compose up -d --wait postgres redis
+    docker compose exec -T postgres sh -c 'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;" -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '"'"'cwp_app'"'"') THEN CREATE ROLE cwp_app NOLOGIN NOSUPERUSER NOBYPASSRLS; END IF; END \$\$;"'
+    errs=$(docker compose exec -T postgres sh -c 'psql -q -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$base.sql" 2>&1 >/dev/null | grep -c ERROR || true)
+    [ "$errs" = "0" ] || echo "! La restauración dio ${errs} errores; revisa con: docker compose exec -T postgres psql -U cwp -d cwp < $base.sql"
+    mkdir -p datos/google datos/contaplus/empresas datos/contaplus/enlace
+    docker compose up -d --build
+    wait_api || { echo "! La API no arranca tras migrar. Mira ./cwp.sh logs"; exit 1; }
+    docker compose exec -T backend sh -c 'rm -rf /data/cwp/* && tar xzf - -C /data' < "$base-ficheros.tgz"
+    docker compose restart backend >/dev/null; wait_api
+    echo "✔ Migrado. Copia de lo traído: $base.sql y $base-ficheros.tgz"
+    show_urls
+    ;;
+  contaplus-demo)
+    shift; docker compose exec -T mcp-contaplus python servers/contaplus_demo.py "$@"
+    ;;
+  google-autorizar)
+    [ -f datos/google/credentials.json ] || { echo "Falta datos/google/credentials.json (ver ./cwp-mac.sh google-autorizar)"; exit 1; }
+    echo "· Desde otro equipo: ssh -L 8765:127.0.0.1:8765 <zgx> y abre la URL en su navegador."
+    docker compose run --rm -p 127.0.0.1:8765:8765 mcp-gmail python servers/google_autorizar.py
+    ;;
+  google-preparar)
+    shift; docker compose exec -T mcp-gmail python servers/google_preparar.py \
+      --nombre "$(grep -E '^CWP_ORG_NAME=' .env | cut -d= -f2- || echo 'Administración de Fincas')" "$@"
+    ;;
   *)
-    sed -n '2,10p' "$0"; exit 1
+    sed -n '2,12p' "$0"; exit 1
     ;;
 esac

@@ -55,7 +55,42 @@ async def get_current_user(
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Usuario desactivado")
 
+    ensure_tenant_access(db, user, payload)
     return user
+
+
+def ensure_tenant_access(db: Session, user: User, payload: dict | None = None) -> None:
+    """La sesión debe ser de la empresa de la petición y el usuario, miembro de ella.
+
+    El operador de la plataforma (users.is_superadmin) puede entrar en cualquier empresa.
+    Sin empresa (dominio raíz) solo entra el operador de la plataforma.
+    """
+    from app.core.tenancy import current_tenant_id
+    from app.services.tenant_service import membership
+
+    tid = current_tenant_id()
+    operator = bool(getattr(user, "is_superadmin", False))
+    if not tid:
+        if not operator:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                                detail="Entra desde la dirección de tu empresa")
+        return
+    token_tid = (payload or {}).get("tid")
+    if token_tid and str(token_tid) != str(tid) and not operator:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="La sesión es de otra empresa")
+    if operator:
+        return
+    m = membership(db, user.id, tid)
+    if m is None or not m.is_active:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No perteneces a esta empresa")
+
+
+def require_platform_operator(current_user: User = Depends(get_current_user)) -> User:
+    """Solo el operador de la plataforma (superadmin global), no los administradores de empresa."""
+    if not getattr(current_user, "is_superadmin", False):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Solo el operador de la plataforma")
+    return current_user
+
 
 
 def _is_platform_superadmin(db: Session, current_user: User) -> bool:
@@ -279,4 +314,10 @@ async def require_superadmin_with_csrf(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Esta acción requiere permisos de superadministrador",
         )
+    return current_user
+
+
+async def require_platform_operator_with_csrf(current_user: User = Depends(verify_csrf)) -> User:
+    if not getattr(current_user, "is_superadmin", False):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Solo el operador de la plataforma")
     return current_user

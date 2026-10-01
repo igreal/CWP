@@ -10,10 +10,20 @@ import GroupIcon from '@mui/icons-material/Group';
 import SettingsIcon from '@mui/icons-material/Settings';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import AltRouteIcon from '@mui/icons-material/AltRoute';
+import BusinessIcon from '@mui/icons-material/Business';
+import PublicIcon from '@mui/icons-material/Public';
+import ScheduleIcon from '@mui/icons-material/Schedule';
+import FolderSharedIcon from '@mui/icons-material/FolderShared';
 export { colors, spacing, typography, cwpTokens } from '../theme/designTokens';
 
 export const CWP_NAV = [
-  { section: 'Mi trabajo', items: [{ id: 'inbox', label: 'Mi inbox', path: '/app/inbox', icon: InboxIcon }] },
+  {
+    section: 'Mi trabajo',
+    items: [
+      { id: 'inbox', label: 'Mi inbox', path: '/app/inbox', icon: InboxIcon },
+      { id: 'expedientes', label: 'Expedientes', path: '/app/expedientes', icon: FolderSharedIcon },
+    ],
+  },
   {
     section: 'Organización',
     items: [
@@ -26,23 +36,29 @@ export const CWP_NAV = [
     items: [
       { id: 'dashboard', label: 'Centro de mando', path: '/app/dashboard', icon: DashboardIcon },
       { id: 'auditoria', label: 'Auditoría', path: '/app/auditoria', icon: ManageSearchIcon },
+      { id: 'programadas', label: 'Tareas programadas', path: '/app/programadas', icon: ScheduleIcon },
     ],
   },
   {
     section: 'Plataforma',
     items: [
       { id: 'agentes', label: 'Agentes', path: '/app/agentes', icon: SmartToyIcon },
+      { id: 'conocimiento', label: 'Conocimiento General', path: '/app/conocimiento', icon: MenuBookIcon },
       { id: 'capacidades', label: 'Skills', path: '/app/capacidades', icon: BoltIcon },
-      { id: 'mcps', label: 'Conectores MCP', path: '/app/mcps', icon: HubIcon },
-      { id: 'conocimiento', label: 'Conocimiento', path: '/app/conocimiento', icon: MenuBookIcon },
+      { id: 'mcps', label: 'Herramientas', path: '/app/mcps', icon: HubIcon },
     ],
   },
   {
     section: 'Sistema',
     items: [
       { id: 'usuarios', label: 'Usuarios y roles', path: '/app/usuarios', icon: GroupIcon },
+      { id: 'empresa', label: 'Empresa y suscripción', path: '/app/empresa', icon: BusinessIcon },
       { id: 'config', label: 'Ajustes', path: '/app/config', icon: SettingsIcon },
     ],
+  },
+  {
+    section: 'Operador',
+    items: [{ id: 'plataforma', label: 'Plataforma', path: '/app/plataforma', icon: PublicIcon }],
   },
 ] as const;
 
@@ -55,9 +71,14 @@ export type NavItem = {
   icon: SvgIconComponent;
 };
 
-export function getVisibleNav(canViewTab: (id: CWPTabId) => boolean) {
+/** Entradas que no son pestañas con permiso propio: se resuelven aquí. */
+const NAV_ALIASES: Partial<Record<CWPTabId, CWPTabId>> = { empresa: 'config', programadas: 'agentes', expedientes: 'inbox' };
+
+export function getVisibleNav(canViewTab: (id: CWPTabId) => boolean, opts: { operator?: boolean } = {}) {
   return CWP_NAV.map((group) => ({
     ...group,
-    items: group.items.filter((item) => canViewTab(item.id)),
+    items: group.items.filter((item) =>
+      item.id === 'plataforma' ? Boolean(opts.operator) : canViewTab(NAV_ALIASES[item.id] ?? item.id),
+    ),
   })).filter((group) => group.items.length > 0);
 }

@@ -48,7 +48,9 @@ def test_knowledge_storage_local_listing(tmp_path, monkeypatch):
     knowledge_storage.reset_knowledge_storage()
     try:
         storage = knowledge_storage.get_knowledge_storage()
-        assert isinstance(storage, knowledge_storage.LocalKnowledgeStorage)
+        # Multiempresa: el almacén de la empresa envuelve al local
+        inner = getattr(storage, "_inner", storage)
+        assert isinstance(inner, knowledge_storage.LocalKnowledgeStorage)
         storage.save("legal/README.md", b"# Legal")
         storage.save("legal/sub/doc.md", b"doc")
         storage.save("raiz.md", b"r")

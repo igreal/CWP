@@ -374,6 +374,9 @@ def _validate_run_preconditions(db: Session, agent: Agent) -> None:
 
 
 def create_agent(db: Session, data: dict[str, Any], creator: Any | None = None) -> Agent:
+    from app.services.plan_service import check_can_add_agent
+
+    check_can_add_agent(db)  # límite del plan de la empresa (ValueError → 400)
     name = (data.get("name") or "").strip()
     if not name:
         raise ValueError("El nombre del agente es obligatorio")

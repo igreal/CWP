@@ -1,0 +1,53 @@
+# Kit de carga · Administración de Fincas Pisuerga
+# Se usa con:  ./cwp-mac.sh cargar paquetes/fincas   (Mac)
+#              ./cargar_organizacion.sh apply paquetes/fincas   (ZGX)
+
+paquete: ./paquete
+
+# Personas que ocupan cada rol humano: «Nombre <email>», email o nombre; null = puesto vacante.
+# El email debe ser el de un usuario de CWP para que reciba las aprobaciones de sus agentes.
+# Mientras el despacho no tenga más usuarios, todos los puestos internos los cubre Israel:
+# reasígnalos aquí (y vuelve a cargar) o desde Organización → Organigrama.
+humanos:
+  HUM-01: Israel <igreal@gmail.com>      # Dirección y Administración colegiada
+  HUM-02: Israel <igreal@gmail.com>      # Gestor/a de comunidades
+  HUM-03: Israel <igreal@gmail.com>      # Contabilidad y Administración económica
+  HUM-04: Israel <igreal@gmail.com>      # Atención al Propietario y Oficina
+  HUM-05: Israel <igreal@gmail.com>      # Técnico/a de Mantenimiento y Siniestros
+  HUM-06: Israel <igreal@gmail.com>      # Plataforma IA y Protección de Datos
+  HUM-07: null                           # Asesoría Jurídica (externa, no es usuario de CWP)
+
+# Si el email de una persona no es usuario de CWP, sus agentes quedan a nombre de este usuario.
+responsable_por_defecto: admin@cognitionworkers.com
+
+autonomia:
+  forzar_nivel: null            # null | N0 | N1 | N2 | N3 (nunca supera el máximo de cada agente)
+
+# Agentes listos para usar desde la consola (activo) o desactivados (detenido)
+estado_agentes: activo
+# Tareas programadas (triggers.yaml): se guardan en la ficha del agente; true = marcadas como activas
+activar_triggers: false
+
+compilar_prompts: true
+publicar_skills: true
+
+# CWP: al cargar, se borra TODA la organización anterior, incluidas sus áreas de conocimiento
+# (se conserva el área «general»), y se da acceso de lectura al rol operador a los MCP del paquete.
+borrar_conocimiento_anterior: true
+conceder_rol_operador: true
+
+modelos:
+  ollama_url: http://host.docker.internal:11434
+  llm: null                     # null = el LLM_MODEL de CWP (gpt-oss:20b en el Mac, gpt-oss:120b en el ZGX)
+  perfiles:
+    rigor:          {temperatura: 0.1, agentes: [DW-00, DW-05, DW-06, DW-09]}
+    redaccion:      {temperatura: 0.4, agentes: [DW-02, DW-04, DW-07]}
+    operativo:      {temperatura: 0.2, agentes: [DW-01, DW-03, DW-08]}
+
+# Endpoints de los MCP (servicios del docker-compose). Con endpoint, el conector queda activo
+# y el cargador descubre sus tools en vivo (esquemas de entrada) conservando la clasificación.
+mcp_endpoints:
+  MCP-GMAIL: http://mcp-gmail:8110/sse
+  MCP-SHEETS: http://mcp-sheets:8111/sse
+  MCP-DOCS: http://mcp-docs:8112/sse
+  MCP-CONTAPLUS: http://mcp-contaplus:8113/sse

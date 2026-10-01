@@ -152,6 +152,7 @@ class UserOut(BaseModel):
     role_name: Optional[str] = None
     is_superadmin: bool = False
     is_platform_admin: bool = False
+    is_platform_operator: bool = False  # operador de la plataforma multiempresa (users.is_superadmin)
     permissions: list[str] = []
     is_active: bool
     is_verified: bool

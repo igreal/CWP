@@ -24,3 +24,5 @@ mcp>=1.2.0,<2.0.0
 markdown>=3.5,<4
 nh3>=0.2.18,<1
 PyYAML>=6.0
+stripe>=10,<13
+croniter>=2,<7

@@ -3,7 +3,7 @@
  */
 
 import { SxProps, Theme } from '@mui/material/styles';
-import { callout, colors, control, page, spacing as sp, typography } from './designTokens';
+import { callout, colors, overlay, control, page, spacing as sp, typography } from './designTokens';
 
 /**
  * Espaciado de diálogos en unidades MUI (theme.spacing = 4px).
@@ -255,7 +255,7 @@ export const pageSectionCardContentSx = {
 export const brandCardShadow = {
   sm: 'none',
   md: 'none',
-  hoverBg: 'rgba(255, 255, 255, 0.04)',
+  hoverBg: overlay(0.04),
 } as const;
 
 /** Contenedor de icono en tarjetas de Resumen (equivalente a `.card__img-wrap`). */

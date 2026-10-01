@@ -6,6 +6,7 @@ from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, U
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
+from app.core.tenancy import TenantScoped
 from app.core.db_types import GUID, PortableJSON
 
 RUN_STATUS_RUNNING = "running"
@@ -32,7 +33,7 @@ RUN_ACTIVE_STATUSES = (
 RUN_FINAL_STATUSES = (RUN_STATUS_COMPLETED, RUN_STATUS_ABORTED, RUN_STATUS_FAILED)
 
 
-class AgentRun(Base):
+class AgentRun(TenantScoped, Base):
     __tablename__ = "agent_runs"
 
     id = Column(GUID(), primary_key=True, default=lambda: str(uuid.uuid4()))
@@ -79,7 +80,7 @@ class AgentRun(Base):
     )
 
 
-class AgentRunStep(Base):
+class AgentRunStep(TenantScoped, Base):
     """Historial de decisiones del run: turnos LLM, tools, controles, eventos externos."""
 
     __tablename__ = "agent_run_steps"
@@ -95,7 +96,7 @@ class AgentRunStep(Base):
     run = relationship("AgentRun", back_populates="steps")
 
 
-class AgentRunApproval(Base):
+class AgentRunApproval(TenantScoped, Base):
     """Registro de dominio de una parada de aprobación: veredicto + payload."""
 
     __tablename__ = "agent_run_approvals"
@@ -123,7 +124,7 @@ class AgentRunApproval(Base):
 RUN_FILE_KINDS = ("aportacion", "producto", "evidencia")
 
 
-class RunFile(Base):
+class RunFile(TenantScoped, Base):
     """Registro de artefactos del ciclo (B1): metadatos + hash; el binario vive en Blob.
 
     Entradas (origin=persona: Excel del perímetro, adjuntos de paradas) y salidas

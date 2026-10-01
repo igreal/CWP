@@ -1,4 +1,4 @@
-# CWP · Cognition Workers Platform
+# CWP · Cognition Workers Platform · 1.5
 
 Plataforma on-prem para diseñar, gobernar y operar **Digital Workers**: agentes de IA con misión, reglas, skills, conocimiento y permisos explícitos, que trabajan en ciclos trazables y piden datos o aprobación a las personas cuando lo necesitan.
 
@@ -20,7 +20,9 @@ Consola (React · nginx :5179) ──/api──▶ API FastAPI (:8003)
 |---------|--------|
 | `backend/` | API FastAPI, modelos, motores de chat y ciclos, gobierno MCP, RBAC, auditoría |
 | `frontend/` | Consola React + MUI (línea visual «Instrumento», ver `frontend/src/theme/README.md`) |
-| `mcp-servers/` | Conectores MCP propios (hoy: `utils`) |
+| `mcp-servers/` | Conectores MCP propios: `utils`, `gmail`, `sheets`, `docs`, `contaplus` |
+| `paquetes/` | Paquetes de organización (kits de carga) |
+| `datos/` | Credenciales de Google y datos de ContaPlus montados en los MCP (no se versiona) |
 | `docker-compose.yml` | Stack completo en modo servicio |
 | `docker-compose.dev.yml` | Recarga en caliente para desarrollo |
 | `cwp.sh` | Arranque, parada, logs y comprobaciones |
@@ -49,6 +51,21 @@ Acceso inicial: `admin@cognitionworkers.com` / `CwpAdmin2026#` (configurable con
 
 Para abrir la consola desde otra máquina (Tailscale, Cloudflare Tunnel) añade su URL a `ALLOWED_ORIGINS` y `FRONTEND_BASE_URL` en `.env` y reinicia (`./cwp.sh up`).
 
+## Multiempresa en el ZGX (1.5)
+
+Una instalación aloja varias **empresas** aisladas (usuarios, agentes, conocimiento, conectores, consumo de IA), con aislamiento en el ORM y Row-Level Security en PostgreSQL. Diseño: `docs/multiempresa.md`; versión online con dominio, HTTPS y cobros: `docs/plataforma-saas.md`.
+
+- Cada empresa entra por su subdominio de `CWP_BASE_DOMAIN`: `http://fincas.localhost:5179` desde el propio ZGX. Para la red local o Tailscale usa `CWP_BASE_DOMAIN=<ip>.sslip.io:5179` (y el mismo valor con `http://` en `PLATFORM_BASE_URL`).
+- `http://127.0.0.1:5179` (o la IP) abre la empresa por defecto, `principal`, que conserva los datos de la instalación anterior.
+- El superadmin es el **operador**: menú *Plataforma* (empresas, planes, proveedores de IA, plantillas de sector desde `paquetes/`).
+- Sin Stripe ni Google todo funciona: el operador da de alta empresas y asigna plan a mano.
+
+Actualizar desde una instalación anterior (no se modifica):
+
+```bash
+./cwp.sh migrar ../CWP     # copia BD y ficheros; al arrancar se aplican 021–023 (multiempresa, programadas, expedientes)
+```
+
 ## Arranque en macOS (Apple Silicon)
 
 Todo en local: CWP en Docker y **gpt-oss** en Ollama. Requisitos: Docker Desktop (u OrbStack) arrancado y, si falta Ollama, Homebrew (el script lo instala).
@@ -64,6 +81,15 @@ Todo en local: CWP en Docker y **gpt-oss** en Ollama. Requisitos: Docker Desktop
 - **Ollama en Docker** (`OLLAMA_MODO=docker` en `.env.mac`): perfil `ollama` de `docker-compose.mac.yml`. Sin instalar nada fuera de Docker, pero lento; asigna RAM a Docker Desktop.
 - **Modelo según la RAM** (se decide al crear `.env.mac`): `gpt-oss:20b` (≈14 GB, Macs de 24 GB o más) o `gpt-oss:120b` (≈65 GB, 96 GB o más).
 - `docker-compose.mac.yml` sustituye al override del ZGX (no usa la red `stack-llm`).
+
+**Cargar el despacho de administración de fincas** (sustituye la organización actual; ver `paquetes/fincas/README.md`)
+
+```bash
+./cwp-mac.sh contaplus-demo            # contabilidad de demostración en datos/contaplus
+./cwp-mac.sh cargar paquetes/fincas    # copia de seguridad + sustitución
+./cwp-mac.sh google-autorizar          # Gmail, Sheets, Docs y Drive (datos/google/credentials.json)
+./cwp-mac.sh google-preparar --demo    # registro maestro, carpetas y plantillas en Drive
+```
 
 **Llevar la organización del ZGX al Mac**
 

@@ -23,7 +23,7 @@ import {
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { CARD_RADIUS_PX } from '../../theme/surfaceStyles';
-import { table as tableTokens } from '../../theme/designTokens';
+import { overlay, table as tableTokens } from '../../theme/designTokens';
 import {
   CorporateTablePagination,
   type CorporateTablePaginationProps,
@@ -158,7 +158,7 @@ const GradientHeaderCell = styled(TableCell, {
     boxSizing: 'border-box',
     verticalAlign: 'middle',
     borderBottom: gradientHeader
-      ? '2px solid rgba(255, 255, 255, 0.35)'
+      ? `2px solid ${overlay(0.35)}`
       : tableTokens.headerBorderBottom,
     backgroundColor: gradientHeader ? theme.palette.primary.main : tableTokens.headerBackground,
   };

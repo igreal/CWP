@@ -307,7 +307,81 @@ _storage = None
 _storage_lock = threading.Lock()
 
 
+class TenantPrefixedStorage:
+    """Multiempresa: cada empresa ve solo su subárbol del almacén.
+
+    Las rutas lógicas (``general/README.md``) no cambian para el resto del código; en
+    el almacén físico se guardan bajo el prefijo de la empresa (``t/<id>/…``). La
+    empresa migrada desde una instalación de una sola empresa conserva prefijo vacío.
+    """
+
+    def __init__(self, inner, prefix: str) -> None:
+        self._inner = inner
+        self._prefix = prefix
+
+    def _p(self, path: str) -> str:
+        return f"{self._prefix}{path}" if self._prefix else path
+
+    def save(self, path: str, content: bytes) -> None:
+        self._inner.save(self._p(path), content)
+
+    def load(self, path: str) -> bytes:
+        return self._inner.load(self._p(path))
+
+    def delete(self, path: str) -> None:
+        self._inner.delete(self._p(path))
+
+    def exists(self, path: str) -> bool:
+        return self._inner.exists(self._p(path))
+
+    def list(self, prefix: str) -> list[KnowledgeEntry]:
+        entries = self._inner.list(self._p(prefix))
+        if not self._prefix:
+            # Prefijo vacío: se ocultan los subárboles de otras empresas
+            return [e for e in entries if not (e.is_folder and e.path in ("t/",))]
+        n = len(self._prefix)
+        return [
+            KnowledgeEntry(path=e.path[n:] if e.path.startswith(self._prefix) else e.path, name=e.name,
+                           is_folder=e.is_folder, size_bytes=e.size_bytes, updated_at=e.updated_at)
+            for e in entries
+        ]
+
+
+_prefix_cache: dict[str, str] = {}
+
+
+def tenant_storage_prefix(tenant_id: str) -> str:
+    if tenant_id in _prefix_cache:
+        return _prefix_cache[tenant_id]
+    from app.core.database import SessionLocal
+    from app.core.tenancy import system_scope
+    from app.models.tenant import Tenant
+
+    with system_scope():
+        db = SessionLocal()
+        try:
+            t = db.get(Tenant, tenant_id)
+            prefix = (t.settings or {}).get("storage_prefix") if t else None
+        finally:
+            db.close()
+    if prefix is None:
+        prefix = f"t/{tenant_id}/"
+    _prefix_cache[tenant_id] = prefix
+    return prefix
+
+
 def get_knowledge_storage():
+    """Almacén de la empresa actual (sin empresa: el almacén raíz, solo plataforma)."""
+    from app.core.tenancy import current_tenant_id
+
+    base = _get_base_knowledge_storage()
+    tid = current_tenant_id()
+    if not tid:
+        return base
+    return TenantPrefixedStorage(base, tenant_storage_prefix(tid))
+
+
+def _get_base_knowledge_storage():
     """Singleton del almacén según configuración (auto | local | azure | memory)."""
     global _storage
     if _storage is not None:

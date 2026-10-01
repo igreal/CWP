@@ -1,6 +1,8 @@
 """Responsable de agente/capacidad vinculado a User."""
 from __future__ import annotations
 
+from app.services.tenant_service import scope_users as _scope_users  # noqa: E402
+
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -18,7 +20,7 @@ def resolve_owner_user(db: Session, user_id: str) -> User:
     if not uid:
         raise ValueError("El responsable debe ser un usuario de CWP")
     user = (
-        db.query(User)
+        _scope_users(db.query(User))
         .filter(User.id == uid, User.deleted_at.is_(None), User.is_active == True)  # noqa: E712
         .first()
     )
@@ -46,7 +48,7 @@ def _resolve_legacy_owner_text(db: Session, data: dict[str, Any]) -> None:
     from sqlalchemy import func
 
     user = (
-        db.query(User)
+        _scope_users(db.query(User))
         .filter(User.deleted_at.is_(None), User.is_active == True)  # noqa: E712
         .filter(func.lower(User.email) == text.lower())
         .first()
@@ -90,7 +92,7 @@ def backfill_owner_user_links(db: Session) -> int:
             if not text:
                 continue
             user = (
-                db.query(User)
+                _scope_users(db.query(User))
                 .filter(User.deleted_at.is_(None), User.is_active == True)  # noqa: E712
                 .filter(func.lower(User.email) == text.lower())
                 .first()

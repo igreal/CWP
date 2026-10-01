@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import threading
 import time
+import contextvars
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from typing import Any, Callable, Iterator
 
@@ -325,7 +326,9 @@ def _execute_tool(
         if cached is not None:
             trace = f"{server.slug} · {tool_name} (caché)"
             return json.dumps(sanitize_mcp_result(cached), ensure_ascii=False, default=str), trace, False
-    result = call_mcp_tool(server, tool_name, args)
+    from app.services.integration_service import apply_ctx
+
+    result = call_mcp_tool(server, tool_name, apply_ctx(db, tool, server, tool_name, args))
     if db is not None and owner is not None:
         from app.services.mcp_artifacts import ingest_mcp_result
 
@@ -402,6 +405,10 @@ def _classify_chat_error(
     )
     detail = str(exc)[:120]
     exc_name = type(exc).__name__
+    from app.services.llm.llm_router import LlmModelNotAllowed, LlmQuotaExceeded
+
+    if isinstance(exc, (LlmQuotaExceeded, LlmModelNotAllowed)):
+        return _error_result(str(exc), detail=audit_ref, error_code=ErrorCodes.CHAT_LLM_ERROR)
     if not settings.llm_is_azure and (
         "model" in detail.lower() and "not found" in detail.lower()
     ):
@@ -473,7 +480,8 @@ def _iter_blocking_with_keepalives(
         except Exception as exc:
             outcome["error"] = exc
 
-    thread = threading.Thread(target=worker, daemon=True)
+    # El hilo hereda el contexto (empresa actual): threading no copia contextvars.
+    thread = threading.Thread(target=contextvars.copy_context().run, args=(worker,), daemon=True)
     thread.start()
     while thread.is_alive():
         thread.join(timeout=interval)
@@ -555,6 +563,22 @@ def iter_agent_chat_events(
     )
     tools = tools + build_knowledge_tool_schemas(knowledge_access)
 
+    # Orquestación: delegar en otros puestos y, dentro de un expediente, entregar resultados.
+    from app.services.case_tools import (
+        CASE_TOOL_NAMES,
+        build_case_tool_schemas,
+        case_prompt_section,
+        current_step,
+        execute_case_tool,
+        orchestration_enabled,
+    )
+
+    case_step = current_step(db, str(session_id)) if session_id else None
+    use_case_tools = case_step is not None or orchestration_enabled(loaded)
+    if use_case_tools:
+        tools = tools + build_case_tool_schemas(case_step is not None)
+    internal_tool_names = KNOWLEDGE_TOOL_NAMES | (CASE_TOOL_NAMES if use_case_tools else frozenset())
+
     new_ctx = session_ctx
     new_search_ctx = merge_search_ctx(session_search_ctx, infer_search_ctx_from_user_text(user_text))
 
@@ -590,6 +614,11 @@ def iter_agent_chat_events(
         *_build_history(history or []),
         {"role": "user", "content": user_text},
     ]
+    if use_case_tools:
+        try:
+            messages[0]["content"] += "\n\n" + case_prompt_section(db, loaded, case_step)
+        except Exception as exc:  # noqa: BLE001 — sin directorio, el agente trabaja igual
+            logger.warning("Sin directorio de puestos para el prompt", extra_data={"error": str(exc)})
 
     trace: list[str] = []
     tool_results: list[tuple[str, dict[str, Any]]] = []
@@ -659,10 +688,10 @@ def iter_agent_chat_events(
                 messages.append(_assistant_message_dump(msg, tool_calls=tool_calls))
 
                 knowledge_calls = [
-                    tc for tc in tool_calls if tc.function.name in KNOWLEDGE_TOOL_NAMES
+                    tc for tc in tool_calls if tc.function.name in internal_tool_names
                 ]
                 mcp_calls = [
-                    tc for tc in tool_calls if tc.function.name not in KNOWLEDGE_TOOL_NAMES
+                    tc for tc in tool_calls if tc.function.name not in internal_tool_names
                 ]
 
                 for tc in tool_calls:
@@ -674,6 +703,7 @@ def iter_agent_chat_events(
                             "tool": tool_name,
                             "server": server.slug if server else "conocimiento"
                             if tool_name in KNOWLEDGE_TOOL_NAMES
+                            else "expediente" if tool_name in internal_tool_names
                             else None,
                             "label": tool_progress_label(tool_name),
                         },
@@ -687,23 +717,31 @@ def iter_agent_chat_events(
                         args = json.loads(tc.function.arguments or "{}")
                     except json.JSONDecodeError:
                         args = {}
-                    tool_content = execute_knowledge_tool(
-                        tool_name,
-                        args,
-                        knowledge_access,
-                        db=db,
-                        actor_label=loaded.name,
-                        correlation_id=correlation_id,
-                        agent_id=loaded.id,
-                        user_id=user.id if user is not None else None,
-                    )
+                    if tool_name in CASE_TOOL_NAMES:
+                        tool_content = execute_case_tool(
+                            db, tool_name, args, agent=loaded, user=user,
+                            session_id=str(session_id) if session_id else None,
+                        )
+                    else:
+                        tool_content = execute_knowledge_tool(
+                            tool_name,
+                            args,
+                            knowledge_access,
+                            db=db,
+                            actor_label=loaded.name,
+                            correlation_id=correlation_id,
+                            agent_id=loaded.id,
+                            user_id=user.id if user is not None else None,
+                        )
                     ok = True
                     try:
                         parsed = json.loads(tool_content)
                         ok = bool(parsed.get("ok", True)) and "error" not in parsed
                     except json.JSONDecodeError:
                         ok = False
-                    trace_label = f"conocimiento · {tool_name}"
+                    trace_label = (
+                        f"expediente · {tool_name}" if tool_name in CASE_TOOL_NAMES else f"conocimiento · {tool_name}"
+                    )
                     trace.append(trace_label)
                     yield ("tool_done", {"tool": tool_name, "trace": trace_label, "ok": ok})
                     messages.append(_tool_result_message(tc.id, tool_content))
@@ -716,6 +754,7 @@ def iter_agent_chat_events(
                 with ThreadPoolExecutor(max_workers=max_workers) as pool:
                     future_map = {
                         pool.submit(
+                            contextvars.copy_context().run,
                             _run_tool_call,
                             tc,
                             registry,

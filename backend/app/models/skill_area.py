@@ -1,3 +1,4 @@
+from sqlalchemy import UniqueConstraint
 """Áreas de capacidades: tipologías y subgrupos anidados (árbol SQL).
 
 Un área es un nodo del catálogo de skills (ej. `vays/`, `vays/fase-1/`).
@@ -9,17 +10,19 @@ import uuid
 from datetime import datetime
 
 from app.core.database import Base
+from app.core.tenancy import TenantScoped
 from app.core.db_types import GUID
 
 
-class SkillArea(Base):
+class SkillArea(TenantScoped, Base):
     __tablename__ = "skill_areas"
+    __table_args__ = (UniqueConstraint("tenant_id", "path", name="uq_skill_areas_tenant_path"),)
 
     id = Column(GUID(), primary_key=True, default=lambda: str(uuid.uuid4()))
     slug = Column(String(80), nullable=False)
     name = Column(Unicode(200), nullable=False)
     # Ruta única con barra final: vays/ · vays/fase-1/
-    path = Column(String(400), unique=True, nullable=False, index=True)
+    path = Column(String(400), nullable=False, index=True)
     description = Column(UnicodeText, nullable=True)
     parent_id = Column(GUID(), ForeignKey("skill_areas.id"), nullable=True)
     sort_order = Column(Integer, nullable=False, default=0)

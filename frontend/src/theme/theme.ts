@@ -3,7 +3,7 @@
  */
 
 import { createTheme, ThemeOptions } from '@mui/material/styles';
-import { colors, typography, shape, shadows, gradients, logoPaths, spacing, fontSizePx, control, table, page, typeScaleCssVars } from './designTokens';
+import { ACTIVE_THEME_MODE, overlay, colors, typography, shape, shadows, gradients, logoPaths, spacing, fontSizePx, control, table, page, typeScaleCssVars } from './designTokens';
 import {
   getInteractiveComponentOverrides,
   getCorporateOutlinedLabelSx,
@@ -352,9 +352,9 @@ const createThemeOptions = (mode: PaletteMode): ThemeOptions => {
       text: { primary: colors.text.primary, secondary: colors.text.secondary, disabled: colors.text.disabled },
       divider: colors.border.subtle,
       action: {
-        hover: 'rgba(255, 255, 255, 0.05)',
-        selected: 'rgba(255, 255, 255, 0.08)',
-        focus: 'rgba(255, 255, 255, 0.12)',
+        hover: overlay(0.05),
+        selected: overlay(0.08),
+        focus: overlay(0.12),
       },
     },
     typography: {
@@ -376,8 +376,8 @@ const createThemeOptions = (mode: PaletteMode): ThemeOptions => {
   };
 };
 
-/** CWP es oscuro por diseño: `theme` y `darkTheme` son el mismo tema. */
-export const theme = createTheme(createThemeOptions('dark'));
+/** Tema de la consola en el modo elegido (claro u oscuro; ver themeMode.ts). */
+export const theme = createTheme(createThemeOptions(ACTIVE_THEME_MODE));
 export const darkTheme = theme;
 export type AppTheme = typeof theme;
 

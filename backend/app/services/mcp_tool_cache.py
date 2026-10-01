@@ -46,9 +46,22 @@ def should_cache_tool(tool_name: str) -> bool:
     return True
 
 
+def _tenant_key() -> str:
+    from app.core.tenancy import current_tenant_id
+
+    tid = current_tenant_id()
+    return str(tid) if tid else "-"
+
+
 def cache_key(server_slug: str, tool_name: str, arguments: dict[str, Any]) -> str:
     payload = json.dumps(
-        {"v": _CACHE_VERSION, "server": server_slug, "tool": tool_name, "args": arguments},
+        {
+            "v": _CACHE_VERSION,
+            "tenant": _tenant_key(),
+            "server": server_slug,
+            "tool": tool_name,
+            "args": {k: v for k, v in arguments.items() if k != "cwp_ctx"},
+        },
         sort_keys=True,
         ensure_ascii=False,
         default=str,

@@ -225,6 +225,14 @@ def _make_user(db: Session, email: str) -> User:
         )
         db.add(user)
         db.flush()
+    # Multiempresa: el responsable debe ser miembro de la empresa
+    from app.core.tenancy import require_tenant_id
+    from app.models.tenant import TenantMembership
+    from app.services.tenant_service import membership
+
+    if membership(db, user.id, require_tenant_id()) is None:
+        db.add(TenantMembership(tenant_id=require_tenant_id(), user_id=user.id))
+        db.flush()
     return user
 
 

@@ -436,8 +436,8 @@ export function AgentEditor({ mode, agent, open, canEdit, onClose, onSaved, onDe
     { key: 'mision', label: 'Misión' },
     { key: 'reglas', label: 'Reglas' },
     { key: 'skills', label: 'Skills' },
-    { key: 'conocimiento', label: 'Conocimiento' },
-    { key: 'mcp', label: 'Conectores MCP' },
+    { key: 'conocimiento', label: 'Conocimiento General' },
+    { key: 'mcp', label: 'Herramientas' },
     { key: 'acceso', label: 'Acceso', hidden: isCreate },
     { key: 'ejecucion', label: 'Ejecución' },
     { key: 'presentacion', label: 'Presentación' },
@@ -578,7 +578,7 @@ export function AgentEditor({ mode, agent, open, canEdit, onClose, onSaved, onDe
             )}
             {tab === 'mcp' && (
               <Section
-                title="Conectores MCP"
+                title="Herramientas"
                 hint="Por conector: sin acceso, todas las de lectura o selección personalizada. Escritura interna y efecto externo se conceden tool a tool."
               >
                 <AgentMcpGrantEditor

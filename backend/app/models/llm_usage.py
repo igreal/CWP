@@ -6,6 +6,7 @@ from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Numeric, 
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
+from app.core.tenancy import TenantScoped
 from app.core.db_types import GUID
 
 LLM_SURFACE_CYCLE = "cycle"
@@ -29,7 +30,7 @@ class LlmPriceVersion(Base):
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
 
-class LlmUsageEvent(Base):
+class LlmUsageEvent(TenantScoped, Base):
     """Una llamada LLM (ciclo o chat). Fuente de verdad para consumo y coste."""
 
     __tablename__ = "llm_usage_events"

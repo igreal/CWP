@@ -321,6 +321,11 @@ class ApiService {
     );
   }
 
+  /** Cliente HTTP con sesión, CSRF y reintentos (módulos de plataforma multiempresa). */
+  get http(): AxiosInstance {
+    return this.api;
+  }
+
   async requestPasswordReset(email: string): Promise<void> {
     await this.api.post('/auth/recuperar-password', { email });
   }

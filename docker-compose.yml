@@ -7,6 +7,7 @@ name: cwp
 #   backend    API FastAPI + motor de agentes (gunicorn)
 #   frontend   consola compilada servida por nginx (proxy /api → backend)
 #   mcp-utils  conector MCP transversal (Excel + ficheros en sandbox)
+#   mcp-gmail / mcp-sheets / mcp-docs / mcp-contaplus  conectores del despacho (datos en ./datos)
 #
 # LLM: Ollama del stack (~/stack-llm) vía su API OpenAI-compatible.
 # Todas las imágenes son multi-arquitectura; nada depende de amd64 ni de Azure.
@@ -54,6 +55,51 @@ services:
     volumes:
       - mcp_utils_data:/data/utils-fs
     command: ["python", "servers/utils_server.py"]
+
+  # Conectores del despacho (paquetes/fincas). Google: OAuth de usuario en ./datos/google
+  # (credentials.json + token.json + recursos.json). ContaPlus: datos en ./datos/contaplus.
+  mcp-gmail:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: &mcp_google_env
+      MCP_GMAIL_PORT: 8110
+      MCP_SHEETS_PORT: 8111
+      MCP_DOCS_PORT: 8112
+      GOOGLE_AUTH_DIR: /data/google
+      GOOGLE_OAUTH_PORT: 8765
+      TZ: Europe/Madrid
+    volumes:
+      - ./datos/google:/data/google
+    command: ["python", "servers/gmail_server.py"]
+
+  mcp-sheets:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: *mcp_google_env
+    volumes:
+      - ./datos/google:/data/google
+    command: ["python", "servers/sheets_server.py"]
+
+  mcp-docs:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: *mcp_google_env
+    volumes:
+      - ./datos/google:/data/google
+    command: ["python", "servers/docs_server.py"]
+
+  mcp-contaplus:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_CONTAPLUS_PORT: 8113
+      CONTAPLUS_DIR: /data/contaplus
+      CONTAPLUS_DIGITOS: ${CONTAPLUS_DIGITOS:-8}
+      CONTAPLUS_ENLACE_PTA: ${CONTAPLUS_ENLACE_PTA:-0}
+      TZ: Europe/Madrid
+    volumes:
+      - ./datos/contaplus:/data/contaplus
+    command: ["python", "servers/contaplus_server.py"]
 
   backend:
     build:
@@ -115,10 +161,25 @@ services:
       KNOWLEDGE_READ_MAX_CHARS: ${KNOWLEDGE_READ_MAX_CHARS:-20000}
       # Ficheros de ciclos y conocimiento en disco (ciclos/ y knowledge/).
       LOCAL_STORAGE_ROOT: /data/cwp
+      # Multiempresa (plataforma). Sin CWP_BASE_DOMAIN funciona como una sola empresa.
+      CWP_DEFAULT_TENANT: ${CWP_DEFAULT_TENANT:-principal}
+      CWP_BASE_DOMAIN: ${CWP_BASE_DOMAIN:-}
+      CWP_SECRETS_KEY: ${CWP_SECRETS_KEY:-}
+      PLATFORM_BASE_URL: ${PLATFORM_BASE_URL:-}
+      PUBLIC_SIGNUP_ENABLED: ${PUBLIC_SIGNUP_ENABLED:-false}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+      GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      CONTAPLUS_DATA_ROOT: /data/contaplus
+      CWP_PACKAGES_DIR: /app/paquetes
     ports:
       - "${BACKEND_PORT:-8003}:8000"
     volumes:
       - cwp_files:/data/cwp
+      - ./datos/contaplus:/data/contaplus
+      - ./paquetes:/app/paquetes:ro
     depends_on:
       postgres:
         condition: service_healthy

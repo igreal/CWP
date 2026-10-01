@@ -313,9 +313,9 @@ export function DashboardPage() {
             md="auto"
             items={[
               { value: summary.agents_total, label: 'Agentes gobernados', extras: [`${summary.agents_enabled} activos`] },
-              { value: summary.mcp_servers, label: 'Conectores MCP', extras: [`${summary.mcp_tools} tools`] },
+              { value: summary.mcp_servers, label: 'Herramientas', extras: [`${summary.mcp_tools} tools`] },
               { value: summary.skills, label: 'Capacidades', extras: ['publicadas'] },
-              { value: summary.knowledge_areas, label: 'Conocimiento', extras: ['áreas segmentadas'] },
+              { value: summary.knowledge_areas, label: 'Conocimiento General', extras: ['áreas segmentadas'] },
             ]}
           />
         </Box>

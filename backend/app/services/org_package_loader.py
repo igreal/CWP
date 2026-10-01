@@ -33,11 +33,12 @@ from urllib.parse import urlparse
 
 from sqlalchemy.orm import Session
 
-from app.models.agent import Agent, AgentMcpGrant, agent_skills, skill_knowledge
-from app.models.knowledge_area import AgentKnowledgeGrant, KnowledgeArea
+from app.models.agent import Agent, AgentMcpGrant, AgentMcpToolGrant, agent_skills, skill_knowledge
+from app.models.knowledge_area import AgentKnowledgeGrant, KnowledgeArea, RoleKnowledgeGrant
 from app.models.mcp_server import McpServer
 from app.models.mcp_tool import McpTool
 from app.models.org import OrgPerson, OrgPersonAgent, OrgPosition, OrgProcess, OrgProcessStep, OrgUnit
+from app.models.role import Role
 from app.models.role_mcp_grant import RoleMcpGrant, RoleMcpToolGrant
 from app.models.skill import Skill
 from app.models.skill_area import SkillArea
@@ -46,6 +47,9 @@ from app.models.user import User
 # N0 sombra · N1 HITL · N2 HOTL · N3 HOOTL  →  escala CWP 0-5
 AUTONOMIA_A_NIVEL = {"N0": 2, "N1": 3, "N2": 4, "N3": 5}
 MCP_CONSERVAR = {"utils"}  # conectores del propio compose: no son de la organización
+AREAS_CONSERVAR = {"general"}  # área de conocimiento de la plataforma
+ROL_OPERADOR = "operador"
+_GOVERNANCE = {"read", "write", "external", "legacy"}
 _ID_RE = re.compile(r"\b(DW-\d\d|HUM-\d\d)\b")
 _READISH = re.compile(r"(leer|buscar|consultar|lectura|listar|obtener|\bver\b|read)", re.I)
 _EXTERNOS = re.compile(r"(cliente|centro|reclamante|colaborador|fot[oó]grafo|proveedor|aeat|anunciante)", re.I)
@@ -274,6 +278,10 @@ class Plan:
     files: list[dict[str, Any]] = field(default_factory=list)
     processes: list[dict[str, Any]] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    default_owner_email: Optional[str] = None
+    purged_prefixes: list[str] = field(default_factory=list)
+    purge_knowledge: bool = False
+    grant_operador: bool = False
 
     def counts(self) -> dict[str, int]:
         return {
@@ -290,6 +298,8 @@ class Plan:
             "procesos": len(self.processes),
             "pasos de proceso": sum(len(p["steps"]) for p in self.processes),
             "tareas programadas": sum(len(a["trigger_config"].get("programadas", [])) for a in self.agents),
+            "tools clasificadas": sum(1 for m in self.mcps for t in m["tools"] if t.get("governance")),
+            "concesiones tool a tool": sum(len(g.get("tools") or []) for a in self.agents for g in a["mcps"]),
         }
 
 
@@ -314,11 +324,32 @@ def _section(body: str, heading_regex: str) -> str:
     return (rest[: n.start()] if n else rest).strip()
 
 
+def _agent_mcp_grant(r: dict[str, Any], mcp_tools: set[str], warnings: list[str], agent_id: str) -> dict[str, Any]:
+    """Permisos de un agente sobre un MCP.
+
+    Si los *scopes* de la ficha son nombres de tools del conector, la concesión es tool a tool
+    (nivel «custom»): así se conceden también las de escritura o efecto externo, que «all» no cubre.
+    Si no (scopes descriptivos como `facturas:*`), se mantiene el criterio anterior por servidor.
+    """
+    slug = slugify(r["mcp_id"])
+    scopes = [re.sub(r"[^a-z0-9_.*-]+", "_", _plain(s).lower()).strip("_") for s in r["scopes"]]
+    tools = [s for s in scopes if s in mcp_tools]
+    if tools:
+        unknown = [s for s in scopes if s not in mcp_tools]
+        if unknown:
+            warnings.append(f"{agent_id}: tools inexistentes en {r['mcp_id']}: {unknown}")
+        return {"slug": slug, "level": "custom", "tools": sorted(set(tools))}
+    return {"slug": slug, "level": "read" if all(_READISH.search(s) for s in r["scopes"]) else "all", "tools": []}
+
+
 def build_plan(paq: Any, bundle: dict[str, Any], cfg: dict[str, Any]) -> Plan:
     org = bundle["organization"][0]
     org_slug = slugify(re.sub(r"^ORG-", "", org["id"], flags=re.I)) or slugify(org["name"])
     short = re.split(r"\s+[—–-]\s+", org["name"])[0].strip() or org["name"]
     plan = Plan(org_id=org["id"], org_name=short, org_slug=org_slug)
+    plan.default_owner_email = (parse_person(cfg.get("responsable_por_defecto")) or {}).get("email")
+    plan.purge_knowledge = bool(cfg.get("borrar_conocimiento_anterior", False))
+    plan.grant_operador = bool(cfg.get("conceder_rol_operador", False))
     docs = paq.docs
 
     # ── unidades
@@ -383,7 +414,10 @@ def build_plan(paq: Any, bundle: dict[str, Any], cfg: dict[str, Any]) -> Plan:
         if person:
             plan.people.append({**person, "position": hid, "agents": [a["id"] for a in supervised.get(hid, [])]})
         else:
-            plan.warnings.append(f"{hid} {h['name']}: sin persona asignada (puesto vacante; sus DW quedan sin responsable)")
+            if supervised.get(hid):
+                plan.warnings.append(f"{hid} {h['name']}: sin persona asignada (puesto vacante; sus DW quedan sin responsable)")
+            else:
+                plan.warnings.append(f"{hid} {h['name']}: puesto sin persona asignada (no supervisa DW)")
 
     # ── skills y sus áreas (por categoría)
     cats = sorted({s.get("category") or "Sin categoría" for s in bundle["skill"]})
@@ -436,7 +470,9 @@ def build_plan(paq: Any, bundle: dict[str, Any], cfg: dict[str, Any]) -> Plan:
                 desc = t.get("descripcion") or ""
                 if t.get("requiere_token"):
                     desc = f"{desc} · Requiere token de aprobación humana".strip(" ·")
-                tools.append({"slug": slug, "name": _clip(name, 120), "description": desc})
+                gov = str(t.get("governance") or "").strip().lower()
+                tools.append({"slug": slug, "name": _clip(name, 120), "description": desc,
+                              "governance": gov if gov in _GOVERNANCE else ""})
         proposito = _plain(_section(m["content_md"], "Propósito")).split("\n")[0]
         plan.mcps.append(
             {
@@ -491,6 +527,8 @@ def build_plan(paq: Any, bundle: dict[str, Any], cfg: dict[str, Any]) -> Plan:
             {"id": t["id"], "cron": t["cron"], "timezone": t["timezone"], "tarea": t["task"], "activa": bool(t["enabled"])}
         )
     enabled = str(cfg.get("estado_agentes", "detenido")).lower() == "activo"
+    # Concesión tool a tool solo para conectores cuyo paquete clasifica sus tools (columna «Gobierno»).
+    tools_of_mcp = {m["id"]: {t["slug"] for t in m["tools"] if t.get("governance")} for m in plan.mcps}
     llm = ((cfg.get("modelos") or {}).get("llm")) or None
     for a in sorted(bundle["agent"], key=lambda x: x["id"]):
         fm, body, p = docs[a["id"]]
@@ -524,10 +562,8 @@ def build_plan(paq: Any, bundle: dict[str, Any], cfg: dict[str, Any]) -> Plan:
                 "owner": sup["name"] if sup else None,
                 "llm": llm,
                 "skills": [slugify(s) for s in skills_of.get(a["id"], [])],
-                "mcps": [
-                    {"slug": slugify(r["mcp_id"]), "level": "read" if all(_READISH.search(s) for s in r["scopes"]) else "all"}
-                    for r in mcps_of.get(a["id"], [])
-                ],
+                "mcps": [_agent_mcp_grant(r, tools_of_mcp.get(r["mcp_id"], set()), plan.warnings, a["id"])
+                         for r in mcps_of.get(a["id"], [])],
                 "knowledge_areas": sorted(x for x in areas if x),
                 "trigger_config": tc,
                 "supervisor": a["supervisor_role_id"],
@@ -636,8 +672,11 @@ def wipe(db: Session, plan: Plan) -> list[str]:
     for agent in db.query(Agent).all():
         blobs += delete_agent_rows(db, agent)
 
-    db.execute(skill_knowledge.delete())
-    db.execute(agent_skills.delete())
+    from app.core.tenancy import require_tenant_id
+
+    tid = require_tenant_id()
+    db.execute(skill_knowledge.delete().where(skill_knowledge.c.tenant_id == tid))
+    db.execute(agent_skills.delete().where(agent_skills.c.tenant_id == tid))
     db.query(Skill).delete(synchronize_session=False)
     db.query(SkillArea).update({SkillArea.parent_id: None}, synchronize_session=False)
     db.query(SkillArea).delete(synchronize_session=False)
@@ -654,7 +693,14 @@ def wipe(db: Session, plan: Plan) -> list[str]:
         db.query(McpServer).filter(McpServer.id.in_(ids)).delete(synchronize_session=False)
 
     slugs = [a["slug"] for a in plan.knowledge_areas]
-    for area in db.query(KnowledgeArea).filter(KnowledgeArea.slug.in_(slugs)).all():
+    if plan.purge_knowledge:
+        # Sustitución completa: fuera todas las áreas de la organización anterior (salvo «general»).
+        areas = db.query(KnowledgeArea).filter(~KnowledgeArea.slug.in_(AREAS_CONSERVAR)).all()
+    else:
+        areas = db.query(KnowledgeArea).filter(KnowledgeArea.slug.in_(slugs)).all()
+    for area in areas:
+        if area.slug not in slugs:
+            plan.purged_prefixes.append(area.path_prefix)
         db.delete(area)
     db.flush()
     return blobs
@@ -690,17 +736,23 @@ def insert(db: Session, plan: Plan) -> dict[str, Any]:
 
     # MCP
     mcp_rows: dict[str, McpServer] = {}
+    tool_rows: dict[tuple[str, str], McpTool] = {}
     for m in plan.mcps:
         row = McpServer(id=uid(), slug=m["slug"], name=m["name"], domain=m["domain"], host=m["host"], port=m["port"],
                         path=m["path"], tls=m["tls"], status=m["status"], simulated=m["simulated"])
         db.add(row)
         for t in m["tools"]:
-            db.add(McpTool(id=uid(), server_id=row.id, slug=t["slug"], name=t["name"], description=t["description"], governance=""))
+            tool = McpTool(id=uid(), server_id=row.id, slug=t["slug"], name=t["name"], description=t["description"],
+                           governance=t.get("governance") or "")
+            db.add(tool)
+            tool_rows[(m["slug"], t["slug"])] = tool
         mcp_rows[m["slug"]] = row
     db.flush()
 
     # personas → usuarios CWP por email
     emails = [p["email"] for p in plan.people if p.get("email")]
+    if plan.default_owner_email:
+        emails.append(plan.default_owner_email)
     users = {u.email.lower(): u for u in db.query(User).filter(User.email.in_(emails)).all()} if emails else {}
 
     # agentes
@@ -710,7 +762,7 @@ def insert(db: Session, plan: Plan) -> dict[str, Any]:
         person_of_role.setdefault(p["position"], []).append(p)
     for a in plan.agents:
         owner_person = (person_of_role.get(a["supervisor"]) or [None])[0]
-        owner_user = users.get((owner_person or {}).get("email") or "")
+        owner_user = users.get((owner_person or {}).get("email") or "") or users.get(plan.default_owner_email or "")
         row = Agent(
             id=uid(), slug=a["slug"], name=a["name"], type="own", mode="reactive", status="prototipo",
             enabled=a["enabled"], mission=a["mission"], reglas=a["reglas"], owner=a["owner"],
@@ -723,6 +775,10 @@ def insert(db: Session, plan: Plan) -> dict[str, Any]:
         for g in a["mcps"]:
             if g["slug"] in mcp_rows:
                 db.add(AgentMcpGrant(agent_id=row.id, mcp_server_id=mcp_rows[g["slug"]].id, access_level=g["level"]))
+                for t in g.get("tools") or []:
+                    tool = tool_rows.get((g["slug"], t))
+                    if tool is not None:
+                        db.add(AgentMcpToolGrant(agent_id=row.id, mcp_tool_id=tool.id))
         for slug in a["knowledge_areas"]:
             if slug in area_ids:
                 db.add(AgentKnowledgeGrant(agent_id=row.id, area_id=area_ids[slug], access_level="read"))
@@ -795,6 +851,23 @@ def insert(db: Session, plan: Plan) -> dict[str, Any]:
             for j, s in enumerate(pr["steps"])
         ]
         db.add(proc)
+    # rol operador: las tools que usan los agentes del paquete y lectura del conocimiento
+    if plan.grant_operador:
+        role = db.query(Role).filter(Role.name == ROL_OPERADOR).first()
+        if role is None:
+            plan.warnings.append("No existe el rol «operador»: sin concesiones de rol")
+        else:
+            usadas: dict[str, set[str]] = {}
+            for a in plan.agents:
+                for g in a["mcps"]:
+                    usadas.setdefault(g["slug"], set()).update(g.get("tools") or [])
+            for slug, server in mcp_rows.items():
+                db.add(RoleMcpGrant(role_id=role.id, mcp_server_id=server.id, access_level="custom"))
+                for t in sorted(usadas.get(slug, set())):
+                    if (slug, t) in tool_rows:
+                        db.add(RoleMcpToolGrant(role_id=role.id, mcp_tool_id=tool_rows[(slug, t)].id))
+            for area_id in area_ids.values():
+                db.add(RoleKnowledgeGrant(role_id=role.id, area_id=area_id, access_level="read"))
     db.flush()
     return {"agents": agent_rows}
 
@@ -817,7 +890,59 @@ def verify(db: Session, plan: Plan) -> list[str]:
     vacios = [a.slug for a in db.query(Agent).all() if not (a.mission or "").strip()]
     if vacios:
         fallos.append(f"agentes sin prompt: {vacios}")
+    n_tool_grants = db.query(AgentMcpToolGrant).count()
+    if n_tool_grants != expected["concesiones tool a tool"]:
+        fallos.append(f"concesiones tool a tool: esperado {expected['concesiones tool a tool']}, encontrado {n_tool_grants}")
     return fallos
+
+
+def purge_files(plan: Plan) -> int:
+    """Borra del almacén los documentos de las áreas de conocimiento eliminadas."""
+    from app.services.knowledge_storage import get_knowledge_storage
+
+    storage = get_knowledge_storage()
+    n = 0
+    pending = list(plan.purged_prefixes)
+    while pending:
+        prefix = pending.pop()
+        try:
+            entries = storage.list(prefix)
+        except Exception:  # noqa: BLE001
+            continue
+        for e in entries:
+            if e.is_folder:
+                pending.append(e.path if e.path.endswith("/") else f"{e.path}/")
+                continue
+            try:
+                storage.delete(e.path)
+                n += 1
+            except Exception:  # noqa: BLE001
+                pass
+    return n
+
+
+def discover_tools(db: Session, plan: Plan) -> list[str]:
+    """Descubre en vivo las tools de los MCP con endpoint (esquemas de entrada).
+
+    Conserva la clasificación del paquete (se casa por nombre); lo que el servidor exponga y el
+    paquete no declare queda sin clasificar (fail-closed). Devuelve una línea por conector.
+    """
+    from app.services.mcp_catalog_service import discover_mcp_tools
+
+    lines = []
+    for m in plan.mcps:
+        if not m.get("host"):
+            continue
+        server = db.query(McpServer).filter(McpServer.slug == m["slug"]).first()
+        if server is None:
+            continue
+        res = discover_mcp_tools(db, server)
+        if res.get("ok"):
+            sin = [t.name for t in server.tools if not t.governance]
+            lines.append(f"✔ {m['id']}: {len(server.tools)} tools con esquema" + (f" · sin clasificar: {sin}" if sin else ""))
+        else:
+            lines.append(f"⚠ {m['id']}: no responde ({res.get('error')}); se descubrirán al arrancar el servicio")
+    return lines
 
 
 def write_files(plan: Plan) -> int:
@@ -827,3 +952,89 @@ def write_files(plan: Plan) -> int:
     for f in plan.files:
         storage.save(f["path"], f["content"].encode("utf-8"))
     return len(plan.files)
+
+
+# ─────────────────────────── carga programática (alta de empresas) ───────────────────────────
+
+
+def load_kit(kit: Path, config: str | None = None, overrides: dict[str, Any] | None = None):
+    """Parser del kit (cwp_load.py) + validación. Devuelve (paquete, bundle, cfg)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(f"cwp_load_{uuid.uuid4().hex[:6]}", kit / "cwp_load.py")
+    if spec is None or spec.loader is None:
+        raise ValueError(f"No encuentro {kit / 'cwp_load.py'}")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    cfg_path = Path(config) if config else (kit / "config.yaml" if (kit / "config.yaml").exists() else kit / "config.example.yaml")
+    cfg = mod.cargar_config(str(cfg_path))
+    if overrides:
+        cfg.update(overrides)
+    raiz = (kit / cfg.get("paquete", "paquete")).resolve()
+    if not raiz.exists():
+        raiz = (kit / "paquete").resolve()
+    paq = mod.Paquete(raiz, cfg)
+    bundle = paq.bundle()
+    errores = mod.validar_bundle(bundle)
+    if errores:
+        raise ValueError("El paquete tiene errores de coherencia: " + "; ".join(errores[:5]))
+    return paq, bundle, cfg
+
+
+def available_kits() -> list[dict[str, str]]:
+    """Plantillas de organización disponibles para el alta (CWP_PACKAGES_DIR)."""
+    import os
+
+    import yaml
+
+    root = Path(os.getenv("CWP_PACKAGES_DIR", "/app/paquetes"))
+    out = []
+    if not root.exists():
+        return out
+    for kit in sorted(p for p in root.iterdir() if (p / "cwp_load.py").exists()):
+        name = kit.name
+        readme = kit / "paquete" / "README.md"
+        if readme.exists():
+            text = readme.read_text(encoding="utf-8")
+            if text.startswith("---"):
+                try:
+                    fm = yaml.safe_load(text.split("---")[1]) or {}
+                    name = re.split(r"\s+[—–-]\s+", str(fm.get("nombre") or kit.name))[-1]
+                except Exception:  # noqa: BLE001
+                    pass
+        out.append({"code": kit.name, "name": name})
+    return out
+
+
+def apply_kit_to_current_tenant(db: Session, kit_code: str, *, owner_email: str | None = None) -> dict[str, Any]:
+    """Carga una plantilla en la empresa actual (empresa recién creada, sin datos)."""
+    import os
+
+    root = Path(os.getenv("CWP_PACKAGES_DIR", "/app/paquetes"))
+    kit = (root / kit_code).resolve()
+    if root.resolve() not in kit.parents or not (kit / "cwp_load.py").exists():
+        raise ValueError("Plantilla de organización no disponible")
+    overrides: dict[str, Any] = {"estado_agentes": "activo"}
+    if owner_email:
+        overrides["responsable_por_defecto"] = owner_email
+    paq, bundle, cfg = load_kit(kit, overrides=overrides)
+    if owner_email:
+        cfg["humanos"] = {h["id"]: (owner_email if not h.get("external") else None) for h in bundle["human_role"]}
+        paq, bundle, cfg = load_kit(kit, overrides={**overrides, "humanos": cfg["humanos"]})
+    plan = build_plan(paq, bundle, cfg)
+    wipe(db, plan)
+    insert(db, plan)
+    fallos = verify(db, plan)
+    if fallos:
+        db.rollback()
+        raise ValueError("Verificación fallida: " + "; ".join(fallos))
+    from app.core.tenancy import require_tenant_id
+    from app.models.tenant import Tenant
+
+    t = db.get(Tenant, require_tenant_id())
+    if t is not None:
+        t.settings = {**(t.settings or {}), "org_name": t.name, "paquete": plan.org_id}
+    db.commit()
+    write_files(plan)
+    discovered = discover_tools(db, plan)
+    return {"paquete": plan.org_id, "counts": plan.counts(), "mcp": discovered, "avisos": plan.warnings}

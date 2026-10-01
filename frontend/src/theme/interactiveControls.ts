@@ -5,7 +5,7 @@
 
 import { alpha, Theme, ThemeOptions } from '@mui/material/styles';
 import type { SxProps } from '@mui/material';
-import { colors, typography, shadows, transitions, control as controlTokens, fontSizePx } from './designTokens';
+import { colors, isLightTheme, typography, shadows, transitions, control as controlTokens, fontSizePx } from './designTokens';
 import { getCorporateButtonFilterPresetStyles } from './buttonStyles';
 import { getTableChipShapeSx } from './tableChipStyles';
 
@@ -325,10 +325,10 @@ const actionPaddingSmall = `4px ${controlTokens.paddingX}px`;
 
 /** Barra segmentada — solo toggles de vista en PageHeader (píldora) */
 const toggleBarStyle = {
-  background: '#000000',
-  foreground: '#FFFFFF',
-  divider: 'rgba(255, 255, 255, 0.2)',
-  hoverBg: 'rgba(255, 255, 255, 0.24)',
+  background: colors.primary.main,
+  foreground: colors.primary.contrastText,
+  divider: isLightTheme ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)',
+  hoverBg: isLightTheme ? 'rgba(255, 255, 255, 0.24)' : 'rgba(0, 0, 0, 0.12)',
 } as const;
 
 /** Radio píldora del toggle de encabezado (32px → 16px) */

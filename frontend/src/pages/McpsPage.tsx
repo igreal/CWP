@@ -300,7 +300,7 @@ export function McpsPage() {
   return (
     <PageShell fullHeight>
       <PageHeader
-        title="Conectores MCP"
+        title="Herramientas"
         subtitle="Registra servidores MCP (SSE), descubre tools automáticamente y comprueba su conectividad antes de usarlos en el agente."
         actions={
           canEdit ? (

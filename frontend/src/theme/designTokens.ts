@@ -21,8 +21,10 @@ export {
   TYPE_SCALE_STEPS,
 } from './typographyScale';
 export type { TypeScaleToken } from './typographyScale';
+import { ACTIVE_THEME_MODE, type ThemeMode } from './themeMode';
+export { ACTIVE_THEME_MODE } from './themeMode';
 
-export const colors = {
+const darkColors = {
   /** Acción principal: blanco sobre negro (botones pill, foco). */
   primary: {
     main: '#FFFFFF',
@@ -150,7 +152,7 @@ export const colors = {
   chartPalette: [
     '#FFFFFF', 'rgba(255,255,255,0.6)', 'rgba(255,255,255,0.3)', '#4FBF72', '#E3A93B',
     '#FF5A5F', '#8FB3E0', '#9A9A9A', '#3A3A3A', '#6E6E6E',
-  ] as const,
+  ] as string[],
 
   badge: {
     success: { main: '#4FBF72', light: 'rgba(79, 191, 114, 0.12)', dark: '#4FBF72', contrastText: '#000000', vibrant: '#4FBF72' },
@@ -174,6 +176,68 @@ export const colors = {
     hoverBg: 'rgba(255, 255, 255, 0.04)',
   },
 };
+
+type Palette = typeof darkColors;
+
+/** Versión clara: papel blanco, tinta negra; mismo rojo de marca y colores de estado con más contraste. */
+const lightColors: Palette = {
+  primary: { main: '#111111', light: '#2A2A2A', dark: '#000000', contrastText: '#FFFFFF' },
+  logo: {
+    main: '#111111', light: '#2A2A2A', dark: '#000000', contrastText: '#FFFFFF',
+    dot: '#D71921', onPrimary: '#FFFFFF', onAccent: '#FFFFFF',
+  },
+  accent: { main: '#D71921', light: '#FF5A5F', dark: '#A8131A', contrastText: '#FFFFFF' },
+  accentSecondary: { main: '#5E5E5E', light: '#7A7A7A', dark: '#3A3A3A', contrastText: '#FFFFFF' },
+  ink: { main: '#111111', soft: '#5E5E5E' },
+  text: {
+    primary: '#161616', secondary: '#5E5E5E', disabled: '#9A9A9A', hint: '#8A8A8A', helper: '#5E5E5E',
+    tertiary: '#8A8A8A',
+  },
+  icon: { default: '#2A2A2A', highlighted: '#000000', disabled: '#A8A8A8' },
+  tab: { default: '#5E5E5E', selected: '#111111', disabled: '#A8A8A8' },
+  link: { main: '#161616', hover: '#000000', active: '#3A3A3A' },
+  border: { subtle: '#E3E3E0', strong: '#C9C9C5' },
+  background: {
+    default: '#F4F4F2', paper: '#FFFFFF', secondary: '#EDEDEA', elevated: '#FFFFFF', dark: '#E8E8E5',
+    button: '#EAEAE7', crema: '#F7F7F5', cremaHover: '#EDEDEA',
+  },
+  neutral: { main: '#E0E0DC', light: '#F7F7F5', dark: '#C9C9C5' },
+  slate: { main: '#5E5E5E', dark: '#3A3A3A' },
+  success: { main: '#2E8B4F', light: 'rgba(46, 139, 79, 0.12)', dark: '#236B3D', contrastText: '#FFFFFF' },
+  warning: { main: '#B7791F', light: 'rgba(183, 121, 31, 0.14)', dark: '#8F5E16', contrastText: '#FFFFFF' },
+  error: { main: '#D71921', light: 'rgba(215, 25, 33, 0.10)', dark: '#A8131A', contrastText: '#FFFFFF' },
+  info: { main: '#3E6FB0', light: 'rgba(62, 111, 176, 0.12)', dark: '#2F5689', contrastText: '#FFFFFF' },
+  highlight: { yellow: '#B7791F', blue: '#3E6FB0', purple: '#5E5E5E' },
+  chartPalette: [
+    '#111111', 'rgba(17,17,17,0.6)', 'rgba(17,17,17,0.3)', '#2E8B4F', '#B7791F',
+    '#D71921', '#3E6FB0', '#7A7A7A', '#C9C9C5', '#9A9A9A',
+  ],
+  badge: {
+    success: { main: '#2E8B4F', light: 'rgba(46, 139, 79, 0.12)', dark: '#2E8B4F', contrastText: '#FFFFFF', vibrant: '#2E8B4F' },
+    error: { main: '#D71921', light: 'rgba(215, 25, 33, 0.10)', dark: '#D71921', contrastText: '#FFFFFF', vibrant: '#D71921' },
+    warning: { main: '#B7791F', light: 'rgba(183, 121, 31, 0.14)', dark: '#B7791F', contrastText: '#FFFFFF', vibrant: '#B7791F' },
+    info: { main: '#3E6FB0', light: 'rgba(62, 111, 176, 0.12)', dark: '#3E6FB0', contrastText: '#FFFFFF', vibrant: '#3E6FB0' },
+    accent: { main: '#111111', light: 'rgba(17, 17, 17, 0.06)', dark: '#111111', contrastText: '#FFFFFF', vibrant: '#111111' },
+    accentSecondary: { main: '#5E5E5E', light: 'rgba(17, 17, 17, 0.05)', dark: '#3A3A3A', contrastText: '#FFFFFF', vibrant: '#5E5E5E' },
+    neutral: { main: '#5E5E5E', light: '#EDEDEA', dark: '#161616', contrastText: '#161616', subtle: '#EDEDEA' },
+  },
+  sidebar: {
+    bg: '#FFFFFF',
+    border: '#E3E3E0',
+    text: '#111111',
+    textMuted: '#5E5E5E',
+    textDisabled: '#8A8A8A',
+    activeBg: 'transparent',
+    activeAccent: '#D71921',
+    hoverBg: 'rgba(0, 0, 0, 0.04)',
+  },
+};
+
+export const colors: Palette = ACTIVE_THEME_MODE === 'light' ? lightColors : darkColors;
+export const isLightTheme = ACTIVE_THEME_MODE === 'light';
+/** Superposición translúcida sobre el fondo (hover, filas cambiadas, retícula). */
+export const overlay = (opacity: number) =>
+  isLightTheme ? `rgba(0, 0, 0, ${opacity})` : `rgba(255, 255, 255, ${opacity})`;
 
 export const typography = {
   /** Space Grotesk — cuerpo e interfaz */
@@ -373,17 +437,17 @@ export const shadows = Array(25).fill('none') as any;
 
 /** Sin degradados: se conservan las claves como planos para compatibilidad. */
 export const gradients = {
-  primary: '#000000',
-  primaryReverse: '#000000',
-  ink: '#000000',
+  primary: colors.background.default,
+  primaryReverse: colors.background.default,
+  ink: colors.background.default,
   accent: '#D71921',
-  accentSecondary: '#111111',
+  accentSecondary: colors.background.secondary,
   logo: 'none',
   logoToPrimary: 'none',
-  hero: '#000000',
-  heroOverlay: 'rgba(0, 0, 0, 0.6)',
-  overlay: 'rgba(0, 0, 0, 0.72)',
-  overlayLight: 'rgba(0, 0, 0, 0.92)',
+  hero: colors.background.default,
+  heroOverlay: isLightTheme ? 'rgba(244, 244, 242, 0.6)' : 'rgba(0, 0, 0, 0.6)',
+  overlay: isLightTheme ? 'rgba(0, 0, 0, 0.32)' : 'rgba(0, 0, 0, 0.72)',
+  overlayLight: isLightTheme ? 'rgba(244, 244, 242, 0.92)' : 'rgba(0, 0, 0, 0.92)',
 };
 
 export const authBackgroundGradients: Record<string, string> = {
@@ -447,7 +511,7 @@ export const brandAssets = {
   companyName: 'Cognition Workers',
 };
 
-export type ThemeMode = 'light' | 'dark';
+export type { ThemeMode };
 
 export function getThemeColors(mode: ThemeMode) {
   void mode;

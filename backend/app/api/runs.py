@@ -666,4 +666,10 @@ def post_runs_tick(
     token = (settings.RUNS_TICK_TOKEN or "").strip()
     if not token or x_tick_token != token:
         raise HTTPException(status_code=403, detail="Token de tick inválido")
-    return TickOut(woken=wake_due_runs(db))
+    from app.core.tenancy import current_tenant_id
+
+    if current_tenant_id():
+        return TickOut(woken=wake_due_runs(db))
+    from app.services.run_ticker import _tick_once  # sin empresa: todas las empresas
+
+    return TickOut(woken=_tick_once())

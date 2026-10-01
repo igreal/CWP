@@ -16,7 +16,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const PUBLIC_AUTH_PATHS = ['/login', '/setup', '/recuperar-password', '/dev/ciclos'];
+const PUBLIC_AUTH_PATHS = ['/login', '/setup', '/recuperar-password', '/dev/ciclos', '/alta', '/'];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);

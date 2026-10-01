@@ -23,25 +23,65 @@ _last_purge_at = 0.0
 
 
 def _tick_once() -> int:
-    from app.core.database import SessionLocal
+    """Barrido por empresa: cada empresa en su contexto (aislamiento y RLS)."""
     from app.services.agent_run_service import wake_due_runs
+    from app.services.tenant_service import run_for_each_tenant
 
-    db = SessionLocal()
-    try:
-        woken = wake_due_runs(db)
-        _maybe_purge_files(db)
-        return woken
-    finally:
-        db.close()
+    global _last_purge_at
+    purge = time.monotonic() - _last_purge_at >= PURGE_EVERY_SECONDS
+    if purge:
+        _last_purge_at = time.monotonic()
+    total = {"woken": 0}
+
+    def _one(db, _tid) -> None:
+        total["woken"] += wake_due_runs(db) or 0
+        try:
+            from app.services.scheduled_tasks import fire_due_tasks
+
+            fire_due_tasks(db)
+        except Exception as exc:  # noqa: BLE001 — una empresa no frena al resto
+            db.rollback()
+            logger.warning("Fallo revisando tareas programadas", extra_data={"error": str(exc)})
+        try:
+            from app.services.case_service import dispatch_pending
+
+            dispatch_pending(db)
+        except Exception as exc:  # noqa: BLE001
+            db.rollback()
+            logger.warning("Fallo despachando expedientes", extra_data={"error": str(exc)})
+        if purge:
+            _purge_files(db)
+
+    run_for_each_tenant(_one)
+    if purge:
+        _expire_trials()
+    return total["woken"]
+
+
+def _expire_trials() -> None:
+    from app.core.database import SessionLocal
+    from app.core.tenancy import system_scope
+    from app.services.billing_service import expire_trials
+
+    with system_scope():
+        db = SessionLocal()
+        try:
+            n = expire_trials(db)
+            if n:
+                logger.info("Pruebas vencidas: empresas suspendidas", extra_data={"n": n})
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Fallo revisando pruebas vencidas", extra_data={"error": str(exc)})
+        finally:
+            db.close()
 
 
 def _maybe_purge_files(db) -> None:
+    """Compatibilidad: purga inmediata en el contexto actual."""
+    _purge_files(db)
+
+
+def _purge_files(db) -> None:
     """Retención de ficheros de ciclos (B1): barrido a lo sumo una vez por hora."""
-    global _last_purge_at
-    now = time.monotonic()
-    if now - _last_purge_at < PURGE_EVERY_SECONDS:
-        return
-    _last_purge_at = now
     from app.services.run_file_service import purge_expired_run_files
 
     purged = purge_expired_run_files(db)

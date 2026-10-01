@@ -1,17 +1,20 @@
+from sqlalchemy import UniqueConstraint
 from sqlalchemy import Boolean, Column, DateTime, Integer, String
 from sqlalchemy.orm import relationship
 import uuid
 from datetime import datetime
 
 from app.core.database import Base
+from app.core.tenancy import TenantScoped
 from app.core.db_types import GUID
 
 
-class McpServer(Base):
+class McpServer(TenantScoped, Base):
     __tablename__ = "mcp_servers"
+    __table_args__ = (UniqueConstraint("tenant_id", "slug", name="uq_mcp_servers_tenant_slug"),)
 
     id = Column(GUID(), primary_key=True, default=lambda: str(uuid.uuid4()))
-    slug = Column(String(80), unique=True, nullable=False, index=True)
+    slug = Column(String(80), nullable=False, index=True)
     name = Column(String(120), nullable=False)
     domain = Column(String(200), nullable=True)
     accent = Column(String(32), nullable=True)

@@ -62,4 +62,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    from app.services.tenant_service import default_tenant_scope
+
+    with default_tenant_scope():
+        main()

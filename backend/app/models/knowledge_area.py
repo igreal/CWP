@@ -1,3 +1,4 @@
+from sqlalchemy import UniqueConstraint
 """Áreas de conocimiento: segmentación por prefijo de ruta del blob + grants.
 
 Un área mapea un prefijo del contenedor de conocimiento (ej. `legal/`) a un
@@ -12,17 +13,19 @@ import uuid
 from datetime import datetime
 
 from app.core.database import Base
+from app.core.tenancy import TenantScoped
 from app.core.db_types import GUID
 
 
-class KnowledgeArea(Base):
+class KnowledgeArea(TenantScoped, Base):
     __tablename__ = "knowledge_areas"
+    __table_args__ = (UniqueConstraint("tenant_id", "slug", name="uq_knowledge_areas_tenant_slug"), UniqueConstraint("tenant_id", "path_prefix", name="uq_knowledge_areas_tenant_path_prefix"),)
 
     id = Column(GUID(), primary_key=True, default=lambda: str(uuid.uuid4()))
-    slug = Column(String(80), unique=True, nullable=False, index=True)
+    slug = Column(String(80), nullable=False, index=True)
     name = Column(Unicode(200), nullable=False)
     # Prefijo de ruta en el contenedor de conocimiento; siempre con barra final.
-    path_prefix = Column(String(200), unique=True, nullable=False)
+    path_prefix = Column(String(200), nullable=False)
     description = Column(UnicodeText, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
@@ -35,7 +38,7 @@ class KnowledgeArea(Base):
     )
 
 
-class RoleKnowledgeGrant(Base):
+class RoleKnowledgeGrant(TenantScoped, Base):
     """Acceso de un rol (personas) a un área de conocimiento: read o write."""
 
     __tablename__ = "role_knowledge_grants"
@@ -50,7 +53,7 @@ class RoleKnowledgeGrant(Base):
     area = relationship("KnowledgeArea", back_populates="role_grants")
 
 
-class AgentKnowledgeGrant(Base):
+class AgentKnowledgeGrant(TenantScoped, Base):
     """Acceso de un agente a un área de conocimiento: read o write.
 
     Write es lo que habilita agentes curadores que mantienen el knowledge.

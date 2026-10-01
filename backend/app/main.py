@@ -10,6 +10,7 @@ from app.core.config import settings
 from app.core.init_db import init_db
 from app.core.logger import get_logger
 from app.api import auth, admin, access, platform, inbox, audit, runs, knowledge, org
+from app.api import cases, integrations, public, scheduled, superadmin, tenant_admin
 
 logger = get_logger(__name__)
 limiter = Limiter(key_func=get_remote_address)
@@ -43,6 +44,9 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+from app.core.tenant_middleware import TenantMiddleware  # noqa: E402
+
+app.add_middleware(TenantMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins_list,
@@ -104,3 +108,10 @@ app.include_router(inbox.router, prefix="/api/inbox", tags=["inbox"])
 app.include_router(audit.router, prefix="/api/audit", tags=["audit"])
 app.include_router(runs.router, prefix="/api", tags=["runs"])
 app.include_router(org.router, prefix="/api/org", tags=["organizacion"])
+# Multiempresa y comercialización
+app.include_router(public.router, prefix="/api/public", tags=["plataforma pública"])
+app.include_router(tenant_admin.router, prefix="/api/tenant", tags=["empresa"])
+app.include_router(integrations.router, prefix="/api/tenant/integraciones", tags=["empresa"])
+app.include_router(scheduled.router, prefix="/api/programadas", tags=["tareas programadas"])
+app.include_router(cases.router, prefix="/api/expedientes", tags=["expedientes"])
+app.include_router(superadmin.router, prefix="/api/superadmin", tags=["operador de la plataforma"])

@@ -52,6 +52,7 @@ HIDDEN_ARG_KEYS = {
     "contenido_texto",
     "contenido_base64",
     "plantilla_base64",
+    "cwp_ctx",
 }
 
 _ARG_REF_SKIP = {

@@ -88,6 +88,20 @@ def resolve_llm_deployment(agent: Any | None = None) -> str:
     custom = raw.strip() if isinstance(raw, str) else ""
     if custom:
         return custom
+    # Multiempresa: modelo por defecto de la empresa (o de la plataforma)
+    try:
+        from app.core.database import SessionLocal
+        from app.services.llm.llm_router import tenant_default_ref
+
+        db = SessionLocal()
+        try:
+            ref = tenant_default_ref(db)
+        finally:
+            db.close()
+        if ref:
+            return ref
+    except Exception:  # noqa: BLE001 — sin BD o sin empresa: configuración clásica
+        pass
     return (settings.AZURE_OPENAI_DEPLOYMENT or "").strip()
 
 
@@ -121,6 +135,24 @@ def _local_llm_models() -> list[str]:
 
 
 def known_llm_deployments() -> list[str]:
+    """Modelos que puede elegir la empresa (conector de IA) o, sin proveedores, los clásicos."""
+    try:
+        from app.core.database import SessionLocal
+        from app.services.llm.llm_router import models_for_tenant
+
+        db = SessionLocal()
+        try:
+            refs = [m["ref"] for m in models_for_tenant(db)]
+        finally:
+            db.close()
+        if refs:
+            return refs
+    except Exception:  # noqa: BLE001
+        pass
+    return _known_llm_deployments_legacy()
+
+
+def _known_llm_deployments_legacy() -> list[str]:
     """Sugerencias para el selector.
 
     Azure: plataforma + deployments con tarifa semilla.

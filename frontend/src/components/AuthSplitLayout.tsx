@@ -1,7 +1,8 @@
 import { ReactNode } from 'react';
 import { Box, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { authPaperPaddingSx } from '../theme/surfaceStyles';
-import { brandAssets, colors, typography } from '../theme/designTokens';
+import { ThemeMenuButton } from './ThemeMenuButton';
+import { brandAssets, colors, overlay, typography } from '../theme/designTokens';
 import { CwpLogo } from './CwpLogo';
 
 interface AuthSplitLayoutProps {
@@ -39,7 +40,7 @@ export function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
             position: 'relative',
             minHeight: '100vh',
             borderRight: `1px solid ${colors.border.subtle}`,
-            backgroundImage: 'radial-gradient(rgba(255,255,255,0.09) 1px, transparent 1.2px)',
+            backgroundImage: `radial-gradient(${overlay(0.09)} 1px, transparent 1.2px)`,
             backgroundSize: '16px 16px',
             display: 'flex',
             flexDirection: 'column',
@@ -87,8 +88,12 @@ export function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
           justifyContent: 'center',
           p: { xs: 2, md: 6 },
           minHeight: '100vh',
+          position: 'relative',
         }}
       >
+        <Box sx={{ position: 'absolute', top: 16, right: 16 }}>
+          <ThemeMenuButton />
+        </Box>
         <Box
           sx={{
             width: '100%',

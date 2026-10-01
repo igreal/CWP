@@ -239,6 +239,65 @@ async def update_role_knowledge_grants(
     return _build_role_knowledge_grants_out(db, role)
 
 
+# ── Multiempresa: los usuarios son globales; cada empresa ve y gestiona a sus miembros ──
+
+def _tenant_users_query(db: Session):
+    from app.core.tenancy import current_tenant_id
+    from app.services.tenant_service import tenant_member_ids_subquery
+
+    q = db.query(User).filter(User.deleted_at.is_(None))
+    tid = current_tenant_id()
+    if tid:
+        q = q.filter(User.id.in_(tenant_member_ids_subquery(tid)))
+    return q
+
+
+def _tenant_user_or_404(db: Session, user_id: str) -> User:
+    user = _tenant_users_query(db).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    return user
+
+
+def _shared_with_other_tenants(db: Session, user: User) -> bool:
+    from app.core.tenancy import current_tenant_id
+    from app.models.tenant import TenantMembership
+
+    tid = current_tenant_id()
+    return (
+        db.query(TenantMembership)
+        .filter(TenantMembership.user_id == user.id, TenantMembership.tenant_id != tid)
+        .first()
+        is not None
+    )
+
+
+def _set_tenant_access(db: Session, current_user: User, user: User, active: bool) -> bool:
+    """Activa/desactiva el acceso a ESTA empresa. Devuelve True si también cambió el usuario global."""
+    from app.core.tenancy import current_tenant_id
+    from app.services.tenant_service import membership
+
+    tid = current_tenant_id()
+    if tid:
+        m = membership(db, user.id, tid)
+        if m is not None:
+            m.is_active = active
+    if getattr(current_user, "is_superadmin", False) or not _shared_with_other_tenants(db, user):
+        user.is_active = active
+        return True
+    return False
+
+
+def _guard_global_change(db: Session, current_user: User, user: User, what: str) -> None:
+    if getattr(current_user, "is_superadmin", False):
+        return
+    if user.is_superadmin or _shared_with_other_tenants(db, user):
+        raise HTTPException(
+            status_code=403,
+            detail=f"No puedes cambiar {what} de un usuario que también pertenece a otras empresas",
+        )
+
+
 @router.get("/users", response_model=dict)
 async def list_users(
     q: Optional[str] = Query(None, max_length=100),
@@ -249,7 +308,7 @@ async def list_users(
     current_user: User = Depends(require_platform_users_read),
     db: Session = Depends(get_db),
 ):
-    query = db.query(User).filter(User.deleted_at.is_(None))
+    query = _tenant_users_query(db)
     if q:
         q = sanitize_text(q, max_length=100)
         query = query.filter(
@@ -282,9 +341,7 @@ async def get_user(
     db: Session = Depends(get_db),
 ):
     validate_uuid(user_id)
-    user = db.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    user = _tenant_user_or_404(db, user_id)
     return build_user_out(user, db)
 
 
@@ -296,11 +353,24 @@ async def create_user(
 ):
     validate_uuid(data.role_id, "role_id")
     email = data.email.lower().strip()
-    if db.query(User).filter(User.email == email).first():
-        raise HTTPException(status_code=400, detail="El email ya está registrado")
     role = db.query(Role).filter(Role.id == data.role_id, Role.is_active == True).first()
     if not role:
         raise HTTPException(status_code=400, detail="Rol no válido")
+    from app.services.plan_service import LimitExceeded, check_can_add_user
+
+    try:
+        check_can_add_user(db)
+    except LimitExceeded as exc:
+        raise HTTPException(status_code=402, detail=str(exc)) from exc
+    existing = db.query(User).filter(User.email == email).first()
+    if existing is not None:
+        # Usuario de la plataforma que ya existe (p. ej. en otra empresa): se le da acceso a esta.
+        if _tenant_users_query(db).filter(User.id == existing.id).first() is not None:
+            raise HTTPException(status_code=400, detail="El email ya está registrado en esta empresa")
+        existing.role_id = data.role_id
+        db.commit()
+        db.refresh(existing)
+        return build_user_out(existing, db)
 
     user = User(
         email=email,
@@ -326,11 +396,10 @@ async def update_user(
     db: Session = Depends(get_db),
 ):
     validate_uuid(user_id)
-    user = db.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    user = _tenant_user_or_404(db, user_id)
 
-    if data.email is not None:
+    if data.email is not None and data.email.lower().strip() != user.email:
+        _guard_global_change(db, current_user, user, "el email")
         email = data.email.lower().strip()
         existing = db.query(User).filter(User.email == email, User.id != user_id).first()
         if existing:
@@ -347,7 +416,7 @@ async def update_user(
             raise HTTPException(status_code=400, detail="Rol no válido")
         user.role_id = data.role_id
     if data.is_active is not None:
-        user.is_active = data.is_active
+        _set_tenant_access(db, current_user, user, data.is_active)
     if data.locale is not None:
         user.locale = data.locale
 
@@ -365,10 +434,11 @@ async def deactivate_user(
     db: Session = Depends(get_db),
 ):
     validate_uuid(user_id)
-    user = db.query(User).filter(User.id == user_id, User.deleted_at.is_(None)).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="Usuario no encontrado")
-    user.is_active = False
+    user = _tenant_user_or_404(db, user_id)
+    if not _set_tenant_access(db, current_user, user, False):
+        db.commit()
+        db.refresh(user)
+        return build_user_out(user, db)
     user.disabled_at = datetime.now(timezone.utc)
     user.disabled_reason = data.reason
     user.disabled_by = current_user.id
@@ -385,9 +455,8 @@ async def reset_user_password(
     db: Session = Depends(get_db),
 ):
     validate_uuid(user_id)
-    user = db.query(User).filter(User.id == user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    user = _tenant_user_or_404(db, user_id)
+    _guard_global_change(db, current_user, user, "la contraseña")
     is_valid, errors = validate_password_strength(data.new_password)
     if not is_valid:
         raise HTTPException(status_code=400, detail=get_error_message("; ".join(errors)))

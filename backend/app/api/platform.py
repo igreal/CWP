@@ -1,6 +1,8 @@
 from datetime import datetime
 from typing import Optional
 
+from app.services.tenant_service import scope_users as _scope_users  # noqa: E402
+
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
@@ -283,7 +285,7 @@ async def user_picker_one(
 
     validate_uuid(user_id, "user_id")
     user = (
-        db.query(User)
+        _scope_users(db.query(User))
         .filter(User.id == user_id, User.deleted_at.is_(None), User.is_active == True)  # noqa: E712
         .first()
     )
@@ -304,7 +306,7 @@ async def users_picker(
     _user=Depends(require_any_page_view(["agentes", "capacidades"])),
 ):
     """Usuarios activos para responsable de agente/capacidad y grants de acceso."""
-    query = db.query(User).filter(User.deleted_at.is_(None), User.is_active == True)  # noqa: E712
+    query = _scope_users(db.query(User)).filter(User.deleted_at.is_(None), User.is_active == True)  # noqa: E712
     if q:
         q = sanitize_text(q, max_length=100)
         query = query.filter(
@@ -470,7 +472,10 @@ async def duplicate_agent(
     agent = agent_catalog.get_agent(db, slug)
     if not agent:
         raise HTTPException(status_code=404, detail="Agente no encontrado")
-    copy = agent_catalog.duplicate_agent(db, agent, creator=user)
+    try:
+        copy = agent_catalog.duplicate_agent(db, agent, creator=user)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     audit_agent_config(
         db,
         action="Duplicado de agente",

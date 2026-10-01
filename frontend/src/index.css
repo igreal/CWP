@@ -62,3 +62,25 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #3a3a3a;
 }
+
+/* ── Tema claro (html[data-theme="light"], ver theme/themeMode.ts) ── */
+html[data-theme='light'] {
+  color-scheme: light;
+}
+html[data-theme='light'] body {
+  color: #161616;
+  background-color: #f4f4f2;
+}
+html[data-theme='light'] ::selection {
+  background: #111111;
+  color: #ffffff;
+}
+html[data-theme='light'] ::-webkit-scrollbar-track {
+  background: #f4f4f2;
+}
+html[data-theme='light'] ::-webkit-scrollbar-thumb {
+  background: #c9c9c5;
+}
+html[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a4;
+}

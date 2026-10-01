@@ -4,10 +4,11 @@ import uuid
 from datetime import datetime
 
 from app.core.database import Base
+from app.core.tenancy import TenantScoped
 from app.core.db_types import GUID, PortableJSON
 
 
-class McpTool(Base):
+class McpTool(TenantScoped, Base):
     __tablename__ = "mcp_tools"
 
     id = Column(GUID(), primary_key=True, default=lambda: str(uuid.uuid4()))

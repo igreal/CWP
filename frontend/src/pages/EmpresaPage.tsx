@@ -1,0 +1,754 @@
+import {
+  Alert,
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControlLabel,
+  LinearProgress,
+  MenuItem,
+  Paper,
+  Switch,
+  Tab,
+  Tabs,
+  TextField,
+  Typography,
+} from '@mui/material';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { PageHeader, PageShell } from '../components/ui';
+import { useAuth } from '../contexts/AuthContext';
+import {
+  ContaPlusBatch,
+  ContaPlusCompany,
+  Integration,
+  PlanInfo,
+  TENANT_STATUS_LABEL,
+  TenantInfo,
+  TenantLlm,
+  formatEuros,
+  formatTokens,
+  platformApi,
+} from '../services/platformApi';
+import { errorMessage } from '../utils/errorMessage';
+import { canEditPage } from '../utils/pagePermissions';
+
+type Section = 'general' | 'ia' | 'integraciones' | 'suscripcion';
+const SECTIONS: { id: Section; label: string }[] = [
+  { id: 'general', label: 'Datos' },
+  { id: 'ia', label: 'Modelo de IA' },
+  { id: 'integraciones', label: 'Integraciones' },
+  { id: 'suscripcion', label: 'Suscripción y uso' },
+];
+
+function Card({ title, children, actions }: { title: string; children: React.ReactNode; actions?: React.ReactNode }) {
+  return (
+    <Paper variant="outlined" sx={{ p: 3, mb: 3 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, gap: 2 }}>
+        <Typography variant="h6" sx={{ flex: 1, fontSize: 17 }}>
+          {title}
+        </Typography>
+        {actions}
+      </Box>
+      {children}
+    </Paper>
+  );
+}
+
+function UsageBar({ label, value, max, format }: { label: string; value: number; max?: number | null; format?: (n: number) => string }) {
+  const f = format ?? ((n: number) => n.toLocaleString('es-ES'));
+  const pct = max ? Math.min(100, (value / max) * 100) : 0;
+  return (
+    <Box sx={{ mb: 2 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
+        <Typography variant="body2">{label}</Typography>
+        <Typography variant="body2" color="text.secondary">
+          {f(value)} / {max ? f(max) : 'ilimitado'}
+        </Typography>
+      </Box>
+      <LinearProgress variant="determinate" value={max ? pct : 0} color={pct >= 90 ? 'error' : pct >= 75 ? 'warning' : 'primary'} />
+    </Box>
+  );
+}
+
+export function EmpresaPage() {
+  const { user, access } = useAuth();
+  const canEdit = canEditPage('config', user, access);
+  const [params, setParams] = useSearchParams();
+  const section = (params.get('seccion') as Section) || 'general';
+  const [info, setInfo] = useState<TenantInfo | null>(null);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const reload = useCallback(async () => {
+    try {
+      setInfo(await platformApi.tenantInfo());
+    } catch (e) {
+      setError(errorMessage(e, 'No se pudo cargar la empresa.'));
+    }
+  }, []);
+
+  useEffect(() => {
+    reload();
+  }, [reload]);
+
+  useEffect(() => {
+    const g = params.get('google');
+    const pago = params.get('pago');
+    if (g === 'ok') setNotice('Cuenta de Google conectada.');
+    else if (g === 'error') setError(`No se pudo conectar Google. ${params.get('msg') || ''}`);
+    else if (g === 'cancelado') setNotice('Conexión con Google cancelada.');
+    if (pago === 'ok') setNotice('Pago completado. La suscripción se activará en unos segundos.');
+    if (g || pago) {
+      const next = new URLSearchParams(params);
+      next.delete('google');
+      next.delete('msg');
+      next.delete('pago');
+      setParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <PageShell maxWidth={1100}>
+      <PageHeader
+        eyebrow="Sistema"
+        title={info?.nombre || 'Empresa'}
+        subtitle={
+          info ? (
+            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+              <Chip size="small" label={TENANT_STATUS_LABEL[info.estado] || info.estado} color={info.estado === 'active' ? 'success' : info.estado === 'trial' ? 'info' : 'warning'} />
+              {info.plan && <Chip size="small" variant="outlined" label={`Plan ${info.plan.name}`} />}
+              <Typography variant="body2" color="text.secondary">
+                {info.url.replace(/\/app$/, '')}
+              </Typography>
+            </Box>
+          ) : undefined
+        }
+      />
+      {error && (
+        <Alert severity="error" onClose={() => setError('')} sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
+      {notice && (
+        <Alert severity="success" onClose={() => setNotice('')} sx={{ mb: 2 }}>
+          {notice}
+        </Alert>
+      )}
+      <Tabs
+        value={section}
+        onChange={(_, v) => setParams({ seccion: v })}
+        sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}
+      >
+        {SECTIONS.map((s) => (
+          <Tab key={s.id} value={s.id} label={s.label} />
+        ))}
+      </Tabs>
+      {!info ? (
+        <CircularProgress />
+      ) : section === 'general' ? (
+        <GeneralSection info={info} canEdit={canEdit} onSaved={setInfo} onError={setError} />
+      ) : section === 'ia' ? (
+        <IaSection canEdit={canEdit} onError={setError} />
+      ) : section === 'integraciones' ? (
+        <IntegracionesSection canEdit={canEdit} onError={setError} onNotice={setNotice} orgName={info.nombre} />
+      ) : (
+        <SuscripcionSection info={info} canEdit={canEdit} onError={setError} />
+      )}
+    </PageShell>
+  );
+}
+
+// ─────────────────────────── Datos ───────────────────────────
+
+function GeneralSection({
+  info,
+  canEdit,
+  onSaved,
+  onError,
+}: {
+  info: TenantInfo;
+  canEdit: boolean;
+  onSaved: (t: TenantInfo) => void;
+  onError: (m: string) => void;
+}) {
+  const [nombre, setNombre] = useState(info.nombre);
+  const [saving, setSaving] = useState(false);
+  const [empresas, setEmpresas] = useState<{ slug: string; nombre: string; url: string; actual: boolean }[]>([]);
+
+  useEffect(() => {
+    platformApi.myTenants().then(setEmpresas).catch(() => setEmpresas([]));
+  }, []);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      onSaved(await platformApi.updateTenant(nombre));
+    } catch (e) {
+      onError(errorMessage(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <>
+      <Card title="Datos de la empresa">
+        <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <TextField
+            label="Nombre"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            disabled={!canEdit}
+            size="small"
+            sx={{ minWidth: 320 }}
+            helperText="Aparece en la consola y en las instrucciones de los agentes."
+          />
+          <TextField label="Dirección" value={info.url.replace(/\/app$/, '')} size="small" disabled sx={{ minWidth: 320 }} />
+          {canEdit && (
+            <Button variant="contained" onClick={save} disabled={saving || nombre.trim().length < 2 || nombre === info.nombre}>
+              Guardar
+            </Button>
+          )}
+        </Box>
+      </Card>
+      {empresas.length > 1 && (
+        <Card title="Mis empresas">
+          {empresas.map((e) => (
+            <Box key={e.slug} sx={{ display: 'flex', alignItems: 'center', py: 1, gap: 2, borderBottom: 1, borderColor: 'divider' }}>
+              <Typography sx={{ flex: 1 }}>{e.nombre}</Typography>
+              {e.actual ? (
+                <Chip size="small" label="Actual" />
+              ) : (
+                <Button size="small" href={e.url}>
+                  Abrir
+                </Button>
+              )}
+            </Box>
+          ))}
+        </Card>
+      )}
+    </>
+  );
+}
+
+// ─────────────────────────── IA ───────────────────────────
+
+function IaSection({ canEdit, onError }: { canEdit: boolean; onError: (m: string) => void }) {
+  const [data, setData] = useState<TenantLlm | null>(null);
+  const [value, setValue] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [test, setTest] = useState<Record<string, unknown> | null>(null);
+
+  useEffect(() => {
+    platformApi
+      .tenantLlm()
+      .then((d) => {
+        setData(d);
+        setValue(d.por_defecto || '');
+      })
+      .catch((e) => onError(errorMessage(e)));
+  }, [onError]);
+
+  const grouped = useMemo(() => {
+    const g: Record<string, TenantLlm['modelos']> = {};
+    (data?.modelos || []).forEach((m) => {
+      (g[m.provider_name] ||= []).push(m);
+    });
+    return g;
+  }, [data]);
+
+  if (!data) return <CircularProgress />;
+
+  const save = async () => {
+    setBusy(true);
+    try {
+      const d = await platformApi.setTenantLlm(value || null);
+      setData(d);
+    } catch (e) {
+      onError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const probar = async () => {
+    setBusy(true);
+    setTest(null);
+    try {
+      setTest(await platformApi.testTenantLlm(value || null));
+    } catch (e) {
+      setTest({ ok: false, error: errorMessage(e) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card title="Modelo de IA por defecto">
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        Los agentes usan este modelo salvo que tengan uno propio en su ficha. Solo aparecen los modelos incluidos en tu
+        plan. Modelo en uso ahora: <b>{data.efectivo || '—'}</b>
+      </Typography>
+      <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+        <TextField
+          select
+          size="small"
+          label="Modelo"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          disabled={!canEdit}
+          sx={{ minWidth: 380 }}
+        >
+          <MenuItem value="">
+            <em>Automático (el predeterminado de la plataforma)</em>
+          </MenuItem>
+          {Object.entries(grouped).flatMap(([prov, models]) => [
+            <MenuItem key={`h-${prov}`} disabled sx={{ fontSize: 12, opacity: 0.8 }}>
+              {prov}
+            </MenuItem>,
+            ...models.map((m) => (
+              <MenuItem key={m.ref} value={m.ref} sx={{ pl: 4 }}>
+                {m.label}
+                {m.input_per_1m != null && m.input_per_1m > 0 && (
+                  <Typography component="span" variant="caption" color="text.secondary" sx={{ ml: 1 }}>
+                    {m.input_per_1m} / {m.output_per_1m} $ por M tokens
+                  </Typography>
+                )}
+              </MenuItem>
+            )),
+          ])}
+        </TextField>
+        {canEdit && (
+          <Button variant="contained" onClick={save} disabled={busy || value === (data.por_defecto || '')}>
+            Guardar
+          </Button>
+        )}
+        {canEdit && (
+          <Button variant="outlined" onClick={probar} disabled={busy}>
+            Probar
+          </Button>
+        )}
+        {busy && <CircularProgress size={20} />}
+      </Box>
+      {test && (
+        <Alert severity={test.ok ? 'success' : 'error'} sx={{ mt: 2 }}>
+          {test.ok
+            ? `Responde correctamente${test.latency_ms ? ` en ${test.latency_ms} ms` : ''}${test.ref ? ` (${test.ref})` : ''}.`
+            : String(test.error || 'Sin respuesta')}
+        </Alert>
+      )}
+      {data.modelos.length === 0 && (
+        <Alert severity="warning" sx={{ mt: 2 }}>
+          No hay modelos disponibles. El operador de la plataforma debe dar de alta un proveedor de IA.
+        </Alert>
+      )}
+    </Card>
+  );
+}
+
+// ─────────────────────────── Integraciones ───────────────────────────
+
+function IntegracionesSection({
+  canEdit,
+  onError,
+  onNotice,
+  orgName,
+}: {
+  canEdit: boolean;
+  onError: (m: string) => void;
+  onNotice: (m: string) => void;
+  orgName: string;
+}) {
+  const [items, setItems] = useState<Integration[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [demo, setDemo] = useState(false);
+
+  const reload = useCallback(() => {
+    platformApi.integrations().then(setItems).catch((e) => onError(errorMessage(e)));
+  }, [onError]);
+  useEffect(reload, [reload]);
+
+  const google = items?.find((i) => i.provider === 'google');
+
+  const connect = async () => {
+    setBusy(true);
+    try {
+      const { url } = await platformApi.googleConnect();
+      window.location.href = url;
+    } catch (e) {
+      onError(errorMessage(e));
+      setBusy(false);
+    }
+  };
+  const disconnect = async () => {
+    setBusy(true);
+    try {
+      await platformApi.googleDisconnect();
+      reload();
+    } catch (e) {
+      onError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const prepare = async () => {
+    setBusy(true);
+    try {
+      const r = await platformApi.googlePrepare(orgName, demo);
+      onNotice(`Google Drive preparado: ${Object.keys(r.alias || {}).length} recursos listos para los agentes.`);
+    } catch (e) {
+      onError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!items) return <CircularProgress />;
+
+  return (
+    <>
+      <Card
+        title="Google (Gmail, Sheets, Docs y Drive)"
+        actions={
+          google?.estado === 'conectado' ? (
+            <Chip color="success" size="small" label={`Conectado${google.cuenta ? ` · ${google.cuenta}` : ''}`} />
+          ) : google?.estado === 'error' ? (
+            <Chip color="error" size="small" label="Hay que volver a conectar" />
+          ) : (
+            <Chip size="small" label="Sin conectar" />
+          )
+        }
+      >
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          Conecta la cuenta de Google del despacho. Los agentes leerán y prepararán correos, hojas y documentos en esa
+          cuenta, siempre con las reglas de aprobación de cada conector. Cada empresa usa su propia cuenta.
+        </Typography>
+        {!google?.disponible && (
+          <Alert severity="info" sx={{ mb: 2 }}>
+            La plataforma todavía no tiene configurado el acceso a Google.
+          </Alert>
+        )}
+        {canEdit && (
+          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
+            <Button variant="contained" onClick={connect} disabled={busy || !google?.disponible}>
+              {google?.estado === 'conectado' ? 'Reconectar' : 'Conectar Google'}
+            </Button>
+            {google?.estado === 'conectado' && (
+              <>
+                <Button variant="outlined" onClick={prepare} disabled={busy}>
+                  Preparar Drive del despacho
+                </Button>
+                <FormControlLabel
+                  control={<Switch size="small" checked={demo} onChange={(e) => setDemo(e.target.checked)} />}
+                  label="con datos de demostración"
+                />
+                <Button color="error" onClick={disconnect} disabled={busy}>
+                  Desconectar
+                </Button>
+              </>
+            )}
+            {busy && <CircularProgress size={20} />}
+          </Box>
+        )}
+      </Card>
+      <ContaPlusCard canEdit={canEdit} onError={onError} />
+    </>
+  );
+}
+
+function ContaPlusCard({ canEdit, onError }: { canEdit: boolean; onError: (m: string) => void }) {
+  const [companies, setCompanies] = useState<ContaPlusCompany[] | null>(null);
+  const [batches, setBatches] = useState<ContaPlusBatch[]>([]);
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ codigo: '', nombre: '', comunidad: '' });
+  const [files, setFiles] = useState<File[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  const reload = useCallback(() => {
+    platformApi.contaplusCompanies().then(setCompanies).catch((e) => onError(errorMessage(e)));
+    platformApi.contaplusBatches().then(setBatches).catch(() => setBatches([]));
+  }, [onError]);
+  useEffect(reload, [reload]);
+
+  const upload = async () => {
+    setBusy(true);
+    try {
+      await platformApi.contaplusUpload(form.codigo.trim(), form.nombre.trim(), form.comunidad.trim(), files);
+      setOpen(false);
+      setFiles([]);
+      setForm({ codigo: '', nombre: '', comunidad: '' });
+      reload();
+    } catch (e) {
+      onError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const download = async (b: ContaPlusBatch) => {
+    try {
+      const blob = await platformApi.contaplusDownload(b);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${b.empresa}-${b.lote}.zip`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      onError(errorMessage(e));
+    }
+  };
+
+  const markImported = async (b: ContaPlusBatch) => {
+    try {
+      await platformApi.contaplusMarkImported(b);
+      reload();
+    } catch (e) {
+      onError(errorMessage(e));
+    }
+  };
+
+  const remove = async (c: ContaPlusCompany) => {
+    if (!window.confirm(`¿Quitar los ficheros de la empresa ${c.codigo}?`)) return;
+    try {
+      await platformApi.contaplusDelete(c.codigo);
+      reload();
+    } catch (e) {
+      onError(errorMessage(e));
+    }
+  };
+
+  const pendientes = batches.filter((b) => b.estado === 'pendientes');
+
+  return (
+    <Card
+      title="ContaPlus"
+      actions={
+        canEdit ? (
+          <Button size="small" variant="outlined" onClick={() => setOpen(true)}>
+            Subir empresa
+          </Button>
+        ) : undefined
+      }
+    >
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        Sube los ficheros de cada empresa de ContaPlus (una por comunidad): como mínimo SUBCTA.DBF y DIARIO.DBF, o un
+        .zip con la carpeta. Los agentes consultan saldos y deudas y preparan lotes de asientos (SUENLACE.DAT) que
+        descargas aquí para importarlos en ContaPlus. Vuelve a subir los DBF cuando quieras actualizar los datos.
+      </Typography>
+      {!companies ? (
+        <CircularProgress size={20} />
+      ) : companies.length === 0 ? (
+        <Typography variant="body2">Aún no hay empresas de ContaPlus.</Typography>
+      ) : (
+        companies.map((c) => (
+          <Box key={c.codigo} sx={{ display: 'flex', alignItems: 'center', gap: 2, py: 1, borderBottom: 1, borderColor: 'divider' }}>
+            <Typography sx={{ width: 90, fontFamily: 'monospace' }}>{c.codigo}</Typography>
+            <Box sx={{ flex: 1 }}>
+              <Typography variant="body2">
+                {c.nombre}
+                {c.comunidad ? ` · ${c.comunidad}` : ''}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {c.ficheros.join(', ') || 'sin ficheros'}
+              </Typography>
+            </Box>
+            <Chip size="small" color={c.lista ? 'success' : 'warning'} label={c.lista ? 'Lista' : 'Falta SUBCTA.DBF'} />
+            {canEdit && (
+              <Button size="small" color="error" onClick={() => remove(c)}>
+                Quitar
+              </Button>
+            )}
+          </Box>
+        ))
+      )}
+      <Typography variant="subtitle2" sx={{ mt: 3, mb: 1 }}>
+        Lotes de asientos pendientes de importar ({pendientes.length})
+      </Typography>
+      {pendientes.length === 0 ? (
+        <Typography variant="body2" color="text.secondary">
+          No hay lotes pendientes.
+        </Typography>
+      ) : (
+        pendientes.map((b) => (
+          <Box key={`${b.empresa}/${b.lote}`} sx={{ display: 'flex', alignItems: 'center', gap: 2, py: 1, borderBottom: 1, borderColor: 'divider' }}>
+            <Box sx={{ flex: 1 }}>
+              <Typography variant="body2">
+                {b.empresa} · {b.lote}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {b.asientos ?? '?'} asientos ({b.primer_asiento}–{b.ultimo_asiento}) · total {b.total} €
+                {b.origen ? ` · ${b.origen}` : ''}
+              </Typography>
+            </Box>
+            <Button size="small" onClick={() => download(b)}>
+              Descargar
+            </Button>
+            {canEdit && (
+              <Button size="small" onClick={() => markImported(b)}>
+                Marcar importado
+              </Button>
+            )}
+          </Box>
+        ))
+      )}
+
+      <Dialog open={open} onClose={() => !busy && setOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Subir empresa de ContaPlus</DialogTitle>
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '12px !important' }}>
+          <TextField
+            label="Código de empresa"
+            size="small"
+            value={form.codigo}
+            onChange={(e) => setForm({ ...form, codigo: e.target.value })}
+            helperText="El de ContaPlus (p. ej. EMP001 o 001)."
+          />
+          <TextField label="Nombre" size="small" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} />
+          <TextField
+            label="Comunidad (ID en el registro)"
+            size="small"
+            value={form.comunidad}
+            onChange={(e) => setForm({ ...form, comunidad: e.target.value })}
+          />
+          <Button variant="outlined" component="label">
+            Elegir ficheros (.DBF, .CDX, .FPT o .zip)
+            <input
+              hidden
+              type="file"
+              multiple
+              accept=".dbf,.DBF,.cdx,.CDX,.fpt,.FPT,.zip"
+              onChange={(e) => setFiles(Array.from(e.target.files || []))}
+            />
+          </Button>
+          {files.length > 0 && (
+            <Typography variant="caption" color="text.secondary">
+              {files.map((f) => f.name).join(', ')}
+            </Typography>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpen(false)} disabled={busy}>
+            Cancelar
+          </Button>
+          <Button variant="contained" onClick={upload} disabled={busy || !form.codigo.trim() || files.length === 0}>
+            {busy ? 'Subiendo…' : 'Subir'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Card>
+  );
+}
+
+// ─────────────────────────── Suscripción ───────────────────────────
+
+function SuscripcionSection({ info, canEdit, onError }: { info: TenantInfo; canEdit: boolean; onError: (m: string) => void }) {
+  const [plans, setPlans] = useState<PlanInfo[]>([]);
+  const [busy, setBusy] = useState('');
+
+  useEffect(() => {
+    platformApi.billingPlans().then(setPlans).catch(() => setPlans([]));
+  }, []);
+
+  const go = async (fn: () => Promise<{ url: string }>, key: string) => {
+    setBusy(key);
+    try {
+      const { url } = await fn();
+      window.location.href = url;
+    } catch (e) {
+      onError(errorMessage(e));
+      setBusy('');
+    }
+  };
+
+  const u = info.uso || {};
+  const trialDays = info.prueba_hasta ? Math.ceil((new Date(info.prueba_hasta).getTime() - Date.now()) / 86400000) : null;
+
+  return (
+    <>
+      <Card
+        title="Suscripción"
+        actions={
+          canEdit && info.suscripcion.cliente && info.cobros_disponibles ? (
+            <Button size="small" variant="outlined" onClick={() => go(platformApi.portal, 'portal')} disabled={!!busy}>
+              Facturas y método de pago
+            </Button>
+          ) : undefined
+        }
+      >
+        <Typography variant="body2" sx={{ mb: 1 }}>
+          Plan actual: <b>{info.plan?.name || 'Sin plan'}</b>
+          {info.plan ? ` · ${formatEuros(info.plan.price_month_cents, info.plan.currency)}/mes` : ''}
+        </Typography>
+        {info.estado === 'trial' && trialDays != null && (
+          <Alert severity={trialDays <= 3 ? 'warning' : 'info'} sx={{ mb: 1 }}>
+            Periodo de prueba: {trialDays > 0 ? `quedan ${trialDays} días` : 'ha terminado'}. Elige un plan para seguir
+            usando la plataforma sin interrupciones.
+          </Alert>
+        )}
+        {info.estado === 'past_due' && (
+          <Alert severity="warning" sx={{ mb: 1 }}>
+            El último cobro no se pudo completar. Actualiza el método de pago.
+          </Alert>
+        )}
+        {info.suscripcion.fin_periodo && (
+          <Typography variant="body2" color="text.secondary">
+            Próxima renovación: {new Date(info.suscripcion.fin_periodo).toLocaleDateString('es-ES')}
+          </Typography>
+        )}
+        {!info.cobros_disponibles && (
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            Los pagos online no están activados en esta plataforma; contacta con el proveedor para cambiar de plan.
+          </Typography>
+        )}
+      </Card>
+
+      <Card title={`Uso de ${u.mes || 'este mes'}`}>
+        <UsageBar label="Usuarios" value={u.usuarios || 0} max={u.max_usuarios} />
+        <UsageBar label="Agentes" value={u.agentes || 0} max={u.max_agentes} />
+        <UsageBar label="Tokens de IA" value={u.tokens_mes || 0} max={u.max_tokens_mes} format={(n) => formatTokens(n)} />
+      </Card>
+
+      {plans.length > 0 && (
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 2 }}>
+          {plans.map((p) => {
+            const current = info.plan?.code === p.code;
+            return (
+              <Paper key={p.code} variant="outlined" sx={{ p: 3, borderColor: current ? 'primary.main' : undefined }}>
+                <Typography variant="h6">{p.name}</Typography>
+                <Typography variant="h5" sx={{ my: 1 }}>
+                  {formatEuros(p.price_month_cents, p.currency)}
+                  <Typography component="span" variant="body2" color="text.secondary">
+                    /mes
+                  </Typography>
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ minHeight: 40 }}>
+                  {p.description}
+                </Typography>
+                <Typography variant="body2" sx={{ mt: 1 }}>
+                  {p.max_users ?? '∞'} usuarios · {p.max_agents ?? '∞'} agentes · {formatTokens(p.monthly_tokens)} tokens/mes
+                </Typography>
+                {canEdit && info.cobros_disponibles && (
+                  <Button
+                    fullWidth
+                    sx={{ mt: 2 }}
+                    variant={current ? 'outlined' : 'contained'}
+                    disabled={!!busy || (current && info.estado === 'active')}
+                    onClick={() => go(() => platformApi.checkout(p.code), p.code)}
+                  >
+                    {current ? (info.estado === 'active' ? 'Plan actual' : 'Activar este plan') : 'Cambiar a este plan'}
+                  </Button>
+                )}
+              </Paper>
+            );
+          })}
+        </Box>
+      )}
+    </>
+  );
+}

@@ -6,10 +6,11 @@ from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Unicode
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
+from app.core.tenancy import TenantScoped
 from app.core.db_types import GUID
 
 
-class ConversationFile(Base):
+class ConversationFile(TenantScoped, Base):
     """Metadatos + hash; el binario vive en Blob bajo chat/{session_id}/{file_id}."""
 
     __tablename__ = "conversation_files"

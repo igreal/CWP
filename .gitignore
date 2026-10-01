@@ -61,8 +61,5 @@ mcp-test-output.json
 Thumbs.db
 desktop.ini
 
-# Copias, exportaciones y datos locales (no van al repositorio)
-backups/
+# Credenciales y datos locales de los MCP (Google OAuth, ContaPlus)
 datos/
-*.sql
-*.tgz

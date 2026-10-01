@@ -9,7 +9,7 @@ import {
 } from '../../components/ui';
 import { CorporateDialog, DialogSection } from '../../components/ui/dialog';
 import { cwpTokens } from '../../constants/nav';
-import { colors, typeScale } from '../../theme/designTokens';
+import { colors, overlay, typeScale } from '../../theme/designTokens';
 
 type Props = {
   slug: string;
@@ -197,7 +197,7 @@ function PatchChangesTable({ rows }: { rows: AgentBundlePatchChange[] }) {
             <TableRow
               key={`${row.op}-${row.target}-${row.field}`}
               sx={{
-                bgcolor: row.status === 'changed' ? 'rgba(255, 255, 255, 0.04)' : undefined,
+                bgcolor: row.status === 'changed' ? overlay(0.04) : undefined,
                 opacity: row.status === 'unchanged' ? 0.55 : 1,
               }}
             >

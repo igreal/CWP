@@ -2,10 +2,11 @@ from sqlalchemy import Column, ForeignKey, String
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
+from app.core.tenancy import TenantScoped
 from app.core.db_types import GUID
 
 
-class RoleMcpGrant(Base):
+class RoleMcpGrant(TenantScoped, Base):
     """Acceso de un rol a un servidor MCP: none (sin acceso), all (todas las tools) o custom (allowlist)."""
 
     __tablename__ = "role_mcp_grants"
@@ -22,7 +23,7 @@ class RoleMcpGrant(Base):
     mcp_server = relationship("McpServer", back_populates="role_grants")
 
 
-class RoleMcpToolGrant(Base):
+class RoleMcpToolGrant(TenantScoped, Base):
     """Allowlist por tool concreta; solo aplica cuando el grant del servidor es custom."""
 
     __tablename__ = "role_mcp_tool_grants"

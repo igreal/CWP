@@ -156,7 +156,9 @@ def get_cookie_config(request: Request) -> dict:
 
 
 def _apply_session_cookies(response: Response, request: Request, user: User) -> dict:
-    access_token = create_access_token(data={"sub": user.id})
+    from app.core.tenancy import current_tenant_id
+
+    access_token = create_access_token(data={"sub": user.id, "tid": current_tenant_id()})
     refresh_token = create_refresh_token()
     store_refresh_token(refresh_token, user.id)
     csrf_token = generate_csrf_token()
@@ -223,6 +225,26 @@ def _microsoft_success_redirect() -> str:
     if settings.MICROSOFT_SUCCESS_REDIRECT_URL.strip():
         return settings.MICROSOFT_SUCCESS_REDIRECT_URL.strip()
     return _build_frontend_url("/app")
+
+
+def _check_login_tenant(db: Session, user: User) -> None:
+    """Sin empresa (dominio raíz) o sin membresía: se indica a qué empresas puede entrar."""
+    from app.core.tenancy import current_tenant_id
+    from app.services.tenant_service import membership, tenant_url, user_tenants
+
+    tid = current_tenant_id()
+    if user.is_superadmin:
+        return
+    if tid:
+        m = membership(db, user.id, tid)
+        if m is not None and m.is_active:
+            return
+    empresas = [{"slug": t.slug, "nombre": t.name, "url": tenant_url(t.slug, "/login")} for t in user_tenants(db, user.id)]
+    raise HTTPException(
+        status_code=status.HTTP_409_CONFLICT if empresas else status.HTTP_403_FORBIDDEN,
+        detail={"message": "Entra desde la dirección de tu empresa" if empresas else "No perteneces a esta empresa",
+                "empresas": empresas},
+    )
 
 
 @router.post("/login", response_model=LoginResponse)
@@ -322,6 +344,9 @@ async def login(
             detail="Usuario desactivado"
         )
     
+    # Multiempresa: el usuario debe pertenecer a la empresa de la dirección desde la que entra
+    _check_login_tenant(db, user)
+
     # Actualizar last_login_at
     user.last_login_at = datetime.now(timezone.utc)
     db.commit()
@@ -666,6 +691,9 @@ async def refresh(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Usuario inválido"
         )
+    from app.core.dependencies import ensure_tenant_access
+
+    ensure_tenant_access(db, user, None)
     
     # Rotación: el token usado deja de valer. La sesión nueva va en cookies y
     # también en X-Access-Token / X-Refresh-Token: el front (otro subdominio)
