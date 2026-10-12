@@ -64,8 +64,12 @@ ensure_env() {
 
 has_key() { [ -n "$(get GEMINI_API_KEY)$(get QWEN_API_KEY)$(get OPENROUTER_API_KEY)" ]; }
 
-read_secret() {  # read_secret "texto" → variable REPLY sin eco
-  printf '%s' "$1"; stty -echo 2>/dev/null || true; read -r REPLY; stty echo 2>/dev/null || true; echo
+read_secret() {  # read_secret "texto" → variable REPLY (pegar con Cmd+V y pulsar Enter; no se ve)
+  printf '%s\n  (pega con Cmd+V y pulsa Enter; por seguridad no se muestra): ' "$1"
+  stty -echo 2>/dev/null || true; IFS= read -r REPLY || true; stty echo 2>/dev/null || true; echo
+  REPLY=$(printf '%s' "$REPLY" | tr -d '[:space:]"'"'"'')   # sin espacios, saltos ni comillas pegadas
+  [ -n "$REPLY" ] && say "Clave recibida (${#REPLY} caracteres, termina en …${REPLY: -4})."
+  return 0
 }
 
 ensure_key() {  # pide una clave la primera vez
@@ -77,7 +81,7 @@ ensure_key() {  # pide una clave la primera vez
   local prov
   printf '¿Proveedor? [gemini/qwen] (gemini): '; read -r prov; prov=${prov:-gemini}
   read_secret "Clave de $prov: "
-  [ -n "$REPLY" ] || die "Sin clave no hay IA. Repite con ./cwp-mac.sh clave $prov"
+  [ -n "$REPLY" ] || die "No se recibió la clave. Pásala como argumento: ./cwp-mac.sh clave $prov 'TU_CLAVE'  y luego ./cwp-mac.sh up"
   save_key "$prov" "$REPLY"
 }
 
