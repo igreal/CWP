@@ -158,6 +158,15 @@ services:
       LLM_API_KEY: ${LLM_API_KEY:-ollama}
       LLM_MODEL: ${LLM_MODEL:-gpt-oss:120b}
       LLM_REQUEST_TIMEOUT_S: ${LLM_REQUEST_TIMEOUT_S:-600}
+      # Solo si LLM_PROVIDER=cloud (CWP 3.1: Gemini / Qwen / OpenRouter, sin modelo local)
+      LLM_DEFAULT_REF: ${LLM_DEFAULT_REF:-gemini:gemini-3.1-flash-lite}
+      LLM_FALLBACK_REF: ${LLM_FALLBACK_REF:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      QWEN_API_KEY: ${QWEN_API_KEY:-}
+      QWEN_BASE_URL: ${QWEN_BASE_URL:-https://dashscope-intl.aliyuncs.com/compatible-mode/v1}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-low}
+      QWEN_ENABLE_THINKING: ${QWEN_ENABLE_THINKING:-false}
       # Solo si LLM_PROVIDER=azure
       AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
       AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}

@@ -47,17 +47,20 @@ PRESETS: dict[str, dict[str, Any]] = {
         "models": [{"id": "gpt-4.1-mini", "label": "GPT-4.1 mini", "input_per_1m": 0.4, "output_per_1m": 1.6},
                    {"id": "gpt-4.1", "label": "GPT-4.1", "input_per_1m": 2.0, "output_per_1m": 8.0}],
     },
+    # Precios de referencia (USD/1M, tramo más bajo, oct-2026). Revisar en la consola de cada proveedor.
     "qwen": {
-        "name": "Qwen (Alibaba Cloud DashScope)", "kind": "openai",
+        "name": "Qwen (Alibaba Cloud Model Studio)", "kind": "openai",
         "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1", "needs_key": True,
-        "models": [{"id": "qwen-plus", "label": "Qwen Plus", "input_per_1m": 0.4, "output_per_1m": 1.2},
-                   {"id": "qwen-max", "label": "Qwen Max", "input_per_1m": 1.6, "output_per_1m": 6.4}],
+        "models": [{"id": "qwen3.8-flash", "label": "Qwen 3.8 Flash", "input_per_1m": 0.15, "output_per_1m": 0.47},
+                   {"id": "qwen3.7-flash", "label": "Qwen 3.7 Flash (≤32K)", "input_per_1m": 0.03, "output_per_1m": 0.13},
+                   {"id": "qwen3.7-plus", "label": "Qwen 3.7 Plus", "input_per_1m": 0.4, "output_per_1m": 1.6}],
     },
     "gemini": {
         "name": "Google Gemini", "kind": "openai",
         "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/", "needs_key": True,
-        "models": [{"id": "gemini-2.5-flash", "label": "Gemini 2.5 Flash", "input_per_1m": 0.3, "output_per_1m": 2.5},
-                   {"id": "gemini-2.5-pro", "label": "Gemini 2.5 Pro", "input_per_1m": 1.25, "output_per_1m": 10.0}],
+        "models": [{"id": "gemini-3.1-flash-lite", "label": "Gemini 3.1 Flash-Lite", "input_per_1m": 0.25, "output_per_1m": 1.5},
+                   {"id": "gemini-3.5-flash-lite", "label": "Gemini 3.5 Flash-Lite", "input_per_1m": 0.3, "output_per_1m": 2.5},
+                   {"id": "gemini-3.8-flash", "label": "Gemini 3.8 Flash", "input_per_1m": 0.75, "output_per_1m": 3.75}],
     },
     "anthropic": {
         "name": "Anthropic (Claude)", "kind": "openai", "base_url": "https://api.anthropic.com/v1/", "needs_key": True,
@@ -163,6 +166,9 @@ def ensure_platform_providers(db: Session) -> None:
     """Arranque: si no hay proveedores, crea «local» desde LLM_BASE_URL/LLM_MODEL (compatibilidad)."""
     from app.models.tenant import LlmProvider
 
+    if settings.llm_is_cloud:
+        ensure_cloud_providers(db)
+        return
     if db.query(LlmProvider).count():
         _sync_local_provider_from_env(db)
         return
@@ -184,6 +190,89 @@ def ensure_platform_providers(db: Session) -> None:
     db.commit()
     sync_provider_prices(db, p)
     logger.info("Proveedor de IA inicial creado", extra_data={"slug": p.slug})
+
+
+def cloud_request_defaults(slug: str) -> dict[str, Any]:
+    """Parámetros extra por proveedor que abaratan las llamadas (razonamiento acotado)."""
+    if slug == "gemini":
+        return {"reasoning_effort": settings.LLM_REASONING_EFFORT or "low"}
+    if slug == "qwen":
+        return {"extra_body": {"enable_thinking": bool(settings.QWEN_ENABLE_THINKING)}}
+    return {}
+
+
+def ensure_cloud_providers(db: Session) -> list[str]:
+    """LLM_PROVIDER=cloud: proveedores con clave en el entorno, predeterminado y sin «local».
+
+    Idempotente en cada arranque: crea o actualiza Gemini/Qwen/OpenRouter con la clave de .env,
+    añade los modelos de referencia que falten (sin borrar los dados de alta en la consola),
+    pone como predeterminado el proveedor de LLM_DEFAULT_REF con ese modelo el primero y
+    desactiva el proveedor local. Devuelve los slugs activos.
+    """
+    from app.models.tenant import LlmProvider
+
+    keys = settings.cloud_api_keys
+    if not keys:
+        logger.warning("LLM_PROVIDER=cloud sin claves: define GEMINI_API_KEY, QWEN_API_KEY u OPENROUTER_API_KEY")
+    default_slug, default_model = split_ref_static(settings.LLM_DEFAULT_REF)
+    if default_slug not in keys:
+        default_slug = next(iter(keys), None)
+        default_model = None
+    active: list[str] = []
+    for slug, key in keys.items():
+        preset = PRESETS[slug]
+        p = db.query(LlmProvider).filter(LlmProvider.slug == slug).first()
+        if p is None:
+            p = LlmProvider(slug=slug, name=preset["name"], kind=preset["kind"], preset=slug,
+                            base_url=preset["base_url"], models=[], extra={}, enabled=True, is_default=False)
+            db.add(p)
+        if slug == "qwen" and settings.QWEN_BASE_URL.strip():
+            p.base_url = settings.QWEN_BASE_URL.strip().rstrip("/")
+        elif not p.base_url:
+            p.base_url = preset["base_url"]
+        if provider_api_key(p) != key:
+            set_provider_api_key(p, key)
+        models = [dict(m) for m in (p.models or [])]
+        have = {m.get("id") for m in models}
+        models += [dict(m) for m in preset["models"] if m["id"] not in have]
+        if slug == default_slug:
+            want = default_model or (models[0]["id"] if models else None)
+            if want and want not in {m.get("id") for m in models}:
+                models.insert(0, {"id": want, "label": want})
+            if want:
+                models = [m for m in models if m.get("id") == want] + [m for m in models if m.get("id") != want]
+        p.models = models
+        extra = dict(p.extra or {})
+        if "request" not in extra:
+            extra["request"] = cloud_request_defaults(slug)
+        if slug in ("gemini", "qwen") and "max_tokens_floor" not in extra:
+            extra["max_tokens_floor"] = int(settings.LLM_REASONING_MAX_TOKENS_FLOOR)
+        p.extra = extra
+        p.enabled = True
+        active.append(slug)
+    for p in db.query(LlmProvider).all():
+        p.is_default = p.slug == default_slug
+        if p.slug == "local" and p.enabled:
+            p.enabled = False
+            logger.info("Proveedor local desactivado (LLM_PROVIDER=cloud)")
+    db.commit()
+    for p in db.query(LlmProvider).filter(LlmProvider.slug.in_(active)).all():
+        sync_provider_prices(db, p)
+    reset_clients()
+    global _provider_slugs_cache
+    _provider_slugs_cache = (0.0, set())
+    logger.info("Proveedores de IA en la nube", extra_data={"activos": active, "predeterminado": default_slug,
+                                                            "modelo": default_model})
+    return active
+
+
+def split_ref_static(ref: str | None) -> tuple[Optional[str], str]:
+    """Como split_ref pero solo con los presets (sin BD): para la configuración de arranque."""
+    raw = (ref or "").strip()
+    head, sep, tail = raw.partition(":")
+    if sep and head in PRESETS:
+        return head, tail
+    return None, raw
 
 
 def _sync_local_provider_from_env(db: Session) -> None:
@@ -323,6 +412,8 @@ def resolve(db: Session, requested: str | None) -> ResolvedModel:
 
     ref = (requested or "").strip() or (tenant_default_ref(db) or "")
     slug, model = split_ref(ref)
+    if settings.llm_is_cloud:
+        ref, slug, model = _cloud_remap(db, ref, slug, model)
     if slug is None:
         prov = default_provider(db)
         if prov is None:
@@ -338,6 +429,28 @@ def resolve(db: Session, requested: str | None) -> ResolvedModel:
     if not model_allowed(ref, allowed_patterns(db)):
         raise LlmModelNotAllowed(f"El modelo {ref} no está incluido en el plan de la empresa")
     return ResolvedModel(ref=ref, model=model, provider=prov)
+
+
+def _cloud_remap(db: Session, ref: str, slug: Optional[str], model: str) -> tuple[str, Optional[str], str]:
+    """Modo nube: referencias heredadas del servidor local (agentes o empresas importados del ZGX,
+    «local:gpt-oss:120b» o «gpt-oss:120b» sin proveedor) pasan al modelo predeterminado."""
+    from app.models.tenant import LlmProvider
+
+    if slug is not None:
+        prov = db.query(LlmProvider).filter(LlmProvider.slug == slug).first()
+        if prov is not None and prov.enabled:
+            return ref, slug, model
+    else:
+        prov = default_provider(db)
+        if prov is None or not model or model in {m.get("id") for m in (prov.models or [])}:
+            return ref, slug, model
+    fallback = default_provider(db)
+    if fallback is None or not fallback.models:
+        return ref, slug, model
+    new_model = fallback.models[0]["id"]
+    logger.info("Modelo no disponible en modo nube: se usa el predeterminado",
+                extra_data={"pedido": ref, "usado": f"{fallback.slug}:{new_model}"})
+    return f"{fallback.slug}:{new_model}", fallback.slug, new_model
 
 
 _clients: dict[str, Any] = {}

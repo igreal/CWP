@@ -1,42 +1,17 @@
-# CWP en macOS (Apple Silicon) — se usa SOLO a través de ./cwp-mac.sh
+# CWP 3.1 en macOS (Apple Silicon o Intel) — se usa SOLO a través de ./cwp-mac.sh
 #
 #   docker compose --env-file .env.mac -f docker-compose.yml -f docker-compose.mac.yml ...
 #
 # Al pasar -f explícitos NO se carga docker-compose.override.yml (red stack-llm del ZGX).
 #
-# LLM, dos modos (OLLAMA_MODO en .env.mac):
-#   nativo  (recomendado)  Ollama.app en el Mac, con GPU Metal. CWP lo alcanza en
-#                          host.docker.internal:11434. Docker Desktop no expone la GPU
-#                          a los contenedores, así que es la única opción rápida.
-#   docker                 Ollama dentro de Docker (perfil «ollama»). Solo CPU:
-#                          útil para probar sin instalar nada, lento con gpt-oss.
+# LLM en la nube (LLM_PROVIDER=cloud): Gemini y/o Qwen con clave en .env.mac. No hay Ollama
+# ni modelos locales: el Mac solo ejecuta CWP (≈3 GB de RAM para Docker son suficientes).
 
 services:
   backend:
     environment:
-      # En Mac no hay GPU en Docker: menos workers para dejar RAM al modelo.
+      LLM_PROVIDER: cloud
+      # Las APIs en la nube responden en segundos: timeout corto para no bloquear ciclos.
+      LLM_REQUEST_TIMEOUT_S: ${LLM_REQUEST_TIMEOUT_S:-120}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
       WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
-
-  ollama:
-    image: ollama/ollama:latest
-    profiles: ["ollama"]
-    restart: unless-stopped
-    environment:
-      OLLAMA_HOST: 0.0.0.0:11434
-      OLLAMA_CONTEXT_LENGTH: ${OLLAMA_CONTEXT_LENGTH:-32768}
-      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:--1}
-      OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:-2}
-      OLLAMA_MAX_LOADED_MODELS: "1"
-      OLLAMA_FLASH_ATTENTION: "1"
-    ports:
-      - "127.0.0.1:${OLLAMA_DOCKER_PORT:-11435}:11434"
-    volumes:
-      - ollama_models:/root/.ollama
-    healthcheck:
-      test: ["CMD", "ollama", "list"]
-      interval: 10s
-      timeout: 5s
-      retries: 30
-
-volumes:
-  ollama_models:

@@ -6,7 +6,7 @@ import os
 # PostgreSQL local (ZGX / Docker). SQL Server sigue soportado vía DATABASE_URL mssql+pyodbc://…
 _DEFAULT_LOCAL_DATABASE_URL = "postgresql+psycopg://cwp:cwp@127.0.0.1:5433/cwp"
 
-LLM_PROVIDERS = ("ollama", "openai", "azure")
+LLM_PROVIDERS = ("ollama", "openai", "azure", "cloud")
 _DEFAULT_DEV_JWT_SECRET = "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6"
 
 
@@ -55,6 +55,24 @@ class Settings(BaseSettings):
     LLM_REQUEST_TIMEOUT_S: float = 600
     # Reintentos del SDK ante 5xx/timeouts (el motor ya hace uno propio).
     LLM_MAX_RETRIES: int = 1
+
+    # LLM en la nube sin servidor local (LLM_PROVIDER=cloud, CWP 3.1). Al arrancar se dan de alta
+    # los proveedores con clave (Gemini, Qwen, OpenRouter) y se desactiva el proveedor «local».
+    # Referencias «proveedor:modelo»; la de reserva se usa ante 429/5xx/timeouts del principal.
+    LLM_DEFAULT_REF: str = "gemini:gemini-3.1-flash-lite"
+    LLM_FALLBACK_REF: str = ""
+    GEMINI_API_KEY: str = ""
+    QWEN_API_KEY: str = Field(default="", validation_alias=AliasChoices("QWEN_API_KEY", "DASHSCOPE_API_KEY"))
+    # Model Studio internacional (Singapur). China continental: https://dashscope.aliyuncs.com/compatible-mode/v1
+    QWEN_BASE_URL: str = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
+    OPENROUTER_API_KEY: str = ""
+    # Gemini 3 no permite apagar el razonamiento: «low» lo acota (se factura como salida).
+    LLM_REASONING_EFFORT: str = "low"
+    # Qwen híbridos: sin razonamiento por defecto (más barato y rápido).
+    QWEN_ENABLE_THINKING: bool = False
+    # Suelo de max_tokens en modelos con razonamiento: el razonamiento consume del mismo cupo y
+    # sin suelo una llamada de 600 tokens puede volver vacía. Solo se paga lo que se usa.
+    LLM_REASONING_MAX_TOKENS_FLOOR: int = 4096
 
     # Azure OpenAI / AI Foundry (LLM en cloud) — solo con LLM_PROVIDER=azure.
     # AZURE_OPENAI_DEPLOYMENT es internamente el «modelo por defecto» de plataforma:
@@ -184,7 +202,7 @@ class Settings(BaseSettings):
     SPIDER_SYNC_INTERVAL_S: int = 900
     # Raíz de los file systems montados en solo lectura para las fuentes `fs`.
     SPIDER_FS_ROOT: str = "/data/spider"
-    # Escalón 3 del clasificador: LLM local para los artefactos ambiguos.
+    # Escalón 3 del clasificador: LLM (local o en la nube, según LLM_PROVIDER) para los ambiguos.
     SPIDER_LLM_CLASSIFY: bool = True
     SPIDER_LLM_BATCH: int = 20
     # Máximo de elementos por lote de sincronización (protege el hilo del ticker).
@@ -208,7 +226,19 @@ class Settings(BaseSettings):
         return (self.AZURE_OPENAI_DEPLOYMENT or "").strip()
 
     @property
+    def llm_is_cloud(self) -> bool:
+        return self.llm_provider == "cloud"
+
+    @property
+    def cloud_api_keys(self) -> dict[str, str]:
+        """Proveedores en la nube con clave en el entorno (slug → clave)."""
+        keys = {"gemini": self.GEMINI_API_KEY, "qwen": self.QWEN_API_KEY, "openrouter": self.OPENROUTER_API_KEY}
+        return {k: v.strip() for k, v in keys.items() if (v or "").strip()}
+
+    @property
     def llm_configured(self) -> bool:
+        if self.llm_is_cloud:
+            return bool(self.cloud_api_keys and (self.LLM_DEFAULT_REF or "").strip())
         if self.llm_is_azure:
             return bool(self.AZURE_OPENAI_ENDPOINT.strip() and self.AZURE_OPENAI_DEPLOYMENT.strip())
         return bool(self.LLM_BASE_URL.strip() and self.llm_default_model)
@@ -259,6 +289,10 @@ class Settings(BaseSettings):
         AZURE_OPENAI_DEPLOYMENT como «modelo por defecto»: se rellena aquí para no
         tocar cada consumidor.
         """
+        if self.llm_is_cloud:
+            if (self.LLM_DEFAULT_REF or "").strip():
+                self.AZURE_OPENAI_DEPLOYMENT = self.LLM_DEFAULT_REF.strip()
+            return self
         if self.llm_provider != "azure" and (self.LLM_MODEL or "").strip():
             self.AZURE_OPENAI_DEPLOYMENT = self.LLM_MODEL.strip()
         return self

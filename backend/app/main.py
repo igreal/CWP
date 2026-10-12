@@ -36,7 +36,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="CWP API",
     description="Plataforma de agentes gobernados — control plane",
-    version="3.0.0",
+    version="3.1.0",
     lifespan=lifespan,
     docs_url="/docs" if settings.APP_SECURITY_MODE != "production" else None,
     redoc_url="/redoc" if settings.APP_SECURITY_MODE != "production" else None,

@@ -1,8 +1,11 @@
-# CWP · Cognition Workers Platform · 3.0 Spider
+# CWP · Cognition Workers Platform · 3.1 Spider
 
 Plataforma on-prem para diseñar, gobernar y operar **Digital Workers**: agentes de IA con misión, reglas, skills, conocimiento y permisos explícitos, que trabajan en ciclos trazables y piden datos o aprobación a las personas cuando lo necesitan.
 
-Todo corre en local (ZGX · NVIDIA GB10 · ARM64): PostgreSQL, Redis, API, consola, conectores MCP y el LLM vía Ollama. Nada sale de tu infraestructura.
+Dos formas de desplegarla:
+
+- **ZGX (on-prem)**: todo en local (NVIDIA GB10 · ARM64): PostgreSQL, Redis, API, consola, conectores MCP y el LLM vía Ollama. Nada sale de tu infraestructura.
+- **Mac + IA en la nube (3.1)**: CWP en Docker en el Mac y modelos baratos en la nube (Gemini Flash-Lite o Qwen Flash), sin Ollama ni GPU. Ver [`docs/mac-nube.md`](docs/mac-nube.md).
 
 ## CWP 3.0 Spider · descubrimiento de procesos reales
 
@@ -81,21 +84,32 @@ Actualizar desde una instalación anterior (no se modifica):
 ./cwp.sh migrar ../CWP     # copia BD y ficheros; al arrancar se aplican 021–023 (multiempresa, programadas, expedientes)
 ```
 
-## Arranque en macOS (Apple Silicon)
+## Arranque en macOS con IA en la nube (3.1)
 
-Todo en local: CWP en Docker y **gpt-oss** en Ollama. Requisitos: Docker Desktop (u OrbStack) arrancado y, si falta Ollama, Homebrew (el script lo instala).
+CWP en Docker y los modelos en la nube: **no hace falta Ollama ni un Mac con mucha RAM** (MacBook Air vale).
+Requisitos: Docker Desktop (u OrbStack) arrancado y una clave de **Gemini** (aistudio.google.com/apikey) o de
+**Qwen** (Alibaba Cloud Model Studio, región Singapur). Guía completa: [`docs/mac-nube.md`](docs/mac-nube.md).
 
 ```bash
-./cwp-mac.sh up            # Ollama + modelo + CWP; abre http://127.0.0.1:5179
-./cwp-mac.sh status        # contenedores, API, Ollama y modelo en memoria
-./cwp-mac.sh modelo gpt-oss:120b   # cambiar de modelo
-./cwp-mac.sh down          # parar (datos y modelo se conservan)
+git clone -b cwp-3.1-spider https://github.com/igreal/CWP.git CWP_3.1 && cd CWP_3.1
+./cwp-mac.sh up                      # la primera vez pide la clave; abre http://127.0.0.1:5179
+./cwp-mac.sh clave qwen              # añade la segunda clave (reserva automática ante 429/5xx)
+./cwp-mac.sh ia                      # proveedores, modelos, precios y prueba de conexión
+./cwp-mac.sh modelo gemini:gemini-3.8-flash   # cambiar el modelo por defecto
+./cwp-mac.sh test-spider             # tests de Spider y del conector en la nube
+./cwp-mac.sh down                    # parar (los datos se conservan)
 ```
 
-- **Ollama nativo (por defecto)**: Ollama.app con GPU Metal; CWP lo alcanza en `host.docker.internal:11434`. Docker Desktop no da GPU a los contenedores, así que Ollama dentro de Docker iría solo con CPU. El script fija en la app `OLLAMA_CONTEXT_LENGTH`, `KEEP_ALIVE`, `NUM_PARALLEL` y flash attention, y la reinicia.
-- **Ollama en Docker** (`OLLAMA_MODO=docker` en `.env.mac`): perfil `ollama` de `docker-compose.mac.yml`. Sin instalar nada fuera de Docker, pero lento; asigna RAM a Docker Desktop.
-- **Modelo según la RAM** (se decide al crear `.env.mac`): `gpt-oss:20b` (≈14 GB, Macs de 24 GB o más) o `gpt-oss:120b` (≈65 GB, 96 GB o más).
-- `docker-compose.mac.yml` sustituye al override del ZGX (no usa la red `stack-llm`).
+| Modelo | USD / 1M tokens (entrada / salida) | Uso |
+|---|---|---|
+| `gemini:gemini-3.1-flash-lite` | 0,25 / 1,50 | **Por defecto**: buen uso de herramientas, razonamiento acotado a `low` |
+| `qwen:qwen3.8-flash` | 0,15 / 0,47 | Reserva por defecto; el más barato con contexto largo |
+| `qwen:qwen3.7-flash` | 0,03 / 0,13 | Peticiones ≤32K tokens (clasificador de Spider) |
+| `gemini:gemini-3.8-flash` | 0,75 / 3,75 | Agentes exigentes |
+
+- `docker-compose.mac.yml` fuerza `LLM_PROVIDER=cloud`: al arrancar se dan de alta los proveedores con clave, el modelo por defecto pasa a ser `LLM_DEFAULT_REF` y el proveedor local se desactiva.
+- Cada agente puede fijar otro modelo en su ficha (`proveedor:modelo`); el coste se registra por agente y modelo.
+- Un `.env.mac` de la versión con Ollama se convierte solo a la nube en el primer `up`.
 
 **Cargar el despacho de administración de fincas** (sustituye la organización actual; ver `paquetes/fincas/README.md`)
 
@@ -115,7 +129,7 @@ Todo en local: CWP en Docker y **gpt-oss** en Ollama. Requisitos: Docker Desktop
 ./cwp-mac.sh import cwp-export-AAAAMMDD-HHMMSS.tgz
 ```
 
-Sustituye base de datos y ficheros (agentes, organigrama, procesos, conocimiento, ciclos). Los usuarios y contraseñas pasan a ser los del ZGX.
+Sustituye base de datos y ficheros (agentes, organigrama, procesos, conocimiento, ciclos). Los usuarios y contraseñas pasan a ser los del ZGX. Los agentes que tenían `local:gpt-oss:120b` pasan al modelo por defecto en la nube.
 
 ## Primeros pasos
 
@@ -152,8 +166,9 @@ Datos de ejemplo: una gestoría para autónomos y pymes (`CWP_SEED_ORG_DEMO=1`).
 | `ollama` (por defecto) | `LLM_BASE_URL`, `LLM_MODEL` |
 | `openai` (vLLM, LM Studio…) | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` |
 | `azure` | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_DEPLOYMENT` |
+| `cloud` (3.1) | `GEMINI_API_KEY`, `QWEN_API_KEY`, `OPENROUTER_API_KEY`, `LLM_DEFAULT_REF`, `LLM_FALLBACK_REF` |
 
-Cada agente puede fijar su propio modelo en su ficha; el selector lista los modelos que expone Ollama. Con `OLLAMA_MAX_LOADED_MODELS=1`, conviene que todos usen el mismo para evitar recargas.
+Cada agente puede fijar su propio modelo en su ficha; el selector lista los modelos de los proveedores activos (con `ollama`, los que expone Ollama). Con `OLLAMA_MAX_LOADED_MODELS=1`, conviene que todos usen el mismo para evitar recargas.
 
 ## Conectores MCP
 

@@ -1778,16 +1778,11 @@ def _trace_tool_io(
 
 
 def _assistant_dump(msg: Any) -> dict[str, Any]:
+    from app.services.llm.foundry_client import tool_call_payload
+
     payload: dict[str, Any] = {"role": "assistant", "content": msg.content}
     if msg.tool_calls:
-        payload["tool_calls"] = [
-            {
-                "id": tc.id,
-                "type": "function",
-                "function": {"name": tc.function.name, "arguments": tc.function.arguments},
-            }
-            for tc in msg.tool_calls
-        ]
+        payload["tool_calls"] = [tool_call_payload(tc) for tc in msg.tool_calls]
     return payload
 
 

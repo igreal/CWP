@@ -5,6 +5,8 @@ Proveedores (LLM_PROVIDER):
     (LLM_BASE_URL, p. ej. http://host.docker.internal:11434/v1) y LLM_MODEL.
   - openai: cualquier servidor OpenAI-compatible (vLLM, LM Studio, llama.cpp…).
   - azure: Azure AI Foundry / Azure OpenAI (stack original).
+  - cloud: proveedores en la nube con clave en .env (Gemini, Qwen, OpenRouter), sin servidor
+    local; ver llm_router.ensure_cloud_providers (CWP 3.1).
       1. AZURE_OPENAI_API_KEY en .env.
       2. Sin API key: DefaultAzureCredential / Managed Identity.
 
@@ -139,7 +141,41 @@ def reset_llm_client() -> None:
     _client_mode = None
 
 
+def _cloud_status() -> dict[str, Any]:
+    from app.core.database import SessionLocal
+    from app.core.tenancy import system_scope
+    from app.services.llm.llm_router import default_provider
+
+    prov = None
+    try:
+        with system_scope():
+            db = SessionLocal()
+            try:
+                prov = default_provider(db)
+                model = (prov.models or [{}])[0].get("id") if prov is not None and prov.models else None
+                endpoint = prov.base_url if prov is not None else None
+                slug = prov.slug if prov is not None else None
+            finally:
+                db.close()
+    except Exception:  # noqa: BLE001
+        model = endpoint = slug = None
+    return {
+        "provider": "cloud",
+        "configured": settings.llm_configured,
+        "endpoint": endpoint,
+        "deployment": f"{slug}:{model}" if slug and model else settings.LLM_DEFAULT_REF,
+        "model": f"{slug}:{model}" if slug and model else settings.LLM_DEFAULT_REF,
+        "fallback": settings.LLM_FALLBACK_REF or None,
+        "providers_with_key": sorted(settings.cloud_api_keys),
+        "api_version": None,
+        "auth_mode": "api_key" if settings.cloud_api_keys else None,
+        "client_ready": prov is not None,
+    }
+
+
 def llm_status() -> dict[str, Any]:
+    if settings.llm_is_cloud:
+        return _cloud_status()
     configured = settings.llm_configured
     if settings.llm_is_azure:
         has_key = bool((settings.AZURE_OPENAI_API_KEY or "").strip())
@@ -165,6 +201,16 @@ def llm_status() -> dict[str, Any]:
 def ping_llm() -> dict[str, Any]:
     """Completión mínima para validar conectividad."""
     status = llm_status()
+    if settings.llm_is_cloud:
+        if not status["configured"]:
+            return {**status, "ok": False,
+                    "error": "LLM en la nube sin clave: define GEMINI_API_KEY, QWEN_API_KEY u OPENROUTER_API_KEY"}
+        try:
+            r = chat_completion([{"role": "user", "content": "Responde solo: OK"}], temperature=0, max_tokens=64)
+            text = strip_reasoning((r.choices[0].message.content or "")).strip()
+            return {**status, "ok": True, "reply": text[:80], "auth_in_use": "api_key"}
+        except Exception as exc:  # noqa: BLE001
+            return {**status, "ok": False, "error": str(exc)[:500]}
     if not status["configured"]:
         missing = (
             "AZURE_OPENAI_ENDPOINT o AZURE_OPENAI_DEPLOYMENT"
@@ -217,8 +263,42 @@ def chat_completion(
     Multiempresa: el modelo («proveedor:modelo») se resuelve con el conector de IA
     configurable (llm_router): proveedor de la plataforma, plan y cuota de la empresa.
     Sin proveedores configurados en BD se usa la configuración clásica de .env.
+    En modo nube (LLM_PROVIDER=cloud), un 429/5xx/timeout del modelo principal reintenta
+    una vez con LLM_FALLBACK_REF.
     """
     resolved = _route(deployment)
+    try:
+        return _complete(resolved, messages, tools=tools, tool_choice=tool_choice,
+                         temperature=temperature, max_tokens=max_tokens, deployment=deployment)
+    except Exception as exc:  # noqa: BLE001
+        fallback = (settings.LLM_FALLBACK_REF or "").strip()
+        from app.services.llm.llm_router import split_ref_static
+
+        fb_ok = split_ref_static(fallback)[0] in settings.cloud_api_keys if fallback else False
+        if not (settings.llm_is_cloud and fb_ok and _is_transient(exc)):
+            raise
+        if resolved is not None and resolved.ref == fallback:
+            raise
+        logger.warning("LLM principal no disponible: se usa el de reserva",
+                       extra_data={"principal": getattr(resolved, "ref", None), "reserva": fallback,
+                                   "error": str(exc)[:300]})
+        return _complete(_route(fallback), messages, tools=tools, tool_choice=tool_choice,
+                         temperature=temperature, max_tokens=max_tokens, deployment=fallback)
+
+
+def _is_transient(exc: Exception) -> bool:
+    try:
+        import openai
+    except ImportError:  # pragma: no cover
+        return False
+    if isinstance(exc, (openai.RateLimitError, openai.APIConnectionError, openai.APITimeoutError,
+                        openai.InternalServerError)):
+        return True
+    status = getattr(exc, "status_code", None)
+    return isinstance(status, int) and (status == 429 or status >= 500)
+
+
+def _complete(resolved, messages, *, tools, tool_choice, temperature, max_tokens, deployment):
     if resolved is not None and resolved.provider is not None:
         from app.services.llm.llm_router import client_for
 
@@ -226,9 +306,19 @@ def chat_completion(
         client = client_for(prov)
         model = resolved.model
         is_azure = prov.kind == "azure"
+        extra = dict(prov.extra or {}) if not is_azure else {}
+        floor = int(extra.get("max_tokens_floor") or 0)
+        limit = max(int(max_tokens), floor) if floor else int(max_tokens)
         kwargs: dict = {"model": model, "messages": messages, "temperature": temperature}
-        kwargs.update({"max_completion_tokens": max_tokens} if (is_azure and "gpt-5" in model.lower())
-                      else {"max_tokens": max_tokens})
+        kwargs.update({"max_completion_tokens": limit} if (is_azure and "gpt-5" in model.lower())
+                      else {"max_tokens": limit})
+        request = extra.get("request") or {}
+        if isinstance(request, dict):
+            kwargs.update({k: v for k, v in request.items() if k not in ("model", "messages")})
+        if _is_gemini(prov):
+            kwargs["messages"] = with_thought_signatures(messages)
+        else:
+            kwargs["messages"] = without_extra_content(messages)
     else:
         client = get_azure_openai_client()  # alias de get_llm_client (parcheable en tests)
         if client is None:
@@ -248,6 +338,71 @@ def chat_completion(
     if not is_azure:
         _clean_reasoning(response)
     return response
+
+
+# ─── Gemini 3: firmas de razonamiento en llamadas a herramientas ───
+# Gemini devuelve una firma (extra_content.google.thought_signature) en la primera tool_call de
+# cada turno y la exige de vuelta en el historial. tool_call_payload() la conserva; para turnos
+# guardados sin firma (historial antiguo u otro proveedor) se usa el valor que la API documenta
+# para saltarse la validación.
+GEMINI_DUMMY_SIGNATURE = "skip_thought_signature_validator"
+
+
+def _is_gemini(prov: Any) -> bool:
+    return (getattr(prov, "preset", None) == "gemini" or getattr(prov, "slug", None) == "gemini"
+            or "generativelanguage.googleapis.com" in (getattr(prov, "base_url", "") or ""))
+
+
+def tool_call_payload(tc: Any) -> dict[str, Any]:
+    """tool_call del SDK → dict para el historial, conservando campos extra del proveedor."""
+    out: dict[str, Any] = {
+        "id": tc.id,
+        "type": "function",
+        "function": {"name": tc.function.name, "arguments": tc.function.arguments},
+    }
+    extra = getattr(tc, "extra_content", None)
+    if extra is None:
+        extra = (getattr(tc, "model_extra", None) or {}).get("extra_content")
+    if extra:
+        out["extra_content"] = extra if isinstance(extra, dict) else _to_dict(extra)
+    return out
+
+
+def _to_dict(obj: Any) -> Any:
+    if hasattr(obj, "model_dump"):
+        return obj.model_dump()
+    return obj
+
+
+def without_extra_content(messages: list[dict]) -> list[dict]:
+    """Otros proveedores (p. ej. el de reserva tras un fallo de Gemini) no conocen extra_content."""
+    out: list[dict] = []
+    for m in messages:
+        calls = m.get("tool_calls") if isinstance(m, dict) else None
+        if calls and any(isinstance(c, dict) and "extra_content" in c for c in calls):
+            m = dict(m)
+            m["tool_calls"] = [{k: v for k, v in c.items() if k != "extra_content"} if isinstance(c, dict) else c
+                               for c in calls]
+        out.append(m)
+    return out
+
+
+def with_thought_signatures(messages: list[dict]) -> list[dict]:
+    """Copia de los mensajes donde cada turno con tool_calls lleva firma en la primera llamada."""
+    out: list[dict] = []
+    for m in messages:
+        calls = m.get("tool_calls") if isinstance(m, dict) else None
+        if m.get("role") == "assistant" and calls:
+            first = calls[0]
+            sig = ((first.get("extra_content") or {}).get("google") or {}).get("thought_signature") \
+                if isinstance(first, dict) else None
+            if not sig and isinstance(first, dict):
+                m = dict(m)
+                fixed = dict(first)
+                fixed["extra_content"] = {"google": {"thought_signature": GEMINI_DUMMY_SIGNATURE}}
+                m["tool_calls"] = [fixed] + list(calls[1:])
+        out.append(m)
+    return out
 
 
 def _route(deployment: str | None):

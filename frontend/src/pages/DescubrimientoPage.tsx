@@ -1137,7 +1137,7 @@ function RulesTab({ id, canEdit }: { id: string; canEdit: boolean }) {
     <Box>
       <Alert severity="info" sx={{ mb: 2 }}>
         Escalón 1 del clasificador. Las reglas se evalúan en orden y gana la primera que encaja; lo dudoso pasa al modelo
-        entrenado con tus etiquetas y, si sigue sin decidirse, al LLM local. {custom ? 'Esta campaña usa reglas propias.' : 'Reglas por defecto.'}
+        entrenado con tus etiquetas y, si sigue sin decidirse, al modelo de IA de la plataforma. {custom ? 'Esta campaña usa reglas propias.' : 'Reglas por defecto.'}
       </Alert>
       {msg && <Alert severity={msg.sev} onClose={() => setMsg(null)} sx={{ mb: 2 }}>{msg.text}</Alert>}
       <TextField multiline fullWidth minRows={Math.min(30, lineCount)} value={text} onChange={(e) => setText(e.target.value)}

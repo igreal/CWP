@@ -12,10 +12,10 @@ from app.models.tenant import Plan, Tenant, TenantMembership
 # Planes de partida (el operador los edita en la consola; precios en céntimos/mes, sin IVA).
 DEFAULT_PLANS: tuple[dict[str, Any], ...] = (
     {"code": "basico", "name": "Básico", "price_month_cents": 4900, "max_users": 3, "max_agents": 5,
-     "monthly_tokens": 2_000_000, "allowed_models": ["local:*"], "sort_order": 1,
+     "monthly_tokens": 2_000_000, "allowed_models": ["local:*", "gemini:*flash-lite*", "qwen:*flash*"], "sort_order": 1,
      "description": "Para despachos pequeños. IA en servidor propio."},
     {"code": "profesional", "name": "Profesional", "price_month_cents": 14900, "max_users": 10, "max_agents": 20,
-     "monthly_tokens": 10_000_000, "allowed_models": ["local:*", "openai:*mini*", "gemini:*flash*", "qwen:qwen-plus"],
+     "monthly_tokens": 10_000_000, "allowed_models": ["local:*", "openai:*mini*", "gemini:*flash*", "qwen:*flash*", "qwen:*plus*"],
      "sort_order": 2, "description": "Equipos medianos. IA local y modelos de red económicos."},
     {"code": "empresa", "name": "Empresa", "price_month_cents": 39900, "max_users": None, "max_agents": None,
      "monthly_tokens": 50_000_000, "allowed_models": ["*"], "sort_order": 3,

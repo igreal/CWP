@@ -1,9 +1,16 @@
-# CWP 3.0 Spider · guía técnica y de operación
+# CWP 3.x Spider · guía técnica y de operación
 
 Spider es la araña de CWP: lee los sistemas de la empresa, reconstruye los **procesos reales**, los compara
 con el mapa oficial (Organización → Procesos), detecta cuellos de botella y trabajo en la sombra, y propone
 intervenciones que una persona aprueba puerta a puerta. Diseño de referencia:
 [`descubrimiento-transformacion.md`](descubrimiento-transformacion.md).
+
+## 3.1 · Mac con IA en la nube
+
+Spider no cambia; cambia de dónde sale el LLM. Con `LLM_PROVIDER=cloud` (lo fija `docker-compose.mac.yml`)
+el clasificador (escalón 3) y el replay usan el modelo por defecto en la nube (`gemini:gemini-3.1-flash-lite`)
+y, si falla con 429/5xx, el de reserva (`qwen:qwen3.8-flash`). Despliegue y costes:
+[`mac-nube.md`](mac-nube.md).
 
 ## Qué hay en esta versión
 

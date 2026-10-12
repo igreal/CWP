@@ -19,7 +19,7 @@ from app.models.mcp_server import McpServer
 from app.models.user import User
 from app.services.llm.agent_system_prompt import build_agent_system_prompt
 from app.services.llm.chat_progress_labels import tool_progress_label
-from app.services.llm.foundry_client import chat_completion, get_azure_openai_client
+from app.services.llm.foundry_client import chat_completion, get_azure_openai_client, tool_call_payload
 from app.services.llm.llm_usage_service import (
     LLM_SURFACE_CHAT,
     LlmUsageContext,
@@ -205,14 +205,7 @@ def _assistant_message_dump(message, tool_calls: list[Any] | None = None) -> dic
     calls = tool_calls if tool_calls is not None else message.tool_calls
     payload: dict[str, Any] = {"role": "assistant", "content": message.content}
     if calls:
-        payload["tool_calls"] = [
-            {
-                "id": tc.id,
-                "type": "function",
-                "function": {"name": tc.function.name, "arguments": tc.function.arguments},
-            }
-            for tc in calls
-        ]
+        payload["tool_calls"] = [tool_call_payload(tc) for tc in calls]
     return payload
 
 
