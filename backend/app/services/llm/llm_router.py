@@ -256,6 +256,9 @@ def ensure_cloud_providers(db: Session) -> list[str]:
         if p.slug == "local" and p.enabled:
             p.enabled = False
             logger.info("Proveedor local desactivado (LLM_PROVIDER=cloud)")
+        elif p.slug not in keys and p.slug in ("gemini", "qwen", "openrouter") and p.enabled \
+                and not provider_api_key(p):
+            p.enabled = False  # sin clave (ni en .env ni guardada en la consola) no puede responder
     db.commit()
     for p in db.query(LlmProvider).filter(LlmProvider.slug.in_(active)).all():
         sync_provider_prices(db, p)
