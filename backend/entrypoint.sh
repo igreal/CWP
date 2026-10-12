@@ -66,6 +66,11 @@ if _seed_enabled "${CWP_SYNC_MCP_LOCAL:-}" && [ -f scripts/sync_mcp_local.py ]; 
   _run_startup_script scripts/sync_mcp_local.py
 fi
 
+if [ "${CWP_SEED_SPIDER_DEMO:-0}" = "1" ] && [ -f scripts/seed_spider_demo.py ]; then
+  echo "Sembrando la campaña de demostración de CWP Spider..."
+  _run_startup_script scripts/seed_spider_demo.py
+fi
+
 echo "Iniciando API..."
 if [ "${CWP_DEV_RELOAD:-0}" = "1" ]; then
   exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload

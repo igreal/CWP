@@ -6,6 +6,8 @@
 #   ./cwp.sh logs     sigue los logs del backend
 #   ./cwp.sh status   estado de servicios, API y LLM
 #   ./cwp.sh test     tests del backend dentro del contenedor
+#   ./cwp.sh pruebas  pila de pruebas de CWP 3.0 Spider (código montado + campaña de demostración)
+#   ./cwp.sh test-spider   tests de Spider · ./cwp.sh spider-demo   crea otra campaña de demostración
 #   ./cwp.sh export   copia de base de datos y ficheros para llevar a otro equipo (cwp-mac.sh import)
 #   ./cwp.sh migrar <carpeta CWP anterior>   trae sus datos a esta instalación (pasan a la empresa «principal»)
 #   ./cwp.sh contaplus-demo | google-autorizar | google-preparar [--demo]   conectores del despacho (ver cwp-mac.sh)
@@ -65,7 +67,7 @@ check_ollama() {
 case "${1:-up}" in
   up)
     ensure_env; check_ollama
-    mkdir -p datos/google datos/contaplus/empresas datos/contaplus/enlace
+    mkdir -p datos/google datos/contaplus/empresas datos/contaplus/enlace datos/spider
     docker compose up --build -d
     wait_api || { echo "! La API no responde. Mira ./cwp.sh logs"; exit 1; }
     show_urls
@@ -87,6 +89,34 @@ case "${1:-up}" in
     ;;
   test)
     docker compose exec backend pytest tests -q
+    ;;
+  pruebas)
+    ensure_env; check_ollama
+    mkdir -p datos/google datos/contaplus/empresas datos/contaplus/enlace datos/spider
+    docker compose -f docker-compose.yml $( [ -f docker-compose.override.yml ] && echo -f docker-compose.override.yml ) \
+      -f docker-compose.pruebas.yml up --build -d
+    wait_api || { echo "! La API no responde. Mira ./cwp.sh logs"; exit 1; }
+    show_urls
+    echo "· Spider: Transformación → Descubrimiento (campaña de demostración sembrada)"
+    ;;
+  test-spider)
+    docker compose exec backend pytest tests/test_spider.py tests/test_spider_api.py tests/test_db_types.py -q
+    ;;
+  spider-demo)
+    docker compose exec -T -e CWP_SEED_SPIDER_DEMO=1 backend python -c "
+from app.core.database import SessionLocal
+from app.core.tenancy import system_scope, tenant_scope
+from app.models.user import User
+from app.services.tenant_service import ensure_default_tenant
+from app.services.discovery.demo_flow import run_demo
+with system_scope():
+    db = SessionLocal(); tid = str(ensure_default_tenant(db).id); db.close()
+with tenant_scope(tid):
+    db = SessionLocal()
+    admin = db.query(User).filter(User.is_superadmin.is_(True)).first()
+    r = run_demo(db, admin)
+    print('Campaña', r['campana_id'], r['mineria'], r['propuestas'])
+"
     ;;
   export)
     mkdir -p backups
@@ -140,6 +170,6 @@ case "${1:-up}" in
       --nombre "$(grep -E '^CWP_ORG_NAME=' .env | cut -d= -f2- || echo 'Administración de Fincas')" "$@"
     ;;
   *)
-    sed -n '2,12p' "$0"; exit 1
+    sed -n '2,14p' "$0"; exit 1
     ;;
 esac

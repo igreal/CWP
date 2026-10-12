@@ -80,7 +80,39 @@ def build_mcp_ctx(db: Session, tool_name: str, server_slug: str = "") -> Optiona
             tok = None
         if tok:
             ctx["google"] = {"token": tok}
+    name = (tool_name or "").lower()
+    if name.startswith("m365_") or name.startswith("jira_"):
+        ctx.update(_spider_ctx(db, name))
     return json.dumps(ctx, ensure_ascii=False)
+
+
+def _spider_ctx(db: Session, tool_name: str) -> dict[str, Any]:
+    """CWP Spider: token de Graph (corta duración) o cabecera de Jira de la empresa para sus MCP."""
+    from app.services.discovery.sources.credentials import JIRA, M365, get_credentials
+
+    out: dict[str, Any] = {}
+    try:
+        if tool_name.startswith("m365_"):
+            creds = get_credentials(db, M365)
+            if creds:
+                from app.services.discovery.sources.m365 import app_token
+
+                out["m365"] = {"token": app_token(creds), "buzones": creds.get("buzones_permitidos") or []}
+        else:
+            creds = get_credentials(db, JIRA)
+            if creds:
+                import base64
+
+                if creds.get("pat"):
+                    auth = f"Bearer {creds['pat']}"
+                else:
+                    raw = f"{creds.get('email', '')}:{creds.get('api_token', '')}".encode()
+                    auth = "Basic " + base64.b64encode(raw).decode()
+                out["jira"] = {"base_url": str(creds["base_url"]).rstrip("/"), "auth": auth,
+                               "cloud": not creds.get("pat")}
+    except Exception as exc:  # noqa: BLE001 — sin credenciales la tool responde un error claro
+        logger.warning("Credenciales de Spider no disponibles para MCP", extra_data={"error": str(exc)})
+    return out
 
 
 def apply_ctx(db: Session, tool: Any, server: Any, tool_name: str, args: dict[str, Any]) -> dict[str, Any]:

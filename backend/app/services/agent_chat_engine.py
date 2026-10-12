@@ -579,6 +579,14 @@ def iter_agent_chat_events(
         tools = tools + build_case_tool_schemas(case_step is not None)
     internal_tool_names = KNOWLEDGE_TOOL_NAMES | (CASE_TOOL_NAMES if use_case_tools else frozenset())
 
+    # CWP Spider: herramientas internas de los digital workers de Transformación.
+    from app.services.discovery import tools as spider_tools
+
+    spider_schemas = spider_tools.tool_schemas(loaded)
+    if spider_schemas:
+        tools = tools + spider_schemas
+        internal_tool_names = internal_tool_names | spider_tools.SPIDER_TOOL_NAMES
+
     new_ctx = session_ctx
     new_search_ctx = merge_search_ctx(session_search_ctx, infer_search_ctx_from_user_text(user_text))
 
@@ -614,6 +622,8 @@ def iter_agent_chat_events(
         *_build_history(history or []),
         {"role": "user", "content": user_text},
     ]
+    if spider_schemas:
+        messages[0]["content"] += "\n\n" + spider_tools.prompt_section(loaded)
     if use_case_tools:
         try:
             messages[0]["content"] += "\n\n" + case_prompt_section(db, loaded, case_step)
@@ -717,7 +727,12 @@ def iter_agent_chat_events(
                         args = json.loads(tc.function.arguments or "{}")
                     except json.JSONDecodeError:
                         args = {}
-                    if tool_name in CASE_TOOL_NAMES:
+                    if tool_name in spider_tools.SPIDER_TOOL_NAMES:
+                        tool_content = spider_tools.execute(
+                            db, tool_name, args, agent=loaded, user=user,
+                            session_id=str(session_id) if session_id else None,
+                        )
+                    elif tool_name in CASE_TOOL_NAMES:
                         tool_content = execute_case_tool(
                             db, tool_name, args, agent=loaded, user=user,
                             session_id=str(session_id) if session_id else None,
@@ -740,7 +755,9 @@ def iter_agent_chat_events(
                     except json.JSONDecodeError:
                         ok = False
                     trace_label = (
-                        f"expediente · {tool_name}" if tool_name in CASE_TOOL_NAMES else f"conocimiento · {tool_name}"
+                        f"spider · {tool_name}" if tool_name in spider_tools.SPIDER_TOOL_NAMES
+                        else f"expediente · {tool_name}" if tool_name in CASE_TOOL_NAMES
+                        else f"conocimiento · {tool_name}"
                     )
                     trace.append(trace_label)
                     yield ("tool_done", {"tool": tool_name, "trace": trace_label, "ok": ok})

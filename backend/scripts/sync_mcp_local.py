@@ -84,6 +84,47 @@ LOCAL_MCP = [
             },
         ],
     },
+    {
+        "slug": "m365",
+        "name": "Microsoft 365",
+        "domain": "Correo y ficheros de Microsoft 365 (CWP Spider)",
+        "accent": "blue",
+        "host": "mcp-m365",
+        "port": 8114,
+        "path": "/sse",
+        "tools": [
+            {"slug": "m365_correo_buscar", "name": "m365_correo_buscar",
+             "desc": "Busca correos en un buzón permitido (sin cuerpo).", "governance": "read"},
+            {"slug": "m365_correo_leer", "name": "m365_correo_leer",
+             "desc": "Lee un correo: cabeceras y cuerpo en texto.", "governance": "read"},
+            {"slug": "m365_adjuntos", "name": "m365_adjuntos",
+             "desc": "Lista los adjuntos de un correo sin descargarlos.", "governance": "read"},
+            {"slug": "m365_fichero_buscar", "name": "m365_fichero_buscar",
+             "desc": "Busca ficheros en un sitio de SharePoint.", "governance": "read"},
+            {"slug": "m365_correo_borrador", "name": "m365_correo_borrador",
+             "desc": "Deja un borrador de correo (no lo envía).", "governance": "external"},
+        ],
+    },
+    {
+        "slug": "jira",
+        "name": "Jira",
+        "domain": "Incidencias y flujos de trabajo (CWP Spider)",
+        "accent": "indigo",
+        "host": "mcp-jira",
+        "port": 8115,
+        "path": "/sse",
+        "tools": [
+            {"slug": "jira_buscar", "name": "jira_buscar", "desc": "Busca incidencias con JQL.", "governance": "read"},
+            {"slug": "jira_incidencia", "name": "jira_incidencia", "desc": "Detalle de una incidencia.",
+             "governance": "read"},
+            {"slug": "jira_crear_issue", "name": "jira_crear_issue", "desc": "Crea una incidencia.",
+             "governance": "external"},
+            {"slug": "jira_comentar", "name": "jira_comentar", "desc": "Comenta una incidencia.",
+             "governance": "external"},
+            {"slug": "jira_transicionar", "name": "jira_transicionar", "desc": "Cambia el estado de una incidencia.",
+             "governance": "external"},
+        ],
+    },
 ]
 
 
@@ -107,7 +148,7 @@ def main() -> None:
             server.name = spec["name"]
             server.domain = spec["domain"]
             server.accent = spec["accent"]
-            server.host = host
+            server.host = spec.get("host") or host
             server.port = spec["port"]
             server.path = spec["path"]
             server.tls = False

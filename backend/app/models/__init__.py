@@ -66,3 +66,8 @@ __all__ = [
 ]
 from app.models.agent_schedule import AgentScheduleState
 from app.models.case import Case, CaseStep, CaseEvent
+from app.models.discovery import (  # noqa: E402
+    DiscoveryActivity, DiscoveryActor, DiscoveryActorKey, DiscoveryArtifact, DiscoveryCampaign, DiscoveryCase,
+    DiscoveryEvent, DiscoveryFinding, DiscoveryLabel, DiscoveryLink, DiscoveryOpportunity, DiscoverySource,
+    DiscoveryVariant, TransformationEvaluation, TransformationProposal,
+)

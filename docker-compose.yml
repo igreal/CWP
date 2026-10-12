@@ -8,6 +8,10 @@ name: cwp
 #   frontend   consola compilada servida por nginx (proxy /api → backend)
 #   mcp-utils  conector MCP transversal (Excel + ficheros en sandbox)
 #   mcp-gmail / mcp-sheets / mcp-docs / mcp-contaplus  conectores del despacho (datos en ./datos)
+#   mcp-m365 / mcp-jira  conectores de CWP Spider para los digital workers (credenciales por empresa)
+#
+# CWP 3.0 Spider: la araña corre dentro del backend (ticker); las carpetas de red que debe leer
+# se montan en solo lectura en ./datos/spider → /data/spider (SPIDER_FS_ROOT).
 #
 # LLM: Ollama del stack (~/stack-llm) vía su API OpenAI-compatible.
 # Todas las imágenes son multi-arquitectura; nada depende de amd64 ni de Azure.
@@ -101,6 +105,23 @@ services:
       - ./datos/contaplus:/data/contaplus
     command: ["python", "servers/contaplus_server.py"]
 
+  # CWP Spider: Microsoft 365 y Jira para los digital workers (token y URL los inyecta CWP por empresa)
+  mcp-m365:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_M365_PORT: 8114
+      TZ: Europe/Madrid
+    command: ["python", "servers/m365_server.py"]
+
+  mcp-jira:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_JIRA_PORT: 8115
+      TZ: Europe/Madrid
+    command: ["python", "servers/jira_server.py"]
+
   backend:
     build:
       context: .
@@ -174,12 +195,20 @@ services:
       GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
       CONTAPLUS_DATA_ROOT: /data/contaplus
       CWP_PACKAGES_DIR: /app/paquetes
+      # CWP Spider
+      SPIDER_ENABLED: ${SPIDER_ENABLED:-true}
+      SPIDER_SYNC_INTERVAL_S: ${SPIDER_SYNC_INTERVAL_S:-900}
+      SPIDER_FS_ROOT: /data/spider
+      SPIDER_LLM_CLASSIFY: ${SPIDER_LLM_CLASSIFY:-true}
+      SPIDER_MIN_ACTORS: ${SPIDER_MIN_ACTORS:-5}
+      CWP_SEED_SPIDER_DEMO: ${CWP_SEED_SPIDER_DEMO:-0}
     ports:
       - "${BACKEND_PORT:-8003}:8000"
     volumes:
       - cwp_files:/data/cwp
       - ./datos/contaplus:/data/contaplus
       - ./paquetes:/app/paquetes:ro
+      - ./datos/spider:/data/spider:ro
     depends_on:
       postgres:
         condition: service_healthy

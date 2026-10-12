@@ -1,8 +1,23 @@
-# CWP · Cognition Workers Platform · 1.5
+# CWP · Cognition Workers Platform · 3.0 Spider
 
 Plataforma on-prem para diseñar, gobernar y operar **Digital Workers**: agentes de IA con misión, reglas, skills, conocimiento y permisos explícitos, que trabajan en ciclos trazables y piden datos o aprobación a las personas cuando lo necesitan.
 
 Todo corre en local (ZGX · NVIDIA GB10 · ARM64): PostgreSQL, Redis, API, consola, conectores MCP y el LLM vía Ollama. Nada sale de tu infraestructura.
+
+## CWP 3.0 Spider · descubrimiento de procesos reales
+
+La araña lee correo y SharePoint de Microsoft 365, Jira, carpetas de red y Gmail (**solo metadatos y
+seudónimos** por defecto), reconstruye cómo se trabaja de verdad, lo compara con el proceso oficial y propone
+intervenciones (abandonar, rediseñar, automatizar o delegar en un digital worker) que una persona aprueba
+puerta a puerta: propuesta → aprobada → replay → sombra → HITL → HOTL → medida.
+
+```bash
+./cwp.sh pruebas       # pila de pruebas (proyecto cwp30: :5181 consola, :8005 API) con campaña de demostración
+./cwp.sh test-spider   # tests de Spider
+```
+
+Consola: **Transformación → Descubrimiento / Propuestas**. Guía completa: [`docs/spider.md`](docs/spider.md).
+Diseño: [`docs/descubrimiento-transformacion.md`](docs/descubrimiento-transformacion.md).
 
 ## Arquitectura
 
@@ -20,7 +35,7 @@ Consola (React · nginx :5179) ──/api──▶ API FastAPI (:8003)
 |---------|--------|
 | `backend/` | API FastAPI, modelos, motores de chat y ciclos, gobierno MCP, RBAC, auditoría |
 | `frontend/` | Consola React + MUI (línea visual «Instrumento», ver `frontend/src/theme/README.md`) |
-| `mcp-servers/` | Conectores MCP propios: `utils`, `gmail`, `sheets`, `docs`, `contaplus` |
+| `mcp-servers/` | Conectores MCP propios: `utils`, `gmail`, `sheets`, `docs`, `contaplus`, `m365` y `jira` (Spider) |
 | `paquetes/` | Paquetes de organización (kits de carga) |
 | `datos/` | Credenciales de Google y datos de ContaPlus montados en los MCP (no se versiona) |
 | `docker-compose.yml` | Stack completo en modo servicio |

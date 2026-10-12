@@ -7,11 +7,12 @@ for (const group of CWP_NAV) {
   }
 }
 
-export const PERMISSION_SECTION_ORDER = ['trabajo', 'organizacion', 'supervision', 'plataforma', 'sistema'] as const;
+export const PERMISSION_SECTION_ORDER = ['trabajo', 'organizacion', 'transformacion', 'supervision', 'plataforma', 'sistema'] as const;
 
 export const PERMISSION_SECTION_LABELS: Record<string, string> = {
   trabajo: 'Mi trabajo',
   organizacion: 'Organización',
+  transformacion: 'Transformación (Spider)',
   supervision: 'Supervisión',
   plataforma: 'Plataforma',
   sistema: 'Sistema',
@@ -21,6 +22,8 @@ const PAGE_SECTION: Record<string, string> = {
   inbox: 'trabajo',
   organigrama: 'organizacion',
   procesos: 'organizacion',
+  descubrimiento: 'transformacion',
+  transformacion: 'transformacion',
   dashboard: 'supervision',
   auditoria: 'supervision',
   agentes: 'plataforma',
@@ -42,6 +45,7 @@ export function normalizeViewIdFromPermission(name: string): string | null {
 export function permissionSection(name: string): string {
   const viewId = normalizeViewIdFromPermission(name);
   if (viewId && PAGE_SECTION[viewId]) return PAGE_SECTION[viewId];
+  if (name.startsWith('DISCOVERY_')) return 'transformacion';
   if (name.includes('PLATFORM')) return 'sistema';
   return 'sistema';
 }

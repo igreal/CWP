@@ -14,6 +14,8 @@ import BusinessIcon from '@mui/icons-material/Business';
 import PublicIcon from '@mui/icons-material/Public';
 import ScheduleIcon from '@mui/icons-material/Schedule';
 import FolderSharedIcon from '@mui/icons-material/FolderShared';
+import TravelExploreIcon from '@mui/icons-material/TravelExplore';
+import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh';
 export { colors, spacing, typography, cwpTokens } from '../theme/designTokens';
 
 export const CWP_NAV = [
@@ -29,6 +31,13 @@ export const CWP_NAV = [
     items: [
       { id: 'organigrama', label: 'Organigrama', path: '/app/organigrama', icon: AccountTreeIcon },
       { id: 'procesos', label: 'Procesos', path: '/app/procesos', icon: AltRouteIcon },
+    ],
+  },
+  {
+    section: 'Transformación',
+    items: [
+      { id: 'descubrimiento', label: 'Descubrimiento', path: '/app/descubrimiento', icon: TravelExploreIcon },
+      { id: 'transformacion', label: 'Propuestas', path: '/app/transformacion', icon: AutoFixHighIcon },
     ],
   },
   {

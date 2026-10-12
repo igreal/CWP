@@ -1,0 +1,15 @@
+# CWP 3.0 Spider · pila de pruebas: backend con el código montado (recarga en caliente) y los tests
+# dentro del contenedor. La consola se sirve compilada (nginx) como en producción.
+#   ./cwp.sh pruebas        arranca la pila de pruebas
+#   ./cwp.sh test           tests del backend
+#   ./cwp.sh test-spider    solo los tests de Spider
+services:
+  backend:
+    environment:
+      CWP_DEV_RELOAD: "1"
+      CWP_SEED_SPIDER_DEMO: ${CWP_SEED_SPIDER_DEMO:-1}
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/scripts:/app/scripts
+      - ./backend/alembic:/app/alembic
+      - ./backend/tests:/app/tests

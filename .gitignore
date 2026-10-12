@@ -63,3 +63,4 @@ desktop.ini
 
 # Credenciales y datos locales de los MCP (Google OAuth, ContaPlus)
 datos/
+backups/

@@ -49,6 +49,16 @@ def _tick_once() -> int:
         except Exception as exc:  # noqa: BLE001
             db.rollback()
             logger.warning("Fallo despachando expedientes", extra_data={"error": str(exc)})
+        try:
+            from app.services.discovery.pipeline import purge_retention, tick as spider_tick
+
+            spider_tick(db)
+            if purge:
+                purge_retention(db)
+                db.commit()
+        except Exception as exc:  # noqa: BLE001
+            db.rollback()
+            logger.warning("Fallo en el ticker de Spider", extra_data={"error": str(exc)})
         if purge:
             _purge_files(db)
 

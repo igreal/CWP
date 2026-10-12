@@ -11,6 +11,7 @@ from app.core.init_db import init_db
 from app.core.logger import get_logger
 from app.api import auth, admin, access, platform, inbox, audit, runs, knowledge, org
 from app.api import cases, integrations, public, scheduled, superadmin, tenant_admin
+from app.api import discovery
 
 logger = get_logger(__name__)
 limiter = Limiter(key_func=get_remote_address)
@@ -35,7 +36,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="CWP API",
     description="Plataforma de agentes gobernados — control plane",
-    version="0.1.0",
+    version="3.0.0",
     lifespan=lifespan,
     docs_url="/docs" if settings.APP_SECURITY_MODE != "production" else None,
     redoc_url="/redoc" if settings.APP_SECURITY_MODE != "production" else None,
@@ -114,4 +115,7 @@ app.include_router(tenant_admin.router, prefix="/api/tenant", tags=["empresa"])
 app.include_router(integrations.router, prefix="/api/tenant/integraciones", tags=["empresa"])
 app.include_router(scheduled.router, prefix="/api/programadas", tags=["tareas programadas"])
 app.include_router(cases.router, prefix="/api/expedientes", tags=["expedientes"])
+# CWP 3.0 Spider
+app.include_router(discovery.router, prefix="/api/descubrimiento", tags=["spider · descubrimiento"])
+app.include_router(discovery.transform_router, prefix="/api/transformacion", tags=["spider · transformación"])
 app.include_router(superadmin.router, prefix="/api/superadmin", tags=["operador de la plataforma"])

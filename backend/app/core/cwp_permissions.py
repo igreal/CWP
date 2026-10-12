@@ -11,6 +11,10 @@ EDIT_PLATFORM_USERS = "EDIT_PLATFORM_USERS"
 VIEW_PLATFORM_ROLES = "VIEW_PLATFORM_ROLES"
 EDIT_PLATFORM_ROLES = "EDIT_PLATFORM_ROLES"
 
+# CWP Spider: no los tiene ningún rol de sistema; se asignan a mano (p. ej. al DPO) y se auditan.
+DISCOVERY_CONTENT = "DISCOVERY_CONTENT"
+DISCOVERY_REIDENTIFY = "DISCOVERY_REIDENTIFY"
+
 LEGACY_MANAGE_USERS = "MANAGE_USERS"
 LEGACY_MANAGE_ROLES = "MANAGE_ROLES"
 LEGACY_PROMOTE_USERS = "PROMOTE_USERS"
@@ -26,6 +30,8 @@ PERMISSIONS_SEED = [
     {"name": VIEW_PLATFORM_ROLES, "description": "Ver roles y permisos"},
     {"name": EDIT_PLATFORM_ROLES, "description": "Gestionar roles y permisos"},
     {"name": LEGACY_PROMOTE_USERS, "description": "Promover usuarios a superadmin (solo super_admin)"},
+    {"name": DISCOVERY_CONTENT, "description": "Spider: ver muestras de contenido de las campañas (auditado)"},
+    {"name": DISCOVERY_REIDENTIFY, "description": "Spider: deshacer un seudónimo (auditado)"},
     *build_page_permissions_seed(),
 ]
 

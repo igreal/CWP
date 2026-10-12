@@ -120,6 +120,8 @@ class OrgProcess(TenantScoped, Base):
     status = Column(String(32), nullable=False, default="activo")
     # [{key, name, kind: humano|agente|sistema|externo, position_id?, agent_id?}]
     lanes = Column(PortableJSON, nullable=False, default=list)
+    # CWP Spider: proceso reconstruido por una campaña de descubrimiento (status «descubierto»)
+    discovered_campaign_id = Column(GUID(), nullable=True)
     sort_order = Column(Integer, nullable=False, default=0)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
@@ -153,6 +155,9 @@ class OrgProcessStep(TenantScoped, Base):
     duration_min = Column(Integer, nullable=True)
     # [{to: key, label?}] · vacío = siguiente paso en orden
     next = Column(PortableJSON, nullable=False, default=list)
+    # CWP Spider: lo medido en el proceso real
+    # {freq_mes, duracion_p50_h, espera_p50_h, fuera_de_sistema_pct, omitido_pct, retrabajo_pct, medido_en, campana}
+    medido = Column(PortableJSON, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 

@@ -68,3 +68,10 @@ def tenant_tool(fn: Callable[..., Any]) -> Callable[..., Any]:
     wrapper.__signature__ = sig.replace(parameters=params)  # type: ignore[attr-defined]
     wrapper.__annotations__ = {**getattr(fn, "__annotations__", {}), "cwp_ctx": str}
     return wrapper
+
+
+def section(name: str) -> Optional[dict[str, Any]]:
+    """Bloque del contexto inyectado por CWP (``m365``, ``jira``…), o None."""
+    c = _ctx.get() or {}
+    value = c.get(name)
+    return value if isinstance(value, dict) else None

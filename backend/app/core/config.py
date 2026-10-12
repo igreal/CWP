@@ -178,6 +178,22 @@ class Settings(BaseSettings):
     RUN_FILES_RETENTION_DAYS_PRODUCTO: int = 730
     RUN_FILES_RETENTION_DAYS_APORTACION: int = 365
 
+    # CWP Spider · Descubrimiento y Transformación
+    SPIDER_ENABLED: bool = True
+    # Cada cuánto el ticker sincroniza las fuentes de una campaña activa (segundos).
+    SPIDER_SYNC_INTERVAL_S: int = 900
+    # Raíz de los file systems montados en solo lectura para las fuentes `fs`.
+    SPIDER_FS_ROOT: str = "/data/spider"
+    # Escalón 3 del clasificador: LLM local para los artefactos ambiguos.
+    SPIDER_LLM_CLASSIFY: bool = True
+    SPIDER_LLM_BATCH: int = 20
+    # Máximo de elementos por lote de sincronización (protege el hilo del ticker).
+    SPIDER_SYNC_MAX_ITEMS: int = 5000
+    # Agregación mínima: ninguna métrica por puesto con menos actores distintos.
+    SPIDER_MIN_ACTORS: int = 5
+    # Graph y Jira: tiempo máximo por petición HTTP.
+    SPIDER_HTTP_TIMEOUT_S: float = 30
+
     @property
     def llm_provider(self) -> str:
         value = (self.LLM_PROVIDER or "").strip().lower()

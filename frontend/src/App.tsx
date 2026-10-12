@@ -24,6 +24,8 @@ import { PlataformaPage } from './pages/PlataformaPage';
 import { AltaPage } from './pages/AltaPage';
 import { ProgramadasPage } from './pages/ProgramadasPage';
 import { ExpedientesPage } from './pages/ExpedientesPage';
+import { DescubrimientoPage } from './pages/DescubrimientoPage';
+import { TransformacionPage } from './pages/TransformacionPage';
 import { platformApi } from './services/platformApi';
 import { useAuth } from './contexts/AuthContext';
 
@@ -97,6 +99,10 @@ export default function App() {
             <Route path="organigrama" element={<TabGuard tab="organigrama"><OrganigramaPage /></TabGuard>} />
             <Route path="procesos" element={<TabGuard tab="procesos"><ProcesosPage /></TabGuard>} />
             <Route path="procesos/:processId" element={<TabGuard tab="procesos"><ProcesosPage /></TabGuard>} />
+            <Route path="descubrimiento" element={<TabGuard tab="descubrimiento"><DescubrimientoPage /></TabGuard>} />
+            <Route path="descubrimiento/:campaignId" element={<TabGuard tab="descubrimiento"><DescubrimientoPage /></TabGuard>} />
+            <Route path="transformacion" element={<TabGuard tab="transformacion"><TransformacionPage /></TabGuard>} />
+            <Route path="transformacion/:proposalId" element={<TabGuard tab="transformacion"><TransformacionPage /></TabGuard>} />
             <Route path="dashboard" element={<TabGuard tab="dashboard"><DashboardPage /></TabGuard>} />
             <Route path="auditoria" element={<TabGuard tab="auditoria"><AuditoriaPage /></TabGuard>} />
             <Route path="programadas" element={<TabGuard tab="agentes"><ProgramadasPage /></TabGuard>} />
