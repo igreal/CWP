@@ -250,6 +250,7 @@ def ensure_cloud_providers(db: Session) -> list[str]:
         p.extra = extra
         p.enabled = True
         active.append(slug)
+    db.flush()  # los recién creados también entran en el reparto de «predeterminado»
     for p in db.query(LlmProvider).all():
         p.is_default = p.slug == default_slug
         if p.slug == "local" and p.enabled:
