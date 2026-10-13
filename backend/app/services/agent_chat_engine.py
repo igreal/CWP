@@ -572,6 +572,17 @@ def iter_agent_chat_events(
         tools = tools + build_case_tool_schemas(case_step is not None)
     internal_tool_names = KNOWLEDGE_TOOL_NAMES | (CASE_TOOL_NAMES if use_case_tools else frozenset())
 
+    # CWP 3.2: mensajería entre agentes (bus supervisado) y avisos a personas.
+    from app.services.bus_tools import (
+        BUS_TOOL_NAMES,
+        build_bus_tool_schemas,
+        bus_prompt_section,
+        execute_bus_tool,
+    )
+
+    tools = tools + build_bus_tool_schemas(loaded)
+    internal_tool_names = internal_tool_names | BUS_TOOL_NAMES
+
     # CWP Spider: herramientas internas de los digital workers de Transformación.
     from app.services.discovery import tools as spider_tools
 
@@ -617,6 +628,10 @@ def iter_agent_chat_events(
     ]
     if spider_schemas:
         messages[0]["content"] += "\n\n" + spider_tools.prompt_section(loaded)
+    try:
+        messages[0]["content"] += "\n\n" + bus_prompt_section(db, loaded)
+    except Exception as exc:  # noqa: BLE001 — sin bus, el agente trabaja igual
+        logger.warning("Sin sección de mensajería para el prompt", extra_data={"error": str(exc)})
     if use_case_tools:
         try:
             messages[0]["content"] += "\n\n" + case_prompt_section(db, loaded, case_step)
@@ -725,6 +740,11 @@ def iter_agent_chat_events(
                             db, tool_name, args, agent=loaded, user=user,
                             session_id=str(session_id) if session_id else None,
                         )
+                    elif tool_name in BUS_TOOL_NAMES:
+                        tool_content = execute_bus_tool(
+                            db, tool_name, args, agent=loaded, user=user,
+                            session_id=str(session_id) if session_id else None,
+                        )
                     elif tool_name in CASE_TOOL_NAMES:
                         tool_content = execute_case_tool(
                             db, tool_name, args, agent=loaded, user=user,
@@ -750,6 +770,7 @@ def iter_agent_chat_events(
                     trace_label = (
                         f"spider · {tool_name}" if tool_name in spider_tools.SPIDER_TOOL_NAMES
                         else f"expediente · {tool_name}" if tool_name in CASE_TOOL_NAMES
+                        else f"mensajería · {tool_name}" if tool_name in BUS_TOOL_NAMES
                         else f"conocimiento · {tool_name}"
                     )
                     trace.append(trace_label)

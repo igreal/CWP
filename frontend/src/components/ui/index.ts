@@ -19,6 +19,8 @@ export { EmptyState } from './EmptyState';
 export { SkeletonLoader } from './SkeletonLoader';
 export { KpiStrip } from './KpiStrip';
 export { resolveKpiStripGridMd } from './KpiStrip';
+export { KpiCompactStrip } from './KpiCompactStrip';
+export type { KpiCompactItem, KpiCompactStripProps } from './KpiCompactStrip';
 export type { KpiStripProps, KpiStripItem, KpiResultIntent, KpiStripTone } from './KpiStrip';
 export { CorporateTable } from './CorporateTable';
 export type { CorporateTableProps, CorporateTableDensity } from './CorporateTable';

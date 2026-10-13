@@ -16,6 +16,7 @@ import ScheduleIcon from '@mui/icons-material/Schedule';
 import FolderSharedIcon from '@mui/icons-material/FolderShared';
 import TravelExploreIcon from '@mui/icons-material/TravelExplore';
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh';
+import ForumIcon from '@mui/icons-material/Forum';
 export { colors, spacing, typography, cwpTokens } from '../theme/designTokens';
 
 export const CWP_NAV = [
@@ -45,6 +46,7 @@ export const CWP_NAV = [
     items: [
       { id: 'dashboard', label: 'Centro de mando', path: '/app/dashboard', icon: DashboardIcon },
       { id: 'auditoria', label: 'Auditoría', path: '/app/auditoria', icon: ManageSearchIcon },
+      { id: 'mensajeria', label: 'Mensajería', path: '/app/mensajeria', icon: ForumIcon },
       { id: 'programadas', label: 'Tareas programadas', path: '/app/programadas', icon: ScheduleIcon },
     ],
   },

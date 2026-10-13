@@ -1,43 +1,31 @@
-import {
-  Badge,
-  Box,
-  IconButton,
-  Menu,
-  MenuItem,
-  Tooltip,
-  Typography,
-} from '@mui/material';
+import { Badge, Box, Divider, IconButton, Menu, MenuItem, Tooltip, Typography } from '@mui/material';
 import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { apiService } from '../services/api';
-import { InboxItem } from '../types/inbox';
+import { bandejaApi, Notice, noticeHref, sinceLabel } from '../services/busApi';
 import { colors, typeScale } from '../theme/designTokens';
 
-const POLL_INTERVAL_MS = 60_000;
-const ACTIONABLE_TYPES = new Set(['approval', 'input', 'escalation', 'close']);
+const POLL_INTERVAL_MS = 30_000;
 
-const TYPE_LABEL: Record<string, string> = {
-  approval: 'Aprobación pendiente',
-  input: 'Datos solicitados',
-  escalation: 'Ciclo escalado',
-  close: 'Cierre propuesto',
-};
-
-/** Campana del header: acciones de ciclos pendientes del usuario, con link a pantalla completa. */
+/** CWP 3.2 · Campana del header: avisos sin leer de la bandeja de Mi inbox. */
 export function PendingActionsBell() {
-  const [items, setItems] = useState<InboxItem[]>([]);
+  const [items, setItems] = useState<Notice[]>([]);
+  const [unread, setUnread] = useState(0);
+  const [pending, setPending] = useState(0);
   const [anchor, setAnchor] = useState<null | HTMLElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
 
   const refresh = useCallback(async () => {
     try {
-      const summary = await apiService.getInboxSummary();
-      setItems(summary.items.filter((it) => !it.resolved && ACTIONABLE_TYPES.has(it.item_type)));
+      const r = await bandejaApi.list('sin_leer');
+      setItems(r.avisos.slice(0, 8));
+      setUnread(r.contadores.sin_leer);
+      setPending(r.contadores.accion);
     } catch {
-      // Sin permiso de inbox o error transitorio: la campana simplemente no muestra nada.
+      // Sin permiso de inbox o error transitorio: la campana no muestra nada.
       setItems([]);
+      setUnread(0);
     }
   }, []);
 
@@ -47,32 +35,32 @@ export function PendingActionsBell() {
     return () => window.clearInterval(id);
   }, [refresh]);
 
-  // Al navegar (p. ej. tras resolver una aprobación) refrescamos el contador.
   useEffect(() => {
     refresh();
   }, [location.pathname, refresh]);
 
-  const handleItemClick = (item: InboxItem) => {
+  const open = async (n: Notice) => {
     setAnchor(null);
-    if (item.run_id) {
-      navigate(`/app/inbox/runs/${item.run_id}`);
-    } else {
-      navigate('/app/inbox');
+    try {
+      await bandejaApi.mark(n.id, { leido: true });
+    } catch {
+      /* no bloquea la navegación */
     }
+    navigate(noticeHref(n.enlace) || '/app/inbox');
   };
 
   return (
     <>
-      <Tooltip title={items.length ? `${items.length} acciones pendientes` : 'Sin acciones pendientes'}>
+      <Tooltip title={unread ? `${unread} avisos sin leer${pending ? ` · ${pending} requieren acción` : ''}` : 'Sin avisos nuevos'}>
         <IconButton
           size="small"
-          aria-label="Acciones pendientes"
+          aria-label="Avisos de los agentes"
           onClick={(e) => {
             refresh();
             setAnchor(e.currentTarget);
           }}
         >
-          <Badge badgeContent={items.length} color="error" max={9}>
+          <Badge badgeContent={unread} color={pending ? 'error' : 'primary'} max={9}>
             <NotificationsNoneIcon sx={{ fontSize: 22 }} />
           </Badge>
         </IconButton>
@@ -81,32 +69,37 @@ export function PendingActionsBell() {
         anchorEl={anchor}
         open={Boolean(anchor)}
         onClose={() => setAnchor(null)}
-        slotProps={{ paper: { sx: { width: 360, maxHeight: 420 } } }}
+        slotProps={{ paper: { sx: { width: 380, maxHeight: 460 } } }}
       >
         {items.length === 0 && (
           <MenuItem disabled sx={{ opacity: 1 }}>
             <Typography variant="body2" color="text.secondary">
-              No tienes acciones pendientes.
+              No tienes avisos sin leer.
             </Typography>
           </MenuItem>
         )}
-        {items.map((item) => (
-          <MenuItem
-            key={item.id}
-            onClick={() => handleItemClick(item)}
-            sx={{ alignItems: 'flex-start', gap: 1.2, py: 1.1, whiteSpace: 'normal' }}
-          >
-            <Typography sx={{ fontSize: 18, lineHeight: 1.3 }}>{item.icon ?? '🔔'}</Typography>
+        {items.map((n) => (
+          <MenuItem key={n.id} onClick={() => open(n)} sx={{ alignItems: 'flex-start', gap: 1.2, py: 1.1, whiteSpace: 'normal' }}>
+            <Typography sx={{ fontSize: 18, lineHeight: 1.3 }}>{n.icono}</Typography>
             <Box sx={{ minWidth: 0 }}>
-              <Typography sx={{ fontSize: typeScale.body, fontWeight: 600, lineHeight: 1.35 }}>{item.title}</Typography>
+              <Typography sx={{ fontSize: typeScale.body, fontWeight: 600, lineHeight: 1.35 }}>{n.titulo}</Typography>
               <Typography sx={{ fontSize: typeScale.caption, color: colors.text.secondary }}>
-                {TYPE_LABEL[item.item_type] ?? item.item_type}
-                {item.agent_name ? ` · ${item.agent_name}` : ''}
-                {item.when_label ? ` · ${item.when_label}` : ''}
+                {n.agente?.nombre || 'CWP'} · {sinceLabel(n.creado)}
               </Typography>
             </Box>
           </MenuItem>
         ))}
+        <Divider />
+        <MenuItem
+          onClick={() => {
+            setAnchor(null);
+            navigate('/app/inbox');
+          }}
+        >
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+            Abrir la bandeja de Mi inbox
+          </Typography>
+        </MenuItem>
       </Menu>
     </>
   );

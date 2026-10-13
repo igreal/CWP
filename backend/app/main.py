@@ -11,7 +11,7 @@ from app.core.init_db import init_db
 from app.core.logger import get_logger
 from app.api import auth, admin, access, platform, inbox, audit, runs, knowledge, org
 from app.api import cases, integrations, public, scheduled, superadmin, tenant_admin
-from app.api import discovery
+from app.api import bandeja, discovery, messaging
 
 logger = get_logger(__name__)
 limiter = Limiter(key_func=get_remote_address)
@@ -28,7 +28,11 @@ async def lifespan(app: FastAPI):
     from app.services.run_ticker import start_run_ticker, stop_run_ticker
 
     start_run_ticker()
+    from app.services.agent_bus import start_bus_listener, stop_bus_listener
+
+    start_bus_listener()
     yield
+    stop_bus_listener()
     stop_run_ticker()
     logger.info("Cerrando CWP API")
 
@@ -36,7 +40,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="CWP API",
     description="Plataforma de agentes gobernados — control plane",
-    version="3.1.0",
+    version="3.2.0",
     lifespan=lifespan,
     docs_url="/docs" if settings.APP_SECURITY_MODE != "production" else None,
     redoc_url="/redoc" if settings.APP_SECURITY_MODE != "production" else None,
@@ -115,6 +119,8 @@ app.include_router(tenant_admin.router, prefix="/api/tenant", tags=["empresa"])
 app.include_router(integrations.router, prefix="/api/tenant/integraciones", tags=["empresa"])
 app.include_router(scheduled.router, prefix="/api/programadas", tags=["tareas programadas"])
 app.include_router(cases.router, prefix="/api/expedientes", tags=["expedientes"])
+app.include_router(bandeja.router, prefix="/api/bandeja", tags=["mi inbox · bandeja"])
+app.include_router(messaging.router, prefix="/api/mensajeria", tags=["mensajería entre agentes"])
 # CWP 3.0 Spider
 app.include_router(discovery.router, prefix="/api/descubrimiento", tags=["spider · descubrimiento"])
 app.include_router(discovery.transform_router, prefix="/api/transformacion", tags=["spider · transformación"])

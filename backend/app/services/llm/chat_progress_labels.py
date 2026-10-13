@@ -25,6 +25,9 @@ TOOL_PROGRESS_LABELS: dict[str, str] = {
     "excel_leer": "Leyendo Excel",
     "fs_depositar": "Depositando fichero",
     "fs_leer": "Leyendo fichero depositado",
+    "enviar_mensaje": "Dejando un mensaje a otro agente",
+    "leer_mensajes": "Leyendo el tablón de mensajes",
+    "notificar_usuario": "Avisando a una persona",
 }
 
 

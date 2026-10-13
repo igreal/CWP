@@ -16,6 +16,7 @@ import { RunPage } from './pages/RunPage';
 import { McpsPage } from './pages/McpsPage';
 import { UsuariosPage } from './pages/UsuariosPage';
 import { AuditoriaPage } from './pages/AuditoriaPage';
+import { MensajeriaPage } from './pages/MensajeriaPage';
 import { ConfigPage } from './pages/ConfigPage';
 import { OrganigramaPage } from './pages/OrganigramaPage';
 import { ProcesosPage } from './pages/ProcesosPage';
@@ -105,6 +106,7 @@ export default function App() {
             <Route path="transformacion/:proposalId" element={<TabGuard tab="transformacion"><TransformacionPage /></TabGuard>} />
             <Route path="dashboard" element={<TabGuard tab="dashboard"><DashboardPage /></TabGuard>} />
             <Route path="auditoria" element={<TabGuard tab="auditoria"><AuditoriaPage /></TabGuard>} />
+            <Route path="mensajeria" element={<TabGuard tab="mensajeria"><MensajeriaPage /></TabGuard>} />
             <Route path="programadas" element={<TabGuard tab="agentes"><ProgramadasPage /></TabGuard>} />
             <Route path="agentes" element={<TabGuard tab="agentes"><AgentesPage /></TabGuard>} />
             <Route path="capacidades" element={<TabGuard tab="capacidades"><CapacidadesPage /></TabGuard>} />

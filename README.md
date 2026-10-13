@@ -1,4 +1,4 @@
-# CWP · Cognition Workers Platform · 3.1 Spider
+# CWP · Cognition Workers Platform · 3.2
 
 Plataforma on-prem para diseñar, gobernar y operar **Digital Workers**: agentes de IA con misión, reglas, skills, conocimiento y permisos explícitos, que trabajan en ciclos trazables y piden datos o aprobación a las personas cuando lo necesitan.
 
@@ -6,6 +6,19 @@ Dos formas de desplegarla:
 
 - **ZGX (on-prem)**: todo en local (NVIDIA GB10 · ARM64): PostgreSQL, Redis, API, consola, conectores MCP y el LLM vía Ollama. Nada sale de tu infraestructura.
 - **Mac + IA en la nube (3.1)**: CWP en Docker en el Mac y modelos baratos en la nube (Gemini Flash-Lite o Qwen Flash), sin Ollama ni GPU. Ver [`docs/mac-nube.md`](docs/mac-nube.md).
+
+## CWP 3.2 · mensajería entre agentes y nuevo Mi inbox
+
+- **Bus de mensajes entre agentes, supervisado**: los agentes se dejan instrucciones, preguntas y
+  avisos (directos o en canales a los que escuchan otros agentes). Cada mensaje es un documento JSONB en
+  PostgreSQL (con RLS y auditoría) y Redis Streams despierta al agente destinatario al momento.
+  Las personas lo ven todo en **Supervisión → Mensajería** y pueden aprobar, retener, editar, cancelar
+  o reintentar mensajes, pausar canales o exigir aprobación. Guardarraíles contra bucles y gasto.
+- **Mi inbox** ahora es un **panel de agentes** (qué corre, qué te espera, quién está libre) más una
+  **bandeja** con lo que los agentes le dicen a la persona: avisos, problemas, dudas (se responden
+  desde ahí), fallos y trabajo terminado.
+
+Guía: [`docs/mensajeria.md`](docs/mensajeria.md). Migración `025_mensajeria` (se aplica sola al arrancar).
 
 ## CWP 3.0 Spider · descubrimiento de procesos reales
 

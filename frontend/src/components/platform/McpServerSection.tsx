@@ -5,7 +5,6 @@ import {
   Checkbox,
   Collapse,
   FormControl,
-  FormControlLabel,
   FormHelperText,
   IconButton,
   ListItemText,
@@ -29,7 +28,6 @@ import {
   CorporateTable,
   CorporateTableChip,
   CorporateButton,
-  SectionTitle,
   CorporateTableRowMenu,
   CORPORATE_TABLE_MULTILINE_CLASS,
 } from '../ui';
@@ -302,87 +300,126 @@ export function McpServerSection({
     }
   };
 
+  const endpoint = `${server.tls ? 'https' : 'http'}://${server.host}:${server.port}${server.path ?? ''}`;
+
   return (
     <PageContentSection
       flex={false}
       sx={{
         mb: 0,
         '& .MuiCardContent-root': {
-          py: expanded ? undefined : 2.25,
+          px: 1.5,
+          py: 0.75,
+          '&:last-child': { pb: expanded ? 1.5 : 0.75 },
         },
       }}
     >
-      <SectionTitle
-        title={server.name}
-        subtitle={server.domain || server.slug}
-        action={
-          <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
-            <CorporateTableChip label={healthLabel(ping)} intent={healthIntent(ping)} />
-            {unclassified > 0 ? (
-              <CorporateTableChip label={`${unclassified} sin clasificar`} intent="warning" />
-            ) : null}
-            <CorporateTableChip label={`${toolCount} tools`} intent="neutral" />
-            <StatusChip status={server.enabled ? 'activo' : 'inactivo'} />
-            {server.simulated ? <CorporateTableChip label="Sin sync" intent="warning" /> : null}
-            <IconButton
-              size="small"
-              onClick={() => setExpanded((prev) => !prev)}
-              aria-expanded={expanded}
-              aria-label={expanded ? 'Ocultar tools' : 'Ver tools'}
-              sx={{
-                transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                transition: 'transform 0.2s',
-              }}
-            >
-              <ExpandMoreIcon fontSize="small" />
-            </IconButton>
-            {canEdit ? (
-              <>
-                <FormControlLabel
-                  sx={{ m: 0, ml: 0.5 }}
-                  control={
-                    <Switch
-                      size="small"
-                      checked={server.enabled}
-                      disabled={busy === 'toggle'}
-                      onChange={(_, checked) => onToggle(server, checked)}
-                    />
-                  }
-                  label={<Typography variant="caption">Activo</Typography>}
-                />
-                <CorporateTableRowMenu
-                  items={[
-                    {
-                      id: 'ping',
-                      label: busy === 'ping' ? 'Comprobando…' : 'Comprobar conexión',
-                      icon: <NetworkCheckIcon fontSize="small" />,
-                      onClick: () => onPing(server),
-                      disabled: Boolean(busy),
-                    },
-                    {
-                      id: 'discover',
-                      label: busy === 'discover' ? 'Descubriendo…' : 'Descubrir tools',
-                      icon: <SyncIcon fontSize="small" />,
-                      onClick: () => onDiscover(server),
-                      disabled: Boolean(busy),
-                    },
-                    {
-                      id: 'edit',
-                      label: 'Editar',
-                      icon: <EditIcon fontSize="small" />,
-                      onClick: () => onEdit(server),
-                    },
-                    {
-                      id: 'delete',
-                      label: 'Eliminar',
-                      icon: <DeleteIcon fontSize="small" />,
-                      destructive: true,
-                      onClick: () => onDelete(server),
-                    },
-                  ]}
-                />
-              </>
-            ) : (
+      {/* Fila compacta: un conector = una línea. Clic en la fila despliega las tools. */}
+      <Box
+        onClick={() => setExpanded((prev) => !prev)}
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          minHeight: 36,
+          cursor: 'pointer',
+          minWidth: 0,
+        }}
+      >
+        <IconButton
+          size="small"
+          aria-expanded={expanded}
+          aria-label={expanded ? 'Ocultar tools' : 'Ver tools'}
+          sx={{
+            p: 0.25,
+            transform: expanded ? 'rotate(0deg)' : 'rotate(-90deg)',
+            transition: 'transform 0.2s',
+          }}
+        >
+          <ExpandMoreIcon fontSize="small" />
+        </IconButton>
+        <Typography
+          noWrap
+          sx={{ fontWeight: 600, fontSize: typeScale.body, flexShrink: 0, maxWidth: 260 }}
+        >
+          {server.name}
+        </Typography>
+        <Typography
+          noWrap
+          sx={{ fontSize: typeScale.caption, color: 'text.secondary', minWidth: 0, flex: '0 1 auto' }}
+          title={server.domain || server.slug}
+        >
+          {server.domain || server.slug}
+        </Typography>
+        <Typography
+          noWrap
+          title={`${endpoint} · ${server.last_sync || 'nunca sincronizado'}`}
+          sx={{
+            display: { xs: 'none', lg: 'block' },
+            fontSize: typeScale.micro,
+            fontFamily: 'monospace',
+            color: 'text.disabled',
+            minWidth: 0,
+            flex: '0 1 auto',
+          }}
+        >
+          {endpoint}
+        </Typography>
+
+        <Box
+          onClick={(e) => e.stopPropagation()}
+          sx={{ display: 'flex', gap: 0.75, alignItems: 'center', ml: 'auto', flexShrink: 0, cursor: 'default' }}
+        >
+          {ping ? <CorporateTableChip label={healthLabel(ping)} intent={healthIntent(ping)} /> : null}
+          {unclassified > 0 ? (
+            <CorporateTableChip label={`${unclassified} sin clasificar`} intent="warning" />
+          ) : null}
+          <CorporateTableChip label={`${toolCount} tools`} intent="neutral" />
+          {server.simulated ? <CorporateTableChip label="Sin sync" intent="warning" /> : null}
+          {canEdit ? (
+            <>
+              <Switch
+                size="small"
+                checked={server.enabled}
+                disabled={busy === 'toggle'}
+                onChange={(_, checked) => onToggle(server, checked)}
+                inputProps={{ 'aria-label': server.enabled ? 'Desactivar conector' : 'Activar conector' }}
+              />
+              <CorporateTableRowMenu
+                items={[
+                  {
+                    id: 'ping',
+                    label: busy === 'ping' ? 'Comprobando…' : 'Comprobar conexión',
+                    icon: <NetworkCheckIcon fontSize="small" />,
+                    onClick: () => onPing(server),
+                    disabled: Boolean(busy),
+                  },
+                  {
+                    id: 'discover',
+                    label: busy === 'discover' ? 'Descubriendo…' : 'Descubrir tools',
+                    icon: <SyncIcon fontSize="small" />,
+                    onClick: () => onDiscover(server),
+                    disabled: Boolean(busy),
+                  },
+                  {
+                    id: 'edit',
+                    label: 'Editar',
+                    icon: <EditIcon fontSize="small" />,
+                    onClick: () => onEdit(server),
+                  },
+                  {
+                    id: 'delete',
+                    label: 'Eliminar',
+                    icon: <DeleteIcon fontSize="small" />,
+                    destructive: true,
+                    onClick: () => onDelete(server),
+                  },
+                ]}
+              />
+            </>
+          ) : (
+            <>
+              <StatusChip status={server.enabled ? 'activo' : 'inactivo'} />
               <CorporateButton
                 colorVariant="toolbar"
                 size="small"
@@ -392,17 +429,19 @@ export function McpServerSection({
               >
                 Comprobar
               </CorporateButton>
-            )}
-          </Box>
-        }
-        mb={1}
-      />
-      <Typography sx={{ fontSize: typeScale.caption, fontFamily: 'monospace', color: 'text.secondary', mb: expanded ? 1 : 0 }}>
-        {server.tls ? 'https' : 'http'}://{server.host}:{server.port}
-        {server.path} · {server.last_sync || 'nunca sincronizado'}
-      </Typography>
+            </>
+          )}
+        </Box>
+      </Box>
+      {expanded ? (
+        <Typography
+          sx={{ fontSize: typeScale.caption, fontFamily: 'monospace', color: 'text.secondary', mt: 0.5, mb: 1, pl: 3.5 }}
+        >
+          Última sincronización: {server.last_sync || 'nunca'}
+        </Typography>
+      ) : null}
       {ping && !ping.ok && ping.error ? (
-        <Alert severity="error" sx={{ mb: expanded ? 2 : 0, mt: expanded ? 0 : 1, py: 0.5 }}>
+        <Alert severity="error" sx={{ mb: expanded ? 2 : 0.5, mt: expanded ? 0 : 0.5, py: 0 }}>
           {ping.error}
         </Alert>
       ) : null}

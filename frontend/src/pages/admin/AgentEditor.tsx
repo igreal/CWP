@@ -126,6 +126,7 @@ function emptyFormState() {
     // Claves que el editor no gestiona: se conservan porque el backend sustituye el objeto.
     checkpointExtra: {} as Record<string, unknown>,
     triggerExtra: {} as Record<string, unknown>,
+    busEnabled: true,
   };
 }
 
@@ -183,6 +184,11 @@ function formFromAgent(agent: Agent): FormState {
     llmCustomMode: false,
     checkpointExtra,
     triggerExtra,
+    busEnabled: !(
+      triggerExtra.mensajeria &&
+      typeof triggerExtra.mensajeria === 'object' &&
+      (triggerExtra.mensajeria as Record<string, unknown>).activa === false
+    ),
   };
 }
 
@@ -242,6 +248,10 @@ function buildPayload(form: FormState): AgentCreatePayload & AgentUpdatePayload 
     },
     trigger_config: {
       ...form.triggerExtra,
+      mensajeria: {
+        ...((form.triggerExtra.mensajeria as Record<string, unknown> | undefined) ?? {}),
+        activa: form.busEnabled,
+      },
       type: 'event',
       suggestions: splitList(form.suggestionsText, /\n+/).slice(0, 6),
     },
@@ -1258,6 +1268,17 @@ function EjecucionTab({
   platformMaxRounds: number;
 }) {
   return (
+    <>
+    <Section
+      title="Mensajería entre agentes"
+      hint="El agente puede dejar mensajes a otros agentes o canales (enviar_mensaje) y leer el tablón. Siempre puede avisar a personas en su bandeja. El tráfico se supervisa en Supervisión → Mensajería."
+    >
+      <FormControlLabel
+        sx={{ m: 0, mb: 5 }}
+        control={<Switch checked={form.busEnabled} onChange={(_, v) => set('busEnabled', v)} disabled={!editable} />}
+        label={<Typography sx={{ fontSize: '14px' }}>Puede escribir y recibir mensajes de otros agentes</Typography>}
+      />
+    </Section>
     <Section
       title="Modo ejecución (ciclos)"
       hint="Permite lanzar ciclos autónomos: el agente sigue su proceso y para a pedir datos, aprobaciones o esperas."
@@ -1318,6 +1339,7 @@ function EjecucionTab({
         </Box>
       )}
     </Section>
+    </>
   );
 }
 

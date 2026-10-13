@@ -157,7 +157,31 @@ def add_event(db: Session, case: Case, kind: str, text: str | None = None, *, st
     ev = CaseEvent(case_id=case.id, step_id=step.id if step else None, kind=kind, actor_kind=actor_kind,
                    actor_label=(actor_label or "CWP")[:200], text=(text or None), data=data)
     db.add(ev)
+    _notice_for_event(db, case, kind, text, step, data)
     return ev
+
+
+def _notice_for_event(db: Session, case: Case, kind: str, text: str | None, step: CaseStep | None,
+                      data: dict | None) -> None:
+    """CWP 3.2: los hechos del expediente que necesitan a una persona llegan a su bandeja."""
+    from app.services import notices as N
+
+    link = {"tipo": "expediente", "id": str(case.id)}
+    agent = db.get(Agent, step.assignee_agent_id) if step is not None and step.assignee_agent_id else None
+    if kind == "escalado":
+        N.safe_notify(db, kind="problema", title=f"{case.code} · necesita a una persona", body=text, agent=agent,
+                      user_ids=[case.owner_user_id], source="sistema", link=link, correlation_id=case.code,
+                      dedupe_key=f"case:{case.id}:escalado:{step.id if step else ''}")
+    elif kind == "resultado" and step is not None and (data or {}).get("revision"):
+        N.safe_notify(db, kind="accion", title=f"{case.code} · revisa el trabajo de {step.assignee_label}",
+                      body=(text or "")[:1500], agent=agent, user_ids=[step.reviewer_user_id or case.owner_user_id],
+                      source="sistema", link=link, correlation_id=case.code, dedupe_key=f"case-step:{step.id}:revision")
+    elif kind == "cerrado" and case.status == CASE_DONE and case.created_by_agent_id is None:
+        N.safe_notify(db, kind="terminado", title=f"{case.code} resuelto · {case.title}"[:300],
+                      body=(case.result or text or "")[:3000], user_ids=[case.owner_user_id], source="sistema",
+                      link=link, correlation_id=case.code, dedupe_key=f"case:{case.id}:cerrado")
+    elif kind in ("revisado", "devuelto") and step is not None:
+        N.resolve_by_link(db, "expediente", str(case.id), kinds=("accion",))
 
 
 def _steps(db: Session, case: Case) -> list[CaseStep]:

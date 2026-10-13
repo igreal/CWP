@@ -146,6 +146,8 @@ class Settings(BaseSettings):
 
     RUNS_TICKER_ENABLED: bool = True
     RUNS_TICKER_INTERVAL_S: int = 60
+    # CWP 3.2: Redis Streams despierta al despachador del bus al momento (sin Redis, lo barre el ticker).
+    BUS_REDIS_ENABLED: bool = True
     # Rondas de LLM por avance antes de escalar sin tool de control.
     # Override por agente: checkpoint_config.max_rounds_per_advance.
     RUNS_MAX_ROUNDS_PER_ADVANCE: int = 20

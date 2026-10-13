@@ -71,3 +71,4 @@ from app.models.discovery import (  # noqa: E402
     DiscoveryEvent, DiscoveryFinding, DiscoveryLabel, DiscoveryLink, DiscoveryOpportunity, DiscoverySource,
     DiscoveryVariant, TransformationEvaluation, TransformationProposal,
 )
+from app.models.agent_bus import AgentNotice, BusChannel, BusMessage  # noqa: E402,F401

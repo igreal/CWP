@@ -61,6 +61,7 @@ def system_role_permission_names(role_name: str) -> frozenset[str]:
             {
                 page_view_permission_name("dashboard"),
                 page_view_permission_name("auditoria"),
+                page_view_permission_name("mensajeria"),
                 page_view_permission_name("organigrama"),
                 page_view_permission_name("procesos"),
                 page_view_permission_name("descubrimiento"),

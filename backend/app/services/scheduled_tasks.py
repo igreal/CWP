@@ -322,6 +322,16 @@ def _execute(tenant_id: str, agent_id: str, trigger_id: str, due: datetime) -> N
                     st.last_status, st.last_error = "error", str(exc)[:1000]
                     logger.warning("Tarea programada con error",
                                    extra_data={"agente": agent.slug, "tarea": trigger_id, "error": str(exc)})
+                if st.last_status == "error":
+                    # CWP 3.2: el fallo llega a la bandeja del responsable del agente.
+                    from app.services import notices as N
+
+                    N.safe_notify(
+                        db, kind="fallo", title=f"Tarea programada fallida · {agent.name}",
+                        body=f"{task.get('tarea', '')[:300]}\n\nError: {st.last_error}", agent=agent,
+                        user_ids=N.agent_owner_ids(db, agent), routing=["admin"], source="sistema",
+                        link={"tipo": "tarea", "id": trigger_id}, dedupe_key=f"task:{agent_id}:{trigger_id}",
+                    )
                 db.commit()
             finally:
                 db.close()

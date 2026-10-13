@@ -26,6 +26,7 @@ const PAGE_SECTION: Record<string, string> = {
   transformacion: 'transformacion',
   dashboard: 'supervision',
   auditoria: 'supervision',
+  mensajeria: 'supervision',
   agentes: 'plataforma',
   capacidades: 'plataforma',
   mcps: 'plataforma',

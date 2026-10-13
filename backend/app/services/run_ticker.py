@@ -50,6 +50,13 @@ def _tick_once() -> int:
             db.rollback()
             logger.warning("Fallo despachando expedientes", extra_data={"error": str(exc)})
         try:
+            from app.services.agent_bus import dispatch_pending as bus_dispatch
+
+            bus_dispatch(db)
+        except Exception as exc:  # noqa: BLE001
+            db.rollback()
+            logger.warning("Fallo despachando la mensajería entre agentes", extra_data={"error": str(exc)})
+        try:
             from app.services.discovery.pipeline import purge_retention, tick as spider_tick
 
             spider_tick(db)

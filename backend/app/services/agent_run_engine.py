@@ -736,7 +736,27 @@ def _create_run_inbox_item(
     )
     db.add(item)
     db.flush()
+    _notice_for_run_item(db, run, agent, item_type=item_type, title=title, description=description, routing=routing)
     return item
+
+
+_RUN_NOTICE_KIND = {"input": "duda", "approval": "accion", "close": "terminado"}
+
+
+def _notice_for_run_item(db: Session, run: AgentRun, agent: Agent, *, item_type: str, title: str,
+                         description: str, routing: list[str]) -> None:
+    """CWP 3.2: cada petición del ciclo a una persona también llega a su bandeja de avisos."""
+    from app.services import notices as N
+
+    if item_type == "escalation":
+        kind = "fallo" if title.lower().startswith("fallo") else "problema"
+    else:
+        kind = _RUN_NOTICE_KIND.get(item_type, "aviso")
+    N.safe_notify(
+        db, kind=kind, title=title, body=description, agent=agent, routing=routing, source="sistema",
+        link={"tipo": "ciclo", "id": str(run.id)}, correlation_id=run.correlation_id,
+        dedupe_key=f"run:{run.id}:{item_type}",
+    )
 
 
 def create_escalation_inbox_item(
@@ -754,6 +774,15 @@ def create_escalation_inbox_item(
 
 
 def resolve_run_inbox_items(db: Session, run: AgentRun, *, only_types: tuple[str, ...] | None = None) -> None:
+    try:
+        from app.services import notices as N
+
+        kinds = None
+        if only_types:
+            kinds = tuple({_RUN_NOTICE_KIND.get(t, t) for t in only_types} | ({"problema", "fallo"} if "escalation" in only_types else set()))
+        N.resolve_by_link(db, "ciclo", str(run.id), kinds=kinds)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("No se pudieron resolver los avisos del ciclo", extra_data={"error": str(exc)})
     query = db.query(InboxItem).filter(InboxItem.run_id == run.id, InboxItem.resolved == False)  # noqa: E712
     if only_types:
         query = query.filter(InboxItem.item_type.in_(only_types))
@@ -875,6 +904,12 @@ def build_run_system_prompt(db: Session, agent: Agent, run: AgentRun) -> str:
     parts = [base, control, context_block]
     if files_block:
         parts.append(files_block)
+    try:
+        from app.services.bus_tools import bus_prompt_section
+
+        parts.append(bus_prompt_section(db, agent))
+    except Exception as exc:  # noqa: BLE001 — sin bus, el ciclo sigue
+        logger.warning("Sin sección de mensajería en el ciclo", extra_data={"error": str(exc)})
     parts.append(briefing)
     return "\n\n".join(parts)
 
@@ -1457,6 +1492,7 @@ def close_run(
     _bump_version(run)
     resolve_run_inbox_items(db, run)
     add_step(db, run, "status", f"ciclo cerrado · {reason}"[:300])
+    _notice_run_finished(db, run, exito=exito, reason=reason)
     audit_run(
         db, run,
         actor_type="user" if user_id else "system",
@@ -1843,8 +1879,11 @@ def iter_advance_run(
         # Conocimiento: en ciclos aplica el grant del agente (actor = agente).
         knowledge_access = resolve_agent_knowledge_access(agent)
         knowledge_tools = build_knowledge_tool_schemas(knowledge_access, include_fetch_file=True)
+        from app.services.bus_tools import BUS_TOOL_NAMES, build_bus_tool_schemas, execute_bus_tool
+
         tools = (
             mcp_tools + knowledge_tools + RUN_FILE_TOOL_SCHEMAS + HITO_TOOL_SCHEMAS + CONTROL_TOOL_SCHEMAS
+            + build_bus_tool_schemas(agent)
         )
         preconditions = tool_preconditions(agent)
 
@@ -2117,6 +2156,18 @@ def iter_advance_run(
                             extra_detail={"args": sanitize_trace_args(args)},
                             actor_label=agent.name,
                         )
+                elif tc.function.name in BUS_TOOL_NAMES:
+                    # CWP 3.2: mensajería entre agentes y avisos a personas (internas, auditadas).
+                    content = execute_bus_tool(db, tc.function.name, args, agent=agent, run=run)
+                    recorded = _record_tool_step(
+                        db, run,
+                        name=tc.function.name,
+                        title=f"mensajería · {tc.function.name}",
+                        content=content,
+                        duration_ms=_elapsed_ms(started),
+                        extra_detail={"args": sanitize_trace_args(args)},
+                        actor_label=agent.name,
+                    )
                 elif tc.function.name in KNOWLEDGE_TOOL_NAMES:
                     # Base de conocimiento: interna, con ACL por área del agente.
                     # La escritura queda auditada dentro del ejecutor.
@@ -2386,3 +2437,19 @@ def iter_advance_run(
     record_advance_end(run)
     db.refresh(run)
     yield ("result", run)
+
+
+def _notice_run_finished(db: Session, run: AgentRun, *, exito: bool, reason: str) -> None:
+    """CWP 3.2: el ciclo cerrado llega a la bandeja de quien lo lanzó (o del responsable del agente)."""
+    from app.services import notices as N
+
+    agent = db.get(Agent, run.agent_id)
+    users = [str(run.created_by)] if run.created_by else N.agent_owner_ids(db, agent)
+    N.safe_notify(
+        db, kind="terminado" if exito else "problema",
+        title=f"{agent.name if agent else 'Agente'} ha terminado el ciclo" + ("" if exito else " sin éxito"),
+        body=(run.summary or reason or "")[:4000], agent=agent, user_ids=users, source="sistema",
+        link={"tipo": "ciclo", "id": str(run.id)}, correlation_id=run.correlation_id,
+        dedupe_key=f"run:{run.id}:fin",
+    )
+

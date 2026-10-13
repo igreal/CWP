@@ -1,24 +1,24 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Box, Switch, Typography, FormControlLabel } from '@mui/material';
+import { Alert, Box, Stack, Switch, Tooltip, Typography, FormControlLabel } from '@mui/material';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import HubIcon from '@mui/icons-material/Hub';
 import AddIcon from '@mui/icons-material/Add';
 import { apiService } from '../services/api';
 import { McpPingResult, McpRuntime, McpServer, McpServerPayload } from '../types/platform';
 import { useAuth } from '../contexts/AuthContext';
 import {
-  PageHeader,
   PageShell,
   PageContentSection,
-  PageToolbar,
-  KpiStrip,
+  CorporateTitle,
+  KpiCompactStrip,
   CorporateToolbarSearchField,
   ClearFiltersButton,
   RefreshButton,
   SkeletonLoader,
   CorporateButton,
   CorporateTextField,
-  CorporateCallout,
 } from '../components/ui';
+import { colors } from '../theme/designTokens';
 import { CorporateDialog, CorporateConfirmDialog } from '../components/ui/dialog';
 import { pageContentFlexAreaSx } from '../theme/surfaceStyles';
 import { GOVERNANCE_QUESTION } from '../constants/mcpGovernance';
@@ -299,81 +299,109 @@ export function McpsPage() {
 
   return (
     <PageShell fullHeight>
-      <PageHeader
-        title="Herramientas"
-        subtitle="Registra servidores MCP (SSE), descubre tools automáticamente y comprueba su conectividad antes de usarlos en el agente."
-        actions={
-          canEdit ? (
+      {/* Cabecera compacta: título + buscador + acciones en una sola fila */}
+      <Box
+        component="header"
+        sx={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: 1.5,
+          mb: 1.25,
+          flexShrink: 0,
+        }}
+      >
+        <Stack direction="row" alignItems="center" spacing={0.5} sx={{ flexShrink: 0 }}>
+          <CorporateTitle
+            level="h2"
+            variant="editorialSubtle"
+            sx={{ pb: 0.5, borderBottom: `2px solid ${colors.primary.main}` }}
+          >
+            Herramientas
+          </CorporateTitle>
+          <Tooltip
+            arrow
+            placement="bottom-start"
+            title={
+              <Box sx={{ fontSize: 12, lineHeight: 1.45 }}>
+                <Box sx={{ mb: 0.75 }}>
+                  Registra servidores MCP (SSE), descubre tools automáticamente y comprueba su conectividad
+                  antes de usarlos en el agente.
+                </Box>
+                <Box>
+                  Al clasificar: ¿modifica algo? (lectura / escritura interna / efecto externo) y{' '}
+                  {GOVERNANCE_QUESTION} Efecto externo va en seco en modo prueba.
+                </Box>
+              </Box>
+            }
+          >
+            <InfoOutlinedIcon sx={{ fontSize: 18, color: 'text.secondary', cursor: 'help' }} />
+          </Tooltip>
+        </Stack>
+
+        <Box sx={{ flex: '1 1 320px', minWidth: 220, maxWidth: 560 }}>
+          <CorporateToolbarSearchField
+            fullWidth
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar servidores o tools…"
+          />
+        </Box>
+        <ClearFiltersButton visible={Boolean(search.trim())} onClick={() => setSearch('')} />
+
+        <Stack direction="row" spacing={1} alignItems="center" sx={{ ml: 'auto', flexShrink: 0 }}>
+          <RefreshButton onClick={loadData} disabled={loading} />
+          {canEdit ? (
             <CorporateButton colorVariant="primary" size="small" startIcon={<AddIcon />} onClick={openCreate}>
               Añadir conector
             </CorporateButton>
-          ) : null
-        }
-        toolbar={
-          <PageToolbar>
-            <CorporateToolbarSearchField
-              value={search}
-              onChange={setSearch}
-              placeholder="Buscar servidores o tools…"
-            />
-            <ClearFiltersButton visible={Boolean(search.trim())} onClick={() => setSearch('')} />
-            <RefreshButton onClick={loadData} disabled={loading} />
-          </PageToolbar>
-        }
-      />
+          ) : null}
+        </Stack>
+      </Box>
 
       {error && (
-        <Alert severity="error" sx={{ mb: 2, flexShrink: 0 }} onClose={() => setError('')}>
+        <Alert severity="error" sx={{ mb: 1.25, flexShrink: 0 }} onClose={() => setError('')}>
           {error}
         </Alert>
       )}
 
-      {runtime && !runtime.live_enabled && (
-        <CorporateCallout variant="warning" sx={{ mb: 2, flexShrink: 0 }}>
-          Las tools MCP están <strong>desactivadas</strong> (<code>MCP_LIVE_ENABLED=false</code>). Los agentes
-          siguen respondiendo con el LLM, pero sin datos de los conectores. Activa live en <code>.env</code> y
-          reinicia el backend.
-        </CorporateCallout>
-      )}
-
-      <CorporateCallout variant="info" sx={{ mb: 2, flexShrink: 0 }}>
-        Dos preguntas al clasificar: ¿modifica algo? (lectura vs escritura interna / efecto externo) y{' '}
-        <strong>{GOVERNANCE_QUESTION}</strong> Si la respuesta es sí, márcala efecto externo: en modo prueba
-        va en seco. La escritura interna se ejecuta también en el ensayo (el tubo y el stock tienen que salir).
-        En el conector puedes filtrar las sin clasificar, seleccionar un lote o{' '}
-        <strong>aplicar sugerencias</strong> (get/list/search → lectura; Excel y renombrado → escritura;
-        depósito → efecto externo) y corregir después las excepciones.
-      </CorporateCallout>
-
-      <KpiStrip
-        layout="grid"
-        md={3}
+      <KpiCompactStrip
+        sx={{ mb: 1.5, flexShrink: 0 }}
         items={[
-          { value: runtime?.servers_total ?? servers.length, label: 'Servidores MCP' },
-          { value: runtime?.tools_total ?? servers.reduce((n, s) => n + serverToolCount(s), 0), label: 'Tools registradas' },
+          { value: runtime?.servers_total ?? servers.length, label: 'Servidores' },
+          {
+            value: runtime?.tools_total ?? servers.reduce((n, s) => n + serverToolCount(s), 0),
+            label: 'Tools',
+          },
           {
             value: unclassifiedTotal,
             label: 'Sin clasificar',
             extras: unclassifiedTotal
-              ? ['no se ofrecen al modelo hasta clasificarlas']
-              : ['todas las tools tienen gobierno'],
+              ? ['No se ofrecen al modelo hasta clasificarlas']
+              : ['Todas las tools tienen gobierno'],
             intent: unclassifiedTotal ? 'warning' : 'success',
           },
           {
             value: kpiMode,
-            label: 'Modo inbox',
+            label: 'Inbox',
             extras: kpiModeExtra,
+            hint: runtime && !runtime.live_enabled ? (
+              <Box sx={{ fontSize: 12, lineHeight: 1.45 }}>
+                Tools MCP <strong>desactivadas</strong> (MCP_LIVE_ENABLED=false). Los agentes responden con el
+                LLM pero sin datos de los conectores. Activa live en .env y reinicia el backend.
+              </Box>
+            ) : undefined,
             intent: runtime?.live_enabled ? 'success' : 'warning',
           },
           {
             value: runtime?.servers_simulated ?? servers.filter((s) => s.simulated).length,
             label: 'Sin sync',
-            extras: ['conectores aún simulados'],
+            extras: ['Conectores aún simulados'],
           },
         ]}
       />
 
-      <Box sx={{ ...pageContentFlexAreaSx, overflow: 'auto' }}>
+      <Box sx={{ ...pageContentFlexAreaSx, overflow: 'auto', gap: 0.75 }}>
         {loading ? (
           <SkeletonLoader variant="card" count={2} />
         ) : filteredServers.length === 0 ? (
