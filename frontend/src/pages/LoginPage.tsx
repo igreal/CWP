@@ -17,7 +17,7 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   microsoft_error: 'No se pudo completar el inicio de sesión con Microsoft.',
   domain_blocked: 'Esa cuenta no pertenece a un dominio autorizado.',
   account_disabled: 'La cuenta está desactivada. Contacta con un administrador.',
-  user_not_provisioned: 'Tu cuenta aún no está dada de alta en CWP.',
+  user_not_provisioned: 'Tu cuenta aún no está dada de alta en Kiril.',
   role_missing: 'No hay un rol por defecto para cuentas nuevas. Contacta con un administrador.',
 };
 
@@ -47,6 +47,7 @@ export function LoginPage() {
   const [password, setPassword] = useState(IS_DEMO ? 'CwpAdmin2026#' : '');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [focus, setFocus] = useState<'email' | 'password' | null>(null);
   const [oauthLoading, setOauthLoading] = useState(false);
   const [oauthEnabled, setOauthEnabled] = useState(false);
   const [empresas, setEmpresas] = useState<{ slug: string; nombre: string; url: string }[]>([]);
@@ -120,7 +121,11 @@ export function LoginPage() {
   };
 
   return (
-    <AuthSplitLayout>
+    <AuthSplitLayout
+      sonnyMood={
+        loading ? 'pensando' : focus === 'password' ? 'no_mira' : error ? 'fallo' : focus === 'email' && email ? 'escuchando' : 'disponible'
+      }
+    >
       <Typography
         sx={{
           fontFamily: typography.fontFamilyDisplay,
@@ -188,6 +193,8 @@ export function LoginPage() {
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          onFocus={() => setFocus('email')}
+          onBlur={() => setFocus(null)}
           autoComplete="username"
         />
         <CorporateTextField
@@ -196,6 +203,8 @@ export function LoginPage() {
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          onFocus={() => setFocus('password')}
+          onBlur={() => setFocus(null)}
           autoComplete="current-password"
         />
         <Typography variant="body2" sx={{ textAlign: 'right' }}>

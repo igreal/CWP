@@ -24,6 +24,7 @@ from app.models.agent_run import (
     AgentRun,
 )
 from app.models.user import User
+from app.services.sonny import sonny_seed
 
 WAITING_HUMAN = (RUN_STATUS_WAITING_INPUT, RUN_STATUS_WAITING_APPROVAL, RUN_STATUS_PENDING_CLOSE,
                  RUN_STATUS_ESCALATED)
@@ -119,7 +120,7 @@ def build_panel(db: Session, user: User) -> dict[str, Any]:
             p["en_espera"] += 1
         a = by_id[aid]
         jobs.append({
-            "tipo": "ciclo", "id": str(r.id), "agente": a.slug, "agente_nombre": a.name, "icono": a.icon,
+            "tipo": "ciclo", "id": str(r.id), "agente": a.slug, "agente_nombre": a.name, "icono": a.icon, "sonny": sonny_seed(a),
             "titulo": (r.summary or "Ciclo de trabajo")[:160], "estado": r.status, "estado_label": RUN_LABEL[r.status],
             "espera_persona": r.status in WAITING_HUMAN, "desde": _iso(r.updated_at),
             "reanuda": _iso(r.wake_at) if r.status == RUN_STATUS_SLEEPING else None,
@@ -137,7 +138,7 @@ def build_panel(db: Session, user: User) -> dict[str, Any]:
             case = db.get(Case, s.case_id)
             jobs.append({
                 "tipo": "expediente", "id": str(s.case_id), "agente": a.slug, "agente_nombre": a.name,
-                "icono": a.icon, "titulo": f"{case.code if case else ''} · {s.request[:140]}",
+                "icono": a.icon, "sonny": sonny_seed(a), "titulo": f"{case.code if case else ''} · {s.request[:140]}",
                 "estado": "en_curso", "estado_label": "atiende un encargo", "espera_persona": False,
                 "desde": _iso(s.started_at or s.updated_at),
             })
@@ -153,7 +154,7 @@ def build_panel(db: Session, user: User) -> dict[str, Any]:
             if aid and d.get("estado") == "pendiente":
                 a = by_id[aid]
                 jobs.append({
-                    "tipo": "mensaje", "id": str(m.id), "agente": a.slug, "agente_nombre": a.name, "icono": a.icon,
+                    "tipo": "mensaje", "id": str(m.id), "agente": a.slug, "agente_nombre": a.name, "icono": a.icon, "sonny": sonny_seed(a),
                     "titulo": f"{m.code} de {m.sender_label}: {(m.subject or m.body)[:120]}",
                     "estado": "entregando", "estado_label": "lee un mensaje", "espera_persona": False,
                     "desde": _iso(m.updated_at),
@@ -175,7 +176,7 @@ def build_panel(db: Session, user: User) -> dict[str, Any]:
         else:
             state = "disponible"
         out_agents.append({
-            "slug": a.slug, "nombre": a.name, "icono": a.icon, "activo": bool(a.enabled), "estado": state,
+            "slug": a.slug, "nombre": a.name, "icono": a.icon, "sonny": sonny_seed(a), "activo": bool(a.enabled), "estado": state,
             "ejecutable": agent_is_executable(a), "modo": a.mode, **p,
             "tokens_hoy": tokens, "coste_hoy": round(cost, 4), "ultima_actividad": _iso(last or recent_chats.get(str(a.id))),
         })

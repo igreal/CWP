@@ -46,4 +46,4 @@ SK-RESUMIR-PROYECTO, SK-LICENCIAR-STOCK, SK-ONBOARDING-CLIENTE, SK-PROPUESTA-COM
 
 ## Seguridad
 - Sin capacidad de ordenar pagos.
-- Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+- Toda llamada se registra en la auditoría de Kiril con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.

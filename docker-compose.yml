@@ -9,6 +9,7 @@ name: cwp
 #   mcp-utils  conector MCP transversal (Excel + ficheros en sandbox)
 #   mcp-gmail / mcp-sheets / mcp-docs / mcp-contaplus  conectores del despacho (datos en ./datos)
 #   mcp-m365 / mcp-jira  conectores de CWP Spider para los digital workers (credenciales por empresa)
+#   mcp-wordpress … mcp-investigacion  conectores de Subacuático (datos en ./datos/subacuatico)
 #
 # CWP 3.0 Spider: la araña corre dentro del backend (ticker); las carpetas de red que debe leer
 # se montan en solo lectura en ./datos/spider → /data/spider (SPIDER_FS_ROOT).
@@ -122,6 +123,109 @@ services:
       TZ: Europe/Madrid
     command: ["python", "servers/jira_server.py"]
 
+  # Subacuático (paquetes/subacuatico-afiliados): blog, redes, analítica, afiliación y estudio de medios.
+  # Datos en ./datos/subacuatico (piezas, credenciales de Instagram/TikTok, afiliados, colas).
+  # SUBACUATICO_MODO_PUBLICACION=privado (por defecto) impide publicar: ver docs/subacuatico.md.
+  mcp-wordpress:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: &mcp_sub_env
+      MCP_WORDPRESS_PORT: 8120
+      MCP_YOUTUBE_PORT: 8121
+      MCP_META_PORT: 8122
+      MCP_TIKTOK_PORT: 8123
+      MCP_ANALITICA_PORT: 8124
+      MCP_AFILIADOS_PORT: 8125
+      MCP_MEDIA_PORT: 8126
+      MCP_INVESTIGACION_PORT: 8127
+      SUBACUATICO_DIR: /data/subacuatico
+      SUBACUATICO_MODO_PUBLICACION: ${SUBACUATICO_MODO_PUBLICACION:-privado}
+      WP_URL: ${WP_URL:-}
+      WP_USER: ${WP_USER:-}
+      WP_APP_PASSWORD: ${WP_APP_PASSWORD:-}
+      WP_REDIRECTION_GROUP: ${WP_REDIRECTION_GROUP:-1}
+      GOOGLE_AUTH_DIR: /data/google
+      GOOGLE_OAUTH_PORT: 8765
+      YOUTUBE_CHANNEL_ID: ${YOUTUBE_CHANNEL_ID:-}
+      GA4_PROPERTY_ID: ${GA4_PROPERTY_ID:-}
+      GSC_SITE: ${GSC_SITE:-}
+      GA4_EVENTO_AFILIADO: ${GA4_EVENTO_AFILIADO:-click}
+      TIKTOK_CLIENT_KEY: ${TIKTOK_CLIENT_KEY:-}
+      TIKTOK_CLIENT_SECRET: ${TIKTOK_CLIENT_SECRET:-}
+      TIKTOK_REDIRECT_URI: ${TIKTOK_REDIRECT_URI:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODELO_IMAGEN: ${GEMINI_MODELO_IMAGEN:-gemini-nano-banana-2.1}
+      GEMINI_MODELO_VIDEO: ${GEMINI_MODELO_VIDEO:-veo-3.1-generate-preview}
+      GEMINI_MODELO_VOZ: ${GEMINI_MODELO_VOZ:-gemini-3.8-flash-tts}
+      PEXELS_API_KEY: ${PEXELS_API_KEY:-}
+      BRAVE_API_KEY: ${BRAVE_API_KEY:-}
+      INV_FUENTES_RSS: ${INV_FUENTES_RSS:-}
+      TZ: Europe/Madrid
+    volumes:
+      - ./datos/subacuatico:/data/subacuatico
+    command: ["python", "servers/wordpress_server.py"]
+
+  mcp-youtube:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      <<: *mcp_sub_env
+      GOOGLE_PERFIL: medios
+    volumes:
+      - ./datos/subacuatico:/data/subacuatico
+      - ./datos/google:/data/google
+    command: ["python", "servers/youtube_server.py"]
+
+  mcp-meta:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: *mcp_sub_env
+    volumes:
+      - ./datos/subacuatico:/data/subacuatico
+    command: ["python", "servers/meta_server.py"]
+
+  mcp-tiktok:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: *mcp_sub_env
+    volumes:
+      - ./datos/subacuatico:/data/subacuatico
+    command: ["python", "servers/tiktok_server.py"]
+
+  mcp-analitica:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      <<: *mcp_sub_env
+      GOOGLE_PERFIL: medios
+    volumes:
+      - ./datos/google:/data/google
+    command: ["python", "servers/analitica_server.py"]
+
+  mcp-afiliados:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: *mcp_sub_env
+    volumes:
+      - ./datos/subacuatico:/data/subacuatico
+    command: ["python", "servers/afiliados_server.py"]
+
+  mcp-media:
+    build:
+      context: ./mcp-servers
+      dockerfile: Dockerfile.media
+    restart: unless-stopped
+    environment: *mcp_sub_env
+    volumes:
+      - ./datos/subacuatico:/data/subacuatico
+    command: ["python", "servers/media_server.py"]
+
+  mcp-investigacion:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: *mcp_sub_env
+    command: ["python", "servers/investigacion_server.py"]
+
   backend:
     build:
       context: .
@@ -181,6 +285,9 @@ services:
       MCP_TOOL_CACHE_TTL_SECONDS: ${MCP_TOOL_CACHE_TTL_SECONDS:-900}
       CHAT_LLM_ENABLED: ${CHAT_LLM_ENABLED:-true}
       CHAT_LLM_MAX_TOOL_ROUNDS: ${CHAT_LLM_MAX_TOOL_ROUNDS:-5}
+      BUS_THREAD_TOKEN_BUDGET: ${BUS_THREAD_TOKEN_BUDGET:-300000}
+      BUS_MAX_THREAD_MESSAGES: ${BUS_MAX_THREAD_MESSAGES:-40}
+      BUS_MAX_HOPS: ${BUS_MAX_HOPS:-8}
       CHAT_LLM_MAX_TOOLS_PER_ROUND: ${CHAT_LLM_MAX_TOOLS_PER_ROUND:-8}
       CHAT_LLM_MAX_TOKENS: ${CHAT_LLM_MAX_TOKENS:-4000}
       CHAT_LLM_TOOL_RESULT_MAX_CHARS: ${CHAT_LLM_TOOL_RESULT_MAX_CHARS:-16000}

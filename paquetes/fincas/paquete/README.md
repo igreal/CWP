@@ -2,14 +2,14 @@
 id: ORG-FINCAS-PISUERGA
 tipo: paquete-organizacion
 nombre: Administración de Fincas Pisuerga — Despacho de administración de comunidades de propietarios
-plataforma_destino: CWP — Cognition Workers Platform
+plataforma_destino: Kiril
 version: 1.0.0
 fecha: 2026-09-28
 estado: listo para importación
 idioma: es-ES
 ---
 
-# Administración de Fincas Pisuerga — Paquete de organización para CWP
+# Administración de Fincas Pisuerga — Paquete de organización para Kiril
 
 Despacho profesional de **administración de fincas** que gestiona comunidades de propietarios en régimen de propiedad horizontal (Ley 49/1960, LPH) en Valladolid y Madrid. Un equipo humano colegiado y reducido decide, firma y responde; los **Digital Workers (DW)** hacen el trabajo repetitivo: bandeja de correo, incidencias, juntas y actas, contabilidad en ContaPlus, recibos y morosidad, presupuestos de proveedores, calendario de obligaciones e informes a presidentes.
 
@@ -17,7 +17,7 @@ Sistemas reales conectados por MCP: **Gmail** (buzón del despacho), **Google Sh
 
 ## Estructura
 
-| Carpeta | Contenido | Se importa en CWP como |
+| Carpeta | Contenido | Se importa en Kiril como |
 |---|---|---|
 | `00-organizacion/` | Empresa, organigrama, roles humanos, gobierno y guardarraíles, orquestación, arquitectura | Unidades, puestos, políticas |
 | `01-agentes/` | 10 Digital Workers (DW-00 … DW-09) | Agentes |

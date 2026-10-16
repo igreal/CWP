@@ -29,8 +29,32 @@ SCOPES = [
     "https://www.googleapis.com/auth/drive",
 ]
 
+# Perfiles de token: el de la instalación (Gmail, Sheets, Docs, Drive) y «medios» para Subacuático
+# (YouTube, YouTube Analytics, Google Analytics 4 y Search Console), que puede ser otra cuenta de
+# Google (p. ej. la cuenta de marca del canal). Se elige con GOOGLE_PERFIL en el servicio.
+PERFILES: dict[str, list[str]] = {
+    "": SCOPES,
+    "medios": [
+        "https://www.googleapis.com/auth/youtube.upload",
+        "https://www.googleapis.com/auth/youtube.force-ssl",
+        "https://www.googleapis.com/auth/yt-analytics.readonly",
+        "https://www.googleapis.com/auth/analytics.readonly",
+        "https://www.googleapis.com/auth/webmasters.readonly",
+    ],
+}
+
+
+def perfil() -> str:
+    p = os.getenv("GOOGLE_PERFIL", "").strip().lower()
+    return p if p in PERFILES else ""
+
+
+def scopes() -> list[str]:
+    return PERFILES[perfil()]
+
+
 AUTORIZAR_MSG = (
-    "Google no está autorizado en CWP. En el equipo de CWP ejecuta "
+    "Google no está autorizado en Kiril. En el equipo de Kiril ejecuta "
     "«./cwp-mac.sh google-autorizar» (o «./cwp.sh google-autorizar» en el ZGX) y repite."
 )
 
@@ -48,7 +72,8 @@ def auth_dir() -> Path:
 
 
 def token_path() -> Path:
-    return auth_dir() / "token.json"
+    p = perfil()
+    return auth_dir() / (f"token-{p}.json" if p else "token.json")
 
 
 def credentials_path() -> Path:
@@ -72,6 +97,9 @@ def load_credentials():
 
     from shared import tenant_ctx
 
+    if perfil():
+        return _credenciales_de_fichero(f"Google ({perfil()}) no está autorizado en Kiril. Ejecuta "
+                                        f"«./cwp-mac.sh google-autorizar-{perfil()}» y repite.")
     ctx = tenant_ctx.current()
     if ctx is not None and not ctx.get("legacy"):
         # Plataforma: la empresa conecta Google desde la consola; CWP envía un token de acceso vigente.
@@ -85,12 +113,19 @@ def load_credentials():
     tok = tenant_ctx.google_token()
     if tok:
         return Credentials(token=tok)
+    return _credenciales_de_fichero(AUTORIZAR_MSG)
 
+
+def _credenciales_de_fichero(msg: str):
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+
+    AUTORIZAR_MSG = msg  # noqa: N806 (mensaje del perfil)
     tp = token_path()
     if not tp.exists():
         raise GoogleNoAutorizado(AUTORIZAR_MSG)
     with _lock:
-        creds = Credentials.from_authorized_user_file(str(tp), SCOPES)
+        creds = Credentials.from_authorized_user_file(str(tp), scopes())
         if not creds.valid:
             if creds.expired and creds.refresh_token:
                 try:

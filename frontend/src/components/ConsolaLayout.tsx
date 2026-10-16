@@ -18,6 +18,7 @@ import { getVisibleNav } from '../constants/nav';
 import { CorporateBadge } from './ui/CorporateBadge';
 import { PendingActionsBell } from './PendingActionsBell';
 import { CwpLogo } from './CwpLogo';
+import { Sonny } from './sonny/Sonny';
 import { ThemeMenuButton } from './ThemeMenuButton';
 
 const APP_VERSION = import.meta.env.VITE_APP_VERSION ?? '0.2';
@@ -81,14 +82,19 @@ export function ConsolaLayout() {
       >
         {collapsed ? (
           <Box sx={{ pt: 8, pb: 6, display: 'flex', justifyContent: 'center' }}>
-            <CwpLogo height={22} markOnly />
+            <SidebarSonny size={30} />
           </Box>
         ) : (
           <Box sx={{ px: 6, pt: 8, pb: 10, display: 'flex', flexDirection: 'column', gap: 3 }}>
-            <CwpLogo height={26} />
-            <Typography sx={{ ...monoLabelSx, color: colors.sidebar.textDisabled }}>
-              {brandAssets.productLongName}
-            </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <CwpLogo height={26} />
+              <SidebarSonny size={30} />
+            </Box>
+            {brandAssets.productLongName && (
+              <Typography sx={{ ...monoLabelSx, color: colors.sidebar.textDisabled }}>
+                {brandAssets.productLongName}
+              </Typography>
+            )}
           </Box>
         )}
 
@@ -266,3 +272,13 @@ const monoLabelSx = {
   lineHeight: 1.4,
   textTransform: 'uppercase' as const,
 };
+
+/** Sonny de Kiril junto al logotipo: parpadea en reposo y sonríe al pasar el ratón. */
+function SidebarSonny({ size }: { size: number }) {
+  const [hover, setHover] = useState(false);
+  return (
+    <Box onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} sx={{ lineHeight: 0 }}>
+      <Sonny mood={hover ? 'hecho' : 'disponible'} size={size} color={colors.logo.main} />
+    </Box>
+  );
+}

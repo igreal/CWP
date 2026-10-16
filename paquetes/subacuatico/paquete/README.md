@@ -2,22 +2,22 @@
 id: ORG-SUBACUATICO
 tipo: paquete-organizacion
 nombre: Subacuático.com — Medio, Estudio Sintético y Agencia de Buceo
-plataforma_destino: CWP — Cognition Workers Platform
+plataforma_destino: Kiril
 version: 1.0.0
 fecha: 2026-09-27
 estado: borrador para importación
 idioma: es-ES
 ---
 
-# Subacuático.com — Paquete de organización para CWP
+# Subacuático.com — Paquete de organización para Kiril
 
-Paquete para instanciar en **CWP (Cognition Workers Platform)** una empresa de **generación de contenidos sintéticos y agencia especializada en buceo**, construida sobre el medio **subacuatico.com** (blog de puntos de inmersión, especies marinas y centros de buceo, y su canal de YouTube). La operan **Digital Workers (DW)** supervisados por un equipo humano reducido con responsabilidad editorial, creativa y científica.
+Paquete para instanciar en **Kiril** una empresa de **generación de contenidos sintéticos y agencia especializada en buceo**, construida sobre el medio **subacuatico.com** (blog de puntos de inmersión, especies marinas y centros de buceo, y su canal de YouTube). La operan **Digital Workers (DW)** supervisados por un equipo humano reducido con responsabilidad editorial, creativa y científica.
 
-Todo es Markdown con *frontmatter* YAML homogéneo, pensado para que el importador de CWP lea los metadatos y cargue el cuerpo como instrucciones o conocimiento.
+Todo es Markdown con *frontmatter* YAML homogéneo, pensado para que el importador de Kiril lea los metadatos y cargue el cuerpo como instrucciones o conocimiento.
 
 ## Estructura
 
-| Carpeta | Contenido | Se importa en CWP como |
+| Carpeta | Contenido | Se importa en Kiril como |
 |---|---|---|
 | `00-organizacion/` | Empresa, organigrama, roles humanos, gobierno y guardarraíles, orquestación, arquitectura | Conocimiento global + políticas de plataforma |
 | `01-agentes/` | 18 fichas de Digital Worker (DW-00 … DW-17) | Agentes |

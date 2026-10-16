@@ -132,7 +132,7 @@ def prompt_section(agent: Agent) -> str:
     role = role_of(agent)
     if not role:
         return ""
-    return ("## CWP Spider\n"
+    return ("## Kiril Spider\n"
             "Trabajas sobre campañas de descubrimiento de procesos reales. Solo ves metadatos y seudónimos "
             "(A-0042); nunca intentes identificar a personas. Cita siempre las métricas y los casos de evidencia. "
             f"Tus herramientas de Spider: {', '.join(ROLE_TOOLS.get(role, []))}.")

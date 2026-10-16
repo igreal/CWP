@@ -506,9 +506,9 @@ export const logoPaths = {
 
 export const brandAssets = {
   loginHero: '',
-  productName: 'CWP',
-  productLongName: 'Cognition Workers Platform',
-  companyName: 'Cognition Workers',
+  productName: 'Kiril',
+  productLongName: '',
+  companyName: 'Kiril',
 };
 
 export type { ThemeMode };

@@ -359,7 +359,7 @@ def _render_txt(
     snapshot = data.get("snapshot") or {}
     parts: list[str] = [
         "=" * 72,
-        "CWP · TRAZABILIDAD DE CICLO",
+        "Kiril · TRAZABILIDAD DE CICLO",
         "=" * 72,
         _kv("run_id", header.get("id")),
         _kv("correlation_id", header.get("correlation_id")),

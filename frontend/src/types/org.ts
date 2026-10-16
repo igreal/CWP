@@ -51,6 +51,7 @@ export interface AgentBrief {
   status: string;
   mode: string;
   enabled: boolean;
+  sonny?: string | null;
 }
 
 export interface OrgAlert {
@@ -189,16 +190,34 @@ export interface ProcessStep {
   target_level: number;
   agent_id: string | null;
   tools: string[];
+  /** Slugs de skills del paso. Si no se envía, el servidor conserva las que tenía. */
+  skills?: string[] | null;
   sla?: string | null;
   duration_min?: number | null;
   next: StepLink[];
 }
 
-export type ProcessStepOut = ProcessStep & {
+export interface StepSkill {
+  slug: string;
+  name: string;
+  /** El agente del paso tiene la skill concedida. */
+  del_agente?: boolean;
+}
+
+export type ProcessStepOut = Omit<ProcessStep, 'skills'> & {
   agent: AgentBrief | null;
   agent_from_lane: boolean;
   eval: ItemEval | null;
+  skills?: StepSkill[];
+  agent_skills?: StepSkill[];
 };
+
+export interface ProcessTrackingSummary {
+  fuente: string;
+  estados: string[];
+  id?: string | null;
+  estado?: string | null;
+}
 
 export interface ProcessFlow {
   pasos: number;
@@ -225,6 +244,7 @@ export interface ProcessSummary {
   metrics: GapMetrics;
   flow: ProcessFlow;
   alerts: OrgAlert[];
+  tracking?: ProcessTrackingSummary | null;
 }
 
 export interface ProcessDetail extends ProcessSummary {

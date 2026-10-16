@@ -9,7 +9,7 @@ ambito: todos los agentes
 
 # Roles humanos
 
-Las personas **deciden, certifican, firman y responden** ante la autoridad. Cada una tiene en CWP su bandeja de aprobaciones.
+Las personas **deciden, certifican, firman y responden** ante la autoridad. Cada una tiene en Kiril su bandeja de aprobaciones.
 
 ---
 
@@ -59,7 +59,7 @@ Las personas **deciden, certifican, firman y responden** ante la autoridad. Cada
 
 ## HUM-07 · Responsable de Plataforma IA, Datos y Validación (CSV)
 
-- Administra CWP, los conectores y los modelos; responsable de la validación de sistemas informatizados (Anexo 11).
+- Administra Kiril, los conectores y los modelos; responsable de la validación de sistemas informatizados (Anexo 11).
 - Supervisa DW-00 y DW-15. Aprueba cambios de prompts, skills y permisos de los agentes.
 
 ---

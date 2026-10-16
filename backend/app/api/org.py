@@ -142,6 +142,15 @@ def get_process(process_id: str, db: Session = Depends(get_db), _: User = Depend
     return svc.get_process(db, process_id)
 
 
+@router.get("/processes/{process_id}/live")
+def get_process_live(process_id: str, dias: int = 7, refrescar: bool = False, db: Session = Depends(get_db),
+                     user: User = Depends(_view_proc)):
+    """Estado de ejecución del proceso: instancias por paso, trabajo de los agentes y bloqueos."""
+    from app.services.process_live import build_live
+
+    return build_live(db, user, process_id, days=dias, refresh=refrescar)
+
+
 @router.post("/processes", status_code=201)
 def create_process(payload: ProcessPayload, db: Session = Depends(get_db), user: User = Depends(_edit_proc)):
     out = svc.create_process(db, payload.model_dump())

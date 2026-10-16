@@ -41,4 +41,4 @@ SK-RETIRADA-CONTENIDO, SK-PROGRAMAR-REDES, SK-GESTION-COMUNIDAD, SK-INFORME-REND
 
 ## Seguridad
 - Tokens de acceso en bóveda.
-- Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+- Toda llamada se registra en la auditoría de Kiril con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.

@@ -84,7 +84,7 @@ export function PendingActionsBell() {
             <Box sx={{ minWidth: 0 }}>
               <Typography sx={{ fontSize: typeScale.body, fontWeight: 600, lineHeight: 1.35 }}>{n.titulo}</Typography>
               <Typography sx={{ fontSize: typeScale.caption, color: colors.text.secondary }}>
-                {n.agente?.nombre || 'CWP'} · {sinceLabel(n.creado)}
+                {n.agente?.nombre || 'Kiril'} · {sinceLabel(n.creado)}
               </Typography>
             </Box>
           </MenuItem>

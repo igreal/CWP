@@ -25,7 +25,7 @@ Cuando un agente autorizado (DW-13) necesite: da de alta a un cliente de agencia
 ## Procedimiento
 1. Kick-off y cuestionario de marca.
 2. Recoger assets oficiales, autorizaciones de marca y consentimientos.
-3. Configurar proyecto en Odoo y CWP.
+3. Configurar proyecto en Odoo y Kiril.
 4. Plan inicial con DW-01.
 5. Explicar política de contenido sintético y etiquetado.
 

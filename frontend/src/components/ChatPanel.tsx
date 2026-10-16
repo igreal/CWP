@@ -21,6 +21,7 @@ import { CorporateConfirmDialog } from './ui/dialog';
 import { ChatContentBlocks } from './ChatContentBlocks';
 import { hydrateChatHtml } from '../utils/chatMarkdown';
 import { ActivityStep, applyActivityStreamEvent } from '../utils/activityStream';
+import { Sonny, useSonnyMood, type SonnyMood } from './sonny/Sonny';
 
 export interface ChatPanelProps {
   session: ChatSession;
@@ -146,9 +147,14 @@ function ChatMessageBubble({
       sx={{
         mb: 1.5,
         display: 'flex',
+        alignItems: 'flex-start',
+        gap: 1,
         justifyContent: msg.role === 'user' ? 'flex-end' : 'flex-start',
       }}
     >
+      {msg.role === 'agent' && (
+        <Sonny seed={session.agent_sonny || session.agent_slug} size={32} still title={null} sx={{ mt: 0.5 }} />
+      )}
       <Box
         sx={{
           maxWidth: wide ? 880 : '88%',
@@ -238,6 +244,10 @@ export function ChatPanel({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isPage = variant === 'page';
+  // Sonny: piensa al enviar, usa herramientas, habla al llegar la respuesta y vuelve a reposo.
+  const sonny = useSonnyMood();
+  const talkTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(talkTimer.current), []);
 
   useEffect(() => {
     setInput('');
@@ -245,6 +255,8 @@ export function ChatPanel({
     setPendingUserText(null);
     setActivitySteps([]);
     setPendingFiles([]);
+    window.clearTimeout(talkTimer.current);
+    sonny.dispatch({ type: 'reposo' });
   }, [session.id]);
 
   const displayMessages = useMemo((): ChatMessage[] => {
@@ -274,13 +286,21 @@ export function ChatPanel({
     setSendError(null);
     setPendingUserText(msg || files.map((f) => f.name).join(', '));
     setActivitySteps([]);
+    window.clearTimeout(talkTimer.current);
+    sonny.dispatch({ type: 'enviado' });
     setSending(true);
     try {
       const result = await apiService.sendChatMessageStream(session.id, msg, (event) => {
         setActivitySteps((prev) => applyActivityStreamEvent(prev, event));
+        if (event.type === 'tool_start') sonny.dispatch({ type: 'tool_call', name: String(event.tool ?? '') });
+        else if (event.type === 'tool_done') sonny.dispatch({ type: 'tool_result', ok: event.ok !== false });
+        else if (event.type === 'llm_start') sonny.dispatch({ type: 'enviado' });
       }, files);
       onSessionUpdate(result.session);
       onActivityChange?.();
+      const words = (result.agent_message?.content_html || '').replace(/<[^>]+>/g, ' ').split(/\s+/).length;
+      sonny.dispatch({ type: 'token' });
+      talkTimer.current = window.setTimeout(() => sonny.dispatch({ type: 'fin' }), Math.min(4200, 1200 + words * 25));
     } catch (err) {
       const isAbort = err instanceof DOMException && err.name === 'AbortError';
       const abortReason = isAbort ? err.message : '';
@@ -297,12 +317,16 @@ export function ChatPanel({
       );
       setInput(msg);
       if (files.length) setPendingFiles(files);
+      sonny.dispatch({ type: 'error' });
     } finally {
       setPendingUserText(null);
       setActivitySteps([]);
       setSending(false);
     }
   };
+
+  const sonnyMood: SonnyMood = sonny.mood === 'disponible' && input.trim() ? 'escuchando' : sonny.mood;
+  const sonnySeed = session.agent_sonny || session.agent_slug;
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
@@ -316,8 +340,9 @@ export function ChatPanel({
           gap: 1,
         }}
       >
+        <Sonny seed={sonnySeed} mood={sonnyMood} size={isPage ? 44 : 38} />
         <Typography sx={{ fontFamily: cwpTokens.displayFamily, fontWeight: 700, flex: 1 }}>
-          {session.agent_icon} Chat · {session.agent_name}
+          Chat · {session.agent_name}
         </Typography>
         {onResetSession && (
           <Tooltip title="Nueva conversación">
@@ -401,9 +426,12 @@ export function ChatPanel({
                 boxShadow: 'none',
               }}
             >
-              <Typography sx={{ fontSize: typeScale.caption, fontWeight: 600, color: cwpTokens.teal, mb: 0.75 }}>
-                Trabajando en tu consulta
-              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
+                <Sonny seed={sonnySeed} mood={sonnyMood} size={24} title={null} />
+                <Typography sx={{ fontSize: typeScale.caption, fontWeight: 600, color: cwpTokens.teal }}>
+                  Trabajando en tu consulta
+                </Typography>
+              </Box>
               {activitySteps.map((step) => (
                 <Box
                   key={step.id}
@@ -429,7 +457,7 @@ export function ChatPanel({
           )}
           {sending && activitySteps.length === 0 && (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: colors.text.secondary, fontSize: typeScale.body, mt: 0.5 }}>
-              <CircularProgress size={14} color="secondary" />
+              <Sonny seed={sonnySeed} mood="pensando" size={24} title={null} />
               Iniciando consulta…
             </Box>
           )}

@@ -1,7 +1,7 @@
 ---
 id: IMP-01
 tipo: documentacion-proyecto
-nombre: Puesta en marcha del despacho en CWP
+nombre: Puesta en marcha del despacho en Kiril
 version: 1.0.0
 estado: vigente
 ambito: HUM-06
@@ -13,7 +13,7 @@ ambito: HUM-06
 
 | Paso | Comando (Mac) | Resultado |
 |---|---|---|
-| Arrancar CWP, Ollama y los MCP | `./cwp-mac.sh up` | Consola en http://127.0.0.1:5179 |
+| Arrancar Kiril, Ollama y los MCP | `./cwp-mac.sh up` | Consola en http://127.0.0.1:5179 |
 | Contabilidad de demostración | `./cwp-mac.sh contaplus-demo` | 3 empresas (CP-001, CP-002, CP-003) |
 | Cargar la organización (borra la anterior) | `./cwp-mac.sh cargar paquetes/fincas` | Organigrama, agentes, skills, MCP, conocimiento, procesos |
 | Autorizar Google | `./cwp-mac.sh google-autorizar` | `datos/google/token.json` |
@@ -21,10 +21,10 @@ ambito: HUM-06
 
 ## 2. Credenciales de Google (una vez)
 
-1. Google Cloud Console → proyecto nuevo «CWP Fincas».
+1. Google Cloud Console → proyecto nuevo «Kiril Fincas».
 2. APIs y servicios → habilitar **Gmail API, Google Sheets API, Google Docs API, Google Drive API**.
 3. Pantalla de consentimiento OAuth → Externo → añadir la cuenta del despacho como usuario de prueba. Mientras la app esté en modo «Prueba», Google caduca el token a los **7 días**: publícala («En producción») para evitarlo (sin verificación basta para uso interno con aviso).
-4. Credenciales → ID de cliente OAuth → **Aplicación de escritorio** → descargar JSON → guardar como `datos/google/credentials.json` en la carpeta de CWP.
+4. Credenciales → ID de cliente OAuth → **Aplicación de escritorio** → descargar JSON → guardar como `datos/google/credentials.json` en la carpeta de Kiril.
 
 ## 3. ContaPlus real
 

@@ -174,7 +174,7 @@ def test_create_run_persists_snapshot_and_prompt(db, monkeypatch):
     assert any(t["name"] == "solicitar_datos" for t in round0["tools"])
 
     txt = render_run_trace_txt(db, run)
-    assert "CWP · TRAZABILIDAD DE CICLO" in txt
+    assert "Kiril · TRAZABILIDAD DE CICLO" in txt
     assert run.correlation_id in txt
     assert "Ejecutar el proceso de ensayo de trazabilidad." in txt
     assert "solicitar_datos" in txt

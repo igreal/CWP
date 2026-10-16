@@ -1,0 +1,15 @@
+# MCP Estudio de medios de Subacuático: como la imagen base + ffmpeg y fuentes para el montaje.
+FROM python:3.12-slim-bookworm
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY shared ./shared
+COPY servers ./servers
+
+ENV MCP_HOST=0.0.0.0
+ENV PYTHONUNBUFFERED=1

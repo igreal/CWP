@@ -1,21 +1,21 @@
 ---
 id: MCP-CWP-CORE
 tipo: mcp
-nombre: Núcleo CWP
+nombre: Núcleo Kiril
 version: 1.0.0
 estado: borrador
-origen: "Propio de CWP"
+origen: "Propio de Kiril"
 agentes_autorizados: [DW-00, DW-01, DW-02, DW-03, DW-04, DW-05, DW-06, DW-07, DW-08, DW-09, DW-10, DW-11, DW-12, DW-13, DW-14, DW-15, DW-16, DW-17]
 requiere_aprobacion: no
 ---
 
-# MCP-CWP-CORE · Núcleo CWP
+# MCP-CWP-CORE · Núcleo Kiril
 
 ## Propósito
 Piezas, proyectos, clientes, entidades (puntos, especies, centros), tareas, bus de eventos, verificaciones, QA, cumplimiento, aprobaciones humanas y agenda de GPU.
 
 ## Origen e implementación
-- **Origen**: Propio de CWP
+- **Origen**: Propio de Kiril
 - **Implementación sugerida**: Servidor MCP nativo sobre PostgreSQL.
 
 ## Tools
@@ -58,4 +58,4 @@ SK-PRIORIZAR-PLANIFICAR, SK-RESUMIR-PROYECTO, SK-BRIEFING, SK-EVALUAR-TRANSPAREN
 ## Seguridad
 - Auditoría de todas las llamadas.
 - Una pieza con veto activo no puede recibir aprobación.
-- Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+- Toda llamada se registra en la auditoría de Kiril con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.

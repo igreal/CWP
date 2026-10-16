@@ -63,7 +63,7 @@ def _allowed(mailbox: str) -> bool:
 def _get(path: str, params: Optional[dict] = None) -> dict[str, Any]:
     tok = _token()
     if not tok:
-        raise RuntimeError("Microsoft 365 no está conectado en CWP (Descubrimiento → Integraciones)")
+        raise RuntimeError("Microsoft 365 no está conectado en Kiril (Descubrimiento → Integraciones)")
     r = httpx.get(GRAPH + path, params=params, headers={"Authorization": f"Bearer {tok}",
                                                         "Prefer": 'outlook.body-content-type="text"'}, timeout=30)
     if r.status_code >= 400:
@@ -155,7 +155,7 @@ def m365_correo_borrador(buzon: str, para: str, asunto: str, cuerpo: str, respon
         return _json({"ok": False, "error": f"Buzón no permitido para agentes: {buzon}"})
     tok = _token()
     if not tok:
-        return _json({"ok": False, "error": "Microsoft 365 no está conectado en CWP"})
+        return _json({"ok": False, "error": "Microsoft 365 no está conectado en Kiril"})
     headers = {"Authorization": f"Bearer {tok}"}
     if responder_a:
         r = httpx.post(f"{GRAPH}/users/{buzon}/messages/{responder_a}/createReply", headers=headers,

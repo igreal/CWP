@@ -31,4 +31,4 @@ Por propiedad y mes, según tamaño de la comunidad y servicios (portería, pisc
 
 ## Horario y canales
 
-Oficina: lunes a viernes de 9:00 a 14:00 y de 16:30 a 19:00. Correo del despacho (Gmail conectado a CWP). Teléfono de urgencias fuera de horario: lo facilita HUM-04.
+Oficina: lunes a viernes de 9:00 a 14:00 y de 16:30 a 19:00. Correo del despacho (Gmail conectado a Kiril). Teléfono de urgencias fuera de horario: lo facilita HUM-04.

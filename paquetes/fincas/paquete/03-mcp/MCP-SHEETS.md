@@ -16,7 +16,7 @@ Registro maestro del despacho en Google Sheets (alias `registro`): comunidades, 
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/sheets_server.py` sobre la API de Sheets y Drive. Las pestañas se tratan como tablas con cabecera en la fila 1.
-- **Endpoint en CWP**: `http://mcp-sheets:8111/sse` (servicio `mcp-sheets` del docker-compose).
+- **Endpoint en Kiril**: `http://mcp-sheets:8111/sse` (servicio `mcp-sheets` del docker-compose).
 
 ## Tools
 
@@ -31,7 +31,7 @@ Registro maestro del despacho en Google Sheets (alias `registro`): comunidades, 
 | `sheets_escribir_rango` | Escribir una matriz en un rango (cuadros de cálculo) | Sí | external |
 | `sheets_crear` | Crear una hoja nueva con pestañas y cabeceras | Sí | external |
 
-`read` = lectura (la cubre «todas las de lectura»); `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco).
+`read` = lectura (la cubre «todas las de lectura»); `external` = efecto fuera de Kiril (se concede tool a tool; en modo prueba va en seco).
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.
@@ -39,4 +39,4 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 ## Seguridad
 - Sin tools de borrado de filas ni pestañas.
 - `sheets_anexar_fila` rechaza columnas inexistentes; `sheets_actualizar_fila` exige exactamente una coincidencia.
-- Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.
+- Toda llamada queda en la auditoría de Kiril con agente, ciclo, parámetros y resultado.

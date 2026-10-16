@@ -12,7 +12,7 @@ Principio: **ningún agente publica ni entrega antes de haber demostrado en somb
 
 ## Fase 0 · Fundaciones (4 semanas)
 
-- Importar el paquete en CWP (`03-checklist-importacion.md`).
+- Importar el paquete en Kiril (`03-checklist-importacion.md`).
 - Catálogo inicial de modelos y *workflows* de ComfyUI con licencias verificadas (HUM-05 + HUM-02).
 - MCP fase 1: CWP-CORE, RAG, COMFYUI, DAM, PROCEDENCIA, BIODIVERSIDAD, WEB, GEO, OCEANO.
 - Base de conocimiento: guías, normativa, semillas de puntos y especies; ingestión del archivo actual de subacuatico.com.

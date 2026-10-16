@@ -120,6 +120,10 @@ class OrgProcess(TenantScoped, Base):
     status = Column(String(32), nullable=False, default="activo")
     # [{key, name, kind: humano|agente|sistema|externo, position_id?, agent_id?}]
     lanes = Column(PortableJSON, nullable=False, default=list)
+    # Seguimiento en vivo: fuente de las instancias (tool MCP) y correspondencia estado → paso.
+    # {fuente: {mcp, tool, args, registros}, id, titulo, estado, responsable, actualizado, fecha,
+    #  estados: {estado: [paso, …]}, terminales: {estado: hecho|descartado}, retrabajo: [estado], bloqueo_horas, ref_regex}
+    tracking = Column(PortableJSON, nullable=True)
     # CWP Spider: proceso reconstruido por una campaña de descubrimiento (status «descubierto»)
     discovered_campaign_id = Column(GUID(), nullable=True)
     sort_order = Column(Integer, nullable=False, default=0)
@@ -151,6 +155,8 @@ class OrgProcessStep(TenantScoped, Base):
     target_level = Column(Integer, nullable=False, default=0)
     agent_id = Column(GUID(), ForeignKey("agents.id", ondelete="SET NULL"), nullable=True)
     tools = Column(PortableJSON, nullable=False, default=list)
+    # Skills (slugs) que el agente del paso aplica en él
+    skills = Column(PortableJSON, nullable=True)
     sla = Column(Unicode(120), nullable=True)
     duration_min = Column(Integer, nullable=True)
     # [{to: key, label?}] · vacío = siguiente paso en orden

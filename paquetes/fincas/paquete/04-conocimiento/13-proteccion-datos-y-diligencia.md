@@ -19,7 +19,7 @@ El despacho trata datos personales de propietarios, inquilinos y terceros **por 
 - Incluir datos de salud, situación económica o conflictos personales en documentos o correos que no los necesiten.
 - Enviar correos a varios propietarios con las direcciones visibles (usar CCO o comunicado general).
 - Publicar la lista de morosos fuera de la convocatoria (art. 16.2 LPH) o del tablón en los casos del art. 9.1.h, ni con más datos de los necesarios (propiedad e importe).
-- Tratar datos de la comunidad fuera de los sistemas autorizados (CWP, Gmail del despacho, registro maestro, ContaPlus).
+- Tratar datos de la comunidad fuera de los sistemas autorizados (Kiril, Gmail del despacho, registro maestro, ContaPlus).
 - Guardar en el registro notas subjetivas o valorativas sobre personas.
 
 ### Diligencia profesional

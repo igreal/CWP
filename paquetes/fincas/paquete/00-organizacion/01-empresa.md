@@ -35,7 +35,7 @@ Comunidades de propietarios residenciales y mixtas (viviendas, locales y garajes
 3. **Legalidad y prudencia.** Ante la duda jurídica, se consulta a la asesoría (HUM-07); ningún agente da asesoramiento legal como definitivo.
 4. **Datos personales mínimos.** Los datos de propietarios se usan solo para la gestión de la comunidad (RGPD y LOPDGDD).
 5. **Humanos responsables.** Todo lo que sale del despacho (correos, convocatorias, actas, certificados, asientos) lo revisa y lo firma o envía una persona.
-6. **Soberanía del dato.** CWP y el modelo de IA (gpt-oss en Ollama) funcionan en infraestructura propia.
+6. **Soberanía del dato.** Kiril y el modelo de IA (gpt-oss en Ollama) funcionan en infraestructura propia.
 
 ## Dimensionamiento de referencia
 

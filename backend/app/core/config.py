@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     MICROSOFT_DEFAULT_ROLE: str = "operador"
 
     # Organización que aparece en el system prompt de los agentes.
-    CWP_ORG_NAME: str = "Cognition Workers"
+    CWP_ORG_NAME: str = "Kiril"
 
     # Proveedor LLM: ollama (local, por defecto) · openai (cualquier API compatible:
     # vLLM, LM Studio, llama.cpp…) · azure (Azure OpenAI / AI Foundry, stack original).
@@ -148,6 +148,10 @@ class Settings(BaseSettings):
     RUNS_TICKER_INTERVAL_S: int = 60
     # CWP 3.2: Redis Streams despierta al despachador del bus al momento (sin Redis, lo barre el ticker).
     BUS_REDIS_ENABLED: bool = True
+    # Guardarraíles del bus. Tokens de IA por hilo (todas las conversaciones del hilo; 0 = sin límite).
+    BUS_THREAD_TOKEN_BUDGET: int = 300_000
+    BUS_MAX_THREAD_MESSAGES: int = 40
+    BUS_MAX_HOPS: int = 8
     # Rondas de LLM por avance antes de escalar sin tool de control.
     # Override por agente: checkpoint_config.max_rounds_per_advance.
     RUNS_MAX_ROUNDS_PER_ADVANCE: int = 20

@@ -153,9 +153,9 @@ def _agent_reviewer(db: Session, agent: Agent, case: Case) -> Optional[str]:
 
 
 def add_event(db: Session, case: Case, kind: str, text: str | None = None, *, step: CaseStep | None = None,
-              actor_kind: str = "sistema", actor_label: str = "CWP", data: dict | None = None) -> CaseEvent:
+              actor_kind: str = "sistema", actor_label: str = "Kiril", data: dict | None = None) -> CaseEvent:
     ev = CaseEvent(case_id=case.id, step_id=step.id if step else None, kind=kind, actor_kind=actor_kind,
-                   actor_label=(actor_label or "CWP")[:200], text=(text or None), data=data)
+                   actor_label=(actor_label or "Kiril")[:200], text=(text or None), data=data)
     db.add(ev)
     _notice_for_event(db, case, kind, text, step, data)
     return ev
@@ -208,7 +208,7 @@ def _actor(user: User | None = None, agent: Agent | None = None) -> tuple[str, s
         return "agente", agent.name
     if user is not None:
         return "persona", (user.display_name or user.email or "Persona")
-    return "sistema", "CWP"
+    return "sistema", "Kiril"
 
 
 # ─────────────────────────── creación y delegación ───────────────────────────
@@ -630,7 +630,7 @@ def _fail(db: Session, step: CaseStep, error: str) -> None:
         step.result = f"No se pudo completar tras {step.attempts} intentos: {error[:500]}"
         add_event(db, case, "escalado", f"{step.assignee_label} no pudo completar el encargo. Necesita a una persona.",
                   step=step, data={"error": error[:500]})
-        _finish(db, case, step, STEP_REJECTED, "sistema", "CWP")
+        _finish(db, case, step, STEP_REJECTED, "sistema", "Kiril")
     else:
         step.status = STEP_PENDING
         add_event(db, case, "reintento", f"Error: {error[:300]}. Se reintentará.", step=step)

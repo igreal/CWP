@@ -47,6 +47,7 @@ from app.services.inbox_service import _user_short_label
 from app.services.run_file_service import list_run_files, run_file_out
 from app.services.run_trace_service import init_run_trace, record_advance_end, record_human_event
 from app.services.untrusted_input import sanitize_untrusted_json, sanitize_untrusted_text
+from app.services.sonny import sonny_seed
 
 logger = get_logger(__name__)
 
@@ -732,6 +733,7 @@ def run_out(run: AgentRun) -> dict[str, Any]:
         "agent_slug": agent.slug if agent else None,
         "agent_name": agent.name if agent else None,
         "agent_icon": agent.icon if agent else None,
+        "agent_sonny": sonny_seed(agent),
         "correlation_id": run.correlation_id,
         "status": run.status,
         "waiting_on": run.waiting_on,

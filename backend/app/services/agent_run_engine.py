@@ -863,7 +863,7 @@ def build_run_system_prompt(db: Session, agent: Agent, run: AgentRun) -> str:
         f"En {CONTROL_SOLICITAR_APROBACION}, adjunta (adjuntos: [file_id]) los artefactos que se revisan.\n"
         "ARGUMENTOS POR REFERENCIA: si un argumento debe tomar valores que ya devolvió "
         "otra tool de este ciclo, no los copies ni inventes un marcador. Pasa "
-        '{"desde":"paso:N","columna":"NOMBRE"} y CWP inyecta los valores (lista unida '
+        '{"desde":"paso:N","columna":"NOMBRE"} y Kiril inyecta los valores (lista unida '
         "por coma). Un literal solo vale si ese identificador ya consta en la evidencia "
         "del ciclo (un paso, un fichero o un dato aportado). Si no consta, la tool falla: "
         "no copies a mano. Si el paso no existe, falló o no tiene esa columna, la tool "
@@ -1580,7 +1580,7 @@ def _truncated_args_error(raw: str | None, finish_reason: str | None) -> str:
     )
     return (
         f"Argumentos no válidos ({reason}; {size} caracteres recibidos). La tool no se ha ejecutado. "
-        "Reintenta con una llamada más corta: no enumeres columnas ni filas que CWP ya inyecta "
+        "Reintenta con una llamada más corta: no enumeres columnas ni filas que Kiril ya inyecta "
         "(omite «columnas» para llevar todas) y no copies tablas en hojas_json."
     )
 

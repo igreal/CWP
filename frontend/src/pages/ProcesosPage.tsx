@@ -2,9 +2,9 @@
  * Mapa de procesos: tareas, acciones, esperas, aprobaciones e interacciones entre
  * personas, digital workers, herramientas y externos, con el gap de IA por paso.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Alert, Box, CircularProgress, Stack, Typography } from '@mui/material';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Alert, Box, CircularProgress, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
 import { apiService } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { canEditPage } from '../utils/pagePermissions';
@@ -19,7 +19,9 @@ import {
   RefreshButton,
 } from '../components/ui';
 import { CorporateConfirmDialog } from '../components/ui/dialog';
-import { SwimlaneDiagram, SwimlaneLegend } from '../components/org/SwimlaneDiagram';
+import { LIVE_STATE, LiveLegend, SwimlaneDiagram, SwimlaneLegend } from '../components/org/SwimlaneDiagram';
+import { LiveInstancesTable, LiveStepPanel, ago } from '../components/org/ProcessLive';
+import type { ProcessLive } from '../types/processLive';
 import { ProcessEditor } from '../components/org/ProcessEditor';
 import {
   AgentDot,
@@ -35,6 +37,8 @@ import {
 import type { OrgChart, OrgOverview, ProcessDetail, ProcessSummary, StepKind } from '../types/org';
 
 const STATUS_LABEL: Record<string, string> = { activo: 'Activo', borrador: 'Borrador', en_rediseno: 'En rediseño' };
+const LIVE_POLL_MS = 15000;
+
 const KIND_LABEL: Record<StepKind, string> = {
   inicio: 'Inicio',
   tarea: 'Tarea',
@@ -62,6 +66,56 @@ export function ProcesosPage() {
   const [editor, setEditor] = useState<{ open: boolean; process: ProcessDetail | null }>({ open: false, process: null });
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const liveMode = searchParams.get('vista') === 'vivo';
+  const [live, setLive] = useState<ProcessLive | null>(null);
+  const [liveLoading, setLiveLoading] = useState(false);
+  const [liveError, setLiveError] = useState('');
+  const [livePaused, setLivePaused] = useState(false);
+  const [selectedRef, setSelectedRef] = useState<string | null>(null);
+  const liveReq = useRef(0);
+
+  const setMode = (m: 'diseno' | 'vivo') => {
+    const next = new URLSearchParams(searchParams);
+    if (m === 'vivo') next.set('vista', 'vivo');
+    else next.delete('vista');
+    setSearchParams(next, { replace: true });
+  };
+
+  const loadLive = useCallback(
+    async (refrescar = false) => {
+      if (!processId) return;
+      const req = ++liveReq.current;
+      setLiveLoading(true);
+      try {
+        const d = await apiService.getProcessLive(processId, { refrescar });
+        if (req === liveReq.current) {
+          setLive(d);
+          setLiveError('');
+        }
+      } catch (e) {
+        if (req === liveReq.current) setLiveError(errorMessage(e, 'No se pudo leer el estado en vivo.'));
+      } finally {
+        if (req === liveReq.current) setLiveLoading(false);
+      }
+    },
+    [processId],
+  );
+
+  useEffect(() => {
+    setLive(null);
+    setSelectedRef(null);
+    if (!liveMode || !processId) return;
+    void loadLive();
+  }, [liveMode, processId, loadLive]);
+
+  useEffect(() => {
+    if (!liveMode || livePaused || !processId) return;
+    const t = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void loadLive();
+    }, LIVE_POLL_MS);
+    return () => window.clearInterval(t);
+  }, [liveMode, livePaused, processId, loadLive]);
 
   const loadList = useCallback(async () => {
     setLoading(true);
@@ -191,8 +245,8 @@ export function ProcesosPage() {
                   key={p.id}
                   role="button"
                   tabIndex={0}
-                  onClick={() => navigate(`/app/procesos/${p.id}`)}
-                  onKeyDown={(e) => e.key === 'Enter' && navigate(`/app/procesos/${p.id}`)}
+                  onClick={() => navigate(`/app/procesos/${p.id}${liveMode ? '?vista=vivo' : ''}`)}
+                  onKeyDown={(e) => e.key === 'Enter' && navigate(`/app/procesos/${p.id}${liveMode ? '?vista=vivo' : ''}`)}
                   sx={{
                     p: 4,
                     borderRadius: '12px',
@@ -211,6 +265,7 @@ export function ProcesosPage() {
                   </Stack>
                   <Typography sx={{ fontSize: '15px', mt: 1, color: colors.text.primary }}>{p.name}</Typography>
                   <Typography variant="caption" color="text.secondary">{p.owner_title ?? 'Sin dueño'}</Typography>
+                  {p.tracking && <MonoLabel sx={{ display: 'block', fontSize: '10px', mt: 0.5 }}>● seguimiento en vivo</MonoLabel>}
                   <Box sx={{ mt: 2.5 }}>
                     <SegmentBar value={p.metrics.avance_pct} segments={16} height={4} />
                     <Stack direction="row" justifyContent="space-between" sx={{ mt: 1 }}>
@@ -284,14 +339,93 @@ export function ProcesosPage() {
                   </Box>
                 </Box>
 
+                <Stack direction={{ xs: 'column', md: 'row' }} spacing={3} alignItems={{ md: 'center' }} justifyContent="space-between">
+                  <ToggleButtonGroup size="small" exclusive value={liveMode ? 'vivo' : 'diseno'} onChange={(_, v) => v && setMode(v)}>
+                    <ToggleButton value="diseno">Diseño</ToggleButton>
+                    <ToggleButton value="vivo">En vivo</ToggleButton>
+                  </ToggleButtonGroup>
+                  {liveMode && (
+                    <Stack direction="row" spacing={3} alignItems="center" flexWrap="wrap" useFlexGap>
+                      <TrackingStatus live={live} />
+                      <MonoLabel>{live ? `act. ${ago(live.generado)} · ${live.ventana_dias} d` : ''}</MonoLabel>
+                      <CorporateButton size="small" variant="text" onClick={() => setLivePaused((v) => !v)}>
+                        {livePaused ? 'Reanudar' : 'Pausar'}
+                      </CorporateButton>
+                      <RefreshButton onClick={() => void loadLive(true)} disabled={liveLoading} />
+                    </Stack>
+                  )}
+                </Stack>
+
+                {liveMode && liveError && <Alert severity="warning" onClose={() => setLiveError('')}>{liveError}</Alert>}
+
+                {liveMode && live && (
+                  <KpiStrip
+                    layout="grid"
+                    md="auto"
+                    items={[
+                      { value: live.totales.instancias_activas, label: 'Piezas en curso', extras: [`${live.totales.terminadas_ventana} terminadas en ${live.ventana_dias} d`] },
+                      { value: live.totales.en_ejecucion, label: 'En ejecución', extras: [`${live.totales.agentes_trabajando} agentes trabajando`] },
+                      { value: live.totales.pendientes, label: 'Pendientes' },
+                      {
+                        value: live.totales.bloqueadas,
+                        label: 'Bloqueadas',
+                        extras: [`${live.totales.bloqueos} bloqueos · ${live.totales.agentes_esperando_persona} esperan persona`],
+                      },
+                      { value: live.totales.ejecutadas, label: 'Tareas ejecutadas', extras: [`últimos ${live.ventana_dias} días`] },
+                      {
+                        value: live.totales.cuello_de_botella
+                          ? detail.steps.find((s) => s.key === live.totales.cuello_de_botella)?.name ?? live.totales.cuello_de_botella
+                          : '—',
+                        label: 'Cuello de botella',
+                      },
+                    ]}
+                  />
+                )}
+
                 <Box>
-                  <SwimlaneDiagram process={detail} selectedKey={selectedStep} onSelect={(k) => setSelectedStep(k === selectedStep ? null : k)} />
-                  <Box sx={{ mt: 3 }}>
-                    <SwimlaneLegend />
-                  </Box>
+                  {liveMode && !live && liveLoading ? (
+                    <Box sx={{ display: 'flex', justifyContent: 'center', py: 12 }}>
+                      <CircularProgress size={28} />
+                    </Box>
+                  ) : (
+                    <SwimlaneDiagram
+                      process={detail}
+                      selectedKey={selectedStep}
+                      onSelect={(k) => setSelectedStep(k === selectedStep ? null : k)}
+                      live={liveMode ? live?.pasos ?? {} : null}
+                      liveLanes={liveMode ? live?.carriles ?? null : null}
+                      highlightKeys={liveMode && selectedRef ? [live?.instancias.find((i) => i.ref === selectedRef)?.paso ?? ''] : undefined}
+                      bottleneck={liveMode ? live?.totales.cuello_de_botella ?? null : null}
+                    />
+                  )}
+                  <Box sx={{ mt: 3 }}>{liveMode ? <LiveLegend /> : <SwimlaneLegend />}</Box>
                 </Box>
 
-                {step && (
+                {liveMode && step && (
+                  <LiveStepPanel
+                    step={step}
+                    live={live?.pasos[step.key] ?? null}
+                    instances={live?.instancias ?? []}
+                    laneName={laneName(step.lane_key)}
+                    onClose={() => setSelectedStep(null)}
+                    onSelectInstance={(ref) => setSelectedRef(ref === selectedRef ? null : ref)}
+                  />
+                )}
+
+                {liveMode && live && (
+                  <LiveInstancesTable
+                    live={live}
+                    process={detail}
+                    selectedRef={selectedRef}
+                    onSelect={(i) => {
+                      const same = i.ref === selectedRef;
+                      setSelectedRef(same ? null : i.ref);
+                      if (!same && i.paso) setSelectedStep(i.paso);
+                    }}
+                  />
+                )}
+
+                {!liveMode && step && (
                   <Box sx={{ border: `1px solid ${colors.border.strong}`, borderRadius: '12px', p: 5 }}>
                     <Stack direction="row" justifyContent="space-between" alignItems="baseline">
                       <MonoLabel>{KIND_LABEL[step.kind]} · {laneName(step.lane_key)}</MonoLabel>
@@ -320,6 +454,35 @@ export function ProcesosPage() {
                       />
                       <Fact label="SLA" value={step.sla} />
                       <Fact label="Herramientas" value={step.tools.join(', ')} />
+                    </Stack>
+                    <Stack direction="row" spacing={6} sx={{ mt: 4 }} flexWrap="wrap" useFlexGap>
+                      <Fact
+                        label="Skills del paso"
+                        value={
+                          step.skills?.length ? (
+                            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                              {step.skills.map((k) => (
+                                <Tag key={k.slug} tone={k.del_agente === false ? 'alert' : 'strong'}>
+                                  {k.name}
+                                  {k.del_agente === false ? ' · no concedida' : ''}
+                                </Tag>
+                              ))}
+                            </Stack>
+                          ) : null
+                        }
+                      />
+                      <Fact
+                        label="Skills del agente"
+                        value={
+                          step.agent_skills?.length ? (
+                            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                              {step.agent_skills.map((k) => (
+                                <Tag key={k.slug}>{k.name}</Tag>
+                              ))}
+                            </Stack>
+                          ) : null
+                        }
+                      />
                     </Stack>
                   </Box>
                 )}
@@ -362,7 +525,15 @@ export function ProcesosPage() {
                           >
                             {s.name}
                           </Typography>
-                          <MonoLabel sx={{ fontSize: '10px' }}>{KIND_LABEL[s.kind]}</MonoLabel>
+                          <MonoLabel sx={{ fontSize: '10px' }}>
+                            {KIND_LABEL[s.kind]}
+                            {s.skills?.length ? ` · ${s.skills.length} skill${s.skills.length > 1 ? 's' : ''}` : ''}
+                            {liveMode && live?.pasos[s.key] && live.pasos[s.key].estado !== 'inactivo' ? (
+                              <Box component="span" sx={{ color: LIVE_STATE[live.pasos[s.key].estado].color, ml: 1 }}>
+                                ● {LIVE_STATE[live.pasos[s.key].estado].label}
+                              </Box>
+                            ) : null}
+                          </MonoLabel>
                         </Box>
                         <Typography variant="body2" color="text.secondary" noWrap>{laneName(s.lane_key)}</Typography>
                         <Box>{s.eval ? <DaraTag dara={s.dara} /> : null}</Box>
@@ -439,6 +610,20 @@ export function ProcesosPage() {
         ¿Borrar «{detail?.name}» y todos sus pasos?
       </CorporateConfirmDialog>
     </PageShell>
+  );
+}
+
+function TrackingStatus({ live }: { live: ProcessLive | null }) {
+  const t = live?.seguimiento;
+  if (!t) return null;
+  if (!t.configurado) return <MonoLabel>Sin seguimiento · solo actividad de agentes</MonoLabel>;
+  return (
+    <Box component="span" title={t.error ?? undefined}>
+      <MonoLabel sx={{ color: t.ok ? colors.text.secondary : LIVE_STATE.bloqueado.color }}>
+        {t.ok ? '●' : '▲'} {t.fuente}
+        {t.ok ? ` · ${t.total ?? 0} filas · leído ${ago(t.leido)}` : ` · error: ${(t.error ?? 'sin datos').slice(0, 80)}`}
+      </MonoLabel>
+    </Box>
   );
 }
 

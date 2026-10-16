@@ -162,7 +162,7 @@ def ensure_default_tenant(db: Session) -> Optional[Tenant]:
         return None
     t = db.query(Tenant).filter(Tenant.slug == slug).first()
     if t is None:
-        t = Tenant(slug=slug, name=(getattr(settings, "CWP_ORG_NAME", "") or "Cognition Workers"),
+        t = Tenant(slug=slug, name=(getattr(settings, "CWP_ORG_NAME", "") or "Kiril"),
                    status=TENANT_ACTIVE, settings={"storage_prefix": ""})
         db.add(t)
         db.commit()

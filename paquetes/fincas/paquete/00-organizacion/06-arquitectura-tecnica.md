@@ -10,7 +10,7 @@ ambito: todos los agentes; HUM-06
 # Arquitectura técnica
 
 ```
-Consola CWP ──▶ API CWP ──▶ Ollama (gpt-oss, local)
+Consola Kiril ──▶ API Kiril ──▶ Ollama (gpt-oss, local)
                     │
                     ├─ MCP-GMAIL      (mcp-gmail:8110)      buzón del despacho
                     ├─ MCP-SHEETS     (mcp-sheets:8111)     registro maestro «registro»
@@ -28,7 +28,7 @@ Consola CWP ──▶ API CWP ──▶ Ollama (gpt-oss, local)
 
 ## Alias de Google
 
-`google-preparar` crea la carpeta «CWP · Administración de Fincas Pisuerga» en Drive con subcarpetas (Convocatorias, Actas, Certificados, Requerimientos, Informes, Comunicados, Plantillas), el registro maestro y las plantillas, y guarda sus ids como alias. Los agentes escriben `registro` o `acta`; nunca inventan ids.
+`google-preparar` crea la carpeta «Kiril · Administración de Fincas Pisuerga» en Drive con subcarpetas (Convocatorias, Actas, Certificados, Requerimientos, Informes, Comunicados, Plantillas), el registro maestro y las plantillas, y guarda sus ids como alias. Los agentes escriben `registro` o `acta`; nunca inventan ids.
 
 ## Etiquetas de Gmail
 

@@ -10,6 +10,8 @@ Conectores [Model Context Protocol](https://modelcontextprotocol.io) (transporte
 | **Docs** | 8112 | `docs_buscar`, `docs_leer`, `docs_exportar_pdf` · efecto externo: `docs_crear`, `docs_desde_plantilla`, `docs_anexar` |
 | **ContaPlus** | 8113 | `contaplus_empresas`, `contaplus_subcuentas`, `contaplus_saldos`, `contaplus_mayor`, `contaplus_buscar_apuntes`, `contaplus_deudores`, `contaplus_validar_asientos`, `contaplus_lotes` · efecto externo: `contaplus_preparar_enlace` |
 
+| **WordPress** · **YouTube** · **Instagram** · **TikTok** · **Analítica** · **Afiliados** · **Medios** · **Investigación** | 8120-8127 | Conectores de Subacuático: ver [`../docs/subacuatico.md`](../docs/subacuatico.md) |
+
 Google (Gmail, Sheets, Docs): OAuth de usuario. `credentials.json` (cliente «Aplicación de escritorio») en `datos/google/`, luego `./cwp-mac.sh google-autorizar` (crea `token.json`) y `./cwp-mac.sh google-preparar [--demo]` (crea el registro maestro, las carpetas y las plantillas y guarda sus alias en `recursos.json`). Sin token, las tools responden un error claro y CWP puede descubrirlas igualmente.
 
 ContaPlus: lee `SUBCTA.DBF` y `DIARIO.DBF` de cada empresa en `datos/contaplus/empresas/<código>/` y escribe lotes de asientos (`SUENLACE.DAT` + `LEEME.txt` + `lote.json`) en `datos/contaplus/enlace/<código>/pendientes/` para importarlos desde ContaPlus. Nunca modifica los .DBF. `./cwp-mac.sh contaplus-demo` genera tres empresas de demostración.

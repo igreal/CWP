@@ -20,6 +20,7 @@ from app.services.inbox_helpers import (
 from app.services.agent_chat_helpers import audit_start_label, build_welcome_html
 from app.services.agent_chat_engine import iter_agent_chat_events, respond_agent_chat
 from app.services.search_context_helpers import deserialize_search_ctx
+from app.services.sonny import sonny_seed
 
 
 def _message_out(msg: ConversationMessage) -> dict:
@@ -46,6 +47,7 @@ def _session_out(session: ConversationSession) -> dict:
         "agent_slug": agent.slug if agent else "",
         "agent_name": agent.name if agent else "",
         "agent_icon": agent.icon if agent else None,
+        "agent_sonny": sonny_seed(agent),
         "status": session.status,
         "asset_ctx": session.asset_ctx,
         "search_ctx": session.search_ctx or None,
@@ -63,6 +65,7 @@ def _inbox_item_out(item: InboxItem) -> dict:
         "agent_slug": agent.slug if agent else None,
         "agent_name": agent.name if agent else None,
         "agent_icon": agent.icon if agent else None,
+        "agent_sonny": sonny_seed(agent),
         "icon": item.icon,
         "icon_class": item.icon_class,
         "title": item.title,

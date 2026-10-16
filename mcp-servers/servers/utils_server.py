@@ -349,7 +349,7 @@ def excel_escribir(
             return _json({
                 "ok": False,
                 "error": (
-                    "hojas_ref no llegó hidratado: CWP debe inyectar las filas del paso. "
+                    "hojas_ref no llegó hidratado: Kiril debe inyectar las filas del paso. "
                     "No se escribe un Excel vacío."
                 ),
                 "referencias": _referencias_meta(refs),
@@ -358,7 +358,7 @@ def excel_escribir(
             return _json({
                 "ok": False,
                 "error": (
-                    "plantilla_file_id no llegó hidratado: CWP debe inyectar la plantilla. "
+                    "plantilla_file_id no llegó hidratado: Kiril debe inyectar la plantilla. "
                     "No se escribe un Excel sin el formato de la plantilla."
                 ),
             })

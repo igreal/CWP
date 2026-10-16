@@ -82,7 +82,7 @@ function Overview() {
   return (
     <PageShell>
       <PageHeader
-        eyebrow="Transformación · CWP Spider"
+        eyebrow="Transformación · Kiril Spider"
         title="Oportunidades y propuestas"
         subtitle="De cada hallazgo sale la intervención más barata que lo resuelve: abandonar, rediseñar, automatizar o, si hace falta juicio, delegar en un digital worker. Nada se activa sin que una persona lo apruebe."
       />

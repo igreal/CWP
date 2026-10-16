@@ -5,11 +5,31 @@
  * Cada nodo lleva su tipo, el medidor de autonomía (hoy → objetivo) y un punto rojo
  * cuando el paso rompe una regla o necesita un digital worker que no existe.
  */
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Box, Stack } from '@mui/material';
 import { colors, typography } from '../../theme/designTokens';
 import type { Lane, ProcessDetail, ProcessStepOut, StepKind } from '../../types/org';
+import type { LiveStep, LiveStepState, ProcessLive } from '../../types/processLive';
 import { MonoLabel } from './orgUi';
+import { SonnyGlyph, moodForAgent, moodForStep, useReducedMotion } from '../sonny/Sonny';
+
+/** Color de cada estado de ejecución (modo «En vivo»). */
+export const LIVE_STATE: Record<LiveStepState, { label: string; color: string; fill: string }> = {
+  bloqueado: { label: 'Bloqueado', color: colors.error.main, fill: colors.error.light },
+  en_ejecucion: { label: 'En ejecución', color: colors.info.main, fill: colors.info.light },
+  pendiente: { label: 'Pendiente', color: colors.warning.main, fill: colors.warning.light },
+  hecho: { label: 'Ejecutado', color: colors.success.main, fill: colors.success.light },
+  inactivo: { label: 'Sin actividad', color: colors.border.strong, fill: colors.background.paper },
+};
+
+/** Estado del agente (panel de Mi inbox) → color del punto del carril. */
+export const AGENT_STATE_COLOR: Record<string, string> = {
+  trabajando: colors.info.main,
+  esperando_persona: colors.error.main,
+  en_cola: colors.warning.main,
+  disponible: colors.success.main,
+  pausado: colors.border.strong,
+};
 
 const LABEL_W = 184;
 const COL_W = 146;
@@ -107,13 +127,43 @@ type Props = {
   process: ProcessDetail;
   selectedKey?: string | null;
   onSelect?: (key: string) => void;
+  /** Modo «En vivo»: estado de ejecución por paso. */
+  live?: Record<string, LiveStep> | null;
+  liveLanes?: ProcessLive['carriles'] | null;
+  /** Pasos a resaltar (p. ej. el de la instancia seleccionada). */
+  highlightKeys?: string[];
+  /** Paso cuello de botella (halo más grueso en vivo). */
+  bottleneck?: string | null;
 };
 
-export function SwimlaneDiagram({ process, selectedKey, onSelect }: Props) {
+export function SwimlaneDiagram({ process, selectedKey, onSelect, live, liveLanes, highlightKeys, bottleneck }: Props) {
   const { lanes, placed, width, height } = useMemo(() => layoutProcess(process), [process]);
   const byKey = useMemo(() => new Map(placed.map((p) => [p.step.key, p])), [placed]);
   const laneByKey = useMemo(() => new Map(process.lanes.map((l) => [l.key, l])), [process.lanes]);
   const markerId = `arrow-${process.id}`;
+  const edges = useMemo(() => {
+    const out: Array<{ from: string; to: string; label: string | null; d: string; lx: number; ly: number; forward: boolean }> = [];
+    for (const e of process.edges) {
+      const a = byKey.get(e.from);
+      const b = byKey.get(e.to);
+      if (!a || !b) continue;
+      const half = (p: Placed) => (p.step.kind === 'inicio' || p.step.kind === 'fin' ? 14 : NODE_W / 2);
+      if (b.cx > a.cx) {
+        const x1 = a.cx + half(a);
+        const x2 = b.cx - half(b);
+        const mid = x2 - 18;
+        const d = a.cy === b.cy ? `M ${x1} ${a.cy} H ${x2}` : `M ${x1} ${a.cy} H ${mid} V ${b.cy} H ${x2}`;
+        out.push({ from: e.from, to: e.to, label: e.label, d, lx: x2 - 6, ly: b.cy - 7, forward: true });
+      } else {
+        const yb = Math.max(a.row, b.row) * LANE_H + LANE_H - 8;
+        const d = `M ${a.cx} ${a.cy + NODE_H / 2} V ${yb} H ${b.cx} V ${b.cy + NODE_H / 2 + 14}`;
+        out.push({ from: e.from, to: e.to, label: e.label, d, lx: (a.cx + b.cx) / 2, ly: yb - 4, forward: false });
+      }
+    }
+    return out;
+  }, [process.edges, byKey]);
+  const { travels, remove } = useTravels(live ?? null, edges);
+  const reduced = useReducedMotion();
 
   const flagged = (s: ProcessStepOut) => {
     if (s.eval?.needs_dw) return 'Digital worker por construir';
@@ -139,7 +189,7 @@ export function SwimlaneDiagram({ process, selectedKey, onSelect }: Props) {
             <rect x={0} y={i * LANE_H} width={LABEL_W} height={LANE_H} fill={i % 2 ? colors.background.default : colors.background.paper} />
             <line x1={0} x2={LABEL_W} y1={(i + 1) * LANE_H} y2={(i + 1) * LANE_H} stroke={colors.border.subtle} />
             <line x1={LABEL_W - 0.5} x2={LABEL_W - 0.5} y1={i * LANE_H} y2={(i + 1) * LANE_H} stroke={colors.border.strong} />
-            <LaneLabel lane={laneByKey.get(l.key) ?? l} y={i * LANE_H} />
+            <LaneLabel lane={laneByKey.get(l.key) ?? l} y={i * LANE_H} agentState={liveLanes?.[l.key]?.agente_estado ?? null} liveMode={!!live} sonnySeed={liveLanes?.[l.key]?.agente_sonny ?? null} />
           </g>
         ))}
       </svg>
@@ -150,7 +200,8 @@ export function SwimlaneDiagram({ process, selectedKey, onSelect }: Props) {
         viewBox={`${LABEL_W} 0 ${width - LABEL_W} ${height}`}
         role="img"
         aria-label={`Diagrama de carriles de ${process.name}`}
-        style={{ display: 'block', fontFamily: typography.fontFamily }}
+        className={live ? 'sonny-live' : undefined}
+        style={{ display: 'block', fontFamily: typography.fontFamily, color: colors.text.primary }}
       >
         <defs>
           <marker id={markerId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -167,35 +218,20 @@ export function SwimlaneDiagram({ process, selectedKey, onSelect }: Props) {
         ))}
 
         {/* Aristas */}
-        {process.edges.map((e, i) => {
-          const a = byKey.get(e.from);
-          const b = byKey.get(e.to);
-          if (!a || !b) return null;
-          const half = (p: Placed) => (p.step.kind === 'inicio' || p.step.kind === 'fin' ? 14 : NODE_W / 2);
-          let d: string;
-          let lx: number;
-          let ly: number;
-          if (b.cx > a.cx) {
-            const x1 = a.cx + half(a);
-            const x2 = b.cx - half(b);
-            const mid = x2 - 18;
-            d = a.cy === b.cy ? `M ${x1} ${a.cy} H ${x2}` : `M ${x1} ${a.cy} H ${mid} V ${b.cy} H ${x2}`;
-            lx = x2 - 6;
-            ly = b.cy - 7;
-          } else {
-            const yb = Math.max(a.row, b.row) * LANE_H + LANE_H - 8;
-            d = `M ${a.cx} ${a.cy + NODE_H / 2} V ${yb} H ${b.cx} V ${b.cy + NODE_H / 2 + 14}`;
-            lx = (a.cx + b.cx) / 2;
-            ly = yb - 4;
-          }
+        {edges.map((e, i) => {
+          const src = live?.[e.from];
+          const caudal = src && src.contadores.en_ejecucion > 0 ? 1 + src.contadores.en_ejecucion / 2 : 0;
           return (
             <g key={`${e.from}-${e.to}-${i}`}>
-              <path d={d} fill="none" stroke={colors.text.disabled} strokeWidth={1.2} markerEnd={`url(#${markerId})`} />
+              <path d={e.d} fill="none" stroke={colors.text.disabled} strokeWidth={1.2} markerEnd={`url(#${markerId})`} />
+              {live && (caudal > 0 || src?.estado === 'bloqueado') && (
+                <Flow d={e.d} caudal={caudal} bloqueado={src?.estado === 'bloqueado'} reduced={reduced} />
+              )}
               {e.label ? (
                 <text
-                  x={lx}
-                  y={ly}
-                  textAnchor={b.cx > a.cx ? 'end' : 'middle'}
+                  x={e.lx}
+                  y={e.ly}
+                  textAnchor={e.forward ? 'end' : 'middle'}
                   fontFamily={typography.fontFamilyMono}
                   fontSize={9.5}
                   letterSpacing="0.06em"
@@ -214,24 +250,50 @@ export function SwimlaneDiagram({ process, selectedKey, onSelect }: Props) {
             key={p.step.key}
             p={p}
             selected={selectedKey === p.step.key}
-            flag={flagged(p.step)}
+            flag={live ? null : flagged(p.step)}
+            live={live ? live[p.step.key] ?? null : undefined}
+            highlight={!!highlightKeys?.includes(p.step.key)}
+            bottleneck={!!live && bottleneck === p.step.key}
             onClick={onSelect ? () => onSelect(p.step.key) : undefined}
           />
         ))}
+
+        {/* Piezas que pasan de un paso al siguiente (al detectar el cambio en el refresco) */}
+        {!reduced &&
+          travels.map((t) => {
+            const e = edges.find((x) => x.from === t.from && x.to === t.to);
+            return e ? <Token key={t.id} d={e.d} onDone={() => remove(t.id)} /> : null;
+          })}
       </svg>
       </Box>
     </Box>
   );
 }
 
-function LaneLabel({ lane, y }: { lane: Lane; y: number }) {
+function LaneLabel({ lane, y, agentState, liveMode, sonnySeed }: { lane: Lane; y: number; agentState?: string | null; liveMode?: boolean; sonnySeed?: string | null }) {
+  const seed = sonnySeed || lane.agent?.sonny || lane.agent?.slug || null;
   const lines = wrapText(lane.name, 22, 2);
   return (
     <g>
       <text x={16} y={y + 30} fontFamily={typography.fontFamilyMono} fontSize={9.5} letterSpacing="0.08em" fill={colors.text.secondary}>
         {(LANE_KIND_LABEL[lane.kind] ?? lane.kind).toUpperCase()}
       </text>
-      {lane.kind === 'agente' && <circle cx={LABEL_W - 18} cy={y + 27} r={3.5} fill={colors.text.primary} />}
+      {lane.kind === 'agente' && seed && (
+        <SonnyGlyph
+          seed={seed}
+          mood={liveMode ? moodForAgent(agentState) : 'disponible'}
+          size={34}
+          x={LABEL_W - 44}
+          y={y + 8}
+          title={`${lane.agent?.name ?? lane.name}${agentState ? ` · ${agentState.replace('_', ' ')}` : ''}`}
+        />
+      )}
+      {lane.kind === 'agente' && !seed && (
+        <circle cx={LABEL_W - 18} cy={y + 27} r={agentState ? 5 : 3.5} fill={agentState ? AGENT_STATE_COLOR[agentState] ?? colors.text.primary : colors.text.primary}>
+          {agentState && <title>{`Agente: ${agentState.replace('_', ' ')}`}</title>}
+          {agentState === 'trabajando' && <animate attributeName="opacity" values="1;0.35;1" dur="1.6s" repeatCount="indefinite" />}
+        </circle>
+      )}
       {lines.map((ln, i) => (
         <text key={i} x={16} y={y + 50 + i * 17} fontSize={13} fill={colors.text.primary}>
           {ln}
@@ -251,19 +313,38 @@ function StepNode({
   selected,
   flag,
   onClick,
+  live,
+  highlight,
+  bottleneck,
 }: {
   p: Placed;
   selected: boolean;
   flag: string | null;
   onClick?: () => void;
+  /** undefined = modo diseño; null = en vivo sin datos para el paso */
+  live?: LiveStep | null;
+  highlight?: boolean;
+  bottleneck?: boolean;
 }) {
   const { step: s, cx, cy } = p;
-  const stroke = selected ? colors.text.primary : s.kind === 'aprobacion' ? colors.text.secondary : colors.border.strong;
+  const liveMode = live !== undefined;
+  const ls = liveMode ? LIVE_STATE[live?.estado ?? 'inactivo'] : null;
+  const stroke = selected
+    ? colors.text.primary
+    : ls && live?.estado !== 'inactivo'
+      ? ls.color
+      : s.kind === 'aprobacion'
+        ? colors.text.secondary
+        : colors.border.strong;
+  const nodeFill = ls ? ls.fill : colors.background.paper;
   const x = cx - NODE_W / 2;
   const y = cy - NODE_H / 2;
   const abandoned = s.dara === 'abandonar';
+  const c = live?.contadores;
   const title = [
     `${KIND_LABEL[s.kind]} · ${s.name}`,
+    ls ? `Estado: ${ls.label}` : '',
+    c ? `Ejecutadas ${c.ejecutadas} · en ejecución ${c.en_ejecucion} · pendientes ${c.pendientes} · bloqueos ${c.bloqueadas}` : '',
     s.dara ? `DARA: ${s.dara}` : '',
     s.eval ? `Autonomía ${s.eval.current_level} → ${s.eval.target_level}` : '',
     s.agent ? `DW: ${s.agent.name}` : '',
@@ -312,9 +393,9 @@ function StepNode({
     shape = (
       <polygon
         points={`${cx},${y - 6} ${x + NODE_W},${cy} ${cx},${y + NODE_H + 6} ${x},${cy}`}
-        fill={colors.background.paper}
+        fill={nodeFill}
         stroke={stroke}
-        strokeWidth={selected ? 1.6 : 1}
+        strokeWidth={selected || (liveMode && live?.estado !== 'inactivo') ? 1.8 : 1}
       />
     );
   } else {
@@ -325,9 +406,9 @@ function StepNode({
         width={NODE_W}
         height={NODE_H}
         rx={s.kind === 'espera' ? NODE_H / 2 : s.kind === 'accion' ? 2 : 8}
-        fill={colors.background.paper}
+        fill={nodeFill}
         stroke={stroke}
-        strokeWidth={selected ? 1.6 : s.kind === 'aprobacion' ? 2 : 1}
+        strokeWidth={selected || (liveMode && live?.estado !== 'inactivo') ? 2 : s.kind === 'aprobacion' ? 2 : 1}
         strokeDasharray={s.kind === 'accion' ? '4 3' : undefined}
       />
     );
@@ -364,8 +445,35 @@ function StepNode({
           {ln}
         </text>
       ))}
+      {highlight && (
+        <rect x={x - 6} y={y - 6} width={NODE_W + 12} height={NODE_H + 12} rx={12} fill="none"
+          stroke={colors.text.primary} strokeWidth={1.4} strokeDasharray="5 4" />
+      )}
+      {live && live.estado !== 'inactivo' && (
+        <rect
+          className={`sonny-step-halo sonny-step-halo--${live.estado}${bottleneck ? ' sonny-step-halo--cuello' : ''}`}
+          x={x - 4}
+          y={y - 4}
+          width={NODE_W + 8}
+          height={NODE_H + 8}
+          rx={12}
+          fill="none"
+          pointerEvents="none"
+        />
+      )}
+      {live?.agente && (
+        <SonnyGlyph
+          seed={live.agente.sonny || live.agente.slug}
+          mood={moodForStep(live.estado)}
+          size={STEP_SONNY}
+          x={x + NODE_W - STEP_SONNY * 0.55}
+          y={y - STEP_SONNY * 0.7}
+          title={`${live.agente.nombre ?? live.agente.slug}: ${ls?.label ?? ''}`}
+        />
+      )}
+      {c && <LiveCounters cx={cx} y={y + NODE_H + (s.kind === 'decision' ? 12 : 6)} c={c} />}
       {/* Autonomía: 5 puntos bajo el nodo */}
-      {s.eval && s.dara !== 'abandonar' && (
+      {!liveMode && s.eval && s.dara !== 'abandonar' && (
         <g>
           {[1, 2, 3, 4, 5].map((d) => {
             const filled = d <= cur;
@@ -385,7 +493,7 @@ function StepNode({
           })}
         </g>
       )}
-      {s.agent && (
+      {!liveMode && s.agent && (
         <text
           x={cx}
           y={y + NODE_H + (s.kind === 'decision' ? 34 : 28)}
@@ -398,7 +506,134 @@ function StepNode({
         </text>
       )}
       {flag && <circle cx={x + NODE_W - 2} cy={y + 2} r={5} fill={colors.accent.main} stroke={colors.background.default} strokeWidth={2} />}
+      {c && c.bloqueadas > 0 && (
+        <g>
+          <circle cx={x + 2} cy={y + 2} r={8} fill={colors.error.main} stroke={colors.background.default} strokeWidth={2} />
+          <text x={x + 2} y={y + 5.5} textAnchor="middle" fontSize={9.5} fontFamily={typography.fontFamilyMono} fill="#fff">
+            {c.bloqueadas > 9 ? '9+' : c.bloqueadas}
+          </text>
+        </g>
+      )}
     </g>
+  );
+}
+
+const STEP_SONNY = 34;
+
+/** Pista de la arista con puntos que avanzan según el caudal del paso de origen (demo «Sonny»). */
+function Flow({ d, caudal, bloqueado, reduced }: { d: string; caudal: number; bloqueado: boolean; reduced: boolean }) {
+  const n = Math.max(0, Math.min(4, Math.ceil(caudal)));
+  const dur = 2.8;
+  return (
+    <g className={`sonny-flow${bloqueado ? ' sonny-flow--bloqueado' : ''}`} pointerEvents="none">
+      <path d={d} className="sonny-flow__track" fill="none" />
+      {!reduced &&
+        !bloqueado &&
+        Array.from({ length: n }, (_, i) => (
+          <circle key={i} r={2.6} className="sonny-flow__dot">
+            <animateMotion dur={`${dur}s`} repeatCount="indefinite" begin={`${(-dur * i) / n}s`} path={d} />
+          </circle>
+        ))}
+    </g>
+  );
+}
+
+/** Una pieza que viaja una vez por la arista cuando un paso entrega trabajo al siguiente. */
+function Token({ d, onDone }: { d: string; onDone: () => void }) {
+  const ref = useRef<SVGAnimateMotionElement>(null);
+  useEffect(() => {
+    (ref.current as unknown as { beginElement?: () => void } | null)?.beginElement?.();
+    const t = window.setTimeout(onDone, 1300);
+    return () => window.clearTimeout(t);
+  }, [onDone]);
+  return (
+    <g className="sonny-token" pointerEvents="none">
+      <circle r={4.2} className="sonny-token__dot">
+        <animateMotion ref={ref} dur="1.2s" begin="indefinite" fill="freeze" path={d} calcMode="spline" keyTimes="0;1" keySplines="0.4 0 0.2 1" />
+      </circle>
+    </g>
+  );
+}
+
+type Counts = Record<string, LiveStep> | null;
+
+/** Diferencias entre dos refrescos: cuántas piezas salieron de un paso y entraron en el siguiente. */
+export function detectTravels(prev: Counts, next: Counts, edges: Array<{ from: string; to: string }>) {
+  if (!prev || !next) return [];
+  const open = (s?: LiveStep) => (s?.contadores.en_ejecucion ?? 0) + (s?.contadores.pendientes ?? 0) + (s?.contadores.bloqueadas ?? 0);
+  const done = (s?: LiveStep) => s?.contadores.ejecutadas ?? 0;
+  const out: Array<{ from: string; to: string }> = [];
+  for (const e of edges) {
+    const left = open(prev[e.from]) - open(next[e.from]) + (done(next[e.from]) - done(prev[e.from]));
+    const arrived = open(next[e.to]) - open(prev[e.to]) + (done(next[e.to]) - done(prev[e.to]));
+    const n = Math.min(left, arrived, 3);
+    for (let i = 0; i < n; i += 1) out.push({ from: e.from, to: e.to });
+  }
+  return out.slice(0, 6);
+}
+
+function useTravels(live: Counts, edges: Array<{ from: string; to: string }>) {
+  const prev = useRef<Counts>(null);
+  const [travels, setTravels] = useState<Array<{ id: string; from: string; to: string }>>([]);
+  useEffect(() => {
+    const found = detectTravels(prev.current, live, edges);
+    prev.current = live;
+    if (found.length) {
+      const now = Date.now();
+      setTravels((t) => [...t, ...found.map((f, i) => ({ ...f, id: `${now}-${i}` }))]);
+    }
+  }, [live, edges]);
+  return { travels, remove: (id: string) => setTravels((t) => t.filter((x) => x.id !== id)) };
+}
+
+/** Fila de contadores bajo el nodo: ejecutadas · en ejecución · pendientes · instancias. */
+function LiveCounters({ cx, y, c }: { cx: number; y: number; c: LiveStep['contadores'] }) {
+  const parts: Array<{ n: number; color: string; t: string }> = [
+    { n: c.ejecutadas, color: colors.success.main, t: 'ejecutadas' },
+    { n: c.en_ejecucion, color: colors.info.main, t: 'en ejecución' },
+    { n: c.pendientes, color: colors.warning.main, t: 'pendientes' },
+  ];
+  const w = 30;
+  const x0 = cx - (parts.length * w) / 2;
+  return (
+    <g>
+      {parts.map((p, i) => (
+        <g key={p.t} opacity={p.n ? 1 : 0.35}>
+          <title>{`${p.n} ${p.t}`}</title>
+          <circle cx={x0 + i * w + 6} cy={y + 8} r={3.2} fill={p.color} />
+          <text x={x0 + i * w + 12} y={y + 11.5} fontSize={10} fontFamily={typography.fontFamilyMono} fill={colors.text.primary}>
+            {p.n > 99 ? '99+' : p.n}
+          </text>
+        </g>
+      ))}
+      {c.instancias > 0 && (
+        <text x={cx} y={y + 26} textAnchor="middle" fontSize={9} fontFamily={typography.fontFamilyMono} fill={colors.text.secondary}>
+          {`${c.instancias} ${c.instancias === 1 ? 'PIEZA' : 'PIEZAS'} AQUÍ`}
+        </text>
+      )}
+    </g>
+  );
+}
+
+export function LiveLegend() {
+  return (
+    <Stack direction="row" spacing={4} flexWrap="wrap" useFlexGap sx={{ rowGap: 2 }}>
+      {(Object.keys(LIVE_STATE) as LiveStepState[]).map((k) => (
+        <Stack direction="row" spacing={1.5} alignItems="center" key={k}>
+          <svg width={28} height={18} aria-hidden>
+            <rect x={2} y={3} width={24} height={12} rx={3} fill={LIVE_STATE[k].fill} stroke={LIVE_STATE[k].color} strokeWidth={2} />
+          </svg>
+          <MonoLabel sx={{ fontSize: '10px' }}>{LIVE_STATE[k].label}</MonoLabel>
+        </Stack>
+      ))}
+      <Stack direction="row" spacing={1.5} alignItems="center">
+        <svg width={18} height={18} aria-hidden>
+          <circle cx={9} cy={9} r={7} fill={colors.error.main} />
+        </svg>
+        <MonoLabel sx={{ fontSize: '10px' }}>Nº de bloqueos</MonoLabel>
+      </Stack>
+      <MonoLabel sx={{ fontSize: '10px' }}>Bajo cada paso: ● ejecutadas · ● en ejecución · ● pendientes · punto del carril = estado del agente</MonoLabel>
+    </Stack>
   );
 }
 

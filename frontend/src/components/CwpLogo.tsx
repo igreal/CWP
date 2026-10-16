@@ -9,6 +9,10 @@ import { brandAssets, colors } from '../theme/designTokens';
 
 /** Glifos 5×7: X = punto encendido. */
 const GLYPHS: Record<string, string[]> = {
+  K: ['X...X', 'X..X.', 'X.X..', 'XX...', 'X.X..', 'X..X.', 'X...X'],
+  I: ['.XXX.', '..X..', '..X..', '..X..', '..X..', '..X..', '.XXX.'],
+  R: ['XXXX.', 'X...X', 'X...X', 'XXXX.', 'X.X..', 'X..X.', 'X...X'],
+  L: ['X....', 'X....', 'X....', 'X....', 'X....', 'X....', 'XXXXX'],
   C: ['.XXX.', 'X...X', 'X....', 'X....', 'X....', 'X...X', '.XXX.'],
   W: ['X...X', 'X...X', 'X...X', 'X.X.X', 'X.X.X', 'X.X.X', '.X.X.'],
   P: ['XXXX.', 'X...X', 'X...X', 'XXXX.', 'X....', 'X....', 'X....'],
@@ -36,8 +40,8 @@ function layout(text: string): { dots: Dot[]; cols: number } {
   return { dots, cols: col - GAP };
 }
 
-const WORDMARK = layout('CWP');
-const MARK = layout('C');
+const WORDMARK = layout('KIRIL');
+const MARK = layout('K');
 
 interface CwpLogoProps {
   /** Alto en px del logotipo. */

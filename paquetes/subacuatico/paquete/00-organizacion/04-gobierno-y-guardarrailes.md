@@ -72,7 +72,7 @@ Empiezan todos en N0. **Promoción**: ≥ 95 % de aprobaciones sin cambios duran
 
 ## 5. Trazabilidad
 
-Cada pieza guarda en CWP: brief, fuentes, versiones, *prompts*, modelo y versión, semillas, activos de referencia y su licencia, verificaciones (DW-04, DW-09, DW-16), aprobador humano y *manifest* de procedencia. Conservación mínima: vida de la pieza + 5 años.
+Cada pieza guarda en Kiril: brief, fuentes, versiones, *prompts*, modelo y versión, semillas, activos de referencia y su licencia, verificaciones (DW-04, DW-09, DW-16), aprobador humano y *manifest* de procedencia. Conservación mínima: vida de la pieza + 5 años.
 
 ## 6. Marco normativo del propio sistema
 

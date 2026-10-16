@@ -11,7 +11,7 @@ ambito: DW-00, DW-09; HUM-01
 
 | Área | Indicador | Objetivo | Fuente |
 |---|---|---|---|
-| Atención | Correos del día clasificados | 100 % antes de las 10:00 y de las 17:00 | Gmail (`in:inbox is:unread` sin etiqueta CWP) |
+| Atención | Correos del día clasificados | 100 % antes de las 10:00 y de las 17:00 | Gmail (`in:inbox is:unread` sin etiqueta Kiril) |
 | Atención | Primera respuesta a propietario | ≤ 1 día hábil | Comunicaciones / Gmail |
 | Atención | Borradores aceptados sin cambios | ≥ 85 % (N1) · ≥ 95 % para promoción | Revisión de HUM-04 |
 | Incidencias | Incidencias abiertas > 30 días | ≤ 10 % | Incidencias |

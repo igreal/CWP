@@ -46,7 +46,7 @@ def process_markdown(db: Session, campaign: DiscoveryCampaign, group_key: str) -
     lines = [
         f"# Proceso real · {title}",
         "",
-        f"> Generado por CWP Spider (campaña «{campaign.name}») el {datetime.utcnow():%Y-%m-%d}. "
+        f"> Generado por Kiril Spider (campaña «{campaign.name}») el {datetime.utcnow():%Y-%m-%d}. "
         "Solo metadatos y seudónimos; las métricas son por puesto o unidad.",
         "",
         "## Resumen",
@@ -146,7 +146,7 @@ def propose_process(db: Session, campaign: DiscoveryCampaign, cluster: str) -> A
     for s in systems:
         lanes.append({"key": s, "name": s.capitalize() if s != "sharepoint" else "SharePoint", "kind": "sistema"})
     proc = OrgProcess(code=code, name=f"{cluster.capitalize()} (descubierto)", status="descubierto",
-                      description=(f"Proceso descubierto por CWP Spider en la campaña «{campaign.name}» a partir de "
+                      description=(f"Proceso descubierto por Kiril Spider en la campaña «{campaign.name}» a partir de "
                                    f"{v.frequency} casos de la variante principal. Revísalo antes de activarlo."),
                       frequency=None, lanes=lanes, discovered_campaign_id=campaign.id)
     db.add(proc)

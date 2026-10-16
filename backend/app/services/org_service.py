@@ -23,6 +23,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.models.agent import Agent
+from app.services.sonny import sonny_seed
 from app.models.org import (
     OrgPerson,
     OrgPersonAgent,
@@ -181,6 +182,7 @@ def _agent_brief(agent: Agent) -> dict[str, Any]:
         "status": agent.status,
         "mode": agent.mode,
         "enabled": bool(agent.enabled),
+        "sonny": sonny_seed(agent),
     }
 
 
@@ -632,6 +634,7 @@ def serialize_process(
         agents = {a.id: a for a in _active_agents(db)}
     if positions is None:
         positions = {p.id: p for p in db.query(OrgPosition).all()}
+    skill_names = _skill_names(db) if include_steps else {}
     steps = list(proc.steps)
     lanes = proc.lanes or []
     lane_by_key = {l["key"]: l for l in lanes}
@@ -658,6 +661,9 @@ def serialize_process(
                 "agent": _agent_brief(agent) if agent else None,
                 "agent_from_lane": bool(agent) and not s.agent_id,
                 "tools": s.tools or [],
+                "skills": [{"slug": k, "name": skill_names.get(k, k), "del_agente": k in _agent_skill_slugs(agent)}
+                           for k in (s.skills or [])],
+                "agent_skills": [{"slug": sk.slug, "name": sk.name} for sk in (agent.skills if agent else [])],
                 "sla": s.sla,
                 "duration_min": s.duration_min,
                 "next": s.next or [],
@@ -711,6 +717,7 @@ def serialize_process(
             "traspasos_humano_agente": human_agent,
         },
         "alerts": process_alerts(proc, steps, lanes, evals),
+        "tracking": _tracking_summary(proc.tracking),
     }
     if include_steps:
         out["steps"] = steps_out
@@ -773,6 +780,25 @@ def process_alerts(
     return alerts
 
 
+def _skill_names(db: Session) -> dict[str, str]:
+    from app.models.skill import Skill
+
+    return {sk.slug: sk.name for sk in db.query(Skill).all()}
+
+
+def _agent_skill_slugs(agent: Optional[Agent]) -> set[str]:
+    return {sk.slug for sk in (agent.skills if agent else [])}
+
+
+def _tracking_summary(tracking: Optional[dict[str, Any]]) -> Optional[dict[str, Any]]:
+    """Lo que la consola necesita saber del seguimiento (sin exponer argumentos internos)."""
+    if not tracking or not (tracking.get("fuente") or {}).get("tool"):
+        return None
+    f = tracking["fuente"]
+    return {"fuente": f"{f.get('mcp')} · {f.get('tool')}", "estados": list((tracking.get("estados") or {}).keys()),
+            "id": tracking.get("id"), "estado": tracking.get("estado")}
+
+
 def list_processes(db: Session) -> list[dict[str, Any]]:
     agents = {a.id: a for a in _active_agents(db)}
     positions = {p.id: p for p in db.query(OrgPosition).all()}
@@ -812,6 +838,11 @@ def _validate_process(db: Session, data: dict[str, Any]) -> None:
 
 def _apply_process(proc: OrgProcess, data: dict[str, Any]) -> None:
     steps = data.pop("steps", []) or []
+    if data.get("tracking") is None:
+        data.pop("tracking", None)  # el editor no lo envía: se conserva
+    elif not data["tracking"]:
+        data["tracking"] = None
+    prev_skills = {s.key: s.skills for s in (proc.steps or [])}
     for k, v in data.items():
         setattr(proc, k, v)
     proc.steps = [
@@ -827,6 +858,7 @@ def _apply_process(proc: OrgProcess, data: dict[str, Any]) -> None:
             target_level=s.get("target_level", 0),
             agent_id=s.get("agent_id"),
             tools=_clean_str_list(s.get("tools") or []),
+            skills=(_clean_str_list(s["skills"]) if s.get("skills") is not None else prev_skills.get(s["key"])),
             sla=s.get("sla"),
             duration_min=s.get("duration_min"),
             next=s.get("next") or [],

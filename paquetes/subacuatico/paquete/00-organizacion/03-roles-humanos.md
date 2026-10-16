@@ -9,7 +9,7 @@ ambito: todos los agentes
 
 # Roles humanos
 
-Los humanos no producen en serie: **definen criterio, aprueban, firman, responden editorial y legalmente y cuidan las relaciones**. Cada uno existe en CWP como usuario con su bandeja de aprobaciones.
+Los humanos no producen en serie: **definen criterio, aprueban, firman, responden editorial y legalmente y cuidan las relaciones**. Cada uno existe en Kiril como usuario con su bandeja de aprobaciones.
 
 ---
 
@@ -40,7 +40,7 @@ Los humanos no producen en serie: **definen criterio, aprueban, firman, responde
 
 ## HUM-05 · Responsable de Plataforma IA y Cumplimiento
 
-- Administra CWP, el nodo ZGX (Ollama, ComfyUI), los MCP y la seguridad.
+- Administra Kiril, el nodo ZGX (Ollama, ComfyUI), los MCP y la seguridad.
 - Supervisa DW-00 y DW-09. Aprueba nuevos modelos generativos (licencia de uso comercial incluida), cambios de *prompts*, skills y permisos.
 - Responsable del inventario de sistemas de IA, de la conformidad con el art. 50 (marcado y etiquetado), de protección de datos y del procedimiento de retirada de contenidos.
 
@@ -50,7 +50,7 @@ Los humanos no producen en serie: **definen criterio, aprueban, firman, responde
 - **Instructor/a de buceo** (nivel instructor o superior de una certificadora reconocida): valida procedimientos, configuración de equipo, límites de profundidad, señales y seguridad en textos, ilustraciones y animaciones formativas.
 - Supervisa a DW-04 y resuelve sus consultas de nivel "criterio experto". Remuneración por pieza/hora bajo convenio.
 
-## Red de colaboradores (no son usuarios de CWP)
+## Red de colaboradores (no son usuarios de Kiril)
 
 Fotógrafos y videógrafos subacuáticos, centros de buceo colaboradores y modelos/buceadores que ceden su imagen o voz. Se gestionan como **terceros con contrato y cesión de derechos** (ver `SOP-04` y `SK-CONSENTIMIENTO-IMAGEN-VOZ`).
 

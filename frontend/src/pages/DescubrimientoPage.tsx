@@ -132,7 +132,7 @@ function CampaignList() {
   return (
     <PageShell>
       <PageHeader
-        eyebrow="Transformación · CWP Spider"
+        eyebrow="Transformación · Kiril Spider"
         title="Descubrimiento de procesos reales"
         subtitle="La araña lee correo, SharePoint, Jira y carpetas (solo metadatos y seudónimos), reconstruye cómo se trabaja de verdad y lo compara con el proceso oficial."
         actions={

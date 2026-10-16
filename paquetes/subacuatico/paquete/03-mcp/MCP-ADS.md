@@ -38,5 +38,5 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 SK-INFORME-RENDIMIENTO, SK-CAMPANA-PAGO
 
 ## Seguridad
-- Doble límite: token CWP + tope en plataforma.
-- Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+- Doble límite: token Kiril + tope en plataforma.
+- Toda llamada se registra en la auditoría de Kiril con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.

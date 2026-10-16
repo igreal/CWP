@@ -23,7 +23,8 @@ Los agentes quedan **pausados** y con autonomía objetivo según su máximo (N0 
 | Kit | Organización |
 |---|---|
 | `fincas` | Administración de Fincas Pisuerga · despacho de administración de comunidades (Gmail, Sheets, Docs, ContaPlus) |
-| `subacuatico` | Subacuático.com · medio, estudio sintético y agencia de buceo |
+| `subacuatico` | Subacuático.com · medio, estudio sintético y agencia de buceo (diseño v1) |
+| `subacuatico-afiliados` | Subacuático · medio de buceo monetizado con afiliación: proceso de publicación con 12 DW, 11 MCP reales y canales del bus 3.2 |
 | `farma-genericos` | Laboratorio de genéricos |
 
 Opciones de `config.yaml` para una sustitución completa: `borrar_conocimiento_anterior: true` (borra todas las áreas de conocimiento salvo «general»), `conceder_rol_operador: true` (el rol operador recibe las tools y el conocimiento del paquete), `responsable_por_defecto` (usuario al que quedan los agentes si el email de su persona no existe en CWP).

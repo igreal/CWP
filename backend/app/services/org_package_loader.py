@@ -17,6 +17,7 @@ resultado al modelo de CWP:
 | Conocimiento, SOP, plantillas   | Áreas de conocimiento en disco + grants por agente      |
 | Procedimientos SOP-*            | Procesos con carriles y pasos                           |
 | Tareas programadas              | trigger_config.programadas del agente (desactivadas)    |
+| Canales de mensajería (3.2)     | Canales del bus con sus agentes suscritos (KB-ORG-05)   |
 
 Todo lo de base de datos va en una transacción; los ficheros de conocimiento y la purga
 de historiales se escriben solo después de confirmar.
@@ -33,6 +34,7 @@ from urllib.parse import urlparse
 
 from sqlalchemy.orm import Session
 
+from app.models.agent_bus import BusChannel
 from app.models.agent import Agent, AgentMcpGrant, AgentMcpToolGrant, agent_skills, skill_knowledge
 from app.models.knowledge_area import AgentKnowledgeGrant, KnowledgeArea, RoleKnowledgeGrant
 from app.models.mcp_server import McpServer
@@ -50,6 +52,7 @@ MCP_CONSERVAR = {"utils"}  # conectores del propio compose: no son de la organiz
 AREAS_CONSERVAR = {"general"}  # área de conocimiento de la plataforma
 ROL_OPERADOR = "operador"
 _GOVERNANCE = {"read", "write", "external", "legacy"}
+_LIMITES = {"max_tool_rounds", "max_tools_per_round", "max_tokens", "max_turns"}
 _ID_RE = re.compile(r"\b(DW-\d\d|HUM-\d\d)\b")
 _READISH = re.compile(r"(leer|buscar|consultar|lectura|listar|obtener|\bver\b|read)", re.I)
 _EXTERNOS = re.compile(r"(cliente|centro|reclamante|colaborador|fot[oó]grafo|proveedor|aeat|anunciante)", re.I)
@@ -194,6 +197,7 @@ def parse_sop(fm: dict[str, Any], body: str) -> list[dict[str, Any]]:
             c_who = col("quién", "quien", "responsable")
             c_out = col("salida")
             c_sla = col("plazo", "día", "dia", "cuándo", "cuando")
+            c_sk = col("skill")
             for row in table[1:]:
                 if c_name is None or c_name >= len(row):
                     continue
@@ -216,6 +220,7 @@ def parse_sop(fm: dict[str, Any], body: str) -> list[dict[str, Any]]:
                         "ids": ids,
                         "sla": _plain(row[c_sla]) if c_sla is not None and c_sla < len(row) else None,
                         "output": _plain(row[c_out]) if c_out is not None and c_out < len(row) else None,
+                        "skills": re.findall(r"SK-[A-Z0-9-]+[A-Z0-9]", row[c_sk]) if c_sk is not None and c_sk < len(row) else [],
                     }
                 )
         else:
@@ -254,6 +259,7 @@ def parse_sop(fm: dict[str, Any], body: str) -> list[dict[str, Any]]:
                 "aprobador_texto": str(fm.get("aprobador") or ""),
                 "notes": notes,
                 "steps": steps,
+                "tracking": fm.get("seguimiento") if idx == 0 and isinstance(fm.get("seguimiento"), dict) else None,
             }
         )
     return procesos
@@ -277,6 +283,7 @@ class Plan:
     knowledge_areas: list[dict[str, Any]] = field(default_factory=list)
     files: list[dict[str, Any]] = field(default_factory=list)
     processes: list[dict[str, Any]] = field(default_factory=list)
+    channels: list[dict[str, Any]] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     default_owner_email: Optional[str] = None
     purged_prefixes: list[str] = field(default_factory=list)
@@ -297,6 +304,7 @@ class Plan:
             "documentos": len(self.files),
             "procesos": len(self.processes),
             "pasos de proceso": sum(len(p["steps"]) for p in self.processes),
+            "canales de mensajería": len(self.channels),
             "tareas programadas": sum(len(a["trigger_config"].get("programadas", [])) for a in self.agents),
             "tools clasificadas": sum(1 for m in self.mcps for t in m["tools"] if t.get("governance")),
             "concesiones tool a tool": sum(len(g.get("tools") or []) for a in self.agents for g in a["mcps"]),
@@ -568,8 +576,22 @@ def build_plan(paq: Any, bundle: dict[str, Any], cfg: dict[str, Any]) -> Plan:
                 "trigger_config": tc,
                 "supervisor": a["supervisor_role_id"],
                 "target_level": AUTONOMIA_A_NIVEL.get(a["autonomy_max"], 2),
+                # Límites del motor por agente (checkpoint_config): rondas de tools y tokens de salida
+                "checkpoint": {k: int(v) for k, v in (a.get("limits") or {}).items()
+                               if k in _LIMITES and str(v).isdigit()},
             }
         )
+
+    # ── canales del bus de mensajería (CWP 3.2)
+    slug_of = {a["id"]: a["slug"] for a in plan.agents}
+    for c in bundle.get("bus_channel") or []:
+        subs = [slug_of[x] for x in c.get("subscribers") or [] if x in slug_of]
+        faltan = [x for x in c.get("subscribers") or [] if x not in slug_of]
+        if faltan:
+            plan.warnings.append(f"canal {c['slug']}: suscriptores inexistentes {faltan}")
+        plan.channels.append({"slug": slugify(c["slug"])[:80], "name": _clip(c.get("name") or c["slug"], 200),
+                              "description": c.get("description"), "subscribers": subs,
+                              "requires_approval": bool(c.get("requires_approval"))})
 
     # ── procesos (SOP)
     for did, (fm, body, _) in sorted(docs.items()):
@@ -620,6 +642,7 @@ def build_plan(paq: Any, bundle: dict[str, Any], cfg: dict[str, Any]) -> Plan:
                     {"key": f"p{n:02d}", "name": _clip(s["name"], 200), "kind": kind, "lane": lk, "dara": dara,
                      "current_level": cur, "target_level": tgt, "sla": _clip(s.get("sla") or "", 120) or None,
                      "description": "\n".join(desc) or None,
+                     "skills": [slugify(x) for x in s.get("skills") or []],
                      "agent": actor if actor.startswith("DW-") else None}
                 )
             steps.append({"key": "fin", "name": "Fin", "kind": "fin", "lane": steps[-1]["lane"]})
@@ -632,6 +655,7 @@ def build_plan(paq: Any, bundle: dict[str, Any], cfg: dict[str, Any]) -> Plan:
                     "description": "\n\n".join([x for x in [" · ".join(m for m in meta if m), *proc["notes"]] if x]) or None,
                     "lanes": lanes,
                     "steps": steps,
+                    "tracking": proc.get("tracking"),
                 }
             )
     return plan
@@ -650,6 +674,7 @@ def current_counts(db: Session) -> dict[str, int]:
         "skills": db.query(Skill).count(),
         "áreas de skills": db.query(SkillArea).count(),
         "conectores MCP (sin contar utils)": db.query(McpServer).filter(~McpServer.slug.in_(MCP_CONSERVAR)).count(),
+        "canales de mensajería": db.query(BusChannel).count(),
     }
 
 
@@ -667,6 +692,10 @@ def wipe(db: Session, plan: Plan) -> list[str]:
     db.query(OrgPosition).delete(synchronize_session=False)
     db.query(OrgUnit).update({OrgUnit.parent_id: None}, synchronize_session=False)
     db.query(OrgUnit).delete(synchronize_session=False)
+
+    # Canales del bus: sus suscriptores son agentes de la organización que se sustituye.
+    # Los mensajes se conservan (historial auditable; el canal es solo un texto en ellos).
+    db.query(BusChannel).delete(synchronize_session=False)
 
     blobs: list[str] = []
     for agent in db.query(Agent).all():
@@ -768,6 +797,7 @@ def insert(db: Session, plan: Plan) -> dict[str, Any]:
             enabled=a["enabled"], mission=a["mission"], reglas=a["reglas"], owner=a["owner"],
             owner_user_id=owner_user.id if owner_user else None, alcance=[a["area"]] if a["area"] else [],
             response_config={}, trigger_config=a["trigger_config"], routing_users=[], llm_deployment=a["llm"],
+            checkpoint_config=a.get("checkpoint") or None,
         )
         row.skills = [skill_rows[s] for s in a["skills"] if s in skill_rows]
         db.add(row)
@@ -783,6 +813,11 @@ def insert(db: Session, plan: Plan) -> dict[str, Any]:
             if slug in area_ids:
                 db.add(AgentKnowledgeGrant(agent_id=row.id, area_id=area_ids[slug], access_level="read"))
         agent_rows[a["id"]] = row
+
+    # canales del bus
+    for c in plan.channels:
+        db.add(BusChannel(id=uid(), slug=c["slug"], name=c["name"], description=c.get("description"),
+                          subscribers=c["subscribers"], requires_approval=c["requires_approval"], paused=False))
 
     # organigrama
     unit_ids: dict[str, str] = {}
@@ -839,14 +874,15 @@ def insert(db: Session, plan: Plan) -> dict[str, Any]:
             for l in pr["lanes"]
         ]
         proc = OrgProcess(id=uid(), code=pr["code"], name=pr["name"], unit_id=unit_ids.get(owner_unit or ""),
-                          owner_position_id=owner_pos, description=pr["description"], status="activo", lanes=lanes, sort_order=i)
+                          owner_position_id=owner_pos, description=pr["description"], status="activo", lanes=lanes, sort_order=i,
+                          tracking=pr.get("tracking"))
         proc.steps = [
             OrgProcessStep(
                 id=uid(), position=j, key=s["key"], name=s["name"], kind=s["kind"], lane_key=s["lane"],
                 description=s.get("description"), dara=s.get("dara") if s["kind"] not in ("inicio", "fin") else None,
                 current_level=s.get("current_level", 0), target_level=s.get("target_level", 0),
                 agent_id=agent_rows[s["agent"]].id if s.get("agent") in agent_rows else None,
-                tools=[], sla=s.get("sla"), duration_min=None, next=[],
+                tools=[], skills=s.get("skills") or None, sla=s.get("sla"), duration_min=None, next=[],
             )
             for j, s in enumerate(pr["steps"])
         ]
@@ -882,6 +918,7 @@ def verify(db: Session, plan: Plan) -> list[str]:
         "skills": db.query(Skill).count(),
         "conectores MCP": db.query(McpServer).filter(~McpServer.slug.in_(MCP_CONSERVAR)).count(),
         "procesos": db.query(OrgProcess).count(),
+        "canales de mensajería": db.query(BusChannel).count(),
     }
     expected = plan.counts()
     for k, v in checks.items():

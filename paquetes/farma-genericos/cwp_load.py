@@ -253,8 +253,8 @@ class Paquete:
                 continue
             for ev in re.findall(r"`([^`]+)`", f[0]):
                 res.append({"org_id": org_id, "event": ev,
-                            "publishers": re.findall(r"DW-\d\d|MCP-[A-Z-]+[A-Z]|CWP", f[1]),
-                            "subscribers": re.findall(r"DW-\d\d|HUM-\d\d|CWP", f[2]),
+                            "publishers": re.findall(r"DW-\d\d|MCP-[A-Z-]+[A-Z]|CWP|Kiril", f[1]),
+                            "subscribers": re.findall(r"DW-\d\d|HUM-\d\d|CWP|Kiril", f[2]),
                             "action": f[3] if len(f) > 3 else None})
         return res
 

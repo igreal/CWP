@@ -65,11 +65,11 @@ from app.models.user import User
 logger = get_logger(__name__)
 
 # ─────────────────────────── guardarraíles ───────────────────────────
-MAX_HOPS = 8                     # respuestas encadenadas dentro de un hilo
-MAX_THREAD_MESSAGES = 40         # mensajes por hilo
+MAX_HOPS = settings.BUS_MAX_HOPS  # respuestas encadenadas dentro de un hilo
+MAX_THREAD_MESSAGES = settings.BUS_MAX_THREAD_MESSAGES  # mensajes por hilo
 MAX_PER_AGENT_PER_MINUTE = 20    # ritmo de envío de un agente
 MAX_ATTEMPTS = 2                 # intentos de entrega por destinatario
-THREAD_TOKEN_BUDGET = 300_000    # tokens de IA por hilo (todas las conversaciones del hilo)
+THREAD_TOKEN_BUDGET = settings.BUS_THREAD_TOKEN_BUDGET  # tokens de IA por hilo; 0 = sin límite (BUS_THREAD_TOKEN_BUDGET)
 STALE_AFTER = timedelta(minutes=15)
 DEFAULT_TTL = timedelta(days=7)  # un mensaje sin entregar caduca a la semana
 
@@ -128,7 +128,7 @@ def _log(msg: BusMessage, action: str, who: str, note: str | None = None, **extr
 
 def _user_label(user: User | None) -> str:
     if user is None:
-        return "CWP"
+        return "Kiril"
     return " ".join(p for p in (user.first_name, user.last_name) if p) or user.email
 
 
@@ -278,7 +278,7 @@ def publish(
         channel=chan.slug if chan else None,
         sender_kind=sender_kind,
         sender_ref=sender_ref,
-        sender_label=(sender_label or "CWP")[:200],
+        sender_label=(sender_label or "Kiril")[:200],
         recipient=target_agent.slug if target_agent else None,
         kind=kind,
         subject=(subject or None) and subject[:300],
@@ -309,10 +309,10 @@ def publish(
     elif not recipients:
         msg.status = MSG_DELIVERED
         msg.delivered_at = now
-        _log(msg, "sin destinatarios", "CWP", "El canal no tiene agentes a la escucha")
+        _log(msg, "sin destinatarios", "Kiril", "El canal no tiene agentes a la escucha")
     elif chan is not None and chan.requires_approval:
         msg.status = MSG_PENDING_APPROVAL
-        _log(msg, "pendiente de aprobación", "CWP", f"El canal «{chan.slug}» requiere aprobación")
+        _log(msg, "pendiente de aprobación", "Kiril", f"El canal «{chan.slug}» requiere aprobación")
     db.add(msg)
     db.flush()
 
@@ -347,7 +347,7 @@ def _guardrail(db: Session, msg: BusMessage, sender_agent: Optional[Agent]) -> O
         )
         if recent >= MAX_PER_AGENT_PER_MINUTE:
             return f"{sender_agent.slug} ha enviado {recent} mensajes en un minuto"
-        if n_thread:
+        if n_thread and THREAD_TOKEN_BUDGET > 0:
             used = thread_tokens(db, msg.thread_id)
             if used >= THREAD_TOKEN_BUDGET:
                 return f"Presupuesto de IA del hilo agotado ({used:,} tokens)".replace(",", ".")
@@ -707,20 +707,20 @@ def run_message(db: Session, msg: BusMessage) -> BusMessage:
     if all(s == "procesado" for s in states):
         msg.status = MSG_DELIVERED
         msg.delivered_at = _now()
-        _log(msg, "entregado", "CWP")
+        _log(msg, "entregado", "Kiril")
     else:
         exhausted = [x for x in msg.deliveries or [] if x.get("estado") == "error"
                      and int(x.get("intentos") or 0) >= MAX_ATTEMPTS]
         if exhausted:
             msg.status = MSG_ERROR
-            _log(msg, "error", "CWP", "; ".join(f"{x['agente']}: {x.get('error')}" for x in exhausted)[:1000])
+            _log(msg, "error", "Kiril", "; ".join(f"{x['agente']}: {x.get('error')}" for x in exhausted)[:1000])
             agents = [db.query(Agent).filter(Agent.slug == x["agente"]).first() for x in exhausted]
             _notify_supervisors(db, msg, "fallo", f"No se pudo entregar {msg.code}",
                                 "; ".join(f"{x['agente']}: {x.get('error')}" for x in exhausted)[:1500],
                                 agents=agents)
         else:
             msg.status = MSG_QUEUED  # reintento en el siguiente barrido
-            _log(msg, "reintento programado", "CWP")
+            _log(msg, "reintento programado", "Kiril")
     db.commit()
     return msg
 
@@ -759,7 +759,7 @@ def dispatch_pending(db: Session, now: datetime | None = None, *, limit: int = 1
     )
     for m in expired:
         m.status = MSG_EXPIRED
-        _log(m, "caducado", "CWP")
+        _log(m, "caducado", "Kiril")
     stale = (
         db.query(BusMessage)
         .filter(BusMessage.status == MSG_DELIVERING, BusMessage.updated_at < now - STALE_AFTER)
@@ -770,7 +770,7 @@ def dispatch_pending(db: Session, now: datetime | None = None, *, limit: int = 1
             busy = str(m.id) in _inflight
         if not busy:
             m.status = MSG_QUEUED
-            _log(m, "recuperado", "CWP", "La entrega se quedó colgada; se reintenta")
+            _log(m, "recuperado", "Kiril", "La entrega se quedó colgada; se reintenta")
     if expired or stale:
         db.commit()
     paused = {c.slug for c in db.query(BusChannel).filter(BusChannel.paused.is_(True)).all()}

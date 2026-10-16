@@ -78,6 +78,7 @@ export interface ChatSession {
   agent_slug: string;
   agent_name: string;
   agent_icon?: string | null;
+  agent_sonny?: string | null;
   status: string;
   asset_ctx?: string | null;
   messages: ChatMessage[];

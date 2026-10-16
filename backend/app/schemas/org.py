@@ -136,6 +136,8 @@ class Step(BaseModel):
     target_level: int = Field(default=0, ge=0, le=5)
     agent_id: Optional[str] = None
     tools: list[str] = Field(default_factory=list)
+    # None = conservar las del paso con la misma clave (el editor no las toca)
+    skills: Optional[list[str]] = None
     sla: Optional[str] = Field(default=None, max_length=120)
     duration_min: Optional[int] = Field(default=None, ge=0)
     next: list[StepLink] = Field(default_factory=list)
@@ -155,6 +157,8 @@ class ProcessPayload(BaseModel):
     status: ProcessStatus = "activo"
     lanes: list[Lane] = Field(default_factory=list)
     steps: list[Step] = Field(default_factory=list)
+    # Seguimiento en vivo (fuente de instancias). None = conservar el actual; {} = quitarlo.
+    tracking: Optional[dict] = None
 
     @field_validator("code")
     @classmethod

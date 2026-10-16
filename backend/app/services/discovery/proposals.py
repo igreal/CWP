@@ -505,7 +505,7 @@ def _create_draft_agent(db: Session, prop: TransformationProposal, p: ProposalPa
     for s in spec.skills_nuevas:
         if db.query(Skill).filter(Skill.slug == s.slug).first() is None:
             db.add(Skill(slug=s.slug, name=s.name, version="v1", status="prototipo", summary=s.summary,
-                         description=f"Propuesta {prop.code} (CWP Spider)", flujo=s.flujo, reglas=[],
+                         description=f"Propuesta {prop.code} (Kiril Spider)", flujo=s.flujo, reglas=[],
                          done_when=s.done_when or {}, required_tools=s.required_tools, guardrails=s.guardrails,
                          history=[]))
     db.flush()

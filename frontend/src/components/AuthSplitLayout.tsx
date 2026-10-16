@@ -4,9 +4,12 @@ import { authPaperPaddingSx } from '../theme/surfaceStyles';
 import { ThemeMenuButton } from './ThemeMenuButton';
 import { brandAssets, colors, overlay, typography } from '../theme/designTokens';
 import { CwpLogo } from './CwpLogo';
+import { Sonny, type SonnyMood } from './sonny/Sonny';
 
 interface AuthSplitLayoutProps {
   children: ReactNode;
+  /** Expresión de Sonny (reacciona al formulario). */
+  sonnyMood?: SonnyMood;
 }
 
 const monoLabelSx = {
@@ -21,7 +24,7 @@ const monoLabelSx = {
  * Acceso: panel de marca (matriz de puntos, negro OLED) + formulario.
  * La textura de puntos es el único ornamento; el resto es tipografía.
  */
-export function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
+export function AuthSplitLayout({ children, sonnyMood = 'disponible' }: AuthSplitLayoutProps) {
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
 
@@ -54,8 +57,9 @@ export function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
           </Box>
 
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6, bgcolor: colors.background.default, alignSelf: 'flex-start', pr: 8, py: 4 }}>
+            <Sonny mood={sonnyMood} size={128} sx={{ ml: '-6px' }} />
             <CwpLogo height={88} />
-            <Typography
+            {brandAssets.productLongName && <Typography
               component="h1"
               sx={{
                 fontFamily: typography.fontFamily,
@@ -68,7 +72,7 @@ export function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
               }}
             >
               {brandAssets.productLongName}
-            </Typography>
+            </Typography>}
             <Typography sx={{ fontSize: '17px', lineHeight: 1.55, color: colors.text.secondary, maxWidth: 460 }}>
               Digital Workers gobernados: misión, reglas, permisos y trazabilidad de cada decisión.
             </Typography>
@@ -105,7 +109,10 @@ export function AuthSplitLayout({ children }: AuthSplitLayoutProps) {
         >
           <Box sx={{ ...authPaperPaddingSx() }}>
             {!isDesktop && (
-              <CwpLogo height={28} sx={{ mb: 6 }} />
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 6 }}>
+                <Sonny mood={sonnyMood} size={40} />
+                <CwpLogo height={28} />
+              </Box>
             )}
             {children}
           </Box>

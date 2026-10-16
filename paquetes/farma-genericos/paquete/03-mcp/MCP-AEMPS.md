@@ -28,4 +28,4 @@ Fichas técnicas, prospectos, problemas de suministro y Nomenclátor.
 | `nomenclator.leer` | Nomenclátor | No |
 
 ## Seguridad
-- Toda llamada queda en la auditoría de CWP.
+- Toda llamada queda en la auditoría de Kiril.

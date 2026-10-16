@@ -64,6 +64,8 @@ import { CorporateConfirmDialog, FormDiscardConfirmDialog } from '../../componen
 import { StatusChip, TypeChip } from '../../components/StatusChip';
 import { ResponsiblePicker } from '../../components/platform/ResponsiblePicker';
 import { colors, typography } from '../../theme/designTokens';
+import { SonnyCard, sonnySeedFor, slugify } from '../../components/sonny/SonnyCard';
+import { Sonny } from '../../components/sonny/Sonny';
 import { PRESENTATION_MODES, PRESENTATION_TOOL_OPTIONS, normalizePresentationTools } from './agentPresentationTools';
 import { AgentMcpGrantEditor } from './AgentMcpGrantEditor';
 import { AgentAccessEditor } from './AgentAccessEditor';
@@ -102,6 +104,7 @@ function emptyFormState() {
   return {
     name: '',
     icon: '🤖',
+    sonnyVariante: 0,
     ownerUserId: null as string | null,
     ownerLabel: '',
     alcance: [] as string[],
@@ -148,6 +151,7 @@ function formFromAgent(agent: Agent): FormState {
   return {
     name: agent.name,
     icon: agent.icon ?? '🤖',
+    sonnyVariante: Number(rc.sonny_variante ?? 0) || 0,
     ownerUserId: agent.owner_user_id ?? null,
     ownerLabel: agent.owner ?? '',
     alcance: [...(agent.alcance ?? [])],
@@ -243,6 +247,7 @@ function buildPayload(form: FormState): AgentCreatePayload & AgentUpdatePayload 
     mcp_grants: buildMcpPayload(form.mcpGrants),
     response_config: {
       mode: form.responseMode,
+      sonny_variante: form.sonnyVariante,
       show_trace_in_html: form.showTrace,
       presentation_tools: form.presentationTools,
     },
@@ -465,10 +470,11 @@ export function AgentEditor({ mode, agent, open, canEdit, onClose, onSaved, onDe
         <Box sx={{ borderBottom: `1px solid ${colors.border.subtle}`, flexShrink: 0 }}>
           <Box sx={{ maxWidth: CONTENT_MAX_WIDTH, mx: 'auto', px: { xs: 4, md: 8 }, pt: 6 }}>
             <Stack direction="row" alignItems="flex-start" spacing={3}>
+              <Sonny seed={sonnySeedFor(agent?.slug || slugify(form.name), form.sonnyVariante)} size={64} />
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography sx={monoSx}>{isCreate ? 'Nuevo agente' : `Agente · ${agent?.slug}`}</Typography>
                 <Typography sx={{ fontSize: '26px', lineHeight: 1.2, mt: 1.5, color: colors.text.primary, wordBreak: 'break-word' }}>
-                  {form.icon} {form.name || 'Sin nombre'}
+                  {form.name || 'Sin nombre'}
                 </Typography>
                 {!isCreate && agent && (
                   <Stack direction="row" spacing={1} sx={{ mt: 2 }} flexWrap="wrap" useFlexGap>
@@ -570,6 +576,7 @@ export function AgentEditor({ mode, agent, open, canEdit, onClose, onSaved, onDe
                 isCreate={isCreate}
                 knownDeployments={knownDeployments}
                 platformDefaultDeployment={platformDefaultDeployment}
+                slug={agent?.slug || slugify(form.name)}
               />
             )}
             {tab === 'mision' && <MisionTab form={form} set={set} editable={editable} />}
@@ -855,6 +862,7 @@ function GeneralTab({
   isCreate,
   knownDeployments,
   platformDefaultDeployment,
+  slug,
 }: {
   form: FormState;
   set: SetFn;
@@ -862,6 +870,7 @@ function GeneralTab({
   isCreate: boolean;
   knownDeployments: string[];
   platformDefaultDeployment: string;
+  slug: string;
 }) {
   const custom = form.llmCustomMode || (Boolean(form.llmDeployment) && !knownDeployments.includes(form.llmDeployment));
   const llmValue = custom ? LLM_CUSTOM : form.llmDeployment || LLM_PLATFORM;
@@ -882,12 +891,20 @@ function GeneralTab({
           />
           {!isCreate && !form.ownerUserId && (
             <Typography sx={{ fontSize: '12px', color: colors.warning.main, mt: 1 }}>
-              Sin usuario responsable en CWP{form.ownerLabel ? ` (figura «${form.ownerLabel}»)` : ''}. Asigna uno cuando esa persona tenga cuenta.
+              Sin usuario responsable en Kiril{form.ownerLabel ? ` (figura «${form.ownerLabel}»)` : ''}. Asigna uno cuando esa persona tenga cuenta.
             </Typography>
           )}
         </Box>
       </Section>
 
+      <Section title="Sonny" hint="Su avatar de matriz de puntos. Sale del identificador del agente y reacciona a lo que hace en el chat, en Mi inbox y en el mapa de procesos.">
+        <SonnyCard
+          slug={slug}
+          variante={form.sonnyVariante}
+          onChange={(v) => set('sonnyVariante', v)}
+          editable={editable}
+        />
+      </Section>
       <Section title="Modelo de IA" hint="Chat y ciclos de este agente usarán este modelo. El predeterminado es el de Ajustes.">
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4 }}>
           <Field

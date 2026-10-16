@@ -1,4 +1,17 @@
-# CWP · Cognition Workers Platform · 3.2
+# CWP · Cognition Workers Platform · 4.0
+
+## CWP 4.0 · marca Kiril
+
+La aplicación se presenta como **Kiril** (consola, logotipo, título, API, avisos, textos que leen
+los agentes y contenido de los paquetes). Carpetas, ficheros, variables `CWP_*`, `.env.mac`,
+contenedores (`name: cwp`), volúmenes y scripts (`cwp-mac.sh`) siguen como CWP.
+
+- El cambio lo aplica `deploy/kiril_rebrand.py` (idempotente). Tras fusionar cambios de 3.x:
+  `python3 deploy/kiril_rebrand.py --dry-run` y después sin `--dry-run`.
+- Se conservan como CWP: etiquetas de Gmail `CWP/…` (`GMAIL_PREFIJO_ETIQUETAS`), carpetas de
+  Drive `CWP · <empresa>`, cabeceras `CWP_AGENT_BUNDLE`/`CWP_AGENT_PATCH` y los históricos ya guardados.
+- Comparte proyecto Docker y volúmenes con 3.2: no se levantan a la vez. Arranque: `lanzar-cwp-4.0.command`.
+
 
 Plataforma on-prem para diseñar, gobernar y operar **Digital Workers**: agentes de IA con misión, reglas, skills, conocimiento y permisos explícitos, que trabajan en ciclos trazables y piden datos o aprobación a las personas cuando lo necesitan.
 
@@ -19,6 +32,18 @@ Dos formas de desplegarla:
   desde ahí), fallos y trabajo terminado.
 
 Guía: [`docs/mensajeria.md`](docs/mensajeria.md). Migración `025_mensajeria` (se aplica sola al arrancar).
+
+## Subacuático · empresa híbrida de medios con afiliación
+
+Paquete `paquetes/subacuatico-afiliados`: 7 puestos humanos, 12 digital workers que ejecutan el proceso de
+publicación (ideas → planificación → afiliación → redacción → vídeo → revisión → publicación → analítica),
+7 canales del bus y 8 conectores MCP nuevos (WordPress, YouTube, Instagram, TikTok, GA4/Search Console,
+afiliados, estudio de medios con Gemini/Veo/ffmpeg e investigación). Guía: [`docs/subacuatico.md`](docs/subacuatico.md).
+
+```bash
+./cwp-mac.sh cargar paquetes/subacuatico-afiliados
+./cwp-mac.sh subacuatico-estado
+```
 
 ## CWP 3.0 Spider · descubrimiento de procesos reales
 
@@ -51,7 +76,7 @@ Consola (React · nginx :5179) ──/api──▶ API FastAPI (:8003)
 |---------|--------|
 | `backend/` | API FastAPI, modelos, motores de chat y ciclos, gobierno MCP, RBAC, auditoría |
 | `frontend/` | Consola React + MUI (línea visual «Instrumento», ver `frontend/src/theme/README.md`) |
-| `mcp-servers/` | Conectores MCP propios: `utils`, `gmail`, `sheets`, `docs`, `contaplus`, `m365` y `jira` (Spider) |
+| `mcp-servers/` | Conectores MCP propios: `utils`, `gmail`, `sheets`, `docs`, `contaplus`, `m365`, `jira` (Spider) y los de Subacuático (`wordpress`, `youtube`, `meta`, `tiktok`, `analitica`, `afiliados`, `media`, `investigacion`) |
 | `paquetes/` | Paquetes de organización (kits de carga) |
 | `datos/` | Credenciales de Google y datos de ContaPlus montados en los MCP (no se versiona) |
 | `docker-compose.yml` | Stack completo en modo servicio |

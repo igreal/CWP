@@ -162,7 +162,7 @@ _EXTRA_PARAMS: dict[str, dict[str, Any]] = {
                 '"cabecera_fila":5,'
                 '"encabezado":{"desde":"paso:4","filas":4}}]. '
                 "El modelo nombra la hoja, el paso, un filtro, un cruce y derivadas opcionales; "
-                "CWP inyecta las filas. "
+                "Kiril inyecta las filas. "
                 "filtro: clave = columna del resultado, valor = literal o lista (OR); "
                 "varias claves, AND. Comparación exacta de texto. "
                 "cruzar: left join con otro paso (clave_izq del actual = clave_der del otro); "
@@ -266,7 +266,7 @@ _PASO_REF_OBJECT = {
     "type": "object",
     "description": (
         "Referencia a un paso anterior del mismo ciclo. "
-        "CWP inyecta los valores de esa columna; no copies el resultado."
+        "Kiril inyecta los valores de esa columna; no copies el resultado."
     ),
     "properties": {
         "desde": {

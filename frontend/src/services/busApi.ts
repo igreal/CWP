@@ -11,6 +11,8 @@ export interface AgentPanelItem {
   slug: string;
   nombre: string;
   icono?: string | null;
+  /** Semilla de su Sonny (slug o slug#variante). */
+  sonny?: string | null;
   activo: boolean;
   estado: AgentPanelState;
   ejecutable: boolean;
@@ -33,6 +35,7 @@ export interface AgentJob {
   agente: string;
   agente_nombre: string;
   icono?: string | null;
+  sonny?: string | null;
   titulo: string;
   estado: string;
   estado_label: string;

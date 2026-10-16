@@ -76,7 +76,7 @@ AGENTS: list[dict[str, Any]] = [
     },
 ]
 
-METHODOLOGY_MD = """# Escalera de intervención (CWM · CWP Spider)
+METHODOLOGY_MD = """# Escalera de intervención (CWM · Kiril Spider)
 
 Antes de delegar trabajo en un digital worker, se recorre esta escalera y se elige el primer
 peldaño que resuelve el problema:
@@ -107,7 +107,7 @@ Solo metadatos y seudónimos. Métricas por puesto o unidad, nunca por persona. 
 def ensure_areas(db: Session) -> dict[str, KnowledgeArea]:
     out = {}
     for slug, name, prefix, desc in (
-        ("procesos", "Procesos reales", "procesos/", "Procesos reconstruidos por CWP Spider (proceso real, variantes, hallazgos)."),
+        ("procesos", "Procesos reales", "procesos/", "Procesos reconstruidos por Kiril Spider (proceso real, variantes, hallazgos)."),
         ("metodologia", "Metodología CWM", "metodologia/", "Escalera de intervención, niveles de autonomía y puertas."),
     ):
         area = db.query(KnowledgeArea).filter(KnowledgeArea.path_prefix == prefix).first()
@@ -146,7 +146,7 @@ def install(db: Session, owner_user_id: Optional[str], *, enabled: bool = True) 
     unit = db.query(OrgUnit).filter(OrgUnit.slug == UNIT_SLUG).first()
     if unit is None:
         unit = OrgUnit(slug=UNIT_SLUG, name="Transformación", kind="area",
-                       description="Oficina de transformación: CWP Spider (descubrimiento y propuestas)")
+                       description="Oficina de transformación: Kiril Spider (descubrimiento y propuestas)")
         db.add(unit)
         db.flush()
     areas = ensure_areas(db)

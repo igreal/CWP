@@ -67,7 +67,7 @@ Todos arrancan en **N1**. Promoción a N2: ≥ 95 % de propuestas aceptadas sin 
 
 ## 5. Trazabilidad
 
-Cada ciclo guarda en CWP: petición de origen (id del correo), datos consultados, borradores generados (ids de Gmail/Docs, lote de ContaPlus), aprobador humano y resultado. Conservación: la documentación de la comunidad, mientras dure el encargo y los plazos legales (mínimo 5 años para la documentación contable y fiscal; `⚠ verificar` con la política del despacho).
+Cada ciclo guarda en Kiril: petición de origen (id del correo), datos consultados, borradores generados (ids de Gmail/Docs, lote de ContaPlus), aprobador humano y resultado. Conservación: la documentación de la comunidad, mientras dure el encargo y los plazos legales (mínimo 5 años para la documentación contable y fiscal; `⚠ verificar` con la política del despacho).
 
 ## 6. Marco del propio sistema
 

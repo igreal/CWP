@@ -1,0 +1,367 @@
+#!/usr/bin/env python3
+"""MCP WordPress · blog www.subacuatico.com (API REST con contraseña de aplicación).
+
+Los artículos se crean SIEMPRE en borrador; publicar o programar es una tool aparte
+(``wp_programar``) que en modo privado deja la entrada en borrador. Al crear o actualizar un
+borrador, el HTML se guarda también en la carpeta de la pieza (articulo.html).
+
+Gobierno recomendado en CWP:
+  read      wp_estado, wp_buscar_entradas, wp_leer_entrada, wp_taxonomias, wp_comentarios
+  external  wp_crear_borrador, wp_actualizar_entrada, wp_subir_medio, wp_insertar_imagen, wp_programar,
+            wp_crear_redireccion, wp_responder_comentario
+"""
+from __future__ import annotations
+
+import html
+import json
+import os
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from mcp.server.fastmcp import FastMCP
+
+from shared import subacuatico as S
+from shared import wp_client as W
+from shared.tenant_ctx import tenant_tool
+
+mcp = FastMCP("WordPress", host=os.getenv("MCP_HOST", "0.0.0.0"), port=int(os.getenv("MCP_WORDPRESS_PORT", "8120")))
+
+_TAG_RE = re.compile(r"<[^>]+>")
+
+
+def _json(data: Any) -> str:
+    return json.dumps(data, ensure_ascii=False, default=str)
+
+
+def _err(exc: Exception) -> str:
+    if isinstance(exc, W.WordPressNoConfigurado):
+        return _json({"ok": False, "error": str(exc), "requiere": "configurar_wordpress"})
+    return _json(S.error_payload(exc))
+
+
+def texto_plano(h: str) -> str:
+    return re.sub(r"\s+", " ", html.unescape(_TAG_RE.sub(" ", h or ""))).strip()
+
+
+def _resumen_entrada(p: dict[str, Any]) -> dict[str, Any]:
+    return {"id": p.get("id"), "estado": p.get("status"), "fecha": p.get("date"), "titulo": texto_plano((p.get("title") or {}).get("rendered", "")),
+            "slug": p.get("slug"), "url": p.get("link"), "categorias": p.get("categories"), "etiquetas": p.get("tags"),
+            "imagen_destacada": p.get("featured_media")}
+
+
+def _ids_taxonomia(nombres: str, tax: str) -> list[int]:
+    """«Equipo, Destinos» → ids (crea las etiquetas que falten; las categorías deben existir)."""
+    ids: list[int] = []
+    for n in [x.strip() for x in (nombres or "").split(",") if x.strip()]:
+        if n.isdigit():
+            ids.append(int(n))
+            continue
+        found = W.call("GET", f"/{tax}", params={"search": n, "per_page": 20})
+        exact = next((t for t in found if html.unescape(t["name"]).lower() == n.lower()), None)
+        if exact:
+            ids.append(exact["id"])
+        elif tax == "tags":
+            ids.append(W.call("POST", "/tags", json={"name": n})["id"])
+        else:
+            raise ValueError(f"La categoría «{n}» no existe en WordPress (consulta wp_taxonomias).")
+    return ids
+
+
+def validar_html(contenido: str) -> list[str]:
+    """Avisos de calidad del HTML del artículo (no bloquean)."""
+    avisos = []
+    if re.search(r"<h1[\s>]", contenido, re.I):
+        avisos.append("el cuerpo no debe llevar <h1> (el título de la entrada ya lo es)")
+    if not re.search(r"<h2[\s>]", contenido, re.I):
+        avisos.append("sin subtítulos <h2>: estructura el artículo")
+    for m in re.finditer(r"<a\s[^>]*href=\"([^\"]+)\"[^>]*>", contenido, re.I):
+        tag = m.group(0)
+        if re.search(r"/ir/|amzn\.to|amazon\.|awin1|tradeinn|booking\.com|getyourguide|civitatis|liveaboard", m.group(1), re.I) \
+                and not re.search(r"rel=\"[^\"]*sponsored", tag, re.I):
+            avisos.append(f"enlace de afiliado sin rel=\"sponsored\": {m.group(1)[:80]}")
+    for m in re.finditer(r"<img\s[^>]*>", contenido, re.I):
+        if not re.search(r"alt=\"[^\"]+\"", m.group(0), re.I):
+            avisos.append("imagen sin texto alternativo (alt)")
+            break
+    palabras = len(texto_plano(contenido).split())
+    if palabras < 800:
+        avisos.append(f"artículo corto ({palabras} palabras); el estándar de pieza larga es ≥ 1.500")
+    return avisos
+
+
+def _guardar_html(pieza: str, titulo: str, contenido: str, post: dict[str, Any]) -> str:
+    if not pieza:
+        return ""
+    doc = (f"<!doctype html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n<title>{html.escape(titulo)}</title>\n"
+           f"<!-- WordPress id={post.get('id')} estado={post.get('status')} -->\n</head>\n<body>\n<h1>{html.escape(titulo)}</h1>\n"
+           f"{contenido}\n</body>\n</html>\n")
+    p = S.ruta_en_pieza(pieza, "articulo.html")
+    p.write_text(doc, encoding="utf-8")
+    S.actualizar_metadatos(pieza, {"wordpress": {"id": post.get("id"), "estado": post.get("status"), "url": post.get("link"),
+                                                 "titulo": titulo, "slug": post.get("slug")}})
+    return p.name
+
+
+# ─────────────────────────── lectura ───────────────────────────
+
+
+@mcp.tool(name="wp_estado")
+@tenant_tool
+def wp_estado() -> str:
+    """Sitio, usuario conectado, modo de publicación (privado/público) y si el plugin Redirection está disponible."""
+    try:
+        info = W.call("GET", "/wp-json/")
+        yo = W.call("GET", "/users/me", params={"context": "edit"})
+        redir = "/redirection/v1" in (info.get("namespaces") or [])
+        return _json({"ok": True, "sitio": info.get("name"), "url": info.get("url"), "usuario": yo.get("name"),
+                      "roles": yo.get("roles"), "redirection_plugin": redir, "modo_publicacion": S.modo_publicacion()})
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+@mcp.tool(name="wp_buscar_entradas")
+@tenant_tool
+def wp_buscar_entradas(busqueda: str = "", estado: str = "any", categoria: str = "", max_resultados: int = 20) -> str:
+    """Entradas del blog. estado: publish, future, draft, pending, private o any. Útil para evitar temas
+    duplicados y para el enlazado interno."""
+    try:
+        params: dict[str, Any] = {"per_page": max(1, min(int(max_resultados or 20), 100)), "status": estado or "any",
+                                  "context": "edit", "_fields": "id,status,date,title,slug,link,categories,tags,featured_media"}
+        if busqueda:
+            params["search"] = busqueda
+        if categoria:
+            params["categories"] = ",".join(str(i) for i in _ids_taxonomia(categoria, "categories"))
+        posts = W.call("GET", "/posts", params=params)
+        return _json({"ok": True, "total": len(posts), "entradas": [_resumen_entrada(p) for p in posts]})
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+@mcp.tool(name="wp_leer_entrada")
+@tenant_tool
+def wp_leer_entrada(id_entrada: int, incluir_html: bool = True) -> str:
+    """Una entrada con su HTML (raw) y metadatos."""
+    try:
+        p = W.call("GET", f"/posts/{int(id_entrada)}", params={"context": "edit"})
+        out = _resumen_entrada(p)
+        out["extracto"] = (p.get("excerpt") or {}).get("raw")
+        cuerpo = (p.get("content") or {}).get("raw") or ""
+        out["palabras"] = len(texto_plano(cuerpo).split())
+        if incluir_html:
+            out["html"] = cuerpo
+        return _json({"ok": True, "entrada": out})
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+@mcp.tool(name="wp_taxonomias")
+@tenant_tool
+def wp_taxonomias() -> str:
+    """Categorías y etiquetas más usadas del blog."""
+    try:
+        cats = W.call("GET", "/categories", params={"per_page": 100, "_fields": "id,name,slug,count,parent"})
+        tags = W.call("GET", "/tags", params={"per_page": 100, "orderby": "count", "order": "desc", "_fields": "id,name,count"})
+        return _json({"ok": True, "categorias": cats, "etiquetas": tags})
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+@mcp.tool(name="wp_comentarios")
+@tenant_tool
+def wp_comentarios(id_entrada: int = 0, estado: str = "approve", max_resultados: int = 30) -> str:
+    """Comentarios del blog (estado: approve, hold, spam). Sin id, los más recientes."""
+    try:
+        params: dict[str, Any] = {"per_page": max(1, min(int(max_resultados or 30), 100)), "status": estado, "context": "edit"}
+        if id_entrada:
+            params["post"] = int(id_entrada)
+        cs = W.call("GET", "/comments", params=params)
+        return _json({"ok": True, "comentarios": [{"id": c["id"], "entrada": c["post"], "autor": c.get("author_name"),
+                                                    "fecha": c.get("date"), "estado": c.get("status"), "padre": c.get("parent"),
+                                                    "texto": texto_plano((c.get("content") or {}).get("rendered", ""))} for c in cs]})
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+# ─────────────────────────── escritura ───────────────────────────
+
+
+@mcp.tool(name="wp_crear_borrador")
+@tenant_tool
+def wp_crear_borrador(pieza: str, titulo: str, html_contenido: str, extracto: str = "", slug: str = "",
+                      categorias: str = "", etiquetas: str = "", imagen_destacada_id: int = 0) -> str:
+    """Crea el artículo en BORRADOR (nunca publica) y guarda articulo.html en la carpeta de la pieza.
+    html_contenido: cuerpo en HTML (h2/h3, p, ul, table, figure); sin <h1>. Los enlaces de afiliado
+    llevan rel="sponsored noopener". extracto = meta descripción (≤ 155 caracteres).
+    categorias/etiquetas: nombres separados por comas. Si la pieza ya tiene borrador, usa wp_actualizar_entrada."""
+    try:
+        pieza = S.validar_pieza(pieza)
+        previo = (S.metadatos(pieza).get("wordpress") or {}).get("id")
+        if previo:
+            raise ValueError(f"La pieza {pieza} ya tiene la entrada {previo}: usa wp_actualizar_entrada.")
+        body: dict[str, Any] = {"title": titulo, "content": html_contenido, "status": "draft"}
+        if extracto:
+            body["excerpt"] = extracto[:300]
+        if slug:
+            body["slug"] = slug
+        if categorias:
+            body["categories"] = _ids_taxonomia(categorias, "categories")
+        if etiquetas:
+            body["tags"] = _ids_taxonomia(etiquetas, "tags")
+        if imagen_destacada_id:
+            body["featured_media"] = int(imagen_destacada_id)
+        post = W.call("POST", "/posts", json=body)
+        fichero = _guardar_html(pieza, titulo, html_contenido, post)
+        return _json({"ok": True, "id": post["id"], "estado": post["status"], "vista_previa": post.get("link"),
+                      "fichero": fichero, "avisos": validar_html(html_contenido)})
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+@mcp.tool(name="wp_actualizar_entrada")
+@tenant_tool
+def wp_actualizar_entrada(id_entrada: int, pieza: str = "", titulo: str = "", html_contenido: str = "", extracto: str = "",
+                          categorias: str = "", etiquetas: str = "", imagen_destacada_id: int = 0,
+                          permitir_publicada: bool = False) -> str:
+    """Actualiza una entrada. Por defecto solo borradores, pendientes o programadas; para tocar una ya
+    publicada (corregir un dato, cambiar un enlace roto) pasa permitir_publicada=true y deja constancia
+    del motivo en el backlog."""
+    try:
+        actual = W.call("GET", f"/posts/{int(id_entrada)}", params={"context": "edit"})
+        if actual["status"] == "publish" and not permitir_publicada:
+            raise PermissionError("La entrada ya está publicada: repite con permitir_publicada=true si la corrección está aprobada.")
+        body: dict[str, Any] = {}
+        if titulo:
+            body["title"] = titulo
+        if html_contenido:
+            body["content"] = html_contenido
+        if extracto:
+            body["excerpt"] = extracto[:300]
+        if categorias:
+            body["categories"] = _ids_taxonomia(categorias, "categories")
+        if etiquetas:
+            body["tags"] = _ids_taxonomia(etiquetas, "tags")
+        if imagen_destacada_id:
+            body["featured_media"] = int(imagen_destacada_id)
+        if not body:
+            raise ValueError("Nada que actualizar.")
+        post = W.call("POST", f"/posts/{int(id_entrada)}", json=body)
+        fichero = ""
+        if pieza:
+            t = titulo or texto_plano((actual.get("title") or {}).get("raw") or (actual.get("title") or {}).get("rendered", ""))
+            fichero = _guardar_html(pieza, t, html_contenido or (actual.get("content") or {}).get("raw", ""), post)
+        return _json({"ok": True, "id": post["id"], "estado": post["status"], "url": post.get("link"), "fichero": fichero,
+                      "avisos": validar_html(html_contenido) if html_contenido else []})
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+@mcp.tool(name="wp_subir_medio")
+@tenant_tool
+def wp_subir_medio(pieza: str, fichero: str, texto_alternativo: str, titulo: str = "") -> str:
+    """Sube a la biblioteca de medios un fichero de la carpeta de la pieza (portada.jpg, central.jpg…).
+    Devuelve id (para imagen_destacada_id) y URL pública. texto_alternativo describe la imagen."""
+    try:
+        p = S.resolver_fichero(pieza, fichero)
+        m = W.subir_medio(p, titulo=titulo or p.stem, alt=texto_alternativo, pieza=S.validar_pieza(pieza))
+        S.actualizar_metadatos(pieza, {"medios_wordpress": {p.name: m}})
+        return _json({"ok": True, **m})
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+def insertar_figura(contenido: str, marcador: str, figura: str) -> str:
+    if marcador not in contenido:
+        raise ValueError(f"No encuentro el marcador {marcador} en la entrada: el redactor debe dejarlo donde va la imagen.")
+    return contenido.replace(marcador, figura, 1)
+
+
+@mcp.tool(name="wp_insertar_imagen")
+@tenant_tool
+def wp_insertar_imagen(id_entrada: int, pieza: str, id_medio: int, pie_de_foto: str, marcador: str = "<!-- IMAGEN_CENTRAL -->") -> str:
+    """Sustituye en un borrador el marcador (por defecto <!-- IMAGEN_CENTRAL -->) por la imagen ya subida
+    con wp_subir_medio (figure + img con alt + figcaption con el crédito o «Imagen generada con IA»).
+    No toca el resto del texto. Actualiza también articulo.html."""
+    try:
+        actual = W.call("GET", f"/posts/{int(id_entrada)}", params={"context": "edit"})
+        if actual["status"] == "publish":
+            raise PermissionError("La entrada ya está publicada: usa wp_actualizar_entrada con permitir_publicada tras aprobación.")
+        medio = W.call("GET", f"/media/{int(id_medio)}", params={"context": "edit"})
+        alt = html.escape(medio.get("alt_text") or "")
+        if not alt:
+            raise ValueError("El medio no tiene texto alternativo: súbelo con wp_subir_medio(texto_alternativo=…).")
+        fig = (f'<figure class="wp-block-image size-large"><img src="{medio["source_url"]}" alt="{alt}" '
+               f'class="wp-image-{medio["id"]}"/><figcaption>{html.escape(pie_de_foto)}</figcaption></figure>')
+        nuevo = insertar_figura((actual.get("content") or {}).get("raw", ""), marcador, fig)
+        post = W.call("POST", f"/posts/{int(id_entrada)}", json={"content": nuevo})
+        titulo = (actual.get("title") or {}).get("raw") or texto_plano((actual.get("title") or {}).get("rendered", ""))
+        fichero = _guardar_html(S.validar_pieza(pieza), titulo, nuevo, post)
+        return _json({"ok": True, "id": post["id"], "medio": medio["id"], "fichero": fichero})
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+@mcp.tool(name="wp_programar")
+@tenant_tool
+def wp_programar(id_entrada: int, pieza: str, fecha_hora: str) -> str:
+    """Programa la publicación de una entrada en fecha_hora (ISO 8601, hora de Madrid si no lleva zona).
+    Solo tras aprobación humana de la pieza (estado Revisado). En modo privado la entrada sigue en borrador
+    y se informa de ello."""
+    try:
+        cuando = S.parse_fecha(fecha_hora)
+        actual = W.call("GET", f"/posts/{int(id_entrada)}", params={"context": "edit"})
+        if actual["status"] == "publish":
+            raise ValueError("La entrada ya está publicada.")
+        if not S.es_publico():
+            S.registrar_publicacion(pieza, "wordpress", {"id": int(id_entrada), "estado": "borrador (modo privado)",
+                                                          "programada_para": cuando.isoformat()})
+            return _json({"ok": True, "id": int(id_entrada), "estado": "draft", "modo": "privado",
+                          "aviso": "Modo privado: no se programa. Una persona debe activar SUBACUATICO_MODO_PUBLICACION=publico."})
+        post = W.call("POST", f"/posts/{int(id_entrada)}", json={"status": "future", "date_gmt": cuando.strftime("%Y-%m-%dT%H:%M:%S")})
+        S.registrar_publicacion(pieza, "wordpress", {"id": post["id"], "estado": post["status"], "url": post.get("link"),
+                                                      "programada_para": cuando.isoformat()})
+        return _json({"ok": True, "id": post["id"], "estado": post["status"], "fecha_gmt": post.get("date_gmt"), "url": post.get("link")})
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+@mcp.tool(name="wp_crear_redireccion")
+@tenant_tool
+def wp_crear_redireccion(origen: str, destino: str, titulo: str = "") -> str:
+    """Enlace corto de afiliado /ir/<slug> → URL de afiliado (plugin Redirection, 307, sin indexar).
+    origen: «/ir/mares-puck-pro» · destino: URL completa con el identificador de afiliado."""
+    try:
+        if not re.match(r"^/ir/[a-z0-9-]{3,80}$", origen):
+            raise ValueError("origen debe ser /ir/<slug> (minúsculas, números y guiones).")
+        if not destino.startswith("https://"):
+            raise ValueError("destino debe ser una URL https.")
+        existentes = W.call("GET", "/wp-json/redirection/v1/redirect", params={"filterBy[url]": origen, "per_page": 5})
+        for it in existentes.get("items", []):
+            if it.get("url") == origen:
+                return _json({"ok": True, "ya_existia": True, "id": it.get("id"), "origen": origen, "destino": it.get("action_data", {}).get("url")})
+        r = W.call("POST", "/wp-json/redirection/v1/redirect", json={
+            "url": origen, "action_data": {"url": destino}, "action_type": "url", "action_code": 307,
+            "match_type": "url", "group_id": int(os.getenv("WP_REDIRECTION_GROUP", "1")), "title": titulo or origen})
+        return _json({"ok": True, "origen": f"{W.base()}{origen}", "destino": destino, "respuesta": r.get("items", r)[:1] if isinstance(r.get("items"), list) else r})
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+@mcp.tool(name="wp_responder_comentario")
+@tenant_tool
+def wp_responder_comentario(id_comentario: int, texto: str) -> str:
+    """Responde a un comentario del blog como la cuenta de Subacuático (aprobado por una persona)."""
+    try:
+        padre = W.call("GET", f"/comments/{int(id_comentario)}")
+        c = W.call("POST", "/comments", json={"post": padre["post"], "parent": int(id_comentario), "content": texto})
+        return _json({"ok": True, "id": c["id"], "estado": c.get("status"), "url": c.get("link")})
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+if __name__ == "__main__":
+    mcp.run(transport="sse")

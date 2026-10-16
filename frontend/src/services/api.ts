@@ -55,6 +55,7 @@ import type {
   ProcessSummary,
   UnitPayload,
 } from '../types/org';
+import type { ProcessLive } from '../types/processLive';
 import {
   addCsrfToHeaders,
   getCsrfToken,
@@ -1362,6 +1363,13 @@ class ApiService {
 
   async getProcess(id: string): Promise<ProcessDetail> {
     const { data } = await this.api.get(`/org/processes/${id}`);
+    return data;
+  }
+
+  async getProcessLive(id: string, opts: { dias?: number; refrescar?: boolean } = {}): Promise<ProcessLive> {
+    const { data } = await this.api.get(`/org/processes/${id}/live`, {
+      params: { dias: opts.dias ?? 7, refrescar: opts.refrescar ?? false },
+    });
     return data;
   }
 

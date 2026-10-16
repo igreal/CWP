@@ -117,7 +117,7 @@ class CaseEvent(TenantScoped, Base):
     step_id = Column(GUID(), ForeignKey("case_steps.id", ondelete="SET NULL"), nullable=True, index=True)
     kind = Column(String(24), nullable=False)
     actor_kind = Column(String(12), nullable=False, default="sistema")  # persona · agente · sistema
-    actor_label = Column(Unicode(200), nullable=False, default="CWP")
+    actor_label = Column(Unicode(200), nullable=False, default="Kiril")
     text = Column(UnicodeText, nullable=True)
     data = Column(PortableJSON, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)

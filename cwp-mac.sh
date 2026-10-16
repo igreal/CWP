@@ -16,6 +16,11 @@
 #   ./cwp-mac.sh contaplus-demo     genera la contabilidad de demostración (3 comunidades) en datos/contaplus
 #   ./cwp-mac.sh google-autorizar   autoriza Gmail, Sheets, Docs y Drive (necesita datos/google/credentials.json)
 #   ./cwp-mac.sh google-preparar [--demo]  crea carpetas, registro maestro y plantillas en Google Drive
+#   ./cwp-mac.sh subacuatico-preparar [--demo]  hoja BacklogSubacuatico, carpetas y programas de afiliación
+#   ./cwp-mac.sh google-autorizar-medios   autoriza YouTube, YouTube Analytics, GA4 y Search Console (Subacuático)
+#   ./cwp-mac.sh instagram-autorizar <TOKEN>  guarda el token de Instagram (cuenta profesional)
+#   ./cwp-mac.sh tiktok-autorizar   autoriza la cuenta de TikTok (Content Posting API)
+#   ./cwp-mac.sh subacuatico-estado conectores de Subacuático: credenciales y modo de publicación
 #   ./cwp-mac.sh admin-password [email] [clave]  restablece la contraseña del admin (por defecto la de .env.mac)
 #   ./cwp-mac.sh diagnostico        escribe diagnostico.txt (sin secretos)
 #   ./cwp-mac.sh borrar             elimina contenedores Y datos de CWP (pide confirmación)
@@ -154,7 +159,11 @@ PY
   esac
 }
 
-ensure_datos() { mkdir -p datos/google datos/contaplus/empresas datos/contaplus/enlace datos/spider; }
+ensure_datos() {
+  mkdir -p datos/google datos/contaplus/empresas datos/contaplus/enlace datos/spider
+  mkdir -p datos/subacuatico/piezas datos/subacuatico/credenciales datos/subacuatico/afiliados/informes \
+           datos/subacuatico/marca datos/subacuatico/musica
+}
 
 cmd_up() {
   check_host; ensure_env; ensure_key; ensure_datos
@@ -321,6 +330,7 @@ TXT
     exit 1
   fi
   say "Abre en el navegador la URL que aparece, elige la cuenta del despacho y acepta los permisos."
+  dc build -q mcp-gmail
   dc run --rm -p 127.0.0.1:8765:8765 mcp-gmail python servers/google_autorizar.py
   say "Siguiente paso: ./cwp-mac.sh google-preparar --demo"
 }
@@ -329,6 +339,48 @@ cmd_google_preparar() {
   ensure_env
   dc up -d mcp-gmail >/dev/null
   dc exec -T mcp-gmail python servers/google_preparar.py --nombre "$(get CWP_ORG_NAME)" "$@"
+}
+
+cmd_subacuatico_preparar() {  # hoja BacklogSubacuatico (Sheets) + carpetas + programas de afiliación
+  ensure_env; ensure_datos
+  [ -f datos/google/token.json ] || die "Primero ./cwp-mac.sh google-autorizar (Sheets y Drive de la cuenta de Subacuático)"
+  dc run --rm -v "$PWD/datos/subacuatico:/data/subacuatico" -e SUBACUATICO_DIR=/data/subacuatico \
+    mcp-sheets python servers/subacuatico_preparar.py "$@"
+}
+
+cmd_google_autorizar_medios() {
+  ensure_env; ensure_datos
+  [ -f datos/google/credentials.json ] || die "Falta datos/google/credentials.json (ver ./cwp-mac.sh google-autorizar)"
+  say "Habilita en Google Cloud: YouTube Data API v3, YouTube Analytics API, Google Analytics Data API y Search Console API."
+  say "Abre la URL, elige la cuenta (o la cuenta de marca) del canal de YouTube de Subacuático y acepta."
+  dc build -q mcp-youtube
+  dc run --rm -p 127.0.0.1:8765:8765 -e GOOGLE_PERFIL=medios mcp-youtube python servers/google_autorizar.py
+}
+
+cmd_instagram_autorizar() {
+  ensure_env; ensure_datos
+  [ -n "${1:-}" ] || die "Uso: ./cwp-mac.sh instagram-autorizar <TOKEN> [--app-secret SECRETO]  (ver servers/meta_autorizar.py)"
+  dc run --rm mcp-meta python servers/meta_autorizar.py "$@"
+  dc restart mcp-meta >/dev/null
+}
+
+cmd_tiktok_autorizar() {
+  ensure_env; ensure_datos
+  dc run --rm mcp-tiktok python servers/tiktok_autorizar.py
+  dc restart mcp-tiktok >/dev/null
+}
+
+cmd_subacuatico_estado() {
+  ensure_env
+  say "Modo de publicación: $(get SUBACUATICO_MODO_PUBLICACION) (vacío = privado)"
+  for f in datos/google/token.json datos/google/token-medios.json datos/subacuatico/credenciales/instagram.json \
+           datos/subacuatico/credenciales/tiktok.json datos/subacuatico/afiliados/programas.yaml; do
+    [ -f "$f" ] && say "✔ $f" || say "✖ falta $f"
+  done
+  for v in WP_URL WP_USER WP_APP_PASSWORD GA4_PROPERTY_ID GSC_SITE PEXELS_API_KEY TIKTOK_CLIENT_KEY GEMINI_API_KEY; do
+    [ -n "$(get "$v")" ] && say "✔ $v" || say "✖ $v vacío en $ENV_FILE"
+  done
+  dc ps mcp-wordpress mcp-youtube mcp-meta mcp-tiktok mcp-analitica mcp-afiliados mcp-media mcp-investigacion
 }
 
 cmd_admin_password() {  # ./cwp-mac.sh admin-password [email] [contraseña]
@@ -436,6 +488,11 @@ case "${1:-up}" in
   contaplus-demo) shift; cmd_contaplus_demo "$@" ;;
   google-autorizar) cmd_google_autorizar ;;
   google-preparar) shift; cmd_google_preparar "$@" ;;
+  subacuatico-preparar) shift; cmd_subacuatico_preparar "$@" ;;
+  google-autorizar-medios) cmd_google_autorizar_medios ;;
+  instagram-autorizar) shift; cmd_instagram_autorizar "$@" ;;
+  tiktok-autorizar) cmd_tiktok_autorizar ;;
+  subacuatico-estado) cmd_subacuatico_estado ;;
   borrar) cmd_borrar ;;
   *)      sed -n '2,24p' "$0"; exit 1 ;;
 esac

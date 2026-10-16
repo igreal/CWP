@@ -8,11 +8,11 @@ estado: borrador
 
 # Catálogo de servidores MCP
 
-20 servidores MCP. Principio rector: **el modelo razona, las herramientas actúan y calculan**. Publicar, retirar, programar envíos masivos, activar campañas o cambiar presupuestos exige un *token* de aprobación de un solo uso emitido por CWP y ligado al hash de la pieza aprobada.
+20 servidores MCP. Principio rector: **el modelo razona, las herramientas actúan y calculan**. Publicar, retirar, programar envíos masivos, activar campañas o cambiar presupuestos exige un *token* de aprobación de un solo uso emitido por Kiril y ligado al hash de la pieza aprobada.
 
 | ID | Nombre | Origen | Acciones con token |
 |---|---|---|---|
-| [MCP-CWP-CORE](MCP-CWP-CORE.md) | Núcleo CWP | Propio de CWP | 0 |
+| [MCP-CWP-CORE](MCP-CWP-CORE.md) | Núcleo Kiril | Propio de Kiril | 0 |
 | [MCP-COMFYUI](MCP-COMFYUI.md) | ComfyUI | Adaptar (API de ComfyUI; existen servidores MCP comunitarios) | 0 |
 | [MCP-VOZ](MCP-VOZ.md) | Voz (TTS) | Adaptar (motor TTS local con modelos de licencia comercial) | 0 |
 | [MCP-RENDER](MCP-RENDER.md) | Render y montaje | Desarrollar (sobre FFmpeg) | 0 |

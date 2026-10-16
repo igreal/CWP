@@ -37,7 +37,7 @@ def _conn() -> tuple[str, str, bool]:
         return ctx["base_url"], ctx["auth"], bool(ctx.get("cloud", True))
     base = os.getenv("JIRA_BASE_URL", "").rstrip("/")
     if not base:
-        raise RuntimeError("Jira no está conectado en CWP (Descubrimiento → Integraciones)")
+        raise RuntimeError("Jira no está conectado en Kiril (Descubrimiento → Integraciones)")
     if os.getenv("JIRA_PAT"):
         return base, f"Bearer {os.environ['JIRA_PAT']}", False
     raw = f"{os.getenv('JIRA_EMAIL', '')}:{os.getenv('JIRA_API_TOKEN', '')}".encode()

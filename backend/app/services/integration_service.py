@@ -220,7 +220,7 @@ def exchange_code(db: Session, code: str) -> TenantIntegration:
     previous = decrypt_json(integ.data_enc) if integ and integ.data_enc else {}
     refresh = body.get("refresh_token") or previous.get("refresh_token")
     if not refresh:
-        raise IntegrationError("Google no devolvió un refresh token. Revoca el acceso de CWP en tu cuenta y repite.")
+        raise IntegrationError("Google no devolvió un refresh token. Revoca el acceso de Kiril en tu cuenta y repite.")
     data = {
         "refresh_token": refresh,
         "access_token": body.get("access_token"),

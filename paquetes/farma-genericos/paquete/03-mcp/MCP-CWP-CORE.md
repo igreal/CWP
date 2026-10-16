@@ -1,10 +1,10 @@
 ---
 id: MCP-CWP-CORE
 tipo: mcp
-nombre: CWP Core
+nombre: Kiril Core
 version: 1.0.0
 estado: demo
-origen: Nativo CWP
+origen: Nativo Kiril
 agentes_autorizados:
 - DW-00
 - DW-01
@@ -26,10 +26,10 @@ agentes_autorizados:
 requiere_aprobacion: 'no'
 ---
 
-# MCP-CWP-CORE · CWP Core
+# MCP-CWP-CORE · Kiril Core
 
 ## Propósito
-Bus de eventos, tareas y aprobaciones de CWP.
+Bus de eventos, tareas y aprobaciones de Kiril.
 
 ## Tools
 
@@ -40,4 +40,4 @@ Bus de eventos, tareas y aprobaciones de CWP.
 | `aprobaciones.solicitar` | Solicitar aprobación humana | No |
 
 ## Seguridad
-- Toda llamada queda en la auditoría de CWP.
+- Toda llamada queda en la auditoría de Kiril.

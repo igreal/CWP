@@ -23,6 +23,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
+import { Sonny, sonnyForAgentState } from '../components/sonny/Sonny';
 import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined';
 import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
 import ArchiveOutlinedIcon from '@mui/icons-material/ArchiveOutlined';
@@ -377,7 +378,7 @@ export function InboxPage() {
                     '&:hover': { bgcolor: colors.background.secondary },
                   }}
                 >
-                  <Typography sx={{ fontSize: 18, width: 24, textAlign: 'center' }}>{j.icono || '🤖'}</Typography>
+                  <Sonny seed={j.sonny || j.agente} mood={j.espera_persona ? 'te_espera' : j.estado === 'sleeping' ? 'pausado' : 'trabajando'} size={34} />
                   <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Typography noWrap sx={{ fontSize: typeScale.body, fontWeight: 600 }}>
                       {j.agente_nombre}
@@ -563,7 +564,7 @@ function AgentTile({
         minWidth: 0,
       }}
     >
-      <Typography sx={{ fontSize: 20, width: 26, textAlign: 'center', flexShrink: 0 }}>{a.icono || '🤖'}</Typography>
+      <Sonny seed={a.sonny || a.slug} mood={a.activo ? sonnyForAgentState(a.estado) : 'pausado'} size={40} />
       <Box sx={{ minWidth: 0, flex: 1 }}>
         <Typography noWrap sx={{ fontSize: typeScale.body, fontWeight: 600 }} title={a.nombre}>
           {a.nombre}
@@ -666,7 +667,7 @@ function NoticeRow({
             {pending && <Chip size="small" color="warning" label="Pendiente" sx={{ height: 20 }} />}
             {n.respuesta && <Chip size="small" variant="outlined" label="Respondido" sx={{ height: 20 }} />}
             <Typography sx={{ fontSize: typeScale.micro, color: 'text.secondary' }} noWrap>
-              {n.agente ? `${n.agente.icono || '🤖'} ${n.agente.nombre}` : 'CWP'}
+              {n.agente ? `${n.agente.icono || '🤖'} ${n.agente.nombre}` : 'Kiril'}
               {n.origen === 'sistema' && n.agente ? ' · automático' : ''}
             </Typography>
           </Box>

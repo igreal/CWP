@@ -14,7 +14,7 @@ Sobre la infraestructura propia (nodo ZGX + NAS Synology), con servicios autoalo
 ```mermaid
 flowchart LR
   subgraph ZGX["Nodo ZGX"]
-    CWP[CWP<br/>agentes, piezas, aprobaciones, auditoría]
+    Kiril[Kiril<br/>agentes, piezas, aprobaciones, auditoría]
     OLL[Ollama<br/>modelo de lenguaje]
     CUI[ComfyUI<br/>imagen · vídeo · upscaling]
     TTS[Servicio de voz<br/>TTS local]
@@ -46,7 +46,7 @@ flowchart LR
     GSC[Google Search Console]
   end
 
-  CWP <--> OLL & PG & MCPS
+  Kiril <--> OLL & PG & MCPS
   MCPS <--> CUI & TTS & FF & C2 & DAM & ODOO & CMS & SOC & NL & ANA & N8N
   SOC --> PLAT
   MCPS <--> ADS & BIO & OCE & GSC
@@ -55,7 +55,7 @@ flowchart LR
 
 | Componente | Función | Notas |
 |---|---|---|
-| CWP | Registro de agentes, skills, MCP, piezas, bus de eventos, bandejas de aprobación, auditoría | PostgreSQL |
+| Kiril | Registro de agentes, skills, MCP, piezas, bus de eventos, bandejas de aprobación, auditoría | PostgreSQL |
 | Ollama | Modelo de lenguaje para todos los DW | Un único modelo residente |
 | ComfyUI | Generación de imagen y vídeo con *workflows* versionados | Ya desplegado como stack independiente en el ZGX |
 | Servicio de voz | TTS local con voces con licencia comercial o cedidas | Sin clonación sin consentimiento |
@@ -71,5 +71,5 @@ flowchart LR
 
 - Acceso externo solo por Cloudflare Tunnel (webhooks, CMS) y Tailscale (equipo).
 - Credenciales de redes, *ads* y firma C2PA en bóveda; los modelos nunca ven secretos.
-- Presupuestos de *ads* con límites duros en la propia plataforma publicitaria además de la aprobación en CWP.
+- Presupuestos de *ads* con límites duros en la propia plataforma publicitaria además de la aprobación en Kiril.
 - Copias 3-2-1 del DAM (los activos son el patrimonio de la empresa).

@@ -265,6 +265,8 @@ class AgentResponseConfig(BaseModel):
     show_trace_in_html: Optional[bool] = None
     presentation_tools: Optional[List[str]] = None
     presentation_bindings: Optional[dict[str, str]] = None
+    # Kiril · Sonny: variante del avatar (0 = la que sale del slug)
+    sonny_variante: Optional[int] = None
 
 
 class AgentCreate(BaseModel):
