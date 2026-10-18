@@ -25,6 +25,7 @@ import {
 } from '@mui/material';
 import { Sonny, sonnyForAgentState } from '../components/sonny/Sonny';
 import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined';
+import EuroIcon from '@mui/icons-material/Euro';
 import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
 import ArchiveOutlinedIcon from '@mui/icons-material/ArchiveOutlined';
 import UnarchiveOutlinedIcon from '@mui/icons-material/UnarchiveOutlined';
@@ -58,8 +59,14 @@ import { errorMessage } from '../utils/errorMessage';
 
 const POLL_MS = 10_000;
 
+/** Amarillo de «sin saldo» (igual en los dos temas, con el símbolo €). */
+const SIN_SALDO_COLOR = '#E8B400';
+
 const STATE_META: Record<AgentPanelState, { label: string; color: string }> = {
-  esperando_persona: { label: 'Te espera', color: colors.warning.main },
+  sin_saldo: { label: 'Sin saldo de IA', color: SIN_SALDO_COLOR },
+  bloqueado: { label: 'Bloqueado', color: colors.error.main },
+  esperando_persona: { label: 'En espera', color: colors.warning.main },
+  terminado: { label: 'Tarea terminada', color: colors.success.main },
   trabajando: { label: 'Trabajando', color: colors.success.main },
   en_cola: { label: 'Con trabajo en cola', color: colors.info.main },
   disponible: { label: 'Disponible', color: colors.border.strong },
@@ -571,9 +578,16 @@ function AgentTile({
         </Typography>
         <Typography noWrap sx={{ fontSize: typeScale.micro, color: 'text.secondary' }}>
           <Box component="span" sx={{ color: meta.color === colors.border.strong ? 'text.secondary' : meta.color, fontWeight: 600 }}>
+            {a.estado === 'sin_saldo' && <EuroIcon sx={{ fontSize: 'inherit', verticalAlign: '-0.1em', mr: 0.25 }} />}
             {meta.label}
           </Box>
-          {bits.length ? ` · ${bits.join(' · ')}` : a.ultima_actividad ? ` · activo ${sinceLabel(a.ultima_actividad)}` : ''}
+          {a.motivo && a.estado !== 'terminado'
+            ? ` · ${a.motivo}`
+            : bits.length
+              ? ` · ${bits.join(' · ')}`
+              : a.ultima_actividad
+                ? ` · activo ${sinceLabel(a.ultima_actividad)}`
+                : ''}
         </Typography>
       </Box>
       {canChat && (

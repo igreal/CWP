@@ -27,6 +27,10 @@ TOOLS_SKIP_CACHE = frozenset(
     }
 )
 
+# Prefijos sin cache: ficheros (fs_) y afiliación (af_), cuyo estado local cambia
+# (programas.yaml, catálogo, enlaces, ingresos) y debe leerse siempre en vivo.
+TOOL_PREFIXES_SKIP_CACHE = ("fs_", "af_")
+
 
 def _redis():
     try:
@@ -41,7 +45,7 @@ def should_cache_tool(tool_name: str) -> bool:
     if not settings.MCP_TOOL_CACHE_ENABLED:
         return False
     name = (tool_name or "").strip()
-    if name in TOOLS_SKIP_CACHE or name.startswith("fs_"):
+    if name in TOOLS_SKIP_CACHE or name.startswith(TOOL_PREFIXES_SKIP_CACHE):
         return False
     return True
 

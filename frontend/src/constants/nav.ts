@@ -24,6 +24,7 @@ export const CWP_NAV = [
     section: 'Mi trabajo',
     items: [
       { id: 'inbox', label: 'Mi inbox', path: '/app/inbox', icon: InboxIcon },
+      { id: 'mensajeria', label: 'Mensajería', path: '/app/mensajeria', icon: ForumIcon },
       { id: 'expedientes', label: 'Expedientes', path: '/app/expedientes', icon: FolderSharedIcon },
     ],
   },
@@ -46,7 +47,6 @@ export const CWP_NAV = [
     items: [
       { id: 'dashboard', label: 'Centro de mando', path: '/app/dashboard', icon: DashboardIcon },
       { id: 'auditoria', label: 'Auditoría', path: '/app/auditoria', icon: ManageSearchIcon },
-      { id: 'mensajeria', label: 'Mensajería', path: '/app/mensajeria', icon: ForumIcon },
       { id: 'programadas', label: 'Tareas programadas', path: '/app/programadas', icon: ScheduleIcon },
     ],
   },

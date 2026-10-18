@@ -25,7 +25,10 @@ export const LIVE_STATE: Record<LiveStepState, { label: string; color: string; f
 /** Estado del agente (panel de Mi inbox) → color del punto del carril. */
 export const AGENT_STATE_COLOR: Record<string, string> = {
   trabajando: colors.info.main,
-  esperando_persona: colors.error.main,
+  sin_saldo: '#E8B400',
+  bloqueado: colors.error.main,
+  esperando_persona: colors.warning.main,
+  terminado: colors.success.main,
   en_cola: colors.warning.main,
   disponible: colors.success.main,
   pausado: colors.border.strong,

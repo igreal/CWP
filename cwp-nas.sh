@@ -34,10 +34,24 @@ wait_api() {
   done; return 1
 }
 
+build_serie() {  # el NAS (2 núcleos) no aguanta 16 builds en paralelo: de uno en uno
+  local s
+  for s in mcp-utils mcp-media backend frontend $(dc config --services); do
+    say "build $s"; dc build "$s" >/dev/null || die "Falla el build de $s (repite con: dc build $s)"
+  done
+}
+wait_pg() {  # el healthcheck pasa con el servidor temporal del primer init: esperar al definitivo
+  local i; for i in $(seq 1 60); do
+    dc exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select 1"' >/dev/null 2>&1 && \
+      { sleep 3; dc exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select 1"' >/dev/null 2>&1 && return 0; }
+    sleep 2
+  done; die "Postgres no acepta conexiones."
+}
 cmd_up() {
   check; ensure_datos
-  say "Construyendo y arrancando Kiril (la primera vez tarda 10-20 min en el NAS)…"
-  dc up -d --build
+  say "Construyendo (en serie) y arrancando Kiril…"
+  build_serie
+  dc up -d
   wait_api && say "API OK · $(get FRONTEND_BASE_URL)" || die "La API no responde. Mira: sudo ./cwp-nas.sh logs"
 }
 cmd_status() {
@@ -66,6 +80,7 @@ cmd_importar() {
   check; ensure_datos
   dc stop backend frontend >/dev/null 2>&1 || true
   dc up -d --wait postgres redis
+  wait_pg
   say "Restaurando base de datos…"
   dc exec -T postgres sh -c 'psql -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;" -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '"'"'cwp_app'"'"') THEN CREATE ROLE cwp_app NOLOGIN NOSUPERUSER NOBYPASSRLS; END IF; END \$\$;"'
   local errs; errs=$(dc exec -T postgres sh -c 'psql -q -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$tmp/cwp.sql" 2>&1 >/dev/null | grep -c ERROR || true)
@@ -77,7 +92,14 @@ cmd_importar() {
   dc restart backend >/dev/null; wait_api || die "La API no arranca tras importar."
   say "Importado. Usuarios y contraseñas: los del Mac."
 }
-cmd_actualizar() { check; cmd_backup; git pull --ff-only; cmd_up; }
+cmd_actualizar() {
+  check; cmd_backup
+  local antes; antes=$(git rev-parse --short HEAD)
+  git pull --ff-only || die "git pull falló (¿cambios locales en el NAS? git status)"
+  say "Código: $antes → $(git rev-parse --short HEAD)"
+  git --no-pager log --oneline "$antes..HEAD" | sed 's/^/    /'
+  cmd_up
+}
 cmd_admin_password() {
   check; local email="${1:-$(get CWP_ADMIN_EMAIL)}" pw="${2:-$(get CWP_ADMIN_PASSWORD)}"
   dc exec -T -e E="$email" -e P="$pw" backend python - <<'PY'

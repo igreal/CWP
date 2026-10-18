@@ -38,6 +38,7 @@ const TONE: Record<Dot['tone'], string> = {
   pink: 'var(--sonny-pink)',
   grey: 'var(--sonny-grey)',
   light: 'var(--sonny-light)',
+  gold: 'var(--sonny-gold)',
 };
 
 export function useReducedMotion(): boolean {

@@ -5,7 +5,7 @@ const http = () => apiService.http;
 
 // ─────────────────────────── panel de agentes ───────────────────────────
 
-export type AgentPanelState = 'esperando_persona' | 'trabajando' | 'en_cola' | 'disponible' | 'pausado';
+export type AgentPanelState = 'sin_saldo' | 'bloqueado' | 'esperando_persona' | 'terminado' | 'trabajando' | 'en_cola' | 'disponible' | 'pausado';
 
 export interface AgentPanelItem {
   slug: string;
@@ -24,6 +24,9 @@ export interface AgentPanelItem {
   encargos_trabajando: number;
   mensajes_en_cola: number;
   mensajes_procesando: number;
+  /** Motivo del estado (sin saldo, bloqueo técnico o última tarea terminada). */
+  motivo?: string | null;
+  motivo_desde?: string | null;
   tokens_hoy: number;
   coste_hoy: number;
   ultima_actividad: string | null;

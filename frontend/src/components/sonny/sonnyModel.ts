@@ -12,7 +12,7 @@
 export const GEO = { w: 32, h: 34, cx: 15.5, headCy: 12.5, eyeY: 12, eyeLX: 10, mouthY: 18, heart: { x: 15.5, y: 30 }, viewBox: '-5 -7 42 46' };
 const mirror = (x: number) => GEO.w - 1 - x;
 
-export type Tone = 'ink' | 'soft' | 'red' | 'pink' | 'grey' | 'light';
+export type Tone = 'ink' | 'soft' | 'red' | 'pink' | 'grey' | 'light' | 'gold';
 export type Part = 'head' | 'ear' | 'neck' | 'body' | 'heart' | 'acc' | 'eye' | 'mouth' | 'cheek' | 'fx';
 export interface Dot {
   x: number;
@@ -67,9 +67,10 @@ const EYES = {
   winkOpen: [' ###  ', '      ', ' ###  ', '##### ', '##### ', ' ###  '],
   spiral: [' #####', '#     ', '# ### ', '# #  #', '#  ## ', ' #    '],
   off: ['#####'],
+  sad: ['   ##', ' ##  ', '     ', '#####', ' ### '],
 } as const;
 
-export type Fx = 'sparkle' | 'glint' | 'tear' | 'zzz' | 'think' | 'queue' | 'sweat' | 'question';
+export type Fx = 'sparkle' | 'glint' | 'tear' | 'zzz' | 'think' | 'queue' | 'sweat' | 'question' | 'euro';
 
 interface ExpressionDef {
   label: string;
@@ -107,6 +108,10 @@ export const EXPRESSIONS = {
   apagado: { label: 'Apagado', eyes: EYES.off, dim: true },
   celebra: { label: 'Celebra', eyes: EYES.happy, heart: 'big', fx: ['sparkle'] },
   pensando: { label: 'Pensando', eyes: EYES.open, dx: 1, dy: -1, fx: ['think'], blink: true },
+  // Estados del panel: trabajando sonríe, disponible en blanco, bloqueado triste.
+  sonrie: { label: 'Sonríe', eyes: EYES.happy, mouth: ['#    #', ' #### '] },
+  blanco: { label: 'En blanco', eyes: EYES.open },
+  triste: { label: 'Triste', eyes: EYES.sad, mouth: [' #### ', '#    #'] },
 } satisfies Record<string, ExpressionDef>;
 
 export type SonnyExpression = keyof typeof EXPRESSIONS;
@@ -248,6 +253,12 @@ function fxDots(fx: Fx): Dot[] {
       return mk([[30, 5], [30, 6], [31, 7], [30, 8]], 'light');
     case 'question':
       return mk([[29, -5], [30, -6], [31, -5], [31, -4], [30, -3], [30, -1]]);
+    case 'euro':
+      // «€» arriba a la derecha, en amarillo.
+      return mk([
+        [31, -6], [32, -6], [33, -6], [30, -5], [29, -4], [30, -4], [31, -4], [32, -4],
+        [30, -3], [29, -2], [30, -2], [31, -2], [32, -2], [30, -1], [31, 0], [32, 0], [33, 0],
+      ], 'gold');
   }
 }
 
@@ -326,14 +337,14 @@ interface MoodDef {
 }
 
 export const MOODS = {
-  disponible: { expression: 'neutral', activity: 'idle', label: 'Disponible' },
-  trabajando: { expression: 'concentrado', activity: 'working', label: 'Trabajando' },
+  disponible: { expression: 'blanco', activity: 'idle', label: 'Disponible' },
+  trabajando: { expression: 'sonrie', activity: 'working', label: 'Trabajando' },
   te_espera: { expression: 'asombro', activity: 'waiting', label: 'Te espera', interrupts: true },
   en_cola: { expression: 'plano', activity: 'queued', label: 'Con trabajo en cola', fx: ['queue'] },
   pausado: { expression: 'apagado', activity: 'off', label: 'Pausado' },
   pensando: { expression: 'pensando', activity: 'thinking', label: 'Pensando' },
   hablando: { expression: 'neutral', activity: 'talking', label: 'Respondiendo' },
-  herramienta: { expression: 'concentrado', activity: 'working', label: 'Usando una herramienta' },
+  herramienta: { expression: 'sonrie', activity: 'working', label: 'Usando una herramienta' },
   aprobacion: { expression: 'asombro', activity: 'waiting', label: 'Necesita tu aprobación', interrupts: true },
   duda: { expression: 'duda', activity: 'waiting', label: 'Tiene una duda', interrupts: true },
   hecho: { expression: 'feliz', activity: 'idle', label: 'Hecho' },
@@ -341,7 +352,8 @@ export const MOODS = {
   aprobado: { expression: 'gratitud', activity: 'idle', label: 'Aprobado' },
   valorado: { expression: 'amor', activity: 'idle', label: 'Valorado' },
   corregido: { expression: 'timido', activity: 'idle', label: 'Corregido por una persona' },
-  bloqueado: { expression: 'nervios', activity: 'alert', label: 'Bloqueado', interrupts: true },
+  sin_saldo: { expression: 'plano', activity: 'waiting', label: 'Sin saldo de IA', fx: ['euro'] },
+  bloqueado: { expression: 'triste', activity: 'alert', label: 'Bloqueado', interrupts: true },
   retenido: { expression: 'enfado', activity: 'alert', label: 'Retenido por un guardarraíl', interrupts: true },
   fallo: { expression: 'mareo', activity: 'alert', label: 'Ha fallado', interrupts: true },
   caducado: { expression: 'llanto', activity: 'alert', label: 'Caducado sin entregar' },
@@ -360,7 +372,7 @@ export const moodDef = (m: SonnyMood): MoodDef => MOODS[m];
 /** Moods de los agentes que se enseñan en la ficha (los de la demo). */
 export const AGENT_MOODS: SonnyMood[] = [
   'disponible', 'pensando', 'trabajando', 'hablando', 'te_espera', 'duda', 'en_cola', 'pausado',
-  'bloqueado', 'retenido', 'fallo', 'terminado', 'aprobado', 'sombra',
+  'bloqueado', 'sin_saldo', 'retenido', 'fallo', 'terminado', 'aprobado', 'sombra',
 ];
 
 /** Estado de un paso en vivo → mood de su agente. */
@@ -370,7 +382,7 @@ export function moodForStep(estado: string | null | undefined): SonnyMood {
 
 /** Estado del agente (panel de Mi inbox) → mood. */
 export function moodForAgent(estado: string | null | undefined): SonnyMood {
-  return ({ trabajando: 'trabajando', esperando_persona: 'te_espera', en_cola: 'en_cola', pausado: 'pausado', disponible: 'disponible' } as Record<string, SonnyMood>)[estado ?? ''] ?? 'disponible';
+  return ({ trabajando: 'trabajando', bloqueado: 'bloqueado', sin_saldo: 'sin_saldo', terminado: 'terminado', esperando_persona: 'te_espera', en_cola: 'en_cola', pausado: 'pausado', disponible: 'disponible' } as Record<string, SonnyMood>)[estado ?? ''] ?? 'disponible';
 }
 
 // ───────────── eventos de una conversación → mood ─────────────

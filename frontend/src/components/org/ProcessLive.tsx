@@ -21,7 +21,10 @@ export const FASE_LABEL: Record<LiveFase, string> = {
 
 const AGENT_STATE_LABEL: Record<string, string> = {
   trabajando: 'Trabajando',
-  esperando_persona: 'Espera a una persona',
+  sin_saldo: 'Sin saldo de IA (€)',
+  bloqueado: 'Bloqueado (problema técnico)',
+  esperando_persona: 'En espera de una persona',
+  terminado: 'Tarea terminada',
   en_cola: 'Con trabajo en cola',
   disponible: 'Disponible',
   pausado: 'Pausado',

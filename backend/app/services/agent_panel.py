@@ -101,6 +101,10 @@ def build_panel(db: Session, user: User) -> dict[str, Any]:
         )
     )
 
+    from app.services.agent_health import agent_health
+
+    health = agent_health(db, ids)
+
     jobs: list[dict[str, Any]] = []
     per: dict[str, dict[str, Any]] = {
         str(a.id): {"ciclos_activos": 0, "esperando_persona": 0, "en_espera": 0, "encargos": 0,
@@ -164,23 +168,34 @@ def build_panel(db: Session, user: User) -> dict[str, Any]:
     for a in agents:
         p = per[str(a.id)]
         tokens, cost, last = usage.get(str(a.id), (0, 0.0, None))
+        h = health.get(str(a.id)) or {}
+        salud = h.get("salud")
         busy = p["ciclos_activos"] or p["encargos_trabajando"] or p["mensajes_procesando"] or str(a.id) in recent_chats
         if not a.enabled:
             state = "pausado"
+        elif salud == "sin_saldo":
+            state = "sin_saldo"
         elif p["esperando_persona"]:
             state = "esperando_persona"
         elif busy:
             state = "trabajando"
+        elif salud == "bloqueado":
+            state = "bloqueado"
         elif p["en_espera"] or p["mensajes_en_cola"] or p["encargos"]:
             state = "en_cola"
+        elif salud == "terminado":
+            state = "terminado"
         else:
             state = "disponible"
         out_agents.append({
             "slug": a.slug, "nombre": a.name, "icono": a.icon, "sonny": sonny_seed(a), "activo": bool(a.enabled), "estado": state,
             "ejecutable": agent_is_executable(a), "modo": a.mode, **p,
+            "motivo": h.get("motivo") if state in ("sin_saldo", "bloqueado", "terminado") else None,
+            "motivo_desde": h.get("desde") if state in ("sin_saldo", "bloqueado", "terminado") else None,
             "tokens_hoy": tokens, "coste_hoy": round(cost, 4), "ultima_actividad": _iso(last or recent_chats.get(str(a.id))),
         })
-    order = {"esperando_persona": 0, "trabajando": 1, "en_cola": 2, "disponible": 3, "pausado": 4}
+    order = {"sin_saldo": 0, "bloqueado": 1, "esperando_persona": 2, "trabajando": 3, "en_cola": 4,
+             "terminado": 5, "disponible": 6, "pausado": 7}
     out_agents.sort(key=lambda x: (order.get(x["estado"], 9), x["nombre"]))
     jobs.sort(key=lambda j: j["desde"] or "", reverse=True)
     jobs.sort(key=lambda j: not j["espera_persona"])
@@ -191,6 +206,9 @@ def build_panel(db: Session, user: User) -> dict[str, Any]:
             "agentes": len(out_agents),
             "trabajando": sum(1 for x in out_agents if x["estado"] == "trabajando"),
             "esperando_persona": sum(1 for x in out_agents if x["estado"] == "esperando_persona"),
+            "sin_saldo": sum(1 for x in out_agents if x["estado"] == "sin_saldo"),
+            "terminados": sum(1 for x in out_agents if x["estado"] == "terminado"),
+            "bloqueados": sum(1 for x in out_agents if x["estado"] == "bloqueado"),
             "disponibles": sum(1 for x in out_agents if x["estado"] == "disponible"),
             "pausados": sum(1 for x in out_agents if x["estado"] == "pausado"),
             "coste_hoy": round(sum(x["coste_hoy"] for x in out_agents), 4),

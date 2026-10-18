@@ -53,3 +53,12 @@ Tarea programada DSM (diaria, root): `/volume1/docker/cwp/cwp-nas.sh backup` + H
 - Mac y NAS no comparten BD: tras migrar, trabaja en una sola instancia o vuelve a migrar.
 - Google OAuth (`google-autorizar`) abre el puerto 8765 local: re-autoriza en el Mac y vuelve a copiar `datos/google`.
 - Pendiente: recargar paquetes para que misiones/KB en BD digan Kiril.
+
+## Ciclo de cambios (Mac → GitHub → NAS)
+1. Mac: desarrollar y probar en local (`./cwp-mac.sh up` / `reconstruir-kiril.command`). La BD del Mac es de pruebas; la buena es la del NAS.
+2. Mac: `git add -A && git commit -m "…" && git push` (rama cwp-4.0).
+3. NAS: `ssh … ; sudo -i ; cd /volume1/docker/cwp ; nohup ./cwp-nas.sh actualizar > actualizar.log 2>&1 & tail -f actualizar.log`
+   (backup → git pull → build en serie con caché → up; las migraciones Alembic se aplican al arrancar el backend).
+4. Si algo va mal: `git reset --hard <commit anterior>` + `./cwp-nas.sh up`; si la migración tocó datos, restaurar `backups/cwp-*.sql`.
+- Nunca editar código en el NAS (rompe el `git pull --ff-only`). Config solo en `.env.nas` (no versionado).
+- Cambios en `.env.nas`: `./cwp-nas.sh up` (recrea contenedores). Cambios en `paquetes/`: son de solo lectura en el backend, basta `up` + recarga del paquete.
