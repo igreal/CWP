@@ -1,6 +1,7 @@
 """Motor de chat por agente: LLM (Ollama local / OpenAI-compatible / Azure) + tools MCP (sin fallbacks por keywords)."""
 from __future__ import annotations
 
+import contextlib
 import json
 import threading
 import time
@@ -242,7 +243,44 @@ def _execute_tool(
     run: Any = None,
     session: Any = None,
     agent: Any = None,
+    db_lock: Any = None,
 ) -> tuple[str, str | None, bool]:
+    # Varias tools MCP de una misma ronda corren en hilos y comparten la sesión SQLAlchemy:
+    # todo lo que toca la BD va bajo db_lock; solo la llamada de red al MCP va en paralelo.
+    # (Sin esto: «This session is provisioning a new connection; concurrent operations are
+    # not permitted».)
+    lock = db_lock if db_lock is not None else contextlib.nullcontext()
+    with lock:
+        prepared = _prepare_tool_call(tool_name, arguments, registry, db=db, run=run, session=session, agent=agent)
+    if prepared[0] == "done":
+        return prepared[1]
+    _, server, tool, (call_args, cache_args), cacheable, owner = prepared
+    result = call_mcp_tool(server, tool_name, call_args)
+    with lock:
+        from app.services.mcp_artifacts import sanitize_mcp_result
+
+        if db is not None and owner is not None:
+            from app.services.mcp_artifacts import ingest_mcp_result
+
+            result = ingest_mcp_result(db, owner, agent, result)
+        result = sanitize_mcp_result(result)
+        if cacheable:
+            set_cached(server.slug, tool_name, cache_args, result)
+    trace = f"{server.slug} · {tool_name}"
+    return json.dumps(result, ensure_ascii=False, default=str), trace, False
+
+
+def _prepare_tool_call(
+    tool_name: str,
+    arguments: dict[str, Any],
+    registry: dict[str, McpServer],
+    *,
+    db: Session | None = None,
+    run: Any = None,
+    session: Any = None,
+    agent: Any = None,
+) -> tuple:
+    """Fase con BD de una tool: ("done", respuesta) o ("call", server, tool, args_mcp, cacheable, owner)."""
     from app.core.mcp_governance import (
         GOVERNANCE_READ,
         is_offered_to_model,
@@ -252,7 +290,7 @@ def _execute_tool(
 
     server = registry.get(tool_name)
     if not server:
-        return (
+        return "done", (
             json.dumps({"ok": False, "error": f"Tool no autorizada: {tool_name}"}, ensure_ascii=False),
             f"denegada: {tool_name}",
             True,
@@ -260,7 +298,7 @@ def _execute_tool(
     tool = next((t for t in (server.tools or []) if t.name == tool_name), None)
     gov = normalize_governance(tool.governance if tool is not None else None)
     if not is_offered_to_model(gov):
-        return (
+        return "done", (
             json.dumps(
                 {
                     "ok": False,
@@ -281,31 +319,31 @@ def _execute_tool(
 
         guard = literal_args_guard_error(db, run, agent, arguments)
         if guard:
-            return json.dumps({"ok": False, "error": guard}, ensure_ascii=False), None, False
+            return "done", (json.dumps({"ok": False, "error": guard}, ensure_ascii=False), None, False)
     owner = run if run is not None else session
     if db is not None and owner is not None:
         hydrated, hydrate_error = hydrate_tool_args(db, owner, arguments)
         if hydrate_error:
-            return json.dumps({"ok": False, "error": hydrate_error}, ensure_ascii=False), None, False
+            return "done", (json.dumps({"ok": False, "error": hydrate_error}, ensure_ascii=False), None, False)
         args = hydrated
     args = coerce_tool_args(tool, args)
     if tool is not None:
         req_error = required_args_error(tool, args)
         if req_error:
-            return (
+            return "done", (
                 json.dumps({"ok": False, "error": req_error}, ensure_ascii=False),
                 None,
                 False,
             )
     example_error = published_examples_args_error(args)
     if example_error:
-        return (
+        return "done", (
             json.dumps({"ok": False, "error": example_error}, ensure_ascii=False),
             None,
             False,
         )
     if not settings.MCP_LIVE_ENABLED:
-        return (
+        return "done", (
             json.dumps(
                 {"ok": False, "error": "MCP_LIVE_ENABLED=false — activa MCP para datos reales."},
                 ensure_ascii=False,
@@ -318,19 +356,10 @@ def _execute_tool(
         cached = get_cached(server.slug, tool_name, args)
         if cached is not None:
             trace = f"{server.slug} · {tool_name} (caché)"
-            return json.dumps(sanitize_mcp_result(cached), ensure_ascii=False, default=str), trace, False
+            return "done", (json.dumps(sanitize_mcp_result(cached), ensure_ascii=False, default=str), trace, False)
     from app.services.integration_service import apply_ctx
 
-    result = call_mcp_tool(server, tool_name, apply_ctx(db, tool, server, tool_name, args))
-    if db is not None and owner is not None:
-        from app.services.mcp_artifacts import ingest_mcp_result
-
-        result = ingest_mcp_result(db, owner, agent, result)
-    result = sanitize_mcp_result(result)
-    if cacheable:
-        set_cached(server.slug, tool_name, args, result)
-    trace = f"{server.slug} · {tool_name}"
-    return json.dumps(result, ensure_ascii=False, default=str), trace, False
+    return "call", server, tool, (apply_ctx(db, tool, server, tool_name, args), args), cacheable, owner
 
 
 def _context_from_tool_args(args: dict[str, Any]) -> str | None:
@@ -446,6 +475,7 @@ def _run_tool_call(
     run: Any = None,
     session: Any = None,
     agent: Any = None,
+    db_lock: Any = None,
 ) -> tuple[str, str, str | None, str | None, bool]:
     try:
         args = json.loads(tc.function.arguments or "{}")
@@ -453,7 +483,7 @@ def _run_tool_call(
         args = {}
     ctx_hint = _context_from_tool_args(args)
     tool_content, trace_label, denied = _execute_tool(
-        tc.function.name, args, registry, db=db, run=run, session=session, agent=agent
+        tc.function.name, args, registry, db=db, run=run, session=session, agent=agent, db_lock=db_lock
     )
     return tc.id, tool_content, trace_label, ctx_hint, denied
 
@@ -782,6 +812,7 @@ def iter_agent_chat_events(
 
                 max_workers = min(6, len(mcp_calls))
                 tool_calls = mcp_calls
+                db_lock = threading.Lock()
                 with ThreadPoolExecutor(max_workers=max_workers) as pool:
                     future_map = {
                         pool.submit(
@@ -792,6 +823,7 @@ def iter_agent_chat_events(
                             db=db,
                             session=session,
                             agent=loaded,
+                            db_lock=db_lock,
                         ): tc
                         for tc in tool_calls
                     }
