@@ -56,8 +56,27 @@ def upgrade() -> None:
         op.add_column("org_process_steps", sa.Column("medido", PortableJSON(), nullable=True))
 
     tables = _tables()
+    # CWP 5.0: los modelos ya llevan department_id (FK a departments, que crea la 027).
+    # En una instalación nueva se crea una tabla provisional y luego se quita la columna;
+    # la 027 la añade con su definición completa.
+    stub = not insp.has_table("departments")
+    if stub:
+        op.create_table("departments", sa.Column("id", GUID(), primary_key=True))
     for table in tables:
         table.create(bind, checkfirst=True)
+    if stub:
+        insp2 = sa.inspect(bind)
+        for table in tables:
+            if "department_id" not in {c["name"] for c in insp2.get_columns(table.name)}:
+                continue
+            for fk in insp2.get_foreign_keys(table.name):
+                if fk.get("referred_table") == "departments" and fk.get("name"):
+                    op.drop_constraint(fk["name"], table.name, type_="foreignkey")
+            for ix in insp2.get_indexes(table.name):
+                if ix.get("column_names") == ["department_id"]:
+                    op.drop_index(ix["name"], table_name=table.name)
+            op.drop_column(table.name, "department_id")
+        op.drop_table("departments")
 
     insp = sa.inspect(bind)
     existing = {ix["name"] for ix in insp.get_indexes("discovery_events")}

@@ -6,10 +6,10 @@ from sqlalchemy import Column, DateTime, ForeignKey, String, UniqueConstraint, U
 
 from app.core.database import Base
 from app.core.db_types import GUID
-from app.core.tenancy import TenantScoped
+from app.core.tenancy import TenantScoped, DepartmentScoped
 
 
-class AgentScheduleState(TenantScoped, Base):
+class AgentScheduleState(DepartmentScoped, TenantScoped, Base):
     __tablename__ = "agent_schedule_states"
     __table_args__ = (UniqueConstraint("tenant_id", "agent_id", "trigger_id", name="uq_agent_schedule_state"),)
 
@@ -21,4 +21,6 @@ class AgentScheduleState(TenantScoped, Base):
     last_status = Column(String(20), nullable=True)       # lanzada · ok · error · omitida
     last_error = Column(UnicodeText, nullable=True)
     last_session_id = Column(GUID(), nullable=True)
+    # CWP 5.0: huella del último resultado de la tool vigilada (tareas de tipo evento MCP)
+    cursor = Column(UnicodeText, nullable=True)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)

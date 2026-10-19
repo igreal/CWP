@@ -23,13 +23,18 @@ import uuid
 from contextlib import contextmanager
 from typing import Iterator, Optional
 
-from sqlalchemy import Column, ForeignKey, event, text
+from sqlalchemy import Column, ForeignKey, event, or_, text
 from sqlalchemy.orm import Session, declared_attr, with_loader_criteria
 
 from app.core.db_types import GUID
 
 _current_tenant: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar("cwp_tenant_id", default=None)
 _system: contextvars.ContextVar[bool] = contextvars.ContextVar("cwp_system_scope", default=False)
+# CWP 5.0 · departamento dentro de la empresa. None = vista de empresa (procesos internos,
+# superadmin sin departamento elegido): sin filtro de departamento.
+_current_department: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
+    "cwp_department_id", default=None
+)
 
 
 class TenantContextError(RuntimeError):
@@ -63,13 +68,21 @@ def reset_current_tenant(token: contextvars.Token) -> None:
 
 
 @contextmanager
-def tenant_scope(tenant_id: str) -> Iterator[str]:
-    """Ejecuta el bloque dentro de una empresa (procesos en segundo plano, scripts)."""
+def tenant_scope(tenant_id: str, department_id: Optional[str] = None) -> Iterator[str]:
+    """Ejecuta el bloque dentro de una empresa (procesos en segundo plano, scripts).
+
+    Sin ``department_id`` se conserva el departamento actual si ya se estaba en esa misma
+    empresa (hilos que heredan el contexto); al entrar en otra empresa, vista de empresa.
+    """
+    if department_id is None and _current_tenant.get() == str(tenant_id):
+        department_id = _current_department.get()
     tok = _current_tenant.set(str(tenant_id))
     sys_tok = _system.set(False)
+    dep_tok = _current_department.set(str(department_id) if department_id else None)
     try:
         yield str(tenant_id)
     finally:
+        _current_department.reset(dep_tok)
         _system.reset(sys_tok)
         _current_tenant.reset(tok)
 
@@ -79,11 +92,48 @@ def system_scope() -> Iterator[None]:
     """Acceso de plataforma a todas las empresas (sin filtro). Solo código de plataforma."""
     tok = _system.set(True)
     ten = _current_tenant.set(None)
+    dep = _current_department.set(None)
     try:
         yield
     finally:
+        _current_department.reset(dep)
         _current_tenant.reset(ten)
         _system.reset(tok)
+
+
+# ─────────────────────────── departamentos (CWP 5.0) ───────────────────────────
+
+
+def current_department_id() -> Optional[str]:
+    return _current_department.get()
+
+
+def set_current_department(department_id: Optional[str]) -> contextvars.Token:
+    return _current_department.set(str(department_id) if department_id else None)
+
+
+def reset_current_department(token: contextvars.Token) -> None:
+    _current_department.reset(token)
+
+
+@contextmanager
+def department_scope(department_id: Optional[str]) -> Iterator[Optional[str]]:
+    """Dentro de la empresa actual, limita el bloque a un departamento (None = vista de empresa)."""
+    tok = _current_department.set(str(department_id) if department_id else None)
+    try:
+        yield _current_department.get()
+    finally:
+        _current_department.reset(tok)
+
+
+@contextmanager
+def company_scope() -> Iterator[None]:
+    """Vista de empresa: sin filtro de departamento (mantiene la empresa)."""
+    tok = _current_department.set(None)
+    try:
+        yield
+    finally:
+        _current_department.reset(tok)
 
 
 # ─────────────────────────── mixin ───────────────────────────
@@ -108,6 +158,93 @@ class TenantScoped:
             index=True,
             default=_default_tenant_id,
         )
+
+
+def _department_fk():
+    return Column(
+        GUID(),
+        ForeignKey("departments.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+
+
+class DepartmentScoped:
+    """Mixin (CWP 5.0): dato propio de un departamento. Solo lo ve su departamento.
+
+    Con departamento en contexto: ``WHERE department_id = <depto actual>``. Sin departamento
+    (vista de empresa) no se filtra. Al crear sin departamento se asigna el departamento por
+    defecto de la empresa.
+    """
+
+    @declared_attr
+    def department_id(cls):  # noqa: N805
+        return _department_fk()
+
+
+class DepartmentShared:
+    """Mixin (CWP 5.0): dato de departamento o general de la empresa (department_id NULL).
+
+    Lo general lo ven todos los departamentos; lo de un departamento, solo ese. Solo el
+    conocimiento usa este modo («entre departamentos solo se comparte el conocimiento general»).
+    Para crear un registro general: ``mark_general(obj)`` antes de añadirlo.
+    """
+
+    @declared_attr
+    def department_id(cls):  # noqa: N805
+        return _department_fk()
+
+
+class DepartmentRouted:
+    """Mixin (CWP 5.0): mensaje entre departamentos. Lo ven el de origen y el de destino."""
+
+    @declared_attr
+    def department_id(cls):  # noqa: N805
+        return _department_fk()
+
+    @declared_attr
+    def target_department_id(cls):  # noqa: N805
+        return Column(GUID(), ForeignKey("departments.id", ondelete="SET NULL"), nullable=True, index=True)
+
+
+_DEPT_MIXINS = (DepartmentScoped, DepartmentShared, DepartmentRouted)
+
+
+def mark_general(obj):
+    """Marca un registro DepartmentShared como general de la empresa (sin departamento)."""
+    obj.department_id = None
+    obj.__dict__["_cwp_general"] = True
+    return obj
+
+
+_default_dept_cache: dict[str, str] = {}
+
+
+def invalidate_department_cache(tenant_id: Optional[str] = None) -> None:
+    if tenant_id:
+        _default_dept_cache.pop(str(tenant_id), None)
+    else:
+        _default_dept_cache.clear()
+
+
+def _default_department_id(session: Session, tenant_id: str) -> Optional[str]:
+    tid = str(tenant_id)
+    if tid in _default_dept_cache:
+        return _default_dept_cache[tid]
+    try:
+        row = session.connection().execute(
+            text(
+                "SELECT id FROM departments WHERE tenant_id = :t "
+                "ORDER BY is_default DESC, sort_order, created_at LIMIT 1"
+            ),
+            {"t": tid},
+        ).first()
+    except Exception:  # noqa: BLE001 — tabla aún no migrada
+        return None
+    if row is None:
+        return None
+    _default_dept_cache[tid] = str(row[0])
+    return _default_dept_cache[tid]
 
 
 # ─────────────────────────── eventos de sesión ───────────────────────────
@@ -147,7 +284,7 @@ def _tenant_classes_in(state) -> bool:
 
 def _sync_rls(session: Session) -> None:
     """Si el contexto cambió dentro de una transacción abierta, se reajusta RLS."""
-    want = (_current_tenant.get() or "", "on" if _system.get() else "off")
+    want = (_current_tenant.get() or "", "on" if _system.get() else "off", _current_department.get() or "")
     if session.info.get("cwp_rls") == want:
         return
     try:
@@ -157,8 +294,11 @@ def _sync_rls(session: Session) -> None:
     if conn.dialect.name != "postgresql":
         return
     conn.execute(
-        text("SELECT set_config('app.tenant_id', :t, true), set_config('app.bypass_rls', :b, true)"),
-        {"t": want[0], "b": want[1]},
+        text(
+            "SELECT set_config('app.tenant_id', :t, true), set_config('app.bypass_rls', :b, true), "
+            "set_config('app.department_id', :d, true)"
+        ),
+        {"t": want[0], "b": want[1], "d": want[2]},
     )
     session.info["cwp_rls"] = want
 
@@ -181,9 +321,23 @@ def _scope_orm_execute(state) -> None:
             )
         # UPDATE/DELETE masivos sin empresa: se bloquean igualmente
         raise TenantContextError("Modificación masiva sin empresa seleccionada")
-    state.statement = state.statement.options(
-        with_loader_criteria(TenantScoped, lambda cls: cls.tenant_id == tid, include_aliases=True)
-    )
+    opts = [with_loader_criteria(TenantScoped, lambda cls: cls.tenant_id == tid, include_aliases=True)]
+    did = _current_department.get()
+    if did and not state.execution_options.get("cwp_skip_department_filter"):
+        opts += [
+            with_loader_criteria(DepartmentScoped, lambda cls: cls.department_id == did, include_aliases=True),
+            with_loader_criteria(
+                DepartmentShared,
+                lambda cls: or_(cls.department_id == did, cls.department_id.is_(None)),
+                include_aliases=True,
+            ),
+            with_loader_criteria(
+                DepartmentRouted,
+                lambda cls: or_(cls.department_id == did, cls.target_department_id == did),
+                include_aliases=True,
+            ),
+        ]
+    state.statement = state.statement.options(*opts)
 
 
 @event.listens_for(Session, "before_flush")
@@ -201,6 +355,19 @@ def _assign_tenant_on_flush(session: Session, flush_context, instances) -> None:
                 obj.tenant_id = tid
             elif tid and str(obj.tenant_id) != str(tid) and not _system.get():
                 raise TenantContextError(f"{type(obj).__name__} de otra empresa en el contexto actual")
+        if isinstance(obj, _DEPT_MIXINS) and getattr(obj, "department_id", None) is None:
+            if obj.__dict__.get("_cwp_general"):
+                continue
+            did = _current_department.get()
+            if not did:
+                owner_tid = getattr(obj, "tenant_id", None) or tid
+                did = _default_department_id(session, owner_tid) if owner_tid else None
+            if did:
+                obj.department_id = did
+        elif isinstance(obj, DepartmentScoped) and not _system.get():
+            did = _current_department.get()
+            if did and str(obj.department_id) != str(did):
+                raise TenantContextError(f"{type(obj).__name__} de otro departamento en el contexto actual")
     for obj in session.dirty:
         if isinstance(obj, TenantScoped) and tid and not _system.get():
             if obj.tenant_id is not None and str(obj.tenant_id) != str(tid):
@@ -237,11 +404,15 @@ def _set_rls_settings(session: Session, transaction, connection) -> None:
         connection.execute(text(f"SET LOCAL ROLE {APP_DB_ROLE}"))
     tid = _current_tenant.get() or ""
     bypass = "on" if _system.get() else "off"
+    did = _current_department.get() or ""
     connection.execute(
-        text("SELECT set_config('app.tenant_id', :t, true), set_config('app.bypass_rls', :b, true)"),
-        {"t": tid, "b": bypass},
+        text(
+            "SELECT set_config('app.tenant_id', :t, true), set_config('app.bypass_rls', :b, true), "
+            "set_config('app.department_id', :d, true)"
+        ),
+        {"t": tid, "b": bypass, "d": did},
     )
-    session.info["cwp_rls"] = (tid, bypass)
+    session.info["cwp_rls"] = (tid, bypass, did)
 
 
 def new_id() -> str:

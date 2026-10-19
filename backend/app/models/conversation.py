@@ -5,12 +5,12 @@ from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, UnicodeTex
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
-from app.core.tenancy import TenantScoped
+from app.core.tenancy import TenantScoped, DepartmentScoped
 from app.core.db_types import GUID, PortableJSON
 from app.models.conversation_file import ConversationFile  # noqa: F401
 
 
-class ConversationSession(TenantScoped, Base):
+class ConversationSession(DepartmentScoped, TenantScoped, Base):
     __tablename__ = "conversation_sessions"
 
     id = Column(GUID(), primary_key=True, default=lambda: str(uuid.uuid4()))

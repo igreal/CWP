@@ -451,7 +451,7 @@ export function AgentEditor({ mode, agent, open, canEdit, onClose, onSaved, onDe
     { key: 'mision', label: 'Misión' },
     { key: 'reglas', label: 'Reglas' },
     { key: 'skills', label: 'Skills' },
-    { key: 'conocimiento', label: 'Conocimiento General' },
+    { key: 'conocimiento', label: 'Conocimiento' },
     { key: 'mcp', label: 'Herramientas' },
     { key: 'acceso', label: 'Acceso', hidden: isCreate },
     { key: 'ejecucion', label: 'Ejecución' },

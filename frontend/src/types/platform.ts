@@ -325,12 +325,17 @@ export interface KnowledgeArea {
   description?: string | null;
   my_level?: KnowledgeAccessLevel | null;
   updated_at?: string | null;
+  /** CWP 5.0: conocimiento general de la empresa (lo leen todos los departamentos). */
+  general?: boolean;
+  department_id?: string | null;
 }
 
 export interface KnowledgeAreaPayload {
   slug?: string;
   name: string;
   description?: string | null;
+  /** CWP 5.0: solo el administrador de la empresa crea conocimiento general. */
+  general?: boolean;
 }
 
 export interface KnowledgeEntry {

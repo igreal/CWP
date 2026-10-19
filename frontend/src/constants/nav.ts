@@ -17,6 +17,7 @@ import FolderSharedIcon from '@mui/icons-material/FolderShared';
 import TravelExploreIcon from '@mui/icons-material/TravelExplore';
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh';
 import ForumIcon from '@mui/icons-material/Forum';
+import ApartmentIcon from '@mui/icons-material/Apartment';
 export { colors, spacing, typography, cwpTokens } from '../theme/designTokens';
 
 export const CWP_NAV = [
@@ -54,7 +55,7 @@ export const CWP_NAV = [
     section: 'Plataforma',
     items: [
       { id: 'agentes', label: 'Agentes', path: '/app/agentes', icon: SmartToyIcon },
-      { id: 'conocimiento', label: 'Conocimiento General', path: '/app/conocimiento', icon: MenuBookIcon },
+      { id: 'conocimiento', label: 'Conocimiento', path: '/app/conocimiento', icon: MenuBookIcon },
       { id: 'capacidades', label: 'Skills', path: '/app/capacidades', icon: BoltIcon },
       { id: 'mcps', label: 'Herramientas', path: '/app/mcps', icon: HubIcon },
     ],
@@ -63,6 +64,7 @@ export const CWP_NAV = [
     section: 'Sistema',
     items: [
       { id: 'usuarios', label: 'Usuarios y roles', path: '/app/usuarios', icon: GroupIcon },
+      { id: 'departamentos', label: 'Departamentos y marca', path: '/app/departamentos', icon: ApartmentIcon },
       { id: 'empresa', label: 'Empresa y suscripción', path: '/app/empresa', icon: BusinessIcon },
       { id: 'config', label: 'Ajustes', path: '/app/config', icon: SettingsIcon },
     ],
@@ -85,11 +87,18 @@ export type NavItem = {
 /** Entradas que no son pestañas con permiso propio: se resuelven aquí. */
 const NAV_ALIASES: Partial<Record<CWPTabId, CWPTabId>> = { empresa: 'config', programadas: 'agentes', expedientes: 'inbox' };
 
-export function getVisibleNav(canViewTab: (id: CWPTabId) => boolean, opts: { operator?: boolean } = {}) {
+export function getVisibleNav(
+  canViewTab: (id: CWPTabId) => boolean,
+  opts: { operator?: boolean; companyAdmin?: boolean } = {},
+) {
   return CWP_NAV.map((group) => ({
     ...group,
     items: group.items.filter((item) =>
-      item.id === 'plataforma' ? Boolean(opts.operator) : canViewTab(NAV_ALIASES[item.id] ?? item.id),
+      item.id === 'plataforma'
+        ? Boolean(opts.operator)
+        : item.id === 'departamentos'
+          ? Boolean(opts.operator || opts.companyAdmin)
+          : canViewTab(NAV_ALIASES[item.id] ?? item.id),
     ),
   })).filter((group) => group.items.length > 0);
 }

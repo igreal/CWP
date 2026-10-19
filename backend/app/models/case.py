@@ -13,7 +13,7 @@ from sqlalchemy.orm import relationship
 
 from app.core.database import Base
 from app.core.db_types import GUID, PortableJSON
-from app.core.tenancy import TenantScoped
+from app.core.tenancy import TenantScoped, DepartmentScoped
 
 
 def _uuid() -> str:
@@ -39,7 +39,7 @@ STEP_CANCELLED = "cancelado"
 STEP_TERMINAL = (STEP_DONE, STEP_REJECTED, STEP_CANCELLED)
 
 
-class Case(TenantScoped, Base):
+class Case(DepartmentScoped, TenantScoped, Base):
     __tablename__ = "cases"
     __table_args__ = (UniqueConstraint("tenant_id", "code", name="uq_cases_tenant_code"),)
 

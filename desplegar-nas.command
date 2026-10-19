@@ -1,9 +1,10 @@
 #!/bin/bash
-# Kiril (CWP 4.0) · despliega en el Synology los cambios hechos en el Mac.
+# Kiril (CWP 5.0) · despliega en el Synology los cambios hechos en el Mac.
 #
-#   1. Comprueba que estás en la rama cwp-4.0 y enseña los cambios.
+#   1. Comprueba que estás en la rama cwp-5.0 y enseña los cambios.
 #   2. Hace commit (te pide el mensaje; Intro = «Despliegue AAAA-MM-DD HH:MM») y push a GitHub.
-#   3. Por SSH, en el NAS: sudo ./cwp-nas.sh actualizar  (backup + git pull + build + arranque).
+#   3. Por SSH, en el NAS: cambia a la rama cwp-5.0 si hace falta y sudo ./cwp-nas.sh actualizar
+#      (backup + git pull + build + arranque de backend, worker 24/7 y frontend).
 #      Se ejecuta con nohup: si se corta el SSH, la actualización sigue. El log queda en
 #      /volume1/docker/cwp/actualizar.log
 #   4. Comprueba https://<dominio>/health.
@@ -12,10 +13,11 @@
 # Config (se pide la primera vez y se guarda en .env.despliegue, fuera de git):
 #   NAS_SSH=usuario@ip-o-host   NAS_PUERTO=22   NAS_DIR=/volume1/docker/cwp
 #   NAS_DOMINIO=kiril.nostromo2122.synology.me
+#   GITHUB_TOKEN=github_pat_…   (opcional; para el git pull del NAS si el repo es privado)
 # Los datos (datos/, .env.nas, BD) NO se tocan: solo viaja el código.
 set -euo pipefail
 cd "$(dirname "$0")"
-RAMA=cwp-4.0
+RAMA=cwp-5.0
 CONF=.env.despliegue
 
 say()  { printf '\033[1;34m·\033[0m %s\n' "$*"; }
@@ -66,10 +68,21 @@ ok "GitHub al día."
 
 # ── 2. NAS ─────────────────────────────────────────────────────────────────────
 say "Conectando con $NAS_SSH (te pedirá la contraseña de sudo del NAS)…"
+# Token de GitHub (repo privado): se copia por stdin a un fichero 600 del usuario y root lo pasa a
+# su ~/.git-credentials (credential.helper store). Nunca va en la línea de comandos ni en git.
+CRED_PREP=""
+if [ -n "${GITHUB_TOKEN:-}" ]; then
+  say "Enviando el token de GitHub al NAS…"
+  printf 'https://x-access-token:%s@github.com\n' "$GITHUB_TOKEN" \
+    | "${SSH[@]}" "$NAS_SSH" 'umask 077; cat > "$HOME/.cwp-gh-cred"' || die "No se pudo copiar el token al NAS."
+  NAS_HOME=$("${SSH[@]}" "$NAS_SSH" 'printf %s "$HOME"')
+  CRED_PREP="git config --global credential.helper store && cat $NAS_HOME/.cwp-gh-cred > ~/.git-credentials && chmod 600 ~/.git-credentials && rm -f $NAS_HOME/.cwp-gh-cred && git config --global --add safe.directory $NAS_DIR && "
+fi
+
 # sudo -i: entorno de root completo (PATH con /usr/local/bin → docker), como en la guía de DSM.
 # El propio root lanza la actualización en segundo plano (nohup): si se corta el SSH, sigue.
 "${SSH[@]}" -t "$NAS_SSH" "cd '$NAS_DIR' || exit 1
-  sudo -i sh -c 'cd $NAS_DIR && rm -f actualizar.log && (nohup sh -c \"./cwp-nas.sh actualizar; echo __FIN__ \\\$?\" > actualizar.log 2>&1 &)' || exit 1
+  sudo -i sh -c '${CRED_PREP}cd $NAS_DIR && git fetch -q origin $RAMA && (git switch -q $RAMA 2>/dev/null || git switch -q -c $RAMA --track origin/$RAMA) && rm -f actualizar.log && (nohup sh -c \"./cwp-nas.sh actualizar; echo __FIN__ \\\$?\" > actualizar.log 2>&1 &)' || exit 1
   sleep 2
   tail -n +1 -F actualizar.log 2>/dev/null & TP=\$!
   while ! grep -q '^__FIN__' actualizar.log 2>/dev/null; do sleep 3; done

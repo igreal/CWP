@@ -6,11 +6,11 @@ from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, Unicode, U
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
-from app.core.tenancy import TenantScoped
+from app.core.tenancy import TenantScoped, DepartmentScoped
 from app.core.db_types import GUID, PortableJSON
 
 
-class InboxItem(TenantScoped, Base):
+class InboxItem(DepartmentScoped, TenantScoped, Base):
     __tablename__ = "inbox_items"
     __table_args__ = (UniqueConstraint("tenant_id", "slug", name="uq_inbox_items_tenant_slug"),)
 

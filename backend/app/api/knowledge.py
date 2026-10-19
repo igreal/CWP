@@ -49,7 +49,18 @@ def _area_out(area, access: KnowledgeAccess) -> KnowledgeAreaOut:
         description=area.description,
         my_level=grant.level if grant else None,
         updated_at=area.updated_at.isoformat() if area.updated_at else None,
+        general=getattr(area, "department_id", None) is None,
+        department_id=str(area.department_id) if getattr(area, "department_id", None) else None,
     )
+
+
+def _require_general_editor(db: Session, user: User, area) -> None:
+    """CWP 5.0: el conocimiento general de la empresa solo lo gestiona su administrador."""
+    from app.services.department_service import is_company_admin
+
+    if getattr(area, "department_id", None) is None and not is_company_admin(db, user):
+        raise HTTPException(status_code=403,
+                            detail="El conocimiento general de la empresa solo lo gestiona su administrador")
 
 
 def _normalized_or_400(raw: str, *, allow_empty: bool = False) -> str:
@@ -109,8 +120,14 @@ async def create_knowledge_area(
     db: Session = Depends(get_db),
     user: User = Depends(require_page_edit("conocimiento")),
 ):
+    data = body.model_dump()
+    if data.get("general"):
+        from app.services.department_service import is_company_admin
+
+        if not is_company_admin(db, user):
+            raise HTTPException(status_code=403, detail="Solo el administrador de la empresa crea conocimiento general")
     try:
-        area = area_svc.create_area(db, body.model_dump())
+        area = area_svc.create_area(db, data)
     except (ValueError, KnowledgeStorageError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     _audit_user_knowledge_write(
@@ -129,6 +146,7 @@ async def update_knowledge_area(
     area = area_svc.get_area(db, slug)
     if not area:
         raise HTTPException(status_code=404, detail="Área no encontrada")
+    _require_general_editor(db, user, area)
     try:
         area = area_svc.update_area(db, area, body.model_dump(exclude_unset=True))
     except ValueError as exc:
@@ -145,6 +163,7 @@ async def delete_knowledge_area(
     area = area_svc.get_area(db, slug)
     if not area:
         raise HTTPException(status_code=404, detail="Área no encontrada")
+    _require_general_editor(db, user, area)
     try:
         area_svc.delete_area(db, area)
     except (ValueError, KnowledgeStorageError) as exc:

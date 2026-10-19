@@ -11,7 +11,7 @@ from app.core.init_db import init_db
 from app.core.logger import get_logger
 from app.api import auth, admin, access, platform, inbox, audit, runs, knowledge, org
 from app.api import cases, integrations, public, scheduled, superadmin, tenant_admin
-from app.api import bandeja, discovery, messaging
+from app.api import bandeja, discovery, messaging, departments, packages
 
 logger = get_logger(__name__)
 limiter = Limiter(key_func=get_remote_address)
@@ -30,7 +30,9 @@ async def lifespan(app: FastAPI):
     start_run_ticker()
     from app.services.agent_bus import start_bus_listener, stop_bus_listener
 
-    start_bus_listener()
+    if settings.RUNS_TICKER_ENABLED:
+        # CWP 5.0: en Docker el worker escucha el bus; el backend web solo despacha al publicar.
+        start_bus_listener()
     yield
     stop_bus_listener()
     stop_run_ticker()
@@ -40,7 +42,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Kiril API",
     description="Plataforma de agentes gobernados — control plane",
-    version="4.0.0",
+    version="5.0.0",
     lifespan=lifespan,
     docs_url="/docs" if settings.APP_SECURITY_MODE != "production" else None,
     redoc_url="/redoc" if settings.APP_SECURITY_MODE != "production" else None,
@@ -125,3 +127,5 @@ app.include_router(messaging.router, prefix="/api/mensajeria", tags=["mensajerí
 app.include_router(discovery.router, prefix="/api/descubrimiento", tags=["spider · descubrimiento"])
 app.include_router(discovery.transform_router, prefix="/api/transformacion", tags=["spider · transformación"])
 app.include_router(superadmin.router, prefix="/api/superadmin", tags=["operador de la plataforma"])
+app.include_router(departments.router, prefix="/api", tags=["departamentos y contexto"])
+app.include_router(packages.router, prefix="/api/superadmin", tags=["paquetes .cwpkg y cuotas"])

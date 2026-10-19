@@ -4,6 +4,8 @@ import {
   Alert,
   Box,
   Breadcrumbs,
+  FormControlLabel,
+  Switch,
   IconButton,
   Link,
   TableCell,
@@ -51,6 +53,7 @@ import { dialogFormStackSx } from '../components/ui/dialog/dialogStyles';
 import { pageContentFlexAreaSx } from '../theme/surfaceStyles';
 import { callout, colors, shape, typeScale } from '../theme/designTokens';
 import { useAuth } from '../contexts/AuthContext';
+import { useWorkspace } from '../contexts/WorkspaceContext';
 import { errorMessage } from '../utils/errorMessage';
 import { canEditPage, slugifyCatalog } from '../utils/pagePermissions';
 import type { CorporateTableColumn } from '../components/ui/CorporateTableHeader';
@@ -376,8 +379,8 @@ export function ConocimientoPage() {
   return (
     <PageShell fullHeight>
       <PageHeader
-        title="Conocimiento General"
-        subtitle="Grafo de conocimiento en el almacén local: áreas segmentadas con .md navegables y plantillas que los agentes consultan bajo demanda."
+        title="Conocimiento"
+        subtitle="Conocimiento general de la empresa (todos los departamentos) y conocimiento propio de este departamento: áreas con .md navegables que los agentes consultan bajo demanda."
         toolbar={
           <PageToolbar>
             <CorporateToolbarSearchField
@@ -515,6 +518,11 @@ export function ConocimientoPage() {
                         <Box>
                           <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                             {a.name}
+                            {a.general ? (
+                              <Box component="span" sx={{ ml: 1, px: 0.75, py: 0.1, borderRadius: '4px', fontSize: '10px', letterSpacing: '0.08em', border: 1, borderColor: 'divider', color: 'text.secondary', verticalAlign: 'middle' }}>
+                                GENERAL DE LA EMPRESA
+                              </Box>
+                            ) : null}
                           </Typography>
                           <Typography variant="body2" color="text.secondary">
                             {a.description || a.path_prefix}
@@ -751,8 +759,10 @@ function AreaDialog({
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
   const [description, setDescription] = useState('');
+  const [general, setGeneral] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const { isCompanyAdmin, info } = useWorkspace();
 
   const open = state !== null;
   const isEdit = state?.mode === 'edit';
@@ -767,6 +777,7 @@ function AreaDialog({
       setName('');
       setSlug('');
       setDescription('');
+      setGeneral(false);
     }
     setSlugTouched(false);
     setError('');
@@ -785,7 +796,7 @@ function AreaDialog({
     }
     setSaving(true);
     try {
-      await onSave({ slug: finalSlug, name: name.trim(), description: description.trim() || null });
+      await onSave({ slug: finalSlug, name: name.trim(), description: description.trim() || null, general });
       onClose();
     } catch (e) {
       setError(apiErrorDetail(e, 'No se pudo guardar el área.'));
@@ -851,6 +862,16 @@ function AreaDialog({
             minRows={2}
             helperText="Qué contiene y cuándo consultarla; los agentes la ven en su índice."
           />
+          {!isEdit && isCompanyAdmin && (
+            <FormControlLabel
+              control={<Switch checked={general} onChange={(e) => setGeneral(e.target.checked)} />}
+              label={
+                general
+                  ? 'Conocimiento general de la empresa: lo leen todos los departamentos'
+                  : `Solo del departamento ${info?.department?.name ?? 'actual'}`
+              }
+            />
+          )}
         </Box>
       </DialogSection>
     </CorporateDialog>

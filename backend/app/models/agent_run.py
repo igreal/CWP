@@ -6,7 +6,7 @@ from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, U
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
-from app.core.tenancy import TenantScoped
+from app.core.tenancy import TenantScoped, DepartmentScoped
 from app.core.db_types import GUID, PortableJSON
 
 RUN_STATUS_RUNNING = "running"
@@ -33,7 +33,7 @@ RUN_ACTIVE_STATUSES = (
 RUN_FINAL_STATUSES = (RUN_STATUS_COMPLETED, RUN_STATUS_ABORTED, RUN_STATUS_FAILED)
 
 
-class AgentRun(TenantScoped, Base):
+class AgentRun(DepartmentScoped, TenantScoped, Base):
     __tablename__ = "agent_runs"
 
     id = Column(GUID(), primary_key=True, default=lambda: str(uuid.uuid4()))

@@ -26,7 +26,7 @@ Tras el artículo.
 ## Procedimiento
 1. guion.md con estructura gancho-contexto-bloques-cierre.
 2. escenas-youtube.json (12-20 escenas, texto ≤ 12 palabras) y escenas-short.json (4-6, ≤ 8 palabras).
-3. locucion-youtube.txt (380-450 palabras) y locucion-short.txt (60-75).
+3. locucion-youtube.txt (310-370 palabras) y locucion-short.txt (50-62): la voz lee ~1,9 palabras/s y el vídeo dura lo que dura la locución.
 
 ## Salidas
 - Ficheros de guion, escenas y locución

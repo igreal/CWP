@@ -53,7 +53,7 @@ def build_bus_tool_schemas(agent: Agent) -> list[dict[str, Any]]:
                     "parameters": {
                         "type": "object",
                         "properties": {
-                            "destino": {"type": "string", "description": "Slug o código del agente destinatario."},
+                            "destino": {"type": "string", "description": "Slug o código del agente destinatario. Para un agente de otro departamento: slug@departamento (requiere aprobación humana)."},
                             "canal": {"type": "string", "description": "Canal (sin #) si el mensaje es para todos los que lo escuchan."},
                             "mensaje": {"type": "string", "description": "Qué necesitas o qué informas, con los datos necesarios."},
                             "tipo": {"type": "string", "enum": ["instruccion", "pregunta", "respuesta", "aviso", "evento"],
@@ -141,6 +141,20 @@ def bus_prompt_section(db: Session, agent: Agent) -> str:
         lines.append("Canales disponibles: " + ", ".join(f"#{c.slug} ({c.name})" for c in all_chans) + ".")
     if peers:
         lines.append("Agentes: " + "; ".join(f"{a.slug} · {a.name}" for a in peers))
+    try:
+        from app.core.tenancy import current_department_id
+        from app.services.department_service import list_departments
+
+        cur = current_department_id()
+        others = [d for d in list_departments(db, include_inactive=False) if str(d.id) != str(cur)]
+        if cur and others:
+            lines.append(
+                "Otros departamentos de la empresa (escribe a slug@departamento; una persona aprueba cada "
+                "mensaje entre departamentos y no compartís conocimiento propio): "
+                + ", ".join(f"{d.slug} ({d.name})" for d in others[:20]) + "."
+            )
+    except Exception:  # noqa: BLE001
+        pass
     return "\n".join(lines)
 
 

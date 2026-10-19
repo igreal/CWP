@@ -150,9 +150,12 @@ def bootstrap_tenant(db: Session, tenant: Tenant) -> None:
     from app.core.system_role_mcp_grants import ensure_system_role_mcp_grants
     from app.core.system_role_permissions import ensure_system_roles_permissions
 
+    from app.services.department_service import ensure_default_department
+
     with tenant_scope(str(tenant.id)):
         ensure_system_roles_permissions(db)
         ensure_system_role_mcp_grants(db)
+        ensure_default_department(db, str(tenant.id))
 
 
 def ensure_default_tenant(db: Session) -> Optional[Tenant]:
@@ -169,6 +172,16 @@ def ensure_default_tenant(db: Session) -> Optional[Tenant]:
         db.refresh(t)
         invalidate_tenant_cache(slug)
         logger.info("Empresa por defecto creada", extra_data={"slug": slug})
+    try:
+        from app.services.department_service import default_department, ensure_default_department
+
+        with tenant_scope(str(t.id)):
+            if default_department(db) is None:
+                ensure_default_department(db, str(t.id))
+                db.commit()
+    except Exception as exc:  # noqa: BLE001 — BD sin migrar a 5.0
+        db.rollback()
+        logger.warning("Sin departamento por defecto", extra_data={"error": str(exc)})
     return t
 
 
@@ -224,8 +237,12 @@ def create_tenant(
                             is_active=True, is_verified=True, is_superadmin=False, locale="es")
                 db.add(user)
                 db.flush()
+            from app.services.department_service import LEVEL_COMPANY_ADMIN, default_department
+
+            dept = default_department(db)
             db.add(TenantMembership(tenant_id=t.id, user_id=user.id, role_id=role.id if role else None,
-                                    is_owner=True, is_active=True))
+                                    is_owner=True, is_active=True, department_id=dept.id if dept else None,
+                                    level=LEVEL_COMPANY_ADMIN))
             t.owner_user_id = user.id
     db.flush()
     invalidate_tenant_cache(slug)

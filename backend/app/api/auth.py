@@ -198,6 +198,10 @@ def _apply_session_cookies(response: Response, request: Request, user: User) -> 
         samesite=same_site_value,
         path="/",
     )
+    if not getattr(user, "is_superadmin", False):
+        # CWP 5.0: solo el superadmin cambia de empresa/departamento; se limpia cualquier resto.
+        response.delete_cookie(key="cwp_tenant", path="/")
+        response.delete_cookie(key="cwp_dept", path="/")
     response.headers["X-CSRF-Token"] = csrf_token
     response.headers["X-Access-Token"] = access_token
     response.headers["X-Refresh-Token"] = refresh_token
@@ -743,6 +747,8 @@ async def logout(request: Request):
     response.delete_cookie(key="access_token", path="/")
     response.delete_cookie(key="refresh_token", path="/")
     response.delete_cookie(key="csrf_token", path="/")
+    response.delete_cookie(key="cwp_tenant", path="/")
+    response.delete_cookie(key="cwp_dept", path="/")
     return response
 
 @router.get("/me", response_model=UserOut)

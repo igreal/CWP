@@ -90,7 +90,7 @@ Antes de enviar, el agente actualiza el backlog (estado, «Responsable actual»,
 | `publicado` | Piezas publicadas | DW-07, DW-10 | No | DW-06 anuncia lo programado/publicado con sus URLs e ids |
 | `aprendizajes` | Aprendizajes de analítica | DW-01, DW-02, DW-08 | No | Conclusiones de DW-07: qué temas, formatos, horarios y productos funcionan |
 | `compromisos-marca` | Compromisos de marca | DW-02, DW-08 | Sí | DW-09 registra compromisos con marcas; HUM-05 los aprueba antes de que lleguen a planificación |
-| `alertas-afiliacion` | Alertas de afiliación | DW-03, DW-01 | No | Enlaces rotos, productos agotados o descatalogados, programas nuevos |
+| `alertas-afiliacion` | Alertas de afiliación | DW-03, DW-01, DW-08 | No | Enlaces rotos, productos agotados o descatalogados, programas nuevos |
 | `incidencias` | Incidencias de producción | DW-00 | No | Bloqueos, fallos de conectores, coste anómalo |
 
 Los traspasos 1-a-1 del circuito (DW-02 → DW-08 → DW-03 → DW-04, devoluciones de DW-05, consultas a DW-11) son **mensajes directos**.

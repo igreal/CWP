@@ -146,10 +146,22 @@ class Settings(BaseSettings):
 
     RUNS_TICKER_ENABLED: bool = True
     RUNS_TICKER_INTERVAL_S: int = 60
+    # CWP 5.0 · runtime 24/7: en Docker el ticker vive en el servicio «worker»
+    # (python -m app.worker) y el backend web arranca con RUNS_TICKER_ENABLED=false.
+    CWP_DEFAULT_MAX_CONCURRENT_AGENTS: int = 3
+    CWP_DEFAULT_DAILY_LLM_BUDGET_CENTS: int = 0  # 0 = sin límite
+    CWP_WORKER_HEARTBEAT_FILE: str = "/tmp/cwp-worker.heartbeat"
+    # Paquetes .cwpkg: almacén y clave de firma (HMAC-SHA256) de Cognition Workers
+    CWP_PACKAGES_STORE: str = "/app/datos/paquetes"
+    CWP_PACKAGE_SIGNING_KEY: str = ""
+    CWP_PACKAGE_REQUIRE_SIGNATURE: bool = False
+    CWP_PACKAGE_MAX_MB: int = 50
     # CWP 3.2: Redis Streams despierta al despachador del bus al momento (sin Redis, lo barre el ticker).
     BUS_REDIS_ENABLED: bool = True
     # Guardarraíles del bus. Tokens de IA por hilo (todas las conversaciones del hilo; 0 = sin límite).
     BUS_THREAD_TOKEN_BUDGET: int = 300_000
+    # Devoluciones de una misma pieza (SUB-AAAA-NNNN…) por el mismo revisor antes de retener; 0 = sin tope.
+    BUS_MAX_DEVOLUCIONES: int = 2
     BUS_MAX_THREAD_MESSAGES: int = 40
     BUS_MAX_HOPS: int = 8
     # Rondas de LLM por avance antes de escalar sin tool de control.

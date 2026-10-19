@@ -97,7 +97,11 @@ class User(Base):
                 .first()
             )
             if m is None:
-                sess.add(TenantMembership(tenant_id=tid, user_id=self.id, role_id=value))
+                from app.core.tenancy import current_department_id
+
+                # CWP 5.0: la persona entra en el departamento desde el que se la da de alta
+                sess.add(TenantMembership(tenant_id=tid, user_id=self.id, role_id=value,
+                                          department_id=current_department_id()))
             else:
                 m.role_id = value
                 m.is_active = True
@@ -157,5 +161,8 @@ def _flush_pending_memberships(session, flush_context, instances) -> None:
             continue
         if obj.id is None:
             obj.id = str(uuid.uuid4())
+        from app.core.tenancy import current_department_id, current_tenant_id
+
         for tid, rid in pending.items():
-            session.add(TenantMembership(tenant_id=tid, user_id=obj.id, role_id=rid))
+            dept = current_department_id() if str(current_tenant_id() or "") == str(tid) else None
+            session.add(TenantMembership(tenant_id=tid, user_id=obj.id, role_id=rid, department_id=dept))

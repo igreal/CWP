@@ -16,7 +16,7 @@ from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, U
 
 from app.core.database import Base
 from app.core.db_types import GUID, PortableJSON
-from app.core.tenancy import TenantScoped
+from app.core.tenancy import TenantScoped, DepartmentRouted, DepartmentScoped
 
 
 def _uuid() -> str:
@@ -41,11 +41,11 @@ MSG_EDITABLE = (MSG_PENDING_APPROVAL, MSG_HELD, MSG_QUEUED)
 MSG_KINDS = ("instruccion", "pregunta", "respuesta", "aviso", "evento")
 
 
-class BusChannel(TenantScoped, Base):
+class BusChannel(DepartmentScoped, TenantScoped, Base):
     """Canal (tema) del bus: los agentes suscritos escuchan lo que se publica en él."""
 
     __tablename__ = "agent_bus_channels"
-    __table_args__ = (UniqueConstraint("tenant_id", "slug", name="uq_bus_channels_tenant_slug"),)
+    __table_args__ = (UniqueConstraint("tenant_id", "department_id", "slug", name="uq_bus_channels_dept_slug"),)
 
     id = Column(GUID(), primary_key=True, default=_uuid)
     slug = Column(String(80), nullable=False, index=True)
@@ -60,7 +60,7 @@ class BusChannel(TenantScoped, Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
 
-class BusMessage(TenantScoped, Base):
+class BusMessage(DepartmentRouted, TenantScoped, Base):
     """Mensaje del bus. Las columnas sirven para filtrar; el documento completo vive en JSONB."""
 
     __tablename__ = "agent_bus_messages"
@@ -109,7 +109,7 @@ NOTICE_SEVERITY = {
 }
 
 
-class AgentNotice(TenantScoped, Base):
+class AgentNotice(DepartmentScoped, TenantScoped, Base):
     """Aviso de un agente (o del sistema) a una persona: la bandeja de entrada de Mi inbox."""
 
     __tablename__ = "agent_notices"

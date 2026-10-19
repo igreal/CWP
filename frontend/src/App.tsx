@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
+import { WorkspaceProvider } from './contexts/WorkspaceContext';
 import { AuthGuard } from './components/AuthGuard';
 import { ConsolaLayout } from './components/ConsolaLayout';
 import { LoginPage } from './pages/LoginPage';
@@ -27,6 +28,7 @@ import { ProgramadasPage } from './pages/ProgramadasPage';
 import { ExpedientesPage } from './pages/ExpedientesPage';
 import { DescubrimientoPage } from './pages/DescubrimientoPage';
 import { TransformacionPage } from './pages/TransformacionPage';
+import { DepartamentosPage } from './pages/DepartamentosPage';
 import { platformApi } from './services/platformApi';
 import { useAuth } from './contexts/AuthContext';
 
@@ -73,6 +75,7 @@ function TabGuard({ tab, children }: { tab: string; children: React.ReactNode })
 export default function App() {
   return (
     <AuthProvider>
+      <WorkspaceProvider>
       <Routes>
         {DevCiclosPage && (
           <Route
@@ -116,10 +119,12 @@ export default function App() {
             <Route path="config" element={<TabGuard tab="config"><ConfigPage /></TabGuard>} />
             <Route path="empresa" element={<TabGuard tab="config"><EmpresaPage /></TabGuard>} />
             <Route path="plataforma" element={<PlataformaPage />} />
+            <Route path="departamentos" element={<DepartamentosPage />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/app" replace />} />
       </Routes>
+      </WorkspaceProvider>
     </AuthProvider>
   );
 }

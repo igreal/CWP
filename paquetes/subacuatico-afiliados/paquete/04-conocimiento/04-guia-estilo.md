@@ -58,6 +58,6 @@ ambito: DW-01, DW-03, DW-04, DW-05, DW-06, DW-09, DW-10
 
 ## Textos para vídeo y redes
 
-- **Guion de YouTube (3 min)**: gancho (0-10 s: la promesa), contexto (10-30 s), 4-6 bloques con una idea cada uno (el resumen del artículo), recomendación final, llamada a la acción («guía completa y enlaces en la descripción»). 380-450 palabras de locución. Cada bloque con un texto sobreimpreso de ≤ 12 palabras.
-- **Short (30 s)**: gancho en 1,5 s, 3 ideas básicas, cierre con «guía completa en el enlace de la bio». 60-75 palabras. Textos en pantalla ≤ 8 palabras.
+- **Guion de YouTube (3 min)**: gancho (0-10 s: la promesa), contexto (10-30 s), 4-6 bloques con una idea cada uno (el resumen del artículo), recomendación final, llamada a la acción («guía completa y enlaces en la descripción»). 310-370 palabras de locución (la voz lee ~1,9 palabras/s → 160-195 s; el vídeo dura lo que dura la locución). Cada bloque con un texto sobreimpreso de ≤ 12 palabras.
+- **Short (30 s)**: gancho en 1,5 s, 3 ideas básicas, cierre con «guía completa en el enlace de la bio». 50-62 palabras (26-33 s). Textos en pantalla ≤ 8 palabras.
 - **Pies de foto**: primera línea = gancho + divulgación; cuerpo de 2-4 líneas; llamada a la acción; hashtags (`KB-CANALES`).

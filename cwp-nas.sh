@@ -1,5 +1,5 @@
 #!/bin/bash
-# CWP 4.0 (Kiril) · Synology DSM 7.2 (Container Manager). Ejecutar con sudo desde la carpeta del repo.
+# CWP 5.0 (Kiril) · Synology DSM 7.2 (Container Manager). Ejecutar con sudo desde la carpeta del repo.
 #
 #   sudo ./cwp-nas.sh up                     construye y arranca
 #   sudo ./cwp-nas.sh down                   para (los datos se conservan)

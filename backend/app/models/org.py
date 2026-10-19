@@ -19,7 +19,7 @@ from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, U
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
-from app.core.tenancy import TenantScoped
+from app.core.tenancy import TenantScoped, DepartmentScoped
 from app.core.db_types import GUID, PortableJSON
 
 
@@ -27,9 +27,9 @@ def _uuid() -> str:
     return str(uuid.uuid4())
 
 
-class OrgUnit(TenantScoped, Base):
+class OrgUnit(DepartmentScoped, TenantScoped, Base):
     __tablename__ = "org_units"
-    __table_args__ = (UniqueConstraint("tenant_id", "slug", name="uq_org_units_tenant_slug"),)
+    __table_args__ = (UniqueConstraint("tenant_id", "department_id", "slug", name="uq_org_units_dept_slug"),)
 
     id = Column(GUID(), primary_key=True, default=_uuid)
     slug = Column(String(80), nullable=False, index=True)
@@ -45,11 +45,11 @@ class OrgUnit(TenantScoped, Base):
     positions = relationship("OrgPosition", back_populates="unit")
 
 
-class OrgPosition(TenantScoped, Base):
+class OrgPosition(DepartmentScoped, TenantScoped, Base):
     """Puesto de trabajo (no la persona): misión, job description y responsabilidades."""
 
     __tablename__ = "org_positions"
-    __table_args__ = (UniqueConstraint("tenant_id", "code", name="uq_org_positions_tenant_code"),)
+    __table_args__ = (UniqueConstraint("tenant_id", "department_id", "code", name="uq_org_positions_dept_code"),)
 
     id = Column(GUID(), primary_key=True, default=_uuid)
     code = Column(String(40), nullable=False, index=True)
@@ -71,7 +71,7 @@ class OrgPosition(TenantScoped, Base):
     people = relationship("OrgPerson", back_populates="position")
 
 
-class OrgPerson(TenantScoped, Base):
+class OrgPerson(DepartmentScoped, TenantScoped, Base):
     __tablename__ = "org_people"
 
     id = Column(GUID(), primary_key=True, default=_uuid)
@@ -103,9 +103,9 @@ class OrgPersonAgent(TenantScoped, Base):
     agent = relationship("Agent")
 
 
-class OrgProcess(TenantScoped, Base):
+class OrgProcess(DepartmentScoped, TenantScoped, Base):
     __tablename__ = "org_processes"
-    __table_args__ = (UniqueConstraint("tenant_id", "code", name="uq_org_processes_tenant_code"),)
+    __table_args__ = (UniqueConstraint("tenant_id", "department_id", "code", name="uq_org_processes_dept_code"),)
 
     id = Column(GUID(), primary_key=True, default=_uuid)
     code = Column(String(40), nullable=False, index=True)

@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime
 
 from app.core.database import Base
-from app.core.tenancy import TenantScoped, _default_tenant_id
+from app.core.tenancy import TenantScoped, DepartmentScoped, _default_tenant_id
 from app.core.db_types import GUID, PortableJSON
 
 agent_skills = Table(
@@ -33,9 +33,9 @@ skill_knowledge = Table(
 )
 
 
-class Agent(TenantScoped, Base):
+class Agent(DepartmentScoped, TenantScoped, Base):
     __tablename__ = "agents"
-    __table_args__ = (UniqueConstraint("tenant_id", "slug", name="uq_agents_tenant_slug"),)
+    __table_args__ = (UniqueConstraint("tenant_id", "department_id", "slug", name="uq_agents_dept_slug"),)
 
     id = Column(GUID(), primary_key=True, default=lambda: str(uuid.uuid4()))
     slug = Column(String(80), nullable=False, index=True)

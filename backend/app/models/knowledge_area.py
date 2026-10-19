@@ -13,13 +13,13 @@ import uuid
 from datetime import datetime
 
 from app.core.database import Base
-from app.core.tenancy import TenantScoped
+from app.core.tenancy import TenantScoped, DepartmentShared
 from app.core.db_types import GUID
 
 
-class KnowledgeArea(TenantScoped, Base):
+class KnowledgeArea(DepartmentShared, TenantScoped, Base):
     __tablename__ = "knowledge_areas"
-    __table_args__ = (UniqueConstraint("tenant_id", "slug", name="uq_knowledge_areas_tenant_slug"), UniqueConstraint("tenant_id", "path_prefix", name="uq_knowledge_areas_tenant_path_prefix"),)
+    __table_args__ = (UniqueConstraint("tenant_id", "department_id", "slug", name="uq_knowledge_areas_dept_slug"), UniqueConstraint("tenant_id", "path_prefix", name="uq_knowledge_areas_tenant_path_prefix"),)
 
     id = Column(GUID(), primary_key=True, default=lambda: str(uuid.uuid4()))
     slug = Column(String(80), nullable=False, index=True)

@@ -23,8 +23,11 @@ _last_purge_at = 0.0
 
 
 def _tick_once() -> int:
-    """Barrido por empresa: cada empresa en su contexto (aislamiento y RLS)."""
+    """CWP 5.0: barrido por departamento (cada uno en su contexto: aislamiento y RLS),
+    en orden rotatorio (cola justa) y respetando las cuotas de cada empresa."""
     from app.services.agent_run_service import wake_due_runs
+    from app.services.department_service import run_for_each_department
+    from app.services import runtime_quota as Q
     from app.services.tenant_service import run_for_each_tenant
 
     global _last_purge_at
@@ -33,13 +36,25 @@ def _tick_once() -> int:
         _last_purge_at = time.monotonic()
     total = {"woken": 0}
 
-    def _one(db, _tid) -> None:
+    def _budget(db, tid) -> None:
+        try:
+            Q.enforce_budget(db, tid)
+        except Exception as exc:  # noqa: BLE001
+            db.rollback()
+            logger.warning("Fallo revisando la cuota de IA", extra_data={"error": str(exc)})
+
+    run_for_each_tenant(_budget)
+
+    def _one(db, tid, _did) -> None:
+        _, _, paused = Q.limits(tid)
+        if paused:
+            return  # empresa en pausa (cuota o superadmin): no se lanza trabajo nuevo
         total["woken"] += wake_due_runs(db) or 0
         try:
             from app.services.scheduled_tasks import fire_due_tasks
 
             fire_due_tasks(db)
-        except Exception as exc:  # noqa: BLE001 — una empresa no frena al resto
+        except Exception as exc:  # noqa: BLE001 — un departamento no frena al resto
             db.rollback()
             logger.warning("Fallo revisando tareas programadas", extra_data={"error": str(exc)})
         try:
@@ -57,22 +72,40 @@ def _tick_once() -> int:
             db.rollback()
             logger.warning("Fallo despachando la mensajería entre agentes", extra_data={"error": str(exc)})
         try:
-            from app.services.discovery.pipeline import purge_retention, tick as spider_tick
+            from app.services.discovery.pipeline import tick as spider_tick
 
             spider_tick(db)
-            if purge:
-                purge_retention(db)
-                db.commit()
         except Exception as exc:  # noqa: BLE001
             db.rollback()
             logger.warning("Fallo en el ticker de Spider", extra_data={"error": str(exc)})
-        if purge:
+
+    run_for_each_department(_one, order=Q.fair_order)
+
+    if purge:
+        def _purge(db, _tid) -> None:
+            try:
+                from app.services.discovery.pipeline import purge_retention
+
+                purge_retention(db)
+                db.commit()
+            except Exception as exc:  # noqa: BLE001
+                db.rollback()
+                logger.warning("Fallo en la retención de Spider", extra_data={"error": str(exc)})
             _purge_files(db)
 
-    run_for_each_tenant(_one)
-    if purge:
+        run_for_each_tenant(_purge)
         _expire_trials()
+    _heartbeat()
     return total["woken"]
+
+
+def _heartbeat() -> None:
+    """El servicio worker deja un latido para el healthcheck de Docker."""
+    try:
+        with open(settings.CWP_WORKER_HEARTBEAT_FILE, "w", encoding="utf-8") as fh:
+            fh.write(str(int(time.time())))
+    except OSError:
+        pass
 
 
 def _expire_trials() -> None:
@@ -104,6 +137,12 @@ def _purge_files(db) -> None:
     purged = purge_expired_run_files(db)
     if purged:
         logger.info("Retención de ficheros de ciclos: binarios purgados", extra_data={"purged": purged})
+
+
+def run_forever() -> None:
+    """Bucle del servicio worker (bloqueante)."""
+    _stop.clear()
+    _loop()
 
 
 def _loop() -> None:

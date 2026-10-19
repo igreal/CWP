@@ -654,7 +654,9 @@ def _submit(tenant_id: str, step_id: str) -> bool:
         if step_id in _inflight:
             return False
         _inflight.add(step_id)
-    _executor.submit(contextvars.copy_context().run, _execute, tenant_id, step_id)
+    from app.services.runtime_quota import run_in_slot
+
+    _executor.submit(contextvars.copy_context().run, run_in_slot, tenant_id, _execute, tenant_id, step_id)
     return True
 
 
@@ -684,7 +686,11 @@ def dispatch_pending(db: Session, now: datetime | None = None) -> int:
         .limit(10)
         .all()
     )
+    from app.services.runtime_quota import has_capacity
+
     for s in pending:
+        if not has_capacity(tid):
+            break
         case = db.get(Case, s.case_id)
         if case is None or case.status in CASE_CLOSED:
             continue

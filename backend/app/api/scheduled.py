@@ -31,15 +31,20 @@ class TaskPatch(BaseModel):
 
 
 class TaskCreate(BaseModel):
+    """cron (programada) · cada_min sin cron (cola continua) · evento + cada_min (evento MCP)."""
     agente: str = Field(min_length=1, max_length=80)
-    cron: str = Field(min_length=9, max_length=120)
+    cron: Optional[str] = Field(default=None, max_length=120)
     tarea: str = Field(min_length=3, max_length=2000)
+    cada_min: Optional[int] = Field(default=None, ge=1, le=1440)
+    evento: Optional[dict] = None
 
 
 @router.post("", status_code=201)
 def create_scheduled(data: TaskCreate, db: Session = Depends(get_db), user=Depends(require_page_edit("agentes"))):
     try:
-        return S.create_task(db, data.agente, data.cron, data.tarea)
+        if not data.cron and not data.cada_min and not data.evento:
+            raise S.ScheduleError("Indica una programación cron, un intervalo (cola continua) o un evento MCP")
+        return S.create_task(db, data.agente, data.cron, data.tarea, cada_min=data.cada_min, evento=data.evento)
     except S.ScheduleError as exc:
         raise _err(exc) from exc
 

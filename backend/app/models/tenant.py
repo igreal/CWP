@@ -72,6 +72,15 @@ class Tenant(Base):
     llm_default = Column(String(160), nullable=True)
     settings = Column(PortableJSON, nullable=False, default=dict)
     owner_user_id = Column(GUID(), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    # CWP 5.0 · identidad visual de la empresa (logo como data URL acotada) y color de marca
+    logo = Column(UnicodeText, nullable=True)
+    brand_color = Column(String(9), nullable=True)
+    # CWP 5.0 · cuotas del runtime 24/7 (None = valor por defecto de la plataforma)
+    max_concurrent_agents = Column(Integer, nullable=True)
+    daily_llm_budget_cents = Column(Integer, nullable=True)
+    agents_paused = Column(Boolean, nullable=False, default=False)
+    paused_reason = Column(Unicode(300), nullable=True)
+    paused_until = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
@@ -94,6 +103,10 @@ class TenantMembership(Base):
     user_id = Column(GUID(), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     role_id = Column(GUID(), ForeignKey("roles.id", ondelete="SET NULL"), nullable=True)
     is_owner = Column(Boolean, nullable=False, default=False)
+    # CWP 5.0 · un único departamento por persona y nivel de administración:
+    # company_admin (conocimiento general y usuarios) · dept_admin (sus agentes) · user
+    department_id = Column(GUID(), ForeignKey("departments.id", ondelete="SET NULL"), nullable=True, index=True)
+    level = Column(String(20), nullable=False, default="user")
     is_active = Column(Boolean, nullable=False, default=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 

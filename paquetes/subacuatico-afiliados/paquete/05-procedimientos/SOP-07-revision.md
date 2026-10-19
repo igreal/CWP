@@ -20,6 +20,16 @@ Control previo a la publicación con derecho de veto.
 | 4 | Revisar ortografía, estilo, estructura, SEO y marca | DW-05 | SK-REVISION-CALIDAD | Checklist | — |
 | 5 | Escribir revision.md | DW-05 | SK-REVISION-CALIDAD | revision.md | — |
 | 6 | Devolver con instrucciones o marcar Revisado y avisar a publicación | DW-05 | SK-DEVOLVER-PIEZA | Estado + mensaje | ≤ 24 h |
-| 7 | Decisión de vetos y terceras revisiones | HUM-03 | — | Decisión | 1 día |
+| 7 | Decisión de vetos y terceras revisiones (tope: 2 devoluciones por pieza) | HUM-03 | — | Decisión | 1 día |
 
 DW-05 no ve imágenes: lo visual lo confirma quien aprueba la publicación.
+
+**A quién se devuelve cada KO**
+
+| Causa | Destinatario | Nota |
+|---|---|---|
+| Textos, SEO, divulgaciones, **duración del vídeo o del short** | DW-03 | La duración la marca la locución: se corrige el texto (palabras objetivo = palabras × 180 / duración; short × 30) y DW-04 regenera locución y montaje |
+| Imágenes, miniaturas, rótulos, montaje | DW-04 | Nunca la duración |
+| Enlaces rotos, productos agotados o descatalogados, programas | DW-08 | Busca sustituto y se lo pasa a DW-03 |
+
+**Tope de devoluciones**: con 2 devoluciones, la tercera decisión es de HUM-03. Kiril retiene en el bus cualquier tercera devolución de la misma pieza (guardarraíl `BUS_MAX_DEVOLUCIONES`).

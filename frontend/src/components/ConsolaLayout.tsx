@@ -20,12 +20,15 @@ import { PendingActionsBell } from './PendingActionsBell';
 import { CwpLogo } from './CwpLogo';
 import { Sonny } from './sonny/Sonny';
 import { ThemeMenuButton } from './ThemeMenuButton';
+import { useWorkspace } from '../contexts/WorkspaceContext';
+import { ContextSwitcher, DepartmentBand, WorkspaceBrand } from './workspace/Workspace';
 
 const APP_VERSION = import.meta.env.VITE_APP_VERSION ?? '0.2';
 const IS_DEMO = import.meta.env.VITE_DEMO_MODE === 'true';
 
 export function ConsolaLayout() {
   const { user, logout, canViewTab } = useAuth();
+  const { isCompanyAdmin } = useWorkspace();
   const location = useLocation();
   const [anchor, setAnchor] = useState<null | HTMLElement>(null);
   const [collapsed, setCollapsed] = useState<boolean>(() => {
@@ -44,7 +47,10 @@ export function ConsolaLayout() {
       // sin almacenamiento
     }
   }, [collapsed]);
-  const visibleNav = getVisibleNav(canViewTab, { operator: Boolean(user?.is_platform_operator) });
+  const visibleNav = getVisibleNav(canViewTab, {
+    operator: Boolean(user?.is_platform_operator),
+    companyAdmin: isCompanyAdmin,
+  });
 
   const initials = user?.display_name
     ?.split(' ')
@@ -97,6 +103,8 @@ export function ConsolaLayout() {
             )}
           </Box>
         )}
+
+        <WorkspaceBrand collapsed={collapsed} />
 
         {collapsed ? (
           <Box component="nav" aria-label="Navegación principal" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
@@ -214,9 +222,10 @@ export function ConsolaLayout() {
             ) : null}
           </Typography>
           <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 1 }}>
+            <ContextSwitcher />
             <ThemeMenuButton />
             {canViewTab('inbox') && <PendingActionsBell />}
-            <CorporateBadge variant="role" label={user?.role_name || '—'} showIcon={false} shadow={false} />
+            <CorporateBadge variant="role" label={user?.role_name || (user?.is_platform_operator ? 'superadmin' : '—')} showIcon={false} shadow={false} />
             <IconButton onClick={(e) => setAnchor(e.currentTarget)} size="small" aria-label="Menú de usuario">
               <Avatar sx={{ width: 34, height: 34, bgcolor: colors.primary.main, color: colors.primary.contrastText, fontFamily: typography.fontFamilyMono, fontSize: typeScale.caption }}>{initials}</Avatar>
             </IconButton>
@@ -243,6 +252,7 @@ export function ConsolaLayout() {
             </Menu>
           </Box>
         </Box>
+        <DepartmentBand />
         <Box
           component="main"
           sx={{

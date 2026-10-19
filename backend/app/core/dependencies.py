@@ -56,7 +56,29 @@ async def get_current_user(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Usuario desactivado")
 
     ensure_tenant_access(db, user, payload)
+    apply_department_context(request, db, user)
     return user
+
+
+def apply_department_context(request: Request, db: Session, user: User) -> None:
+    """CWP 5.0: fija el departamento de la petición.
+
+    El superadmin elige con la cabecera X-CWP-Department (o la cookie cwp_dept); el resto
+    queda siempre en el departamento de su membresía.
+    """
+    from app.core.tenancy import set_current_department
+    from app.services.department_service import resolve_request_department
+
+    requested = request.headers.get("x-cwp-department") or request.cookies.get("cwp_dept")
+    try:
+        did = resolve_request_department(db, user, requested)
+    except Exception:  # noqa: BLE001 — BD sin migrar a 5.0
+        did = None
+    set_current_department(did)
+    try:
+        request.state.department_id = did
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def ensure_tenant_access(db: Session, user: User, payload: dict | None = None) -> None:

@@ -1,0 +1,294 @@
+"""CWP 5.0 · paquetes .cwpkg: formato, firma, vista previa, instalación, merge y reversión."""
+from __future__ import annotations
+
+import io
+import shutil
+import uuid
+import zipfile
+from pathlib import Path
+
+import pytest
+import yaml
+
+from app.core.database import SessionLocal
+from app.core.tenancy import system_scope, tenant_scope
+from app.services.cwpkg.archive import PackageError, build_package, open_package
+
+KITS = Path(__file__).resolve().parents[2] / "paquetes"
+KIT = KITS / "fincas"
+
+pytestmark = pytest.mark.skipif(not (KIT / "paquete").is_dir(), reason="sin kits de organización en paquetes/")
+
+
+def _pkg_dir(tmp: Path, version: str, slug: str, *, mission_patch: dict | None = None) -> Path:
+    root = tmp / f"pkg-{version}"
+    for d in ("admin", "ventas"):
+        dest = root / "departamentos" / d
+        dest.mkdir(parents=True)
+        shutil.copy2(KIT / "config.yaml", dest / "config.yaml")
+        shutil.copy2(KIT / "triggers.yaml", dest / "triggers.yaml")
+        shutil.copytree(KIT / "paquete", dest / "paquete", ignore=shutil.ignore_patterns("*.py", "__pycache__"))
+    for (dept, fname), text in (mission_patch or {}).items():
+        # el prompt sale del bloque de código de la sección «System prompt»: se añade una línea dentro
+        p = root / "departamentos" / dept / "paquete" / "01-agentes" / fname
+        body = p.read_text(encoding="utf-8")
+        i = body.index("## System prompt")
+        j = body.index("```", i)
+        k = body.index("\n", j) + 1
+        p.write_text(body[:k] + text + "\n" + body[k:], encoding="utf-8")
+    (root / "conocimiento" / "empresa").mkdir(parents=True)
+    (root / "conocimiento" / "empresa" / "README.md").write_text("# Políticas comunes\n\nTodo el grupo.\n",
+                                                               encoding="utf-8")
+    (root / "marca").mkdir()
+    (root / "marca" / "logo.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8"/></svg>',
+        encoding="utf-8")
+    manifest = {
+        "formato": "cwpkg/1",
+        "paquete": {"id": "cw.test-fincas", "nombre": "Prueba", "version": version, "tipo": "empresa"},
+        "empresa": {"slug": slug, "nombre": "Empresa de prueba", "logo": "marca/logo.svg", "color": "#112233"},
+        "departamentos": [
+            {"slug": "admin", "nombre": "Administración", "color": "#AA0000", "rotulo": "ADMIN",
+             "kit": "departamentos/admin"},
+            {"slug": "ventas", "nombre": "Ventas", "color": "#00AA00", "rotulo": "VENTAS",
+             "kit": "departamentos/ventas"},
+        ],
+        "conocimiento_general": "conocimiento",
+    }
+    (root / "manifest.yaml").write_text(yaml.safe_dump(manifest, allow_unicode=True), encoding="utf-8")
+    return root
+
+
+@pytest.fixture()
+def db():
+    s = SessionLocal()
+    try:
+        yield s
+    finally:
+        s.rollback()
+        s.close()
+
+
+@pytest.fixture()
+def store(tmp_path, monkeypatch):
+    monkeypatch.setenv("CWP_PACKAGES_STORE", str(tmp_path / "store"))
+    return tmp_path
+
+
+def _cleanup(db, slug: str, package_id: str = "cw.test-fincas") -> None:
+    from app.models.package import PackageRelease
+    from app.models.tenant import Tenant
+    from app.services.tenant_service import invalidate_tenant_cache
+
+    db.rollback()
+    with system_scope():
+        t = db.query(Tenant).filter(Tenant.slug == slug).first()
+        if t is not None:
+            db.delete(t)
+        db.query(PackageRelease).filter(PackageRelease.package_id == package_id).delete()
+        db.commit()
+    invalidate_tenant_cache(slug)
+
+
+# ─────────────────────────── formato ───────────────────────────
+
+
+def test_formato_rechaza_rutas_y_codigo(tmp_path):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("../evil.md", "x")
+    with pytest.raises(PackageError):
+        open_package(buf.getvalue())
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("manifest.yaml", "formato: cwpkg/1\n")
+        zf.writestr("bin/run.exe", "x")
+    with pytest.raises(PackageError):
+        open_package(buf.getvalue())
+
+
+def test_firma_detecta_manipulacion(tmp_path):
+    root = _pkg_dir(tmp_path, "1.0.0", "tfirma")
+    data = build_package(root, signing_key="k1")
+    pkg = open_package(data, signing_key="k1", require_signature=True)
+    assert pkg.signed and pkg.signature_valid
+    pkg.cleanup()
+    # clave distinta → firma no válida
+    with pytest.raises(PackageError):
+        open_package(data, signing_key="otra")
+    # contenido alterado tras firmar → firma no válida
+    zin = zipfile.ZipFile(io.BytesIO(data))
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zout:
+        for info in zin.infolist():
+            content = zin.read(info)
+            if info.filename.endswith("README.md") and "conocimiento" in info.filename:
+                content += b"\nmanipulado"
+            zout.writestr(info, content)
+    with pytest.raises(PackageError):
+        open_package(buf.getvalue(), signing_key="k1")
+    # sin firma con la firma obligatoria
+    with pytest.raises(PackageError):
+        open_package(build_package(root), require_signature=True)
+
+
+def test_kit_python_se_ignora(tmp_path):
+    root = _pkg_dir(tmp_path, "1.0.0", "tpy")
+    (root / "departamentos" / "admin" / "cwp_load.py").write_text("raise SystemExit('no')", encoding="utf-8")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        for p in root.rglob("*"):
+            if p.is_file():
+                zf.write(p, p.relative_to(root).as_posix())
+    pkg = open_package(buf.getvalue())
+    assert any("cwp_load.py" in w for w in pkg.warnings)
+    assert not (pkg.root / "departamentos" / "admin" / "cwp_load.py").exists()
+    pkg.cleanup()
+
+
+# ─────────────────────────── instalación, merge y reversión ───────────────────────────
+
+
+def test_instalar_empresa_virtual_merge_y_revertir(db, store):
+    from app.core.tenancy import department_scope
+    from app.models.agent import Agent
+    from app.models.department import Department
+    from app.models.knowledge_area import KnowledgeArea
+    from app.models.package import PackageInstall, PackageLicense
+    from app.models.tenant import Tenant
+    from app.services.cwpkg import service as P
+
+    slug = f"tp{uuid.uuid4().hex[:8]}"
+    try:
+        # v1: empresa nueva
+        r1, _, created = P.upload_release(db, build_package(_pkg_dir(store, "1.0.0", slug)))
+        db.commit()
+        assert created
+        again, _, created2 = P.upload_release(db, build_package(_pkg_dir(store / "b", "1.0.0", slug)))
+        assert not created2 and again.id == r1.id  # idempotente
+        pv = P.preview(db, str(r1.id))
+        assert pv["empresa_nueva"] is True
+        assert pv["resumen"]["acciones"].get("nuevo", 0) > 20
+        res = P.install(db, str(r1.id), installer_email="admin@cognitionworkers.com", agents_active=True)
+        assert res["instalacion"]["estado"] == "aplicado"
+
+        with system_scope():
+            t = db.query(Tenant).filter(Tenant.slug == slug).first()
+            assert t.logo and t.logo.startswith("data:image/svg+xml") and t.brand_color == "#112233"
+            depts = {d.slug: d for d in db.query(Department).filter(Department.tenant_id == t.id).all()}
+            assert set(depts) == {"admin", "ventas"}  # el «General» vacío pasa a ser el primero
+            assert depts["admin"].is_default and depts["ventas"].color == "#00AA00"
+            assert db.query(PackageLicense).filter(PackageLicense.tenant_id == t.id).count() == 1
+        tid = str(t.id)
+        admin_id, ventas_id = str(depts["admin"].id), str(depts["ventas"].id)
+
+        with tenant_scope(tid):
+            with department_scope(admin_id):
+                agents_a = db.query(Agent).all()
+                areas_a = db.query(KnowledgeArea).all()
+                assert len(agents_a) == 10
+                assert {str(a.department_id) for a in agents_a} == {admin_id}
+                general = [a for a in areas_a if a.department_id is None]
+                own = [a for a in areas_a if a.department_id is not None]
+                assert general and own
+                assert all(a.path_prefix.startswith("d/admin/") for a in own)
+                # los agentes leen el conocimiento general
+                ag = agents_a[0]
+                assert any(g.area_id == general[0].id for g in ag.knowledge_grants)
+            with department_scope(ventas_id):
+                agents_v = db.query(Agent).all()
+                areas_v = db.query(KnowledgeArea).all()
+                assert len(agents_v) == 10
+                assert {a.slug for a in agents_v} == {a.slug for a in agents_a}  # mismos slugs, sin chocar
+                assert not any(str(a.department_id) == admin_id for a in areas_v)
+                assert {a.slug for a in areas_v if a.department_id is None} == {g.slug for g in general}
+            db.rollback()
+
+            # el cliente personaliza un agente del departamento admin
+            with department_scope(admin_id):
+                custom = db.query(Agent).filter(Agent.slug == agents_a[0].slug).first()
+                custom.mission = "Misión personalizada por el cliente"
+                custom_slug = custom.slug
+                other_slug = sorted(a.slug for a in agents_a if a.slug != custom_slug)[0]
+                db.commit()
+
+        # v1.1: el paquete cambia el agente personalizado y otro
+        from app.services.org_package_loader import slugify
+
+        files = list((KIT / "paquete" / "01-agentes").glob("*.md"))
+        fname_custom = next(p.name for p in files if slugify(p.stem)[:80] == custom_slug)
+        fname_other = next(p.name for p in files if slugify(p.stem)[:80] == other_slug)
+        root2 = _pkg_dir(store / "v2", "1.1.0", slug, mission_patch={
+            ("admin", fname_custom): "NOVEDAD 1.1 personalizado",
+            ("admin", fname_other): "NOVEDAD 1.1 otro",
+        })
+        r2, _, _ = P.upload_release(db, build_package(root2))
+        db.commit()
+        pv2 = P.preview(db, str(r2.id))
+        assert pv2["empresa_nueva"] is False and pv2["version_instalada"] == "1.0.0"
+        by_key = {i["clave"]: i["accion"] for i in pv2["elementos"]}
+        assert by_key[f"agente:admin:{custom_slug}"] == "conflicto"
+        assert by_key[f"agente:admin:{other_slug}"] == "actualizar"
+        assert by_key[f"agente:ventas:{other_slug}"] == "sin_cambios"
+        P.install(db, str(r2.id), installer_email="admin@cognitionworkers.com")
+
+        with tenant_scope(tid), department_scope(admin_id):
+            db.expire_all()
+            assert db.query(Agent).filter(Agent.slug == custom_slug).one().mission == "Misión personalizada por el cliente"
+            assert "NOVEDAD 1.1 otro" in db.query(Agent).filter(Agent.slug == other_slug).one().mission
+        db.rollback()
+
+        # revertir la 1.1 deja el agente como estaba
+        with system_scope():
+            inst2 = (db.query(PackageInstall).filter(PackageInstall.tenant_id == tid, PackageInstall.version == "1.1.0")
+                     .one())
+            inst1 = (db.query(PackageInstall).filter(PackageInstall.tenant_id == tid, PackageInstall.version == "1.0.0")
+                     .one())
+        with pytest.raises(PackageError):
+            P.rollback(db, str(inst1.id))  # antes hay que revertir la posterior
+        out = P.rollback(db, str(inst2.id))
+        assert out["resultado"]["restaurados"] >= 1
+        with tenant_scope(tid), department_scope(admin_id):
+            db.expire_all()
+            assert "NOVEDAD 1.1 otro" not in db.query(Agent).filter(Agent.slug == other_slug).one().mission
+        db.rollback()
+        # y revertir la 1.0 deja la empresa sin lo instalado
+        P.rollback(db, str(inst1.id))
+        with tenant_scope(tid), department_scope(None):
+            db.expire_all()
+            assert db.query(Agent).count() == 0
+        db.rollback()
+    finally:
+        _cleanup(db, slug)
+
+
+def test_api_superadmin_paquetes(store):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    from tests.test_departamentos import _login_superadmin
+
+    slug = f"tq{uuid.uuid4().hex[:8]}"
+    db = SessionLocal()
+    try:
+        c = TestClient(app)
+        h = _login_superadmin(c)
+        data = build_package(_pkg_dir(store, "1.0.0", slug))
+        r = c.post("/api/superadmin/paquetes", files={"fichero": ("p.cwpkg", data, "application/zip")}, headers=h)
+        assert r.status_code == 201, r.text
+        rid = r.json()["paquete"]["id"]
+        assert any(p["id"] == rid for p in c.get("/api/superadmin/paquetes", headers=h).json())
+        r = c.post(f"/api/superadmin/paquetes/{rid}/vista-previa", json={}, headers=h)
+        assert r.status_code == 200 and r.json()["empresa_nueva"] is True
+        r = c.post(f"/api/superadmin/paquetes/{rid}/instalar", json={}, headers=h)
+        assert r.status_code == 400  # falta confirmar
+        r = c.post(f"/api/superadmin/paquetes/{rid}/instalar", json={"confirmar": True}, headers=h)
+        assert r.status_code == 200, r.text
+        assert c.get(f"/api/superadmin/paquetes/instalaciones?empresa={slug}", headers=h).json()
+        assert any(m["slug"] for m in c.get("/api/superadmin/mcp-catalogo", headers=h).json())
+        bad = c.post("/api/superadmin/paquetes", files={"fichero": ("x.cwpkg", b"no-zip", "application/zip")},
+                     headers=h)
+        assert bad.status_code == 400
+    finally:
+        _cleanup(db, slug)
+        db.close()

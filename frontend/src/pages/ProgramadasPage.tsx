@@ -257,6 +257,12 @@ function TaskDialog({
   const [cron, setCron] = useState(task?.cron || PRESETS[0].cron);
   const [tarea, setTarea] = useState(task?.tarea || '');
   const [busy, setBusy] = useState(false);
+  // CWP 5.0: además de cron, cola continua (cada N min) y evento MCP (tool de lectura vigilada)
+  const [tipo, setTipo] = useState<'cron' | 'cola' | 'evento'>(task?.tipo || 'cron');
+  const [cada, setCada] = useState(String(task?.cada_min || 15));
+  const [mcp, setMcp] = useState(task?.evento?.mcp || '');
+  const [tool, setTool] = useState(task?.evento?.tool || '');
+  const [args, setArgs] = useState(task?.evento?.args ? JSON.stringify(task.evento.args) : '{}');
 
   useEffect(() => {
     if (!task) apiService.listAgents().then(setAgents).catch(() => setAgents([]));
@@ -265,8 +271,18 @@ function TaskDialog({
   const save = async () => {
     setBusy(true);
     try {
-      if (task) await scheduledApi.update(task, { cron, tarea });
-      else await scheduledApi.create(agente, cron, tarea);
+      if (task) await scheduledApi.update(task, tipo === 'cron' ? { cron, tarea } : { tarea });
+      else if (tipo === 'cron') await scheduledApi.create(agente, cron, tarea);
+      else if (tipo === 'cola') await scheduledApi.create(agente, null, tarea, { cada_min: Number(cada) || 15 });
+      else {
+        let parsed: Record<string, unknown>;
+        try {
+          parsed = JSON.parse(args || '{}');
+        } catch {
+          throw new Error('Los argumentos de la tool deben ser JSON');
+        }
+        await scheduledApi.create(agente, null, tarea, { cada_min: Number(cada) || 5, evento: { mcp, tool, args: parsed } });
+      }
       onSaved();
     } catch (e) {
       onError(errorMessage(e));
@@ -278,7 +294,7 @@ function TaskDialog({
 
   return (
     <Dialog open onClose={() => !busy && onClose()} maxWidth="sm" fullWidth>
-      <DialogTitle>{task ? 'Editar tarea programada' : 'Nueva tarea programada'}</DialogTitle>
+      <DialogTitle>{task ? 'Editar tarea del agente' : 'Nueva tarea del agente'}</DialogTitle>
       <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '12px !important' }}>
         {task ? (
           <TextField size="small" label="Agente" value={task.agente_nombre} disabled />
@@ -299,6 +315,34 @@ function TaskDialog({
           multiline
           minRows={3}
         />
+        <TextField
+          select
+          size="small"
+          label="Disparador"
+          value={tipo}
+          disabled={Boolean(task)}
+          onChange={(e) => setTipo(e.target.value as 'cron' | 'cola' | 'evento')}
+          helperText="Los agentes trabajan 24/7 en el servidor, haya o no alguien conectado"
+        >
+          <MenuItem value="cron">Programada (cron)</MenuItem>
+          <MenuItem value="cola">Cola continua: revisa su trabajo cada N minutos</MenuItem>
+          <MenuItem value="evento">Evento MCP: cuando cambie lo que devuelve una tool de lectura</MenuItem>
+        </TextField>
+        {tipo !== 'cron' && (
+          <TextField size="small" type="number" label="Cada (minutos)" value={cada} disabled={Boolean(task)}
+            onChange={(e) => setCada(e.target.value)} inputProps={{ min: 1, max: 1440 }} />
+        )}
+        {tipo === 'evento' && !task && (
+          <>
+            <Box sx={{ display: 'flex', gap: 2 }}>
+              <TextField size="small" label="Conector MCP (slug)" value={mcp} onChange={(e) => setMcp(e.target.value)} sx={{ flex: 1 }} />
+              <TextField size="small" label="Tool de lectura" value={tool} onChange={(e) => setTool(e.target.value)} sx={{ flex: 1 }} />
+            </Box>
+            <TextField size="small" label="Argumentos (JSON)" value={args} onChange={(e) => setArgs(e.target.value)}
+              inputProps={{ style: { fontFamily: 'monospace' } }} />
+          </>
+        )}
+        {tipo === 'cron' && (<>
         <TextField
           select
           size="small"
@@ -325,6 +369,7 @@ function TaskDialog({
           helperText="minuto hora día-del-mes mes día-de-la-semana (1 = lunes). Ej.: 30 8 * * 1-5"
           inputProps={{ style: { fontFamily: 'monospace' } }}
         />
+        </>)}
         {!task && (
           <Typography variant="caption" color="text.secondary">
             La tarea se crea desactivada: actívala desde la lista cuando quieras que empiece.

@@ -23,6 +23,14 @@ from app.core.tenancy import reset_current_tenant, set_current_tenant
 _ALWAYS_ALLOWED = ("/api/auth/", "/api/tenant/billing", "/api/tenant/info", "/health")
 
 
+def _cookie(raw: str, name: str) -> str | None:
+    for part in (raw or "").split(";"):
+        k, _, v = part.strip().partition("=")
+        if k == name and v:
+            return v.strip()
+    return None
+
+
 class TenantMiddleware:
     def __init__(self, app: ASGIApp) -> None:
         self.app = app
@@ -40,8 +48,11 @@ class TenantMiddleware:
         path = scope.get("path", "")
 
         slug, platform_host = slug_from_host(host)
-        if slug is None and settings.CWP_ALLOW_TENANT_HEADER and headers.get("x-cwp-tenant"):
-            slug = headers["x-cwp-tenant"].strip().lower()
+        # CWP 5.0: el superadmin cambia de empresa con la cabecera o la cookie cwp_tenant
+        # (la pertenencia se comprueba después: quien no sea miembro ni superadmin recibe 403).
+        chosen = headers.get("x-cwp-tenant") or _cookie(headers.get("cookie", ""), "cwp_tenant")
+        if slug is None and settings.CWP_ALLOW_TENANT_HEADER and chosen:
+            slug = chosen.strip().lower()
         elif slug is None and not platform_host:
             slug = (settings.CWP_DEFAULT_TENANT or "").strip().lower() or None
 

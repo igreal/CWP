@@ -1,0 +1,193 @@
+"""De un .cwpkg abierto a un plan de empresa: departamentos (cada uno con su plan de
+organización), conocimiento general, conectores MCP del catálogo común y marca."""
+from __future__ import annotations
+
+import base64
+import mimetypes
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Optional
+
+import yaml
+
+from app.services.cwpkg import kit_parser as K
+from app.services.cwpkg.archive import DepartmentSpec, OpenedPackage, PackageError
+from app.services.org_package_loader import Plan, build_plan, slugify
+
+_TEXT = {".md", ".txt", ".csv", ".json", ".yaml", ".yml"}
+
+
+@dataclass
+class DeptPlan:
+    spec: DepartmentSpec
+    plan: Plan
+    org_name: str
+
+
+@dataclass
+class GeneralArea:
+    slug: str
+    name: str
+    prefix: str
+    description: Optional[str]
+    files: list[dict[str, Any]] = field(default_factory=list)  # {"path", "content"}
+
+
+@dataclass
+class CompanyPlan:
+    package: OpenedPackage
+    logo_data_url: Optional[str]
+    departments: list[DeptPlan] = field(default_factory=list)
+    general_areas: list[GeneralArea] = field(default_factory=list)
+    mcps: list[dict[str, Any]] = field(default_factory=list)  # unión por slug (formato Plan.mcps)
+    warnings: list[str] = field(default_factory=list)
+
+    @property
+    def manifest(self):
+        return self.package.manifest
+
+    def counts(self) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "departamentos": len(self.departments),
+            "conectores MCP": len(self.mcps),
+            "áreas de conocimiento general": len(self.general_areas),
+            "documentos generales": sum(len(a.files) for a in self.general_areas),
+        }
+        for d in self.departments:
+            c = d.plan.counts()
+            out[f"depto:{d.spec.slug}"] = {k: c[k] for k in ("agentes", "skills", "áreas de conocimiento",
+                                                             "documentos", "procesos", "canales de mensajería")}
+        return out
+
+
+def _logo(pkg: OpenedPackage) -> Optional[str]:
+    rel = pkg.manifest.logo
+    if not rel:
+        return None
+    p = pkg.path(rel)
+    mime = mimetypes.guess_type(p.name)[0] or ""
+    if p.suffix.lower() == ".svg":
+        mime = "image/svg+xml"
+    from app.services.department_service import DepartmentError, validate_logo
+
+    try:
+        return validate_logo(f"data:{mime};base64,{base64.b64encode(p.read_bytes()).decode()}")
+    except DepartmentError as exc:
+        raise PackageError(f"Logo: {exc}") from exc
+
+
+def _dept_namespace(dp: DeptPlan) -> None:
+    """Las áreas de conocimiento del departamento viven bajo d/<depto>/ y su slug lleva el depto
+    (no chocan con las de otros departamentos ni con las generales)."""
+    plan, dept = dp.plan, dp.spec.slug
+    org = plan.org_slug
+    remap: dict[str, str] = {}
+    prefixes: dict[str, str] = {}
+    for a in plan.knowledge_areas:
+        key = a["slug"][len(org) + 1:] if a["slug"].startswith(org + "-") else a["slug"]
+        new_slug = f"{dept}-{key}"[:80]
+        new_prefix = f"d/{dept}/{key}/"
+        remap[a["slug"]] = new_slug
+        prefixes[a["prefix"]] = new_prefix
+        a["slug"], a["prefix"] = new_slug, new_prefix
+    for f in plan.files:
+        for old, new in prefixes.items():
+            if f["path"].startswith(old):
+                f["path"] = new + f["path"][len(old):]
+                break
+    for ag in plan.agents:
+        ag["knowledge_areas"] = sorted(remap.get(s, s) for s in ag.get("knowledge_areas") or [])
+    # Nombres de área con el departamento (no con el nombre de la organización del kit)
+    short = plan.org_name
+    for a in plan.knowledge_areas:
+        label = a["name"].split(" · ", 1)[1] if a["name"].startswith(short + " · ") else a["name"]
+        a["name"] = f"{dp.spec.name} · {label}"[:200]
+    # Un mismo documento puede venir dos veces (README del kit y el índice generado): gana el último
+    seen: dict[str, dict] = {}
+    for f in plan.files:
+        seen[f["path"]] = f
+    plan.files = list(seen.values())
+
+
+def _general_areas(pkg: OpenedPackage) -> list[GeneralArea]:
+    rel = pkg.manifest.general_knowledge
+    if not rel:
+        return []
+    root = pkg.path(rel)
+    if root is None or not root.is_dir():
+        raise PackageError(f"No encuentro la carpeta de conocimiento general {rel}")
+    areas: dict[str, GeneralArea] = {}
+    for p in sorted(root.rglob("*")):
+        if not p.is_file() or p.suffix.lower() not in _TEXT:
+            continue
+        relp = p.relative_to(root).as_posix()
+        folder = relp.split("/", 1)[0] if "/" in relp else "empresa"
+        slug = slugify(folder)[:80] or "empresa"
+        if slug not in areas:
+            areas[slug] = GeneralArea(slug=slug, name=folder.replace("-", " ").capitalize(), prefix=f"{slug}/",
+                                      description="Conocimiento general de la empresa (todos los departamentos).")
+        inner = relp.split("/", 1)[1] if "/" in relp else relp
+        areas[slug].files.append({"path": f"{slug}/{inner}", "content": p.read_text(encoding="utf-8")})
+    for a in areas.values():
+        readme = next((f for f in a.files if f["path"] == f"{a.slug}/README.md"), None)
+        if readme:
+            m = re.search(r"^#\s+(.+)$", readme["content"], re.M)
+            if m:
+                a.name = m.group(1).strip()[:200]
+        else:
+            lines = [f"# {a.name}", "", "Conocimiento general de la empresa.", ""]
+            lines += [f"- [{Path(f['path']).name}]({f['path'][len(a.prefix):]})" for f in a.files]
+            a.files.append({"path": f"{a.prefix}README.md", "content": "\n".join(lines) + "\n"})
+    return list(areas.values())
+
+
+def build_company_plan(pkg: OpenedPackage, *, owner_email: Optional[str] = None,
+                       humans: Optional[dict[str, dict[str, Optional[str]]]] = None,
+                       agents_active: Optional[bool] = None) -> CompanyPlan:
+    """humans: {depto: {HUM-xx: email|None}} para asignar personas a los puestos al instalar."""
+    cp = CompanyPlan(package=pkg, logo_data_url=_logo(pkg))
+    cp.warnings.extend(pkg.warnings)
+    mcps: dict[str, dict[str, Any]] = {}
+    for spec in pkg.manifest.departments:
+        kit = pkg.path(spec.kit or f"departamentos/{spec.slug}")
+        cfg_path = kit / "config.yaml"
+        cfg = (yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}) if cfg_path.exists() else {}
+        cfg.pop("base_datos", None)
+        if owner_email:
+            cfg["responsable_por_defecto"] = owner_email
+        if agents_active is not None:
+            cfg["estado_agentes"] = "activo" if agents_active else "detenido"
+        if humans and humans.get(spec.slug):
+            cfg["humanos"] = {**(cfg.get("humanos") or {}), **humans[spec.slug]}
+        # Los paquetes de 5.0 no borran nada: la sustitución completa no aplica
+        cfg["borrar_conocimiento_anterior"] = False
+        try:
+            paq = K.Paquete((kit / cfg.get("paquete", "paquete")).resolve(), cfg, kit)
+            if pkg.root.resolve() not in paq.raiz.parents:
+                raise PackageError(f"Departamento {spec.slug}: ruta del paquete fuera del .cwpkg")
+            bundle = paq.bundle()
+        except PackageError:
+            raise
+        except StopIteration as exc:
+            raise PackageError(f"Departamento {spec.slug}: falta el documento de organización (tipo paquete-organizacion)") from exc
+        except Exception as exc:  # noqa: BLE001
+            raise PackageError(f"Departamento {spec.slug}: el kit no se puede leer ({exc})") from exc
+        errores = K.validar_bundle(bundle)
+        if errores:
+            raise PackageError(f"Departamento {spec.slug}: " + "; ".join(errores[:6]))
+        plan = build_plan(paq, bundle, cfg)
+        dp = DeptPlan(spec=spec, plan=plan, org_name=plan.org_name)
+        _dept_namespace(dp)
+        cp.departments.append(dp)
+        cp.warnings.extend(f"[{spec.slug}] {w}" for w in plan.warnings)
+        for m in plan.mcps:
+            prev = mcps.get(m["slug"])
+            if prev is None or (not prev.get("host") and m.get("host")):
+                mcps[m["slug"]] = m
+            elif prev is not None:
+                known = {t["slug"] for t in prev["tools"]}
+                prev["tools"].extend(t for t in m["tools"] if t["slug"] not in known)
+    cp.mcps = sorted(mcps.values(), key=lambda m: m["slug"])
+    cp.general_areas = _general_areas(pkg)
+    return cp

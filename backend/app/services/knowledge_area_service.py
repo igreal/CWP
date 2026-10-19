@@ -53,12 +53,14 @@ def ensure_general_area(db: Session) -> KnowledgeArea:
     area = get_area(db, GENERAL_AREA_SLUG)
     if area is not None:
         return area
-    area = KnowledgeArea(
+    from app.core.tenancy import mark_general
+
+    area = mark_general(KnowledgeArea(
         slug=GENERAL_AREA_SLUG,
         name=GENERAL_AREA_NAME,
         path_prefix=f"{GENERAL_AREA_SLUG}/",
         description=GENERAL_AREA_DESC,
-    )
+    ))
     db.add(area)
     db.flush()
     return area
@@ -113,13 +115,31 @@ def create_area(db: Session, data: dict[str, Any]) -> KnowledgeArea:
         raise ValueError("El nombre del área es obligatorio")
     if get_area(db, slug):
         raise ValueError(f"Ya existe un área con slug «{slug}»")
+    # CWP 5.0: las áreas de departamento viven bajo la carpeta del departamento.
+    from app.core.tenancy import current_department_id, mark_general
+
+    general = bool(data.get("general"))
     prefix = f"{slug}/"
+    dept = None
+    if not general and current_department_id():
+        from app.models.department import Department
+
+        dept = db.get(Department, current_department_id())
+        if dept is not None and not dept.is_default:
+            prefix = f"d/{dept.slug}/{slug}/"
+    from app.models.knowledge_area import KnowledgeArea as _KA
+
+    if db.query(_KA).filter(_KA.path_prefix == prefix).execution_options(
+            cwp_skip_department_filter=True).first():
+        raise ValueError(f"La carpeta {prefix} ya está en uso")
     area = KnowledgeArea(
         slug=slug,
         name=name,
         path_prefix=prefix,
         description=(data.get("description") or "").strip() or None,
     )
+    if general:
+        mark_general(area)
     db.add(area)
     db.flush()
 

@@ -28,7 +28,7 @@ from sqlalchemy.orm import relationship
 
 from app.core.database import Base
 from app.core.db_types import GUID, PortableJSON
-from app.core.tenancy import TenantScoped
+from app.core.tenancy import TenantScoped, DepartmentScoped
 
 
 def _uuid() -> str:
@@ -94,7 +94,7 @@ INTERVENTIONS = ("abandonar", "redisenar", "automatizar", "delegar", "mantener")
 # ─────────────────────────── campaña y fuentes ───────────────────────────
 
 
-class DiscoveryCampaign(TenantScoped, Base):
+class DiscoveryCampaign(DepartmentScoped, TenantScoped, Base):
     __tablename__ = "discovery_campaigns"
 
     id = Column(GUID(), primary_key=True, default=_uuid)

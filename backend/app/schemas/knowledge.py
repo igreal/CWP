@@ -11,12 +11,15 @@ class KnowledgeAreaOut(BaseModel):
     description: Optional[str] = None
     my_level: Optional[str] = None  # read | write | None (sin acceso; solo gestión)
     updated_at: Optional[str] = None
+    general: bool = False  # CWP 5.0: conocimiento general de la empresa
+    department_id: Optional[str] = None
 
 
 class KnowledgeAreaCreate(BaseModel):
     slug: str
     name: str
     description: Optional[str] = None
+    general: bool = False  # CWP 5.0: solo el administrador de la empresa crea conocimiento general
 
 
 class KnowledgeAreaUpdate(BaseModel):

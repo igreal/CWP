@@ -33,6 +33,7 @@ class KnowledgeAreaGrant:
     path_prefix: str
     description: str | None
     level: str  # read | write
+    general: bool = False  # CWP 5.0: conocimiento general de la empresa (todos los departamentos)
 
 
 @dataclass
@@ -62,14 +63,30 @@ class KnowledgeAccess:
         return grant is not None and grant.level == KNOWLEDGE_ACCESS_WRITE
 
 
-def _grant_from_area(area: KnowledgeArea, level: str) -> KnowledgeAreaGrant:
+def _grant_from_area(area: KnowledgeArea, level: str, *, can_edit_general: bool = False) -> KnowledgeAreaGrant:
+    general = getattr(area, "department_id", None) is None
+    lvl = normalize_knowledge_level(level)
+    if general and not can_edit_general:
+        # CWP 5.0: el conocimiento general lo leen todos los departamentos; solo lo cambia
+        # el administrador de la empresa (o el superadmin).
+        lvl = KNOWLEDGE_ACCESS_READ
     return KnowledgeAreaGrant(
         slug=area.slug,
         name=area.name,
         path_prefix=area.path_prefix,
         description=area.description,
-        level=normalize_knowledge_level(level),
+        level=lvl,
+        general=general,
     )
+
+
+def _can_edit_general(db: Session, user: User) -> bool:
+    try:
+        from app.services.department_service import is_company_admin
+
+        return is_company_admin(db, user)
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def resolve_agent_knowledge_access(agent: Agent | None) -> KnowledgeAccess:
@@ -88,11 +105,12 @@ def resolve_user_knowledge_access(db: Session, user: User | None) -> KnowledgeAc
 
     from app.core.dependencies import is_platform_admin
 
+    edit_general = _can_edit_general(db, user)
     if is_platform_admin(db, user):
-        # Bypass de admin: todas las áreas existentes con escritura.
+        # Bypass de admin: todas las áreas visibles (su departamento + generales) con escritura.
         areas = db.query(KnowledgeArea).all()
         return KnowledgeAccess(
-            areas={a.slug: _grant_from_area(a, KNOWLEDGE_ACCESS_WRITE) for a in areas}
+            areas={a.slug: _grant_from_area(a, KNOWLEDGE_ACCESS_WRITE, can_edit_general=edit_general) for a in areas}
         )
 
     if not user.role_id:
@@ -109,7 +127,7 @@ def resolve_user_knowledge_access(db: Session, user: User | None) -> KnowledgeAc
     areas: dict[str, KnowledgeAreaGrant] = {}
     for grant in role.knowledge_grants or []:
         if grant.area is not None:
-            areas[grant.area.slug] = _grant_from_area(grant.area, grant.access_level)
+            areas[grant.area.slug] = _grant_from_area(grant.area, grant.access_level, can_edit_general=edit_general)
     return KnowledgeAccess(areas=areas)
 
 
@@ -134,6 +152,7 @@ def combine_knowledge_access(
             path_prefix=agent_grant.path_prefix,
             description=agent_grant.description,
             level=level,
+            general=agent_grant.general,
         )
     return KnowledgeAccess(areas=areas)
 

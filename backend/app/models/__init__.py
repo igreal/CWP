@@ -20,9 +20,16 @@ from app.models.agent_run import AgentRun, AgentRunStep, AgentRunApproval
 from app.models.llm_usage import LlmPriceVersion, LlmUsageEvent
 from app.models.platform_runtime import PlatformRuntimeSettings
 from app.models.tenant import Tenant, TenantMembership, Plan, LlmProvider, TenantIntegration, BillingEvent
+from app.models.department import Department
+from app.models.package import PackageRelease, PackageLicense, PackageInstall, McpCatalogEntry
 from app.models.org import OrgUnit, OrgPosition, OrgPerson, OrgPersonAgent, OrgProcess, OrgProcessStep
 
 __all__ = [
+    "Department",
+    "PackageRelease",
+    "PackageLicense",
+    "PackageInstall",
+    "McpCatalogEntry",
     "User",
     "Role",
     "Permission",

@@ -1,4 +1,4 @@
-# CWP 4.0 (Kiril) en Synology DSM 7.2 (DS724+, x86_64) — se usa SOLO a través de ./cwp-nas.sh
+# CWP 5.0 (Kiril) en Synology DSM 7.2 (DS724+, x86_64) — se usa SOLO a través de ./cwp-nas.sh
 #
 #   docker compose --env-file .env.nas -f docker-compose.yml -f docker-compose.nas.yml ...
 #
@@ -19,6 +19,14 @@ services:
     logging: &logs
       driver: json-file
       options: { max-size: "20m", max-file: "3" }
+
+  worker:
+    environment:
+      LLM_PROVIDER: cloud
+      LLM_REQUEST_TIMEOUT_S: ${LLM_REQUEST_TIMEOUT_S:-120}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
+      TZ: Europe/Madrid
+    logging: *logs
 
   frontend:
     logging: *logs

@@ -44,8 +44,10 @@ import {
   platformApi,
 } from '../services/platformApi';
 import { errorMessage } from '../utils/errorMessage';
+import { PackagesSection } from '../components/platform/PackagesSection';
+import { QuotasSection } from '../components/platform/QuotasSection';
 
-type Section = 'empresas' | 'planes' | 'ia';
+type Section = 'empresas' | 'paquetes' | 'runtime' | 'planes' | 'ia';
 
 export function PlataformaPage() {
   const { user } = useAuth();
@@ -63,7 +65,7 @@ export function PlataformaPage() {
 
   return (
     <PageShell>
-      <PageHeader eyebrow="Operador" title="Plataforma" subtitle="Empresas clientes, planes de suscripción y proveedores de IA." />
+      <PageHeader eyebrow="Operador" title="Plataforma" subtitle="Empresas clientes, paquetes .cwpkg, runtime 24/7, planes de suscripción y proveedores de IA." />
       {error && (
         <Alert severity="error" onClose={() => setError('')} sx={{ mb: 2 }}>
           {error}
@@ -71,11 +73,17 @@ export function PlataformaPage() {
       )}
       <Tabs value={section} onChange={(_, v) => setParams({ seccion: v })} sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}>
         <Tab value="empresas" label="Empresas" />
+        <Tab value="paquetes" label="Paquetes .cwpkg" />
+        <Tab value="runtime" label="Runtime 24/7" />
         <Tab value="planes" label="Planes" />
         <Tab value="ia" label="Proveedores de IA" />
       </Tabs>
       {section === 'empresas' ? (
         <EmpresasSection onError={setError} />
+      ) : section === 'paquetes' ? (
+        <PackagesSection onError={setError} />
+      ) : section === 'runtime' ? (
+        <QuotasSection onError={setError} />
       ) : section === 'planes' ? (
         <PlanesSection onError={setError} />
       ) : (

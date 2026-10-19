@@ -1,0 +1,27 @@
+formato: cwpkg/1
+paquete:
+  id: cw.subacuatico
+  nombre: Subacuático · medio de buceo
+  version: 1.0.0
+  tipo: empresa
+  proveedor: Cognition Workers
+  descripcion: Empresa virtual «Subacuático · medio de buceo» para CWP 5.0
+empresa:
+  slug: subacuatico
+  nombre: Subacuático
+  logo: marca/logo.svg
+  color: '#04395E'
+departamentos:
+- slug: contenidos
+  nombre: Contenidos
+  color: '#0277BD'
+  rotulo: CONTENIDOS
+  kit: departamentos/contenidos
+  descripcion: Redacción, vídeo, calidad y publicación.
+- slug: afiliacion
+  nombre: Afiliación
+  color: '#2E7D32'
+  rotulo: AFILIACIÓN
+  kit: departamentos/afiliacion
+  descripcion: Afiliados, alianzas y patrocinios.
+conocimiento_general: conocimiento

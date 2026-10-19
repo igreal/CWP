@@ -108,6 +108,92 @@ def describe_cron(cron: str) -> str:
     return cron
 
 
+# ─────────────────────────── CWP 5.0: cola continua y eventos MCP ───────────────────────────
+#
+# Además de la programación cron, una tarea puede ser:
+# - cola continua: {"id", "cada_min": 10, "tarea": "Atiende tu backlog…", "activa": true}
+#   El agente revisa su cola de trabajo cada N minutos (sin solaparse consigo mismo).
+# - evento MCP:    {"id", "evento": {"mcp": "gmail", "tool": "buscar_correos", "args": {…}},
+#                   "cada_min": 5, "tarea": "Clasifica el correo nuevo", "activa": true}
+#   Cada N minutos se consulta una tool de lectura del MCP; si el resultado cambia respecto a la
+#   última vez (correo nuevo, ticket nuevo, fichero nuevo…), se lanza la tarea con el resultado.
+
+MIN_INTERVAL = 1
+MAX_INTERVAL = 24 * 60
+_EPOCH = datetime(2020, 1, 1)
+
+
+def task_kind(task: dict[str, Any]) -> str:
+    if isinstance(task.get("evento"), dict):
+        return "evento"
+    if task.get("cada_min") and not task.get("cron"):
+        return "cola"
+    return "cron"
+
+
+def task_interval(task: dict[str, Any]) -> int:
+    try:
+        n = int(task.get("cada_min") or 0)
+    except (TypeError, ValueError):
+        n = 0
+    return max(MIN_INTERVAL, min(MAX_INTERVAL, n or 15))
+
+
+def interval_due(minutes: int, now_utc: datetime) -> datetime:
+    """Último múltiplo de N minutos (alineado) ≤ ahora, en UTC naive."""
+    step = timedelta(minutes=max(1, minutes))
+    k = (now_utc - _EPOCH) // step
+    return _EPOCH + k * step
+
+
+def describe_task(task: dict[str, Any]) -> str:
+    kind = task_kind(task)
+    if kind == "cola":
+        return f"cola continua · cada {task_interval(task)} min"
+    if kind == "evento":
+        ev = task.get("evento") or {}
+        return f"al detectar cambios en {ev.get('mcp')}·{ev.get('tool')} (cada {task_interval(task)} min)"
+    return describe_cron(task.get("cron") or "")
+
+
+def validate_event(evento: Any, db: Session | None = None, agent: Agent | None = None) -> dict[str, Any]:
+    if not isinstance(evento, dict) or not evento.get("mcp") or not evento.get("tool"):
+        raise ScheduleError("El evento necesita mcp y tool")
+    args = evento.get("args") or {}
+    if not isinstance(args, dict):
+        raise ScheduleError("Los argumentos del evento deben ser un objeto")
+    out = {"mcp": str(evento["mcp"]).strip(), "tool": str(evento["tool"]).strip(), "args": args}
+    if db is not None:
+        from app.models.mcp_server import McpServer
+        from app.models.mcp_tool import McpTool
+
+        server = db.query(McpServer).filter(McpServer.slug == out["mcp"]).first()
+        if server is None:
+            raise ScheduleError(f"No existe el conector MCP «{out['mcp']}»")
+        tool = db.query(McpTool).filter(McpTool.server_id == server.id,
+                                        (McpTool.slug == out["tool"]) | (McpTool.name == out["tool"])).first()
+        if tool is None:
+            raise ScheduleError(f"El conector {out['mcp']} no tiene la tool «{out['tool']}»")
+        if (tool.governance or "") != "read":
+            raise ScheduleError("Solo se pueden vigilar tools de lectura (gobernanza «read»)")
+    return out
+
+
+def _event_probe(db: Session, task: dict[str, Any]) -> tuple[str, str]:
+    """Consulta la tool del evento. Devuelve (huella, extracto)."""
+    import hashlib
+    import json
+
+    from app.models.mcp_server import McpServer
+    from app.services.mcp_client import call_mcp_tool
+
+    ev = validate_event(task.get("evento"), db)
+    server = db.query(McpServer).filter(McpServer.slug == ev["mcp"]).first()
+    res = call_mcp_tool(server, ev["tool"], ev["args"])
+    raw = json.dumps(res, sort_keys=True, ensure_ascii=False, default=str)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest(), raw[:4000]
+
+
 # ─────────────────────────── definición ───────────────────────────
 
 
@@ -148,17 +234,26 @@ def list_tasks(db: Session) -> list[dict[str, Any]]:
         for t in _tasks_of(agent):
             st = states.get((str(agent.id), t["id"]))
             cron = t.get("cron") or ""
+            kind = task_kind(t)
             try:
-                nxt = next_due(cron, t.get("timezone"), now).isoformat() + "Z" if t.get("activa") else None
+                if not t.get("activa"):
+                    nxt = None
+                elif kind == "cron":
+                    nxt = next_due(cron, t.get("timezone"), now).isoformat() + "Z"
+                else:
+                    nxt = (interval_due(task_interval(t), now) + timedelta(minutes=task_interval(t))).isoformat() + "Z"
             except Exception:  # noqa: BLE001
                 nxt = None
             out.append({
+                "tipo": kind,
+                "cada_min": task_interval(t) if kind != "cron" else None,
+                "evento": t.get("evento") if kind == "evento" else None,
                 "agente": agent.slug,
                 "agente_nombre": agent.name,
                 "agente_activo": bool(agent.enabled),
                 "id": t["id"],
                 "cron": cron,
-                "cuando": describe_cron(cron),
+                "cuando": describe_task(t),
                 "zona": t.get("timezone") or DEFAULT_TZ,
                 "tarea": t.get("tarea") or "",
                 "activa": bool(t.get("activa")),
@@ -197,14 +292,18 @@ def update_task(db: Session, agent_slug: str, trigger_id: str, *, activa: bool |
         if activa:
             # Al activar no se «recupera» lo pasado: la primera ejecución será la próxima hora.
             st = _ensure_state(db, str(agent.id), trigger_id)
-            st.last_fired_at = previous_due(task["cron"], task.get("timezone"), datetime.utcnow())
+            if task_kind(task) == "cron":
+                st.last_fired_at = previous_due(task["cron"], task.get("timezone"), datetime.utcnow())
+            else:
+                st.last_fired_at = interval_due(task_interval(task), datetime.utcnow())
             st.last_status = st.last_status or "activada"
     _save_tasks(agent, [task if t["id"] == trigger_id else t for t in tasks])
     db.commit()
     return next(t for t in list_tasks(db) if t["agente"] == agent_slug and t["id"] == trigger_id)
 
 
-def create_task(db: Session, agent_slug: str, cron: str, tarea: str) -> dict[str, Any]:
+def create_task(db: Session, agent_slug: str, cron: str | None, tarea: str, *, cada_min: int | None = None,
+                evento: dict[str, Any] | None = None) -> dict[str, Any]:
     agent = db.query(Agent).filter(Agent.slug == agent_slug).first()
     if agent is None:
         raise ScheduleError("Agente no encontrado")
@@ -213,7 +312,15 @@ def create_task(db: Session, agent_slug: str, cron: str, tarea: str) -> dict[str
         raise ScheduleError("Describe la tarea")
     tasks = [dict(t) for t in _tasks_of(agent)]
     tid = f"TRG-{uuid.uuid4().hex[:8].upper()}"
-    tasks.append({"id": tid, "cron": validate_cron(cron), "timezone": DEFAULT_TZ, "tarea": text[:2000], "activa": False})
+    if evento:
+        item = {"id": tid, "evento": validate_event(evento, db, agent), "cada_min": task_interval({"cada_min": cada_min}),
+                "tarea": text[:2000], "activa": False}
+    elif cada_min and not cron:
+        item = {"id": tid, "cada_min": task_interval({"cada_min": cada_min}), "tarea": text[:2000], "activa": False}
+    else:
+        item = {"id": tid, "cron": validate_cron(cron or ""), "timezone": DEFAULT_TZ, "tarea": text[:2000],
+                "activa": False}
+    tasks.append(item)
     _save_tasks(agent, tasks)
     db.commit()
     return next(t for t in list_tasks(db) if t["agente"] == agent_slug and t["id"] == tid)
@@ -251,9 +358,16 @@ def _responsible_user(db: Session, agent: Agent):
 
 def _prompt(task: dict[str, Any], due: datetime) -> str:
     local = due.replace(tzinfo=timezone.utc).astimezone(_tz(task.get("timezone")))
+    kind = task_kind(task)
+    head = {"cron": "Tarea programada", "cola": "Cola de trabajo", "evento": "Evento detectado"}[kind]
+    extra = ""
+    if kind == "evento" and task.get("_evento_extracto"):
+        ev = task.get("evento") or {}
+        extra = (f"\nNovedades en {ev.get('mcp')}·{ev.get('tool')} (resultado actual, puede estar recortado):\n"
+                 f"{task['_evento_extracto']}\n")
     return (
-        f"[Tarea programada {task['id']} · {local.strftime('%d/%m/%Y %H:%M')}]\n"
-        f"{task.get('tarea') or ''}\n\n"
+        f"[{head} {task['id']} · {local.strftime('%d/%m/%Y %H:%M')}]\n"
+        f"{task.get('tarea') or ''}\n{extra}\n"
         "Ejecútala ahora con tus herramientas y procedimientos. Al terminar, resume qué has hecho, "
         "qué queda pendiente de aprobación y qué necesita a una persona."
     )
@@ -290,7 +404,7 @@ def run_task_now(db: Session, agent: Agent, task: dict[str, Any], due: datetime)
     return str(session.id)
 
 
-def _execute(tenant_id: str, agent_id: str, trigger_id: str, due: datetime) -> None:
+def _execute(tenant_id: str, agent_id: str, trigger_id: str, due: datetime, extract: str | None = None) -> None:
     from app.core.database import SessionLocal
     from app.core.tenancy import tenant_scope
 
@@ -300,7 +414,9 @@ def _execute(tenant_id: str, agent_id: str, trigger_id: str, due: datetime) -> N
             db = SessionLocal()
             try:
                 agent = db.get(Agent, agent_id)
-                task = next((t for t in _tasks_of(agent) if t["id"] == trigger_id), None) if agent else None
+                task = next((dict(t) for t in _tasks_of(agent) if t["id"] == trigger_id), None) if agent else None
+                if task is not None and extract:
+                    task["_evento_extracto"] = extract
                 st = _ensure_state(db, agent_id, trigger_id)
                 st.last_run_at = datetime.utcnow()
                 db.commit()
@@ -340,14 +456,16 @@ def _execute(tenant_id: str, agent_id: str, trigger_id: str, due: datetime) -> N
             _inflight.discard(key)
 
 
-def _submit(tenant_id: str, agent_id: str, trigger_id: str, due: datetime) -> bool:
+def _submit(tenant_id: str, agent_id: str, trigger_id: str, due: datetime, extract: str | None = None) -> bool:
     key = (agent_id, trigger_id)
     with _inflight_lock:
         if key in _inflight:
             return False
         _inflight.add(key)
+    from app.services.runtime_quota import run_in_slot
+
     ctx = contextvars.copy_context()
-    _executor.submit(ctx.run, _execute, tenant_id, agent_id, trigger_id, due)
+    _executor.submit(ctx.run, run_in_slot, tenant_id, _execute, tenant_id, agent_id, trigger_id, due, extract)
     return True
 
 
@@ -369,18 +487,25 @@ def _claim(db: Session, agent_id: str, trigger_id: str, due: datetime) -> bool:
 
 
 def fire_due_tasks(db: Session, now: datetime | None = None) -> int:
-    """Llamado por el ticker dentro del contexto de una empresa."""
+    """Llamado por el ticker dentro del contexto de una empresa y departamento."""
     from app.core.tenancy import require_tenant_id
+    from app.services.runtime_quota import has_capacity
 
     now = now or datetime.utcnow()
     tid = require_tenant_id()
     fired = 0
     for agent in db.query(Agent).filter(Agent.enabled.is_(True)).all():
         for task in _tasks_of(agent):
-            if not task.get("activa") or not task.get("cron"):
+            if not task.get("activa"):
+                continue
+            kind = task_kind(task)
+            if kind == "cron" and not task.get("cron"):
                 continue
             try:
-                due = previous_due(task["cron"], task.get("timezone"), now)
+                if kind == "cron":
+                    due = previous_due(task["cron"], task.get("timezone"), now)
+                else:
+                    due = interval_due(task_interval(task), now)
             except Exception:  # noqa: BLE001
                 continue
             if now - due > CATCH_UP:
@@ -394,9 +519,34 @@ def fire_due_tasks(db: Session, now: datetime | None = None) -> int:
                 continue
             if st.last_fired_at >= due:
                 continue
-            if _claim(db, str(agent.id), task["id"], due) and _submit(tid, str(agent.id), task["id"], due):
+            with _inflight_lock:
+                busy = (str(agent.id), task["id"]) in _inflight
+            if busy:
+                continue  # la cola continua no se solapa consigo misma
+            if not has_capacity(tid):
+                return fired  # cuota de concurrencia de la empresa: el resto, en el siguiente barrido
+            extract = None
+            if kind == "evento":
+                try:
+                    fp, extract = _event_probe(db, task)
+                except Exception as exc:  # noqa: BLE001
+                    st.last_fired_at, st.last_status, st.last_error = due, "error", f"Evento: {exc}"[:1000]
+                    db.commit()
+                    continue
+                if st.cursor is None:
+                    st.cursor, st.last_fired_at, st.last_status = fp, due, "vigilando"
+                    db.commit()
+                    continue
+                if st.cursor == fp:
+                    st.last_fired_at = due
+                    db.commit()
+                    continue
+                st.cursor = fp
+                db.commit()
+            if _claim(db, str(agent.id), task["id"], due) and _submit(tid, str(agent.id), task["id"], due, extract):
                 fired += 1
-                logger.info("Tarea programada lanzada", extra_data={"agente": agent.slug, "tarea": task["id"]})
+                logger.info("Tarea de agente lanzada",
+                            extra_data={"agente": agent.slug, "tarea": task["id"], "tipo": kind})
     return fired
 
 

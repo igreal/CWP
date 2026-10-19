@@ -39,7 +39,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from typing import Any, Optional
 
-from sqlalchemy import func, update
+from sqlalchemy import func, or_, update
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -69,6 +69,7 @@ MAX_HOPS = settings.BUS_MAX_HOPS  # respuestas encadenadas dentro de un hilo
 MAX_THREAD_MESSAGES = settings.BUS_MAX_THREAD_MESSAGES  # mensajes por hilo
 MAX_PER_AGENT_PER_MINUTE = 20    # ritmo de envío de un agente
 MAX_ATTEMPTS = 2                 # intentos de entrega por destinatario
+MAX_DEVOLUCIONES = settings.BUS_MAX_DEVOLUCIONES  # devoluciones por pieza y revisor antes de retener
 THREAD_TOKEN_BUDGET = settings.BUS_THREAD_TOKEN_BUDGET  # tokens de IA por hilo; 0 = sin límite (BUS_THREAD_TOKEN_BUDGET)
 STALE_AFTER = timedelta(minutes=15)
 DEFAULT_TTL = timedelta(days=7)  # un mensaje sin entregar caduca a la semana
@@ -246,10 +247,20 @@ def publish(
         if not recipient and not channel:
             if reply_to.sender_kind == "agente" and reply_to.sender_ref:
                 recipient = reply_to.sender_ref
+                origin = _other_department_slug(db, reply_to.department_id)
+                if origin:
+                    recipient = f"{recipient}@{origin}"
             elif reply_to.channel:
                 channel = reply_to.channel
             else:
                 raise BusError("El mensaje original no lo envió un agente; indica el destino")
+
+    # CWP 5.0: «agente@departamento» = mensaje a otro departamento de la empresa.
+    target_dept = None
+    if recipient and "@" in recipient:
+        recipient, target_dept = _resolve_department_recipient(db, recipient)
+        if target_dept is not None and channel:
+            raise BusError("Los canales son internos del departamento: escribe a un agente de otro departamento")
 
     chan: Optional[BusChannel] = None
     if channel:
@@ -258,7 +269,13 @@ def publish(
             raise BusError(f"No existe el canal «{channel}»")
     target_agent: Optional[Agent] = None
     if recipient:
-        target_agent = agent_by_ref(db, recipient)
+        if target_dept is not None:
+            from app.core.tenancy import department_scope
+
+            with department_scope(str(target_dept.id)):
+                target_agent = agent_by_ref(db, recipient)
+        else:
+            target_agent = agent_by_ref(db, recipient)
         if chan is not None and target_agent.slug not in (chan.subscribers or []):
             raise BusError(f"{target_agent.slug} no escucha el canal «{chan.slug}»")
     if chan is None and target_agent is None:
@@ -289,9 +306,11 @@ def publish(
         priority=priority,
         status=MSG_QUEUED,
         deliveries=[
-            {"agente": a.slug, "nombre": a.name, "estado": "pendiente", "intentos": 0}
+            {"agente": a.slug, "nombre": a.name, "estado": "pendiente", "intentos": 0,
+             **({"departamento": target_dept.slug} if target_dept is not None else {})}
             for a in recipients
         ],
+        target_department_id=target_dept.id if target_dept is not None else None,
         hops=(reply_to.hops + 1) if reply_to is not None else 0,
         history=[],
         sender_session_id=sender_session_id,
@@ -310,11 +329,25 @@ def publish(
         msg.status = MSG_DELIVERED
         msg.delivered_at = now
         _log(msg, "sin destinatarios", "Kiril", "El canal no tiene agentes a la escucha")
+    elif target_dept is not None:
+        # Entre departamentos siempre hay supervisión humana.
+        msg.status = MSG_PENDING_APPROVAL
+        _log(msg, "pendiente de aprobación", "Kiril",
+             f"Mensaje a otro departamento ({target_dept.name}): requiere aprobación humana")
     elif chan is not None and chan.requires_approval:
         msg.status = MSG_PENDING_APPROVAL
         _log(msg, "pendiente de aprobación", "Kiril", f"El canal «{chan.slug}» requiere aprobación")
     db.add(msg)
     db.flush()
+
+    if target_dept is not None and msg.status == MSG_PENDING_APPROVAL:
+        from app.core.tenancy import department_scope
+
+        with department_scope(str(target_dept.id)):
+            _notify_supervisors(db, msg, "accion", f"Mensaje de otro departamento · {msg.code}",
+                                f"{msg.sender_label} → {target_agent.slug}: {(subject or body)[:300]}",
+                                agents=[target_agent])
+            db.flush()
 
     if msg.status == MSG_HELD:
         _notify_supervisors(db, msg, "problema", f"Mensaje retenido · {msg.code}",
@@ -324,6 +357,43 @@ def publish(
                             f"{msg.sender_label} → #{msg.channel}: {(subject or body)[:300]}",
                             agents=[sender_agent])
     return msg
+
+
+def _other_department_slug(db: Session, department_id) -> Optional[str]:
+    """Slug del departamento si no es el actual (para contestar entre departamentos)."""
+    from app.core.tenancy import current_department_id
+    from app.models.department import Department
+
+    if not department_id:
+        return None
+    cur = current_department_id()
+    if cur and str(cur) == str(department_id):
+        return None
+    if not cur:
+        return None
+    d = db.get(Department, department_id)
+    return d.slug if d is not None else None
+
+
+def _resolve_department_recipient(db: Session, recipient: str):
+    """«agente@departamento» → (agente, Department) o (agente, None) si es el propio."""
+    from app.core.tenancy import current_department_id
+    from app.services.department_service import get_department
+
+    agent_ref, _, dept_ref = recipient.rpartition("@")
+    dept = get_department(db, dept_ref)
+    if dept is None or not dept.active:
+        raise BusError(f"No existe el departamento «{dept_ref}»")
+    cur = current_department_id()
+    if cur and str(dept.id) == str(cur):
+        return agent_ref, None
+    return agent_ref, dept
+
+
+def message_department(msg: BusMessage) -> Optional[str]:
+    """Departamento en el que se entrega el mensaje (destino o, si es interno, el propio)."""
+    dep = msg.target_department_id or msg.department_id
+    return str(dep) if dep else None
 
 
 def _dest_label(msg: BusMessage) -> str:
@@ -347,10 +417,68 @@ def _guardrail(db: Session, msg: BusMessage, sender_agent: Optional[Agent]) -> O
         )
         if recent >= MAX_PER_AGENT_PER_MINUTE:
             return f"{sender_agent.slug} ha enviado {recent} mensajes en un minuto"
+        devol = _devolution_guard(db, msg, sender_agent)
+        if devol:
+            return devol
         if n_thread and THREAD_TOKEN_BUDGET > 0:
             used = thread_tokens(db, msg.thread_id)
             if used >= THREAD_TOKEN_BUDGET:
                 return f"Presupuesto de IA del hilo agotado ({used:,} tokens)".replace(",", ".")
+    return None
+
+
+_PIECE_RE = re.compile(r"\b([A-Z]{2,6}-\d{4}-\d{3,5})\b")
+_DEVOL_RE = re.compile(r"devuelt|devoluci|·\s*devuelto\b", re.I)
+_ROUND_GAP = timedelta(minutes=20)
+
+
+def _is_devolution(subject: str | None, data: Any) -> bool:
+    if isinstance(data, dict) and data.get("devolucion") not in (None, "", False):
+        return True
+    return bool(_DEVOL_RE.search(subject or ""))
+
+
+def _piece_ref(msg: BusMessage) -> str | None:
+    if isinstance(msg.data, dict) and isinstance(msg.data.get("pieza"), str):
+        m = _PIECE_RE.search(msg.data["pieza"].upper())
+        if m:
+            return m.group(1)
+    m = _PIECE_RE.search(f"{msg.subject or ''} {msg.body or ''}"[:600].upper())
+    return m.group(1) if m else None
+
+
+def _devolution_guard(db: Session, msg: BusMessage, sender_agent: Agent) -> Optional[str]:
+    """Tope de devoluciones por pieza: la tercera la decide una persona.
+
+    Cuenta «rondas» de devolución del mismo remitente sobre la misma pieza en 14 días (mensajes
+    separados menos de 20 min son la misma ronda: un revisor devuelve a la vez a varios agentes).
+    Los mensajes cancelados por una persona no cuentan.
+    """
+    if MAX_DEVOLUCIONES <= 0 or not _is_devolution(msg.subject, msg.data):
+        return None
+    piece = _piece_ref(msg)
+    if not piece:
+        return None
+    prev = (
+        db.query(BusMessage.created_at, BusMessage.subject, BusMessage.data, BusMessage.body)
+        .filter(BusMessage.sender_ref == sender_agent.slug, BusMessage.status != MSG_CANCELLED,
+                BusMessage.created_at >= _now() - timedelta(days=14),
+                or_(BusMessage.subject.ilike(f"%{piece}%"), BusMessage.body.ilike(f"%{piece}%")))
+        .order_by(BusMessage.created_at)
+        .all()
+    )
+    rounds, last = 0, None
+    for created, subject, data, _body in prev:
+        if not _is_devolution(subject, data):
+            continue
+        if last is None or created - last > _ROUND_GAP:
+            rounds += 1
+        last = created
+    if last is not None and _now() - last <= _ROUND_GAP:
+        return None  # misma ronda que la anterior (otro destinatario de la misma devolución)
+    if rounds >= MAX_DEVOLUCIONES:
+        return (f"Tope de devoluciones: {piece} ya se ha devuelto {rounds} veces. "
+                "La siguiente decisión es de una persona (supervisor del revisor).")
     return None
 
 
@@ -658,7 +786,16 @@ def _execute(tenant_id: str, msg_id: str) -> None:
     from app.core.tenancy import tenant_scope
 
     try:
-        with tenant_scope(tenant_id):
+        from app.core.tenancy import company_scope
+
+        with tenant_scope(tenant_id), company_scope():
+            db = SessionLocal()
+            try:
+                msg = db.get(BusMessage, msg_id)
+                dept = message_department(msg) if msg is not None else None
+            finally:
+                db.close()
+        with tenant_scope(tenant_id, dept):
             db = SessionLocal()
             try:
                 msg = db.get(BusMessage, msg_id)
@@ -741,7 +878,9 @@ def _submit(tenant_id: str, msg_id: str) -> bool:
         if msg_id in _inflight:
             return False
         _inflight.add(msg_id)
-    _executor.submit(contextvars.copy_context().run, _execute, tenant_id, msg_id)
+    from app.services.runtime_quota import run_in_slot
+
+    _executor.submit(contextvars.copy_context().run, run_in_slot, tenant_id, _execute, tenant_id, msg_id)
     return True
 
 
@@ -776,11 +915,18 @@ def dispatch_pending(db: Session, now: datetime | None = None, *, limit: int = 1
     paused = {c.slug for c in db.query(BusChannel).filter(BusChannel.paused.is_(True)).all()}
     q = db.query(BusMessage).filter(BusMessage.status == MSG_QUEUED)
     rows = q.order_by(BusMessage.created_at).limit(200).all()
+    from app.core.tenancy import current_department_id
+
+    cur = current_department_id()
+    if cur:  # cada departamento entrega lo que va dirigido a él
+        rows = [m for m in rows if message_department(m) in (None, str(cur))]
     order = {"alta": 0, "normal": 1, "baja": 2}
     rows.sort(key=lambda m: (order.get(m.priority, 1), m.created_at))
     launched = 0
+    from app.services.runtime_quota import has_capacity
+
     for m in rows:
-        if launched >= limit:
+        if launched >= limit or not has_capacity(tid):
             break
         if m.channel and m.channel in paused:
             continue
@@ -921,9 +1067,12 @@ def message_out(m: BusMessage, *, full: bool = False) -> dict[str, Any]:
         "retenido_por": m.held_reason,
         "saltos": m.hops,
         "entregas": [
-            {k: d.get(k) for k in ("agente", "nombre", "estado", "intentos", "en", "error", "sesion")}
+            {k: d.get(k) for k in ("agente", "nombre", "estado", "intentos", "en", "error", "sesion", "departamento")}
             for d in (m.deliveries or [])
         ],
+        "entre_departamentos": bool(m.target_department_id),
+        "departamento_origen": str(m.department_id) if m.department_id else None,
+        "departamento_destino": str(m.target_department_id) if m.target_department_id else None,
         "creado": _iso(m.created_at),
         "actualizado": _iso(m.updated_at),
         "entregado": _iso(m.delivered_at),

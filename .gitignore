@@ -68,3 +68,10 @@ backups/
 # Local
 _para_borrar/
 .cursor/
+dump.rdb
+paquetes-cwpkg/dist/
+
+# CWP 5.0: ficheros de trabajo de la migración
+.cwp-5.0.patch
+.cwp5-src.tgz
+.cwp-5.0.md5

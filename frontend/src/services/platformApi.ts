@@ -322,12 +322,20 @@ export interface ScheduledTask {
   estado: string | null;
   error: string | null;
   consulta: string | null;
+  /** CWP 5.0: cron (programada) · cola (cola continua) · evento (evento MCP) */
+  tipo?: 'cron' | 'cola' | 'evento';
+  cada_min?: number | null;
+  evento?: { mcp: string; tool: string; args?: Record<string, unknown> } | null;
 }
 
 export const scheduledApi = {
   list: async (): Promise<ScheduledTask[]> => (await apiService.http.get('/programadas')).data.tareas,
-  create: async (agente: string, cron: string, tarea: string): Promise<ScheduledTask> =>
-    (await apiService.http.post('/programadas', { agente, cron, tarea })).data,
+  create: async (
+    agente: string,
+    cron: string | null,
+    tarea: string,
+    extra: { cada_min?: number; evento?: { mcp: string; tool: string; args?: Record<string, unknown> } } = {},
+  ): Promise<ScheduledTask> => (await apiService.http.post('/programadas', { agente, cron, tarea, ...extra })).data,
   update: async (t: ScheduledTask, patch: { activa?: boolean; cron?: string; tarea?: string }): Promise<ScheduledTask> =>
     (await apiService.http.patch(`/programadas/${encodeURIComponent(t.agente)}/${encodeURIComponent(t.id)}`, patch)).data,
   remove: async (t: ScheduledTask): Promise<void> => {

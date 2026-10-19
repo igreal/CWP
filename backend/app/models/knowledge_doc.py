@@ -5,14 +5,14 @@ import uuid
 from datetime import datetime
 
 from app.core.database import Base
-from app.core.tenancy import TenantScoped
+from app.core.tenancy import TenantScoped, DepartmentShared
 from app.core.db_types import GUID, PortableJSON
 from app.models.agent import agent_knowledge, skill_knowledge
 
 
-class KnowledgeDoc(TenantScoped, Base):
+class KnowledgeDoc(DepartmentShared, TenantScoped, Base):
     __tablename__ = "knowledge_docs"
-    __table_args__ = (UniqueConstraint("tenant_id", "slug", name="uq_knowledge_docs_tenant_slug"),)
+    __table_args__ = (UniqueConstraint("tenant_id", "department_id", "slug", name="uq_knowledge_docs_dept_slug"),)
 
     id = Column(GUID(), primary_key=True, default=lambda: str(uuid.uuid4()))
     slug = Column(String(80), nullable=False, index=True)

@@ -46,5 +46,5 @@ Circuito completo de una pieza, tal como lo define «01 Proceso de Publicación 
 | 9 | Programar cada pieza en cada plataforma; marcar Publicado | DW-06 | SK-PROGRAMAR-BLOG, SK-PROGRAMAR-YOUTUBE, SK-PROGRAMAR-INSTAGRAM, SK-PROGRAMAR-TIKTOK | IDs y URLs en el backlog | Tras la aprobación |
 | 10 | Revisar métricas, guardar el histórico y pasar conclusiones al Director Creativo | DW-07 | SK-METRICAS-DIARIAS, SK-CONCLUSIONES | Métricas + Conclusiones | Diario 07:00 |
 
-Ninguna fase se salta. Una pieza Devuelto vuelve a Pendiente de Revisión cuando se corrige.
+Ninguna fase se salta. Una pieza Devuelto vuelve a Pendiente de Revisión cuando se corrige. Máximo 2 devoluciones por pieza: la tercera decisión es de HUM-03 (SOP-07). La duración de los vídeos se corrige en la locución (DW-03), no remontando; los enlaces rotos los resuelve DW-08.
 Con el modo de publicación en privado, el paso de programar deja todo preparado pero nada visible.
