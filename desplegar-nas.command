@@ -66,16 +66,20 @@ ok "GitHub al día."
 
 # ── 2. NAS ─────────────────────────────────────────────────────────────────────
 say "Conectando con $NAS_SSH (te pedirá la contraseña de sudo del NAS)…"
+# sudo -i: entorno de root completo (PATH con /usr/local/bin → docker), como en la guía de DSM.
+# El propio root lanza la actualización en segundo plano (nohup): si se corta el SSH, sigue.
 "${SSH[@]}" -t "$NAS_SSH" "cd '$NAS_DIR' || exit 1
-  sudo -v || exit 1
-  sudo rm -f actualizar.log
-  sudo nohup sh -c './cwp-nas.sh actualizar > actualizar.log 2>&1; echo \"__FIN__ \$?\" >> actualizar.log' >/dev/null 2>&1 &
+  sudo -i sh -c 'cd $NAS_DIR && rm -f actualizar.log && (nohup sh -c \"./cwp-nas.sh actualizar; echo __FIN__ \\\$?\" > actualizar.log 2>&1 &)' || exit 1
   sleep 2
   tail -n +1 -F actualizar.log 2>/dev/null & TP=\$!
   while ! grep -q '^__FIN__' actualizar.log 2>/dev/null; do sleep 3; done
   sleep 1; kill \$TP 2>/dev/null
   grep -q '^__FIN__ 0' actualizar.log" \
-  || die "La actualización en el NAS ha fallado. Log: $NAS_DIR/actualizar.log (sudo ./cwp-nas.sh logs)"
+  || {
+    echo; say "Últimas líneas del log del NAS:"
+    "${SSH[@]}" "$NAS_SSH" "tail -40 '$NAS_DIR/actualizar.log' 2>/dev/null" | sed 's/^/    /' || true
+    die "La actualización en el NAS ha fallado. Log completo: $NAS_DIR/actualizar.log"
+  }
 
 # ── 3. Comprobación ────────────────────────────────────────────────────────────
 say "Comprobando https://$NAS_DOMINIO/health …"
