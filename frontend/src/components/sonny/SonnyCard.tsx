@@ -1,5 +1,5 @@
 /**
- * Kiril · Sonny en la ficha del agente: vista previa de todas sus expresiones y elección de variante.
+ * CWP · Sonny en la ficha del agente: vista previa de todas sus expresiones y elección de variante.
  */
 import { useEffect, useState } from 'react';
 import { Box, Chip, Stack, Typography } from '@mui/material';

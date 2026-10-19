@@ -1,7 +1,7 @@
 /**
- * Kiril · Sonny: avatar de matriz de puntos (cabeza, orejas, cuello, cuerpo con corazón).
+ * CWP · Sonny: avatar de matriz de puntos (cabeza, orejas, cuello, cuerpo con corazón).
  *
- * Modelo puro (sin React), portado de la demo «Sonny · Kiril»:
+ * Modelo puro (sin React), portado de la demo «Sonny · CWP»:
  * - la variante (accesorio, estampado, color) sale de forma determinista de la semilla
  *   (`slug` o `slug#variante`), así el mismo agente es el mismo Sonny en toda la consola;
  * - el «mood» es lo que pasa de verdad (panel de agentes, chat, ciclos, pasos del proceso) y
@@ -133,7 +133,7 @@ export interface SonnyVariant {
 }
 
 /** Semilla de la plataforma (login, cabecera). */
-export const PLATFORM_SEED = 'kiril';
+export const PLATFORM_SEED = 'cwp';
 
 export function hash32(text: string): number {
   let h = 2166136261;
@@ -147,7 +147,7 @@ export function hash32(text: string): number {
 export function sonnyVariant(seed: string | null | undefined, override: Partial<SonnyVariant> = {}): SonnyVariant {
   const key = (seed || PLATFORM_SEED).toLowerCase();
   if (key === PLATFORM_SEED) {
-    // El Sonny de Kiril: antena con la punta roja, liso, tinta del tema.
+    // El Sonny de CWP: antena con la punta roja, liso, tinta del tema.
     return { accessory: 'antena', pattern: 'liso', tint: null, ...override };
   }
   const h = hash32(key);
@@ -360,7 +360,7 @@ export const MOODS = {
   sombra: { expression: 'guino', activity: 'idle', label: 'En sombra (revisión humana)' },
   inactivo: { expression: 'sueno', activity: 'off', label: 'Sin actividad' },
   sorpresa: { expression: 'sorpresa', activity: 'idle', label: 'Evento inesperado' },
-  // Kiril: consola
+  // CWP: consola
   escuchando: { expression: 'feliz', activity: 'idle', label: 'Escuchando' },
   no_mira: { expression: 'calma', activity: 'idle', label: 'No mira' },
 } satisfies Record<string, MoodDef>;

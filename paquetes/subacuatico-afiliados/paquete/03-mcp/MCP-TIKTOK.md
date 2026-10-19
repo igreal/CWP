@@ -16,7 +16,7 @@ Cuenta de TikTok: programación de vídeos verticales (cola local + Content Post
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/tiktok_server.py` (Content Posting API, publicación directa con FILE_UPLOAD). Token en `datos/subacuatico/credenciales/tiktok.json` (`./cwp-mac.sh tiktok-autorizar`), renovado con el refresh token.
-- **Endpoint en Kiril**: `http://mcp-tiktok:8123/sse` (servicio `mcp-tiktok` del docker-compose).
+- **Endpoint en CWP**: `http://mcp-tiktok:8123/sse` (servicio `mcp-tiktok` del docker-compose).
 
 ## Tools
 
@@ -30,7 +30,7 @@ Cuenta de TikTok: programación de vídeos verticales (cola local + Content Post
 | `tt_reprogramar` | Cambia la fecha de una publicación de la cola (o libera una retenida tras pasar a modo público) | Sí | external |
 | `tt_cancelar` | Cancela una publicación pendiente de la cola | No | external |
 
-`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de Kiril (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
+`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.
@@ -38,4 +38,4 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 ## Seguridad
 - En modo privado (y mientras TikTok no audite la app) las publicaciones son SELF_ONLY.
 - Marca `is_aigc` (contenido IA) y contenido de marca cuando corresponde.
-- Toda llamada queda en la auditoría de Kiril con agente, ciclo, parámetros y resultado.
+- Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.

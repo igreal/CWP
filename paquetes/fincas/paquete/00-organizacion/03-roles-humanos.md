@@ -9,7 +9,7 @@ ambito: todos los agentes
 
 # Roles humanos
 
-Las personas **deciden, firman, envían y responden** ante las comunidades, el Colegio de Administradores de Fincas y los tribunales. Cada una es usuaria de Kiril y recibe en su bandeja las aprobaciones de los agentes que supervisa.
+Las personas **deciden, firman, envían y responden** ante las comunidades, el Colegio de Administradores de Fincas y los tribunales. Cada una es usuaria de CWP y recibe en su bandeja las aprobaciones de los agentes que supervisa.
 
 ---
 
@@ -47,7 +47,7 @@ Las personas **deciden, firman, envían y responden** ante las comunidades, el C
 
 ## HUM-06 · Responsable de Plataforma IA y Protección de Datos
 
-- Administra Kiril, el servidor de IA (Ollama con gpt-oss), los conectores MCP, las cuentas de Google y la carpeta de ContaPlus.
+- Administra CWP, el servidor de IA (Ollama con gpt-oss), los conectores MCP, las cuentas de Google y la carpeta de ContaPlus.
 - Supervisa DW-00. Aprueba cambios de prompts, skills, permisos y niveles de autonomía.
 - Actúa como punto de contacto de protección de datos del despacho (encargado del tratamiento de cada comunidad): registro de actividades, solicitudes de derechos, brechas.
 
@@ -57,7 +57,7 @@ Las personas **deciden, firman, envían y responden** ante las comunidades, el C
 - Revisa requerimientos previos, propuestas de acuerdo extrajudicial (MASC), reclamaciones judiciales (monitorio art. 21 LPH), impugnaciones de acuerdos y conflictos entre propietarios.
 - Resuelve las consultas que los agentes escalan como «criterio jurídico».
 
-## Terceros (no son usuarios de Kiril)
+## Terceros (no son usuarios de CWP)
 
 Presidentes y juntas de gobierno, propietarios e inquilinos, proveedores y empresas mantenedoras, aseguradoras y peritos, notarías, juzgados, ayuntamientos y la AEAT. Se relacionan con el despacho por correo, teléfono o en persona; los agentes solo preparan borradores dirigidos a ellos.
 

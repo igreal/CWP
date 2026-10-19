@@ -16,7 +16,7 @@ Carpeta de cada pieza y producción visual: generación con IA (imagen, clips de
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/media_server.py` (imagen `Dockerfile.media` con ffmpeg). Gemini con `GEMINI_API_KEY`; Pexels con `PEXELS_API_KEY`. Los trabajos largos corren en segundo plano (`media_trabajo`).
-- **Endpoint en Kiril**: `http://mcp-media:8126/sse` (servicio `mcp-media` del docker-compose).
+- **Endpoint en CWP**: `http://mcp-media:8126/sse` (servicio `mcp-media` del docker-compose).
 
 ## Tools
 
@@ -35,7 +35,7 @@ Carpeta de cada pieza y producción visual: generación con IA (imagen, clips de
 | `media_componer_imagen` | Compone una imagen final a partir de una base de la pieza: formato youtube (miniatura 1280×720), short (portada 1080×1920), blog (destacada 1200×675), central (1600×900), instagram (1080×1350) o cuadrado | No | write |
 | `media_montar_video` | Monta un vídeo | No | write |
 
-`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de Kiril (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
+`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.
@@ -44,4 +44,4 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - Solo escribe dentro de `datos/subacuatico/piezas/<ID>/`; los nombres de fichero se validan.
 - Toda generación con IA se registra en `ia.json` y marca la pieza como contenido con IA.
 - Los prompts visuales llevan reglas de buceo responsable (flotabilidad, no tocar fauna, equipo completo) y sin marcas ni textos.
-- Toda llamada queda en la auditoría de Kiril con agente, ciclo, parámetros y resultado.
+- Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.

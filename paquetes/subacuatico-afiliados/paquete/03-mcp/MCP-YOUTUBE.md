@@ -16,7 +16,7 @@ Canal de YouTube de Subacuático: subida de vídeos y Shorts (privados y program
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/youtube_server.py` (YouTube Data API v3 y YouTube Analytics API v2) con el perfil OAuth «medios» (`./cwp-mac.sh google-autorizar-medios`). Las subidas son trabajos en segundo plano.
-- **Endpoint en Kiril**: `http://mcp-youtube:8121/sse` (servicio `mcp-youtube` del docker-compose).
+- **Endpoint en CWP**: `http://mcp-youtube:8121/sse` (servicio `mcp-youtube` del docker-compose).
 
 ## Tools
 
@@ -34,7 +34,7 @@ Canal de YouTube de Subacuático: subida de vídeos y Shorts (privados y program
 | `yt_responder_comentario` | Responde a un comentario como el canal | Sí | external |
 | `yt_comentar` | Comentario del canal en un vídeo propio (p. ej. enlaces y divulgación) | Sí | external |
 
-`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de Kiril (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
+`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.
@@ -43,4 +43,4 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - Los vídeos se suben siempre privados; en modo público llevan `publishAt` y YouTube los publica a su hora.
 - Declara contenido sintético (`containsSyntheticMedia`) y promoción pagada cuando corresponde.
 - Rechaza descripciones con enlaces de afiliado sin divulgación.
-- Toda llamada queda en la auditoría de Kiril con agente, ciclo, parámetros y resultado.
+- Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.

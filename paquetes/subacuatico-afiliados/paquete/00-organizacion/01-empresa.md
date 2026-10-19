@@ -64,4 +64,4 @@ La pieza rentable tiene **intención comercial** (comparativas, «mejores X para
 
 ## Sedes
 
-Operación remota (Valladolid y Madrid). La plataforma Kiril corre en el Mac de la dirección con modelos en la nube; los datos de trabajo quedan en `datos/subacuatico`.
+Operación remota (Valladolid y Madrid). La plataforma CWP corre en el Mac de la dirección con modelos en la nube; los datos de trabajo quedan en `datos/subacuatico`.

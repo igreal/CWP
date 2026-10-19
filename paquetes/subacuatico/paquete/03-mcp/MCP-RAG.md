@@ -48,4 +48,4 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 SK-REDACTAR-COMUNICACION, SK-BRIEFING, SK-VIGILANCIA-ACTUALIDAD, SK-REDACTAR-ARTICULO, SK-FICHA-PUNTO-INMERSION, SK-FICHA-ESPECIE, SK-GUION-VIDEO, SK-COPY-REDES, SK-NEWSLETTER, SK-VERIFICAR-HECHOS, SK-VERIFICAR-SEGURIDAD-BUCEO, SK-REVISION-AMBIENTAL, SK-PROMPT-ESCENA-SUBACUATICA, SK-ILUSTRACION-CIENTIFICA-TECNICA, SK-TRADUCIR-ADAPTAR, SK-EVALUAR-TRANSPARENCIA-IA, SK-REVISION-PUBLICIDAD, SK-QA-MARCA, SK-GESTION-COMUNIDAD, SK-PROPUESTA-COMERCIAL, SK-MEDIA-KIT
 
 ## Seguridad
-- Toda llamada se registra en la auditoría de Kiril con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+- Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.

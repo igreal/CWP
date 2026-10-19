@@ -8,7 +8,7 @@ describe('Sonny', () => {
     expect(vs.size).toBeGreaterThan(6);
   });
 
-  it('el Sonny de Kiril lleva antena con punta roja', () => {
+  it('el Sonny de CWP lleva antena con punta roja', () => {
     expect(sonnyVariant(PLATFORM_SEED).accessory).toBe('antena');
     const dots = sonnyPoints({ expression: 'neutral', variant: sonnyVariant(null) });
     expect(dots.some((d) => d.part === 'acc' && d.tone === 'red')).toBe(true);

@@ -1,7 +1,7 @@
 ---
 id: IMP-01
 tipo: documentacion-proyecto
-nombre: Puesta en marcha de Subacuático en Kiril (Mac)
+nombre: Puesta en marcha de Subacuático en CWP (Mac)
 version: 2.0.0
 estado: vigente
 ambito: HUM-06
@@ -13,7 +13,7 @@ ambito: HUM-06
 
 | Paso | Comando (Mac, carpeta CWP_3.2) | Resultado |
 |---|---|---|
-| Arrancar Kiril y los conectores | `./cwp-mac.sh up` | Consola en http://127.0.0.1:5179 y 8 conectores de Subacuático |
+| Arrancar CWP y los conectores | `./cwp-mac.sh up` | Consola en http://127.0.0.1:5179 y 8 conectores de Subacuático |
 | Ver qué se carga | `./cwp-mac.sh cargar paquetes/subacuatico-afiliados plan` | Resumen sin cambios |
 | Ensayo completo | `./cwp-mac.sh cargar paquetes/subacuatico-afiliados ensayo` | Carga y vuelve atrás |
 | Cargar (sustituye la organización actual, con copia) | `./cwp-mac.sh cargar paquetes/subacuatico-afiliados` → escribir `ORG-SUBACUATICO` | 7 puestos, 12 agentes, 37 skills, 11 MCP, 7 canales, 11 procesos |

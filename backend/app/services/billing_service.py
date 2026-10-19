@@ -59,7 +59,7 @@ def ensure_stripe_price(db: Session, plan: Plan) -> str:
     if plan.price_month_cents <= 0:
         raise BillingError("Un plan gratuito no necesita precio en Stripe.")
     stripe = _stripe()
-    product = stripe.Product.create(name=f"Kiril · {plan.name}", metadata={"plan_code": plan.code})
+    product = stripe.Product.create(name=f"CWP · {plan.name}", metadata={"plan_code": plan.code})
     price = stripe.Price.create(
         product=product["id"], unit_amount=int(plan.price_month_cents), currency=plan.currency.lower(),
         recurring={"interval": "month"}, metadata={"plan_code": plan.code},

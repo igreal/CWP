@@ -39,7 +39,7 @@ SK-PROCEDENCIA-C2PA
 ## Seguridad
 - La clave de firma nunca sale de la bóveda.
 - Registro de todo activo firmado.
-- Toda llamada se registra en la auditoría de Kiril con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+- Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
 
 ## Notas
 Alinear con el Código de Prácticas de la UE sobre marcado y etiquetado (metadatos seguros + marca de agua).

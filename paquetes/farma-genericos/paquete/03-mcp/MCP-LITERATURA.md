@@ -23,4 +23,4 @@ Búsqueda bibliográfica para farmacovigilancia.
 | `resumen.leer` | Leer resumen | No |
 
 ## Seguridad
-- Toda llamada queda en la auditoría de Kiril.
+- Toda llamada queda en la auditoría de CWP.

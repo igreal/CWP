@@ -1,5 +1,5 @@
 #!/bin/bash
-# CWP 5.0 (Kiril) · prepara el traspaso Mac → Synology.
+# CWP 5.0 · prepara el traspaso Mac → Synology.
 # Genera backups/nas-traspaso-AAAAMMDD-HHMMSS.tgz con:
 #   cwp.sql (BD), cwp-ficheros.tgz (ciclos y conocimiento), datos/ (Google, Subacuático…), .env.nas
 # Requisito: Docker Desktop arrancado (arranca postgres si hace falta).

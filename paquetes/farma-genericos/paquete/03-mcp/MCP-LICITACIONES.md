@@ -23,4 +23,4 @@ Anuncios, pliegos y adjudicaciones.
 | `pliegos.leer` | Descargar pliegos | No |
 
 ## Seguridad
-- Toda llamada queda en la auditoría de Kiril.
+- Toda llamada queda en la auditoría de CWP.

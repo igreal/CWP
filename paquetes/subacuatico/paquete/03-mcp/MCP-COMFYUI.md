@@ -42,4 +42,4 @@ SK-PRIORIZAR-PLANIFICAR, SK-PROMPT-ESCENA-SUBACUATICA, SK-GENERAR-IMAGEN, SK-EDI
 ## Seguridad
 - No permite cargar modelos ni nodos personalizados arbitrarios: el catálogo lo gestiona HUM-05.
 - Toda salida va al DAM como candidata con ficha técnica.
-- Toda llamada se registra en la auditoría de Kiril con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+- Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.

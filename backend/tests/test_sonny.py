@@ -1,4 +1,4 @@
-"""Kiril · Sonny: semilla del avatar (slug + variante elegida en la ficha)."""
+"""CWP · Sonny: semilla del avatar (slug + variante elegida en la ficha)."""
 from types import SimpleNamespace
 
 from app.services.sonny import sonny_seed

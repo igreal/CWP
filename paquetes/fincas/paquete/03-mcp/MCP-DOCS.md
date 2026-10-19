@@ -16,7 +16,7 @@ Documentos del despacho en Google Docs: convocatorias, actas, certificados, requ
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/docs_server.py` sobre las APIs de Docs y Drive. Plantillas creadas por `google-preparar` (alias `plantilla:*`).
-- **Endpoint en Kiril**: `http://mcp-docs:8112/sse` (servicio `mcp-docs` del docker-compose).
+- **Endpoint en CWP**: `http://mcp-docs:8112/sse` (servicio `mcp-docs` del docker-compose).
 
 ## Tools
 
@@ -30,7 +30,7 @@ Documentos del despacho en Google Docs: convocatorias, actas, certificados, requ
 | `docs_anexar` | Añadir texto al final de un documento | Sí | external |
 | `google_preparar_espacio` | Crear carpetas, registro maestro y plantillas del despacho (idempotente); lo usa la consola al conectar Google | Sí | external |
 
-`read` = lectura (la cubre «todas las de lectura»); `external` = efecto fuera de Kiril (se concede tool a tool; en modo prueba va en seco).
+`read` = lectura (la cubre «todas las de lectura»); `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco).
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.
@@ -38,4 +38,4 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 ## Seguridad
 - Sin tools de borrado ni de compartición: los documentos quedan en la carpeta del despacho.
 - Un documento con variables sin rellenar no está listo (`listo: false`).
-- Toda llamada queda en la auditoría de Kiril con agente, ciclo, parámetros y resultado.
+- Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.

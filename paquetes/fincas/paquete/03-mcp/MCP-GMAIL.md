@@ -16,7 +16,7 @@ Buzón de correo del despacho en Gmail: leer, buscar, clasificar con etiquetas C
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/gmail_server.py` (FastMCP, SSE) sobre la API de Gmail con OAuth de usuario (`google-autorizar`).
-- **Endpoint en Kiril**: `http://mcp-gmail:8110/sse` (servicio `mcp-gmail` del docker-compose).
+- **Endpoint en CWP**: `http://mcp-gmail:8110/sse` (servicio `mcp-gmail` del docker-compose).
 
 ## Tools
 
@@ -32,7 +32,7 @@ Buzón de correo del despacho en Gmail: leer, buscar, clasificar con etiquetas C
 | `gmail_etiquetar` | Añadir o quitar etiquetas CWP/… y marcar como leído. No borra ni archiva | Sí | external |
 | `gmail_enviar` | Enviar un correo. No se concede a ningún agente | Sí | external |
 
-`read` = lectura (la cubre «todas las de lectura»); `external` = efecto fuera de Kiril (se concede tool a tool; en modo prueba va en seco).
+`read` = lectura (la cubre «todas las de lectura»); `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco).
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.
@@ -41,4 +41,4 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - Token OAuth en el volumen `google_auth` (solo lectura para el resto de servicios).
 - No existe tool de borrado ni de reenvío; papelera y spam bloqueados.
 - `gmail_enviar` solo con concesión expresa de HUM-06 y aprobación humana en el ciclo.
-- Toda llamada queda en la auditoría de Kiril con agente, ciclo, parámetros y resultado.
+- Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.

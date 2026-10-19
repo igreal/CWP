@@ -34,7 +34,7 @@ export interface AgentResponseConfig {
   show_trace_in_html?: boolean;
   presentation_tools?: string[];
   presentation_bindings?: Record<string, string>;
-  /** Kiril · variante de Sonny (0 = la del slug). */
+  /** CWP · variante de Sonny (0 = la del slug). */
   sonny_variante?: number;
 }
 

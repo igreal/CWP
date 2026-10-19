@@ -27,7 +27,7 @@ import threading  # noqa: E402
 from http.server import BaseHTTPRequestHandler, HTTPServer  # noqa: E402
 from urllib.parse import parse_qs, urlparse  # noqa: E402
 
-OK_HTML = ("<html><body style='font-family:sans-serif'><h2>Kiril ya tiene la autorización de Google.</h2>"
+OK_HTML = ("<html><body style='font-family:sans-serif'><h2>CWP ya tiene la autorización de Google.</h2>"
            "<p>Puedes cerrar esta ventana.</p></body></html>").encode()
 
 

@@ -23,4 +23,4 @@ Circuitos de firma electrónica cualificada.
 | `firmar` | Firmar | Sí |
 
 ## Seguridad
-- Toda llamada queda en la auditoría de Kiril.
+- Toda llamada queda en la auditoría de CWP.

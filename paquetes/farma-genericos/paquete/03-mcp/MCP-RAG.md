@@ -4,7 +4,7 @@ tipo: mcp
 nombre: Base de conocimiento
 version: 1.0.0
 estado: demo
-origen: Nativo Kiril
+origen: Nativo CWP
 agentes_autorizados:
 - DW-00
 - DW-01
@@ -38,4 +38,4 @@ Búsqueda semántica en la base de conocimiento y SOPs.
 | `kb.leer` | Leer documento | No |
 
 ## Seguridad
-- Toda llamada queda en la auditoría de Kiril.
+- Toda llamada queda en la auditoría de CWP.

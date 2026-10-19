@@ -47,7 +47,7 @@ Promoción de nivel: ≥ 95 % de entregas aceptadas sin cambios sustanciales dur
 - Datos técnicos de producto: ficha oficial del fabricante o del comercio (citada). Especies: WoRMS/GBIF y fuentes científicas (DW-11).
 - Métricas: GA4, Search Console y las estadísticas de cada plataforma (DW-07).
 
-### 3.2 Comunicación entre agentes (Kiril)
+### 3.2 Comunicación entre agentes (CWP)
 - Cada traspaso es un mensaje del bus con: **ID de pieza**, estado del backlog, qué se ha hecho, qué se espera, ficheros y fecha límite (`KB-ORG-05` §5).
 - Los avisos a personas van con `notificar_usuario` (duda, problema, terminado); las aprobaciones, dentro del ciclo.
 - No se envían mensajes en bucle: si un agente devuelve dos veces la misma pieza sin avance, escala a su supervisor.
@@ -66,7 +66,7 @@ Promoción de nivel: ≥ 95 % de entregas aceptadas sin cambios sustanciales dur
 
 ## 5. Trazabilidad
 
-Cada ciclo deja en Kiril: pieza (ID), fuentes consultadas, ficheros producidos, mensajes del bus, aprobador humano y resultado. En el backlog: «Responsable actual», «Observaciones de revisión», «Nº devoluciones» y «Última actualización». En la carpeta de la pieza: `ia.json` (prompts y modelos), `creditos.json` (imágenes de terceros) y `revision.md`.
+Cada ciclo deja en CWP: pieza (ID), fuentes consultadas, ficheros producidos, mensajes del bus, aprobador humano y resultado. En el backlog: «Responsable actual», «Observaciones de revisión», «Nº devoluciones» y «Última actualización». En la carpeta de la pieza: `ia.json` (prompts y modelos), `creditos.json` (imágenes de terceros) y `revision.md`.
 
 ## 6. Marco del propio sistema
 

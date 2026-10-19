@@ -35,4 +35,4 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 SK-INVESTIGAR-PUNTO-INMERSION, SK-INVESTIGAR-DESTINO, SK-DATOS-OCEANOGRAFICOS
 
 ## Seguridad
-- Toda llamada se registra en la auditoría de Kiril con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+- Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.

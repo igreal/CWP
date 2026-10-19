@@ -1,10 +1,10 @@
 #!/bin/bash
-# CWP 4.0 (Kiril) · fuerza la reconstrucción de la consola y la API desde esta carpeta.
+# CWP 5.0 · fuerza la reconstrucción de la consola y la API desde esta carpeta.
 cd "$(dirname "$0")"
 set -e
 dc() { docker compose --env-file .env.mac -f docker-compose.yml -f docker-compose.mac.yml "$@"; }
 echo "Carpeta: $(pwd)"
-grep -q "<title>Kiril</title>" frontend/index.html && echo "✔ Código con marca Kiril" || { echo "✘ Esta carpeta no tiene la marca Kiril"; exit 1; }
+grep -q "<title>CWP · Cognition Workers Platform</title>" frontend/index.html && echo "✔ Código con marca CWP" || { echo "✘ Esta carpeta no tiene la marca CWP"; exit 1; }
 echo "Reconstruyendo consola y API sin caché (unos minutos)…"
 dc build --no-cache frontend backend
 dc up -d --force-recreate frontend backend

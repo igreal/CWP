@@ -1,4 +1,4 @@
-/* Kiril · Sonny: animaciones (portadas de la demo «Sonny · Kiril»). */
+/* CWP · Sonny: animaciones (portadas de la demo «Sonny · CWP»). */
 .sonny{--sonny-ink: currentColor;--sonny-soft: color-mix(in srgb, var(--sonny-ink) 45%, transparent);--sonny-red: #D71921;--sonny-pink: #f2a2a2;--sonny-grey: color-mix(in srgb, currentColor 32%, transparent);--sonny-light: #7fb8ea;--sonny-gold: #E8B400;display:inline-block;overflow:visible;flex:none}
 .sonny *{transform-box:view-box}
 .sonny--animated .sonny-figure{animation:sonny-breathe 3.6s ease-in-out infinite}

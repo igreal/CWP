@@ -36,11 +36,11 @@ async def lifespan(app: FastAPI):
     yield
     stop_bus_listener()
     stop_run_ticker()
-    logger.info("Cerrando Kiril API")
+    logger.info("Cerrando CWP API")
 
 
 app = FastAPI(
-    title="Kiril API",
+    title="CWP API",
     description="Plataforma de agentes gobernados — control plane",
     version="5.0.0",
     lifespan=lifespan,

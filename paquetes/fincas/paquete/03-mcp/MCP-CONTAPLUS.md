@@ -16,7 +16,7 @@ Contabilidad de cada comunidad en ContaPlus (una empresa por comunidad): subcuen
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/contaplus_server.py`. Lee SUBCTA.DBF y DIARIO.DBF de la carpeta de datos (solo lectura) y escribe lotes en `enlace/<empresa>/pendientes/` para su importación por HUM-03.
-- **Endpoint en Kiril**: `http://mcp-contaplus:8113/sse` (servicio `mcp-contaplus` del docker-compose).
+- **Endpoint en CWP**: `http://mcp-contaplus:8113/sse` (servicio `mcp-contaplus` del docker-compose).
 
 ## Tools
 
@@ -32,7 +32,7 @@ Contabilidad de cada comunidad en ContaPlus (una empresa por comunidad): subcuen
 | `contaplus_lotes` | Lotes generados, pendientes e importados | No | read |
 | `contaplus_preparar_enlace` | Generar un lote SUENLACE.DAT pendiente de importar | Sí | external |
 
-`read` = lectura (la cubre «todas las de lectura»); `external` = efecto fuera de Kiril (se concede tool a tool; en modo prueba va en seco).
+`read` = lectura (la cubre «todas las de lectura»); `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco).
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.
@@ -42,4 +42,4 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - Un lote con errores de validación no se genera.
 - La numeración de asientos continúa la del diario y la de los lotes pendientes.
 - El diseño de registro de SUENLACE.DAT debe validarse con una importación de prueba en la versión de ContaPlus del despacho antes del primer uso real.
-- Toda llamada queda en la auditoría de Kiril con agente, ciclo, parámetros y resultado.
+- Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.

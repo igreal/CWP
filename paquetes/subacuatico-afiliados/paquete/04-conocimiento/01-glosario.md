@@ -54,5 +54,5 @@ ambito: todos los agentes
 | **Carpeta de la pieza** | `datos/subacuatico/piezas/<ID>/` con todos sus ficheros |
 | **Short** | Vídeo vertical de 30 s para YouTube Shorts, Instagram Reels y TikTok |
 | **Modo privado / público** | Interruptor técnico que impide o permite publicar de verdad |
-| **Bus / canal** | Mensajería entre agentes de Kiril; un canal es un tema al que escuchan varios agentes |
+| **Bus / canal** | Mensajería entre agentes de CWP; un canal es un tema al que escuchan varios agentes |
 | **HITL / HOTL** | Humano antes de actuar (aprueba) / humano supervisa después |

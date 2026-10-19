@@ -23,7 +23,7 @@ Al terminar la revisión.
 - revision.md
 
 ## Procedimiento
-1. Si hay KO y Nº devoluciones ≥ 2 (tope): no se devuelve a los agentes; Responsable actual HUM-03 y notificar_usuario(tipo="accion") con el resumen y una propuesta. Kiril retiene además cualquier tercera devolución de la misma pieza.
+1. Si hay KO y Nº devoluciones ≥ 2 (tope): no se devuelve a los agentes; Responsable actual HUM-03 y notificar_usuario(tipo="accion") con el resumen y una propuesta. CWP retiene además cualquier tercera devolución de la misma pieza.
 2. Si hay KO y Nº devoluciones < 2: Estado Devuelto, Nº devoluciones +1 y un mensaje por destinatario (asunto «SUB-… · Devuelto · título»): textos y locución/duración → DW-03; imagen y montaje → DW-04; enlaces rotos, productos y programas → DW-08.
 3. Si todo OK: Estado Revisado y mensaje al canal publicacion.
 

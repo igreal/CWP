@@ -41,6 +41,11 @@ if [ -f scripts/migrate_knowledge_to_blob.py ]; then
   _run_startup_script scripts/migrate_knowledge_to_blob.py
 fi
 
+# CWP 5.0: la marca vuelve a ser CWP en los documentos ya guardados (una sola vez).
+if [ -f scripts/marca_cwp.py ]; then
+  _run_startup_script scripts/marca_cwp.py
+fi
+
 if _seed_enabled "${CWP_SEED_DEMO_USERS:-}" && [ -f scripts/seed_cwp_demo.py ]; then
   echo "Sembrando usuarios demo..."
   _run_startup_script scripts/seed_cwp_demo.py

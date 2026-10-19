@@ -286,7 +286,7 @@ def gmail_etiquetar(mensaje_id: str, anadir: str = "", quitar: str = "", marcar_
         if marcar_leido:
             rem.append("UNREAD")
         if "TRASH" in add or "SPAM" in add:
-            return _json({"ok": False, "error": "No se permite mover a papelera ni a spam desde Kiril."})
+            return _json({"ok": False, "error": "No se permite mover a papelera ni a spam desde CWP."})
         _gmail().users().messages().modify(userId="me", id=mensaje_id,
                                            body={"addLabelIds": add, "removeLabelIds": rem}).execute()
         return _json({"ok": True, "mensaje_id": mensaje_id, "anadidas": _split(anadir), "quitadas": _split(quitar),

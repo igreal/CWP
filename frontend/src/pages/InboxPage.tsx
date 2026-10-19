@@ -681,7 +681,7 @@ function NoticeRow({
             {pending && <Chip size="small" color="warning" label="Pendiente" sx={{ height: 20 }} />}
             {n.respuesta && <Chip size="small" variant="outlined" label="Respondido" sx={{ height: 20 }} />}
             <Typography sx={{ fontSize: typeScale.micro, color: 'text.secondary' }} noWrap>
-              {n.agente ? `${n.agente.icono || '🤖'} ${n.agente.nombre}` : 'Kiril'}
+              {n.agente ? `${n.agente.icono || '🤖'} ${n.agente.nombre}` : 'CWP'}
               {n.origen === 'sistema' && n.agente ? ' · automático' : ''}
             </Typography>
           </Box>

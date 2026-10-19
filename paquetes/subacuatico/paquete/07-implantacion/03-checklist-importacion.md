@@ -1,16 +1,16 @@
 ---
 id: IMP-03
 tipo: documentacion-proyecto
-nombre: Checklist de importación en Kiril
+nombre: Checklist de importación en CWP
 version: 1.0.0
 estado: borrador
 ---
 
-# Checklist de importación en Kiril
+# Checklist de importación en CWP
 
 ## Mapeo de tipos
 
-| `tipo` en frontmatter | Entidad Kiril | Carpeta |
+| `tipo` en frontmatter | Entidad CWP | Carpeta |
 |---|---|---|
 | `agente` | Agente (Digital Worker) | `01-agentes/` |
 | `skill` | Skill compartida | `02-skills/` |
@@ -24,11 +24,11 @@ estado: borrador
 | Campo | Acción |
 |---|---|
 | `id`, `nombre`, `alias` | Identidad; nombre visible = `alias` |
-| `supervisor_humano` | Usuario de Kiril con ese rol |
+| `supervisor_humano` | Usuario de CWP con ese rol |
 | `autonomia_maxima` / `autonomia_inicial` | Techo y valor inicial (N0) |
 | `derecho_de_veto` | Habilitar veto en `cumplimiento`/`verificaciones` (DW-04, DW-09) |
 | `skills`, `mcp`, `conocimiento` | Vinculaciones; *scopes* según la tabla del cuerpo |
-| Sección *System prompt* | Instrucciones; Kiril antepone KB-ORG-04, KB-SEGURIDAD-ETICA y KB-ONTOLOGIA |
+| Sección *System prompt* | Instrucciones; CWP antepone KB-ORG-04, KB-SEGURIDAD-ETICA y KB-ONTOLOGIA |
 
 ## Pasos
 

@@ -1,4 +1,4 @@
-"""Kiril · Sonny: semilla del avatar de matriz de puntos de cada agente.
+"""CWP · Sonny: semilla del avatar de matriz de puntos de cada agente.
 
 El avatar se dibuja en la consola a partir de una semilla determinista: el slug del agente y,
 si en su ficha se eligió otra variante, ``response_config.sonny_variante``.

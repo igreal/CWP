@@ -23,4 +23,4 @@ Todo correo que entra en el buzón del despacho queda clasificado, derivado y, s
 | 7 | Revisar por muestreo la clasificación | HUM-04 | Correcciones | Diario |
 | 8 | Marcar como tratado | DW-01 | Etiqueta CWP/tratado | — |
 
-Los correos de spam comercial se etiquetan y no se derivan. Nunca se borra ni archiva un correo desde Kiril.
+Los correos de spam comercial se etiquetan y no se derivan. Nunca se borra ni archiva un correo desde CWP.

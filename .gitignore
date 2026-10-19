@@ -75,3 +75,6 @@ paquetes-cwpkg/dist/
 .cwp-5.0.patch
 .cwp5-src.tgz
 .cwp-5.0.md5
+.cwp-5.0.bundle
+.cwp-marca.patch
+.cwp-marca.md5

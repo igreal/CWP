@@ -16,7 +16,7 @@ Programas de afiliación de equipo y viajes, catálogo de productos y destinos a
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/afiliados_server.py` con SQLite (`datos/subacuatico/afiliados/afiliados.db`) y `programas.yaml` que mantiene HUM-05. Importa los CSV de las redes desde `afiliados/informes/`.
-- **Endpoint en Kiril**: `http://mcp-afiliados:8125/sse` (servicio `mcp-afiliados` del docker-compose).
+- **Endpoint en CWP**: `http://mcp-afiliados:8125/sse` (servicio `mcp-afiliados` del docker-compose).
 
 ## Tools
 
@@ -33,7 +33,7 @@ Programas de afiliación de equipo y viajes, catálogo de productos y destinos a
 | `af_divulgacion` | Textos de divulgación obligatorios para un canal: afiliación, frases exigidas por cada programa (p. ej. Amazon), patrocinio («Publicidad · colaboración pagada con <marca>») y contenido generado con IA | No | read |
 | `af_oportunidades` | Pistas comerciales para el Director Creativo: categorías y programas con más comisión, productos del catálogo sin pieza que los enlace y enlaces rotos que restan ingresos | No | read |
 
-`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de Kiril (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
+`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.
@@ -42,4 +42,4 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - Solo genera enlaces de programas activos y de URLs del dominio del programa.
 - Amazon: enlace directo con el tracking ID del canal (sin redirección propia).
 - No publica nada: los enlaces se usan en los textos y las redirecciones se crean con MCP-WORDPRESS.
-- Toda llamada queda en la auditoría de Kiril con agente, ciclo, parámetros y resultado.
+- Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.

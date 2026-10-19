@@ -8,7 +8,7 @@ estado: borrador
 
 # Catálogo de skills
 
-57 skills compartidas en Kiril. Una skill es un procedimiento reutilizable con entradas, pasos, salidas y validaciones; no contiene credenciales ni acceso directo a sistemas (eso vive en los MCP).
+57 skills compartidas en CWP. Una skill es un procedimiento reutilizable con entradas, pasos, salidas y validaciones; no contiene credenciales ni acceso directo a sistemas (eso vive en los MCP).
 
 ## Operaciones
 

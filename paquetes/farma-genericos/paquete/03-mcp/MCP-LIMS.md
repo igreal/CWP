@@ -26,4 +26,4 @@ Resultados analíticos, especificaciones y estabilidades.
 | `estabilidad.leer` | Estudios de estabilidad | No |
 
 ## Seguridad
-- Toda llamada queda en la auditoría de Kiril.
+- Toda llamada queda en la auditoría de CWP.

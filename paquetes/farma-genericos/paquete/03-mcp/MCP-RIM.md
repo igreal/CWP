@@ -26,4 +26,4 @@ Autorizaciones, variaciones, compromisos y dossieres por producto y mercado.
 | `dossier.leer` | Dossier CTD | No |
 
 ## Seguridad
-- Toda llamada queda en la auditoría de Kiril.
+- Toda llamada queda en la auditoría de CWP.

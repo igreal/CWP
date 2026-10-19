@@ -11,7 +11,7 @@ ambito: todos los agentes
 
 ## 1. Modelo
 
-- **Coreografía por mensajes** (bus de Kiril): cada agente, al terminar su fase, actualiza el backlog y deja un mensaje al siguiente (directo) o en un canal. El destinatario se despierta al momento.
+- **Coreografía por mensajes** (bus de CWP): cada agente, al terminar su fase, actualiza el backlog y deja un mensaje al siguiente (directo) o en un canal. El destinatario se despierta al momento.
 - **Tareas programadas** de respaldo: cada agente barre a diario el backlog buscando lo que le toca y no le ha llegado por mensaje (nada se queda parado si un mensaje se pierde o se retiene).
 - **Coordinación ligera** de DW-00: no produce; vigila plazos, bloqueos y el estado del flujo, y escala.
 - Las personas lo ven todo en **Supervisión → Mensajería** (pueden retener, editar o cancelar mensajes) y reciben en **Mi inbox** las aprobaciones, dudas y avisos.

@@ -891,7 +891,7 @@ function GeneralTab({
           />
           {!isCreate && !form.ownerUserId && (
             <Typography sx={{ fontSize: '12px', color: colors.warning.main, mt: 1 }}>
-              Sin usuario responsable en Kiril{form.ownerLabel ? ` (figura «${form.ownerLabel}»)` : ''}. Asigna uno cuando esa persona tenga cuenta.
+              Sin usuario responsable en CWP{form.ownerLabel ? ` (figura «${form.ownerLabel}»)` : ''}. Asigna uno cuando esa persona tenga cuenta.
             </Typography>
           )}
         </Box>

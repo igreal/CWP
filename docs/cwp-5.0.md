@@ -1,6 +1,6 @@
 # CWP 5.0 · multiempresa y multidepartamento
 
-Kiril 5.0 convierte CWP en una plataforma para muchas empresas y muchos departamentos, con agentes trabajando 24/7 y empresas virtuales que se cargan con un solo archivo.
+CWP 5.0 convierte la plataforma en un servicio para muchas empresas y muchos departamentos, con agentes trabajando 24/7 y empresas virtuales que se cargan con un solo archivo.
 
 ## Reglas de visibilidad
 
@@ -157,6 +157,10 @@ docker compose run --rm -v "$PWD":/repo -w /repo --entrypoint bash backend paque
 | `GET /api/superadmin/mcp-catalogo` | Superadmin | Catálogo común de MCP |
 | `GET/PUT /api/superadmin/tenants/{id}/cuotas` | Superadmin | Cuotas del runtime 24/7 |
 | `POST /api/programadas` | Según permisos | Además de `cron`, admite `cada_min` (cola continua) y `evento` + `cada_min` (evento MCP) |
+
+## Marca CWP
+
+Desde la 5.0 todo se llama **CWP** (la 4.0 se presentaba como «Kiril»): consola, logotipo, título, API, avisos, textos que leen los agentes y paquetes. `deploy/cwp_rebrand.py` hace el cambio en el código; la migración `028_marca_cwp` cambia los textos ya guardados en la base de datos (misiones, reglas, skills, organigrama, procesos, conectores, canales y roles; el histórico de mensajes y auditoría no se toca) y `backend/scripts/marca_cwp.py` los documentos del conocimiento (una sola vez, al arrancar). Los parsers de kits siguen aceptando paquetes 4.0 que digan «Kiril». El dominio publicado (`kiril.nostromo2122.synology.me`) no cambia: es un nombre del DNS y del proxy inverso de DSM.
 
 ## Migración 027
 

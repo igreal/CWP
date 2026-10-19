@@ -2,7 +2,7 @@ formato: cwpkg/1
 paquete:
   id: cw.subacuatico
   nombre: Subacuático · medio de buceo
-  version: 1.0.0
+  version: 1.0.1
   tipo: empresa
   proveedor: Cognition Workers
   descripcion: Empresa virtual «Subacuático · medio de buceo» para CWP 5.0

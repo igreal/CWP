@@ -1,4 +1,4 @@
-"""Kiril 4.0 · Tope de devoluciones por pieza en el bus (detección de devolución y de pieza)."""
+"""CWP 4.0 · Tope de devoluciones por pieza en el bus (detección de devolución y de pieza)."""
 from types import SimpleNamespace
 
 from app.services import agent_bus as BUS

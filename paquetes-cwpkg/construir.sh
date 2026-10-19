@@ -30,4 +30,4 @@ build() {  # build <ejemplo> <versión> <depto>=<kit> …
   rm -rf "$tmp"
 }
 
-build subacuatico 1.0.0 contenidos=subacuatico afiliacion=subacuatico-afiliados
+build subacuatico 1.0.1 contenidos=subacuatico afiliacion=subacuatico-afiliados

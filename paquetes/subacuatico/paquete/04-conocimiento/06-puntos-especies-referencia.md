@@ -9,7 +9,7 @@ ambito: todos los agentes
 
 # Puntos de inmersión y especies de referencia
 
-Base semilla. **La fuente de verdad es la ontología en Kiril** (entidades `PIN`, `ESP`, `DST`, `CEN`); este documento explica el esquema y siembra las primeras entradas. Los campos marcados `⚠ completar` los rellena DW-02 con fuentes y los valida DW-04/HUM-06 antes de usarse en piezas.
+Base semilla. **La fuente de verdad es la ontología en CWP** (entidades `PIN`, `ESP`, `DST`, `CEN`); este documento explica el esquema y siembra las primeras entradas. Los campos marcados `⚠ completar` los rellena DW-02 con fuentes y los valida DW-04/HUM-06 antes de usarse en piezas.
 
 ## Esquema de ficha de punto de inmersión
 

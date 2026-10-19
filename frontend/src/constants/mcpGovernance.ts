@@ -7,7 +7,7 @@ export const GOVERNANCE_UNCLASSIFIED = '';
 /** Valor de <Select>: el vacío nativo lo trata MUI como «sin valor». */
 export const GOVERNANCE_SELECT_UNCLASSIFIED = 'unclassified';
 
-export const GOVERNANCE_QUESTION = '¿Puede esto tener efecto fuera de Kiril?';
+export const GOVERNANCE_QUESTION = '¿Puede esto tener efecto fuera de CWP?';
 
 export const GOVERNANCE_OPTIONS = [
   {
@@ -23,7 +23,7 @@ export const GOVERNANCE_OPTIONS = [
   {
     value: GOVERNANCE_WRITE,
     label: 'escritura interna',
-    hint: 'Modifica algo dentro de Kiril (p. ej. produce un Excel). Se ejecuta también en modo prueba.',
+    hint: 'Modifica algo dentro de CWP (p. ej. produce un Excel). Se ejecuta también en modo prueba.',
   },
   {
     value: GOVERNANCE_EXTERNAL,

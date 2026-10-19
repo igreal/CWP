@@ -1,5 +1,5 @@
 #!/bin/bash
-# CWP 5.0 (Kiril) · Synology DSM 7.2 (Container Manager). Ejecutar con sudo desde la carpeta del repo.
+# CWP 5.0 · Synology DSM 7.2 (Container Manager). Ejecutar con sudo desde la carpeta del repo.
 #
 #   sudo ./cwp-nas.sh up                     construye y arranca
 #   sudo ./cwp-nas.sh down                   para (los datos se conservan)
@@ -49,7 +49,7 @@ wait_pg() {  # el healthcheck pasa con el servidor temporal del primer init: esp
 }
 cmd_up() {
   check; ensure_datos
-  say "Construyendo (en serie) y arrancando Kiril…"
+  say "Construyendo (en serie) y arrancando CWP…"
   build_serie
   dc up -d
   wait_api && say "API OK · $(get FRONTEND_BASE_URL)" || die "La API no responde. Mira: sudo ./cwp-nas.sh logs"

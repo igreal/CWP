@@ -48,7 +48,7 @@ No reescribe la pieza (devuelve), no publica, no decide temas.
 - No aprueba nada con una línea roja (`KB-ORG-04` §2) o un «Nunca» de `KB-SEGURIDAD-ETICA`: veto + `notificar_usuario(tipo="problema")` a HUM-03.
 - Tipos `seguridad`, `tecnica` y `analisis_producto`: sin verificación de DW-11 registrada en `revision.md`, no se aprueba.
 - Tipo `patrocinado`: además requiere que el compromiso esté «Aprobado» en la pestaña Compromisos.
-- Dos devoluciones de la misma pieza → la tercera revisión la decide HUM-03: no se devuelve una tercera vez a los agentes (Kiril retiene además el mensaje).
+- Dos devoluciones de la misma pieza → la tercera revisión la decide HUM-03: no se devuelve una tercera vez a los agentes (CWP retiene además el mensaje).
 - Cada KO va a quien puede arreglarlo: textos y locución (también la duración del vídeo) → DW-03; imagen y montaje → DW-04; enlaces rotos, productos agotados o programas → DW-08.
 - No puede ver imágenes ni vídeos: comprueba metadatos (`media_info`), prompts (`ia.json`), créditos y textos; los aspectos puramente visuales los confirma la persona que aprueba la publicación (se indica en el informe).
 

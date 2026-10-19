@@ -1,4 +1,4 @@
-# Kiril (CWP 4.0) en Synology · nostromo2122.synology.me
+# CWP 4.0 en Synology · nostromo2122.synology.me
 
 DS724+ (x86_64, 16 GB) · DSM 7.2 · Container Manager. IA en la nube (Gemini), sin Ollama.
 URL: https://kiril.nostromo2122.synology.me → proxy inverso DSM → 127.0.0.1:5179 (nginx de la consola → backend).
@@ -6,7 +6,7 @@ Mismo proyecto Docker (`name: cwp`); en el NAS no hay override del ZGX: siempre 
 
 ## 1 · Mac: código a GitHub (rama cwp-4.0)
     cd ~/Documents/CWP_4.0
-    git switch -c cwp-4.0 && git add -A && git commit -m "CWP 4.0 · Kiril + despliegue Synology"
+    git switch -c cwp-4.0 && git add -A && git commit -m "CWP 4.0 + despliegue Synology"
     git push -u origin cwp-4.0
 
 ## 2 · Mac: paquete de traspaso
@@ -52,10 +52,10 @@ Tarea programada DSM (diaria, root): `/volume1/docker/cwp/cwp-nas.sh backup` + H
   `APP_SECURITY_MODE=production` oculta /docs. Cookies sin `Secure` (HTTPS lo pone DSM).
 - Mac y NAS no comparten BD: tras migrar, trabaja en una sola instancia o vuelve a migrar.
 - Google OAuth (`google-autorizar`) abre el puerto 8765 local: re-autoriza en el Mac y vuelve a copiar `datos/google`.
-- Pendiente: recargar paquetes para que misiones/KB en BD digan Kiril.
+- Pendiente: recargar paquetes para que misiones/KB en BD digan CWP.
 
 ## Ciclo de cambios (Mac → GitHub → NAS)
-1. Mac: desarrollar y probar en local (`./cwp-mac.sh up` / `reconstruir-kiril.command`). La BD del Mac es de pruebas; la buena es la del NAS.
+1. Mac: desarrollar y probar en local (`./cwp-mac.sh up` / `reconstruir-cwp.command`). La BD del Mac es de pruebas; la buena es la del NAS.
 2. Mac: `git add -A && git commit -m "…" && git push` (rama cwp-4.0).
 3. NAS: `ssh … ; sudo -i ; cd /volume1/docker/cwp ; nohup ./cwp-nas.sh actualizar > actualizar.log 2>&1 & tail -f actualizar.log`
    (backup → git pull → build en serie con caché → up; las migraciones Alembic se aplican al arrancar el backend).

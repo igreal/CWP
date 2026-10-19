@@ -44,4 +44,4 @@ SK-PLAN-EDITORIAL, SK-REDACTAR-ARTICULO, SK-SEO-ONPAGE, SK-RETIRADA-CONTENIDO, S
 
 ## Seguridad
 - `publicar` exige token de la aprobación de la pieza (en N2, token emitido por la regla de plantilla aprobada).
-- Toda llamada se registra en la auditoría de Kiril con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+- Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.

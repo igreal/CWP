@@ -1,5 +1,5 @@
 #!/bin/bash
-# CWP 5.0 (Kiril) · copia de seguridad, reconstrucción y arranque en el Mac
+# CWP 5.0 · copia de seguridad, reconstrucción y arranque en el Mac
 cd "$(dirname "$0")"
 ./cwp-mac.sh actualizar
 echo

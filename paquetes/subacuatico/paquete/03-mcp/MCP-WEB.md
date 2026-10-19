@@ -40,4 +40,4 @@ SK-INVESTIGACION-SEO, SK-VIGILANCIA-ACTUALIDAD, SK-INVESTIGAR-PUNTO-INMERSION, S
 
 ## Seguridad
 - Para resumir y citar; no para copiar contenidos.
-- Toda llamada se registra en la auditoría de Kiril con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+- Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.

@@ -54,7 +54,7 @@ def scopes() -> list[str]:
 
 
 AUTORIZAR_MSG = (
-    "Google no está autorizado en Kiril. En el equipo de Kiril ejecuta "
+    "Google no está autorizado en CWP. En el equipo de CWP ejecuta "
     "«./cwp-mac.sh google-autorizar» (o «./cwp.sh google-autorizar» en el ZGX) y repite."
 )
 
@@ -98,7 +98,7 @@ def load_credentials():
     from shared import tenant_ctx
 
     if perfil():
-        return _credenciales_de_fichero(f"Google ({perfil()}) no está autorizado en Kiril. Ejecuta "
+        return _credenciales_de_fichero(f"Google ({perfil()}) no está autorizado en CWP. Ejecuta "
                                         f"«./cwp-mac.sh google-autorizar-{perfil()}» y repite.")
     ctx = tenant_ctx.current()
     if ctx is not None and not ctx.get("legacy"):

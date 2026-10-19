@@ -34,4 +34,4 @@ Desviaciones, CAPA, controles de cambio, reclamaciones y auditorías.
 | `registro.cerrar` | Cerrar registro | Sí |
 
 ## Seguridad
-- Toda llamada queda en la auditoría de Kiril.
+- Toda llamada queda en la auditoría de CWP.

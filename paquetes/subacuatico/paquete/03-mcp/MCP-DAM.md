@@ -50,4 +50,4 @@ SK-VERIFICAR-ESPECIES, SK-VERIFICAR-SEGURIDAD-BUCEO, SK-GENERAR-IMAGEN, SK-EDICI
 ## Seguridad
 - Borrado solo humano.
 - Entregas y publicación solo de la versión marcada.
-- Toda llamada se registra en la auditoría de Kiril con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+- Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.

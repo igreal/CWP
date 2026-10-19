@@ -10,7 +10,7 @@ ambito: todos los agentes; HUM-06
 # Arquitectura técnica
 
 ```
-Consola Kiril ──▶ API Kiril ──▶ LLM en la nube (Gemini / Qwen)
+Consola CWP ──▶ API CWP ──▶ LLM en la nube (Gemini / Qwen)
    Mi inbox            │  bus de mensajes (PostgreSQL + Redis Streams)
    Mensajería          │
                        ├─ MCP-SHEETS       (mcp-sheets:8111)       BacklogSubacuatico (alias «backlog»)
@@ -58,4 +58,4 @@ Todos los conectores de Subacuático comparten `datos/subacuatico` (en el conten
 
 ## Modelos de IA por agente
 
-Todos usan el modelo por defecto de Kiril (Gemini Flash-Lite). Se recomienda `gemini:gemini-3.8-flash` para DW-03 (redacción larga) y DW-05 (revisión), en su ficha. Generación multimedia: `GEMINI_MODELO_IMAGEN`, `GEMINI_MODELO_VIDEO` (Veo) y `GEMINI_MODELO_VOZ`.
+Todos usan el modelo por defecto de CWP (Gemini Flash-Lite). Se recomienda `gemini:gemini-3.8-flash` para DW-03 (redacción larga) y DW-05 (revisión), en su ficha. Generación multimedia: `GEMINI_MODELO_IMAGEN`, `GEMINI_MODELO_VIDEO` (Veo) y `GEMINI_MODELO_VOZ`.

@@ -1,4 +1,4 @@
-# CWP 5.0 (Kiril) en Synology DSM 7.2 (DS724+, x86_64) — se usa SOLO a través de ./cwp-nas.sh
+# CWP 5.0 en Synology DSM 7.2 (DS724+, x86_64) — se usa SOLO a través de ./cwp-nas.sh
 #
 #   docker compose --env-file .env.nas -f docker-compose.yml -f docker-compose.nas.yml ...
 #

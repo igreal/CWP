@@ -16,7 +16,7 @@ Cuenta profesional de Instagram: programación de reels, carruseles, imágenes e
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/meta_server.py` (API de Instagram con inicio de sesión de Instagram, graph.instagram.com). Token en `datos/subacuatico/credenciales/instagram.json` (`./cwp-mac.sh instagram-autorizar`), renovado automáticamente. Los medios se suben a WordPress para tener URL pública.
-- **Endpoint en Kiril**: `http://mcp-meta:8122/sse` (servicio `mcp-meta` del docker-compose).
+- **Endpoint en CWP**: `http://mcp-meta:8122/sse` (servicio `mcp-meta` del docker-compose).
 
 ## Tools
 
@@ -34,7 +34,7 @@ Cuenta profesional de Instagram: programación de reels, carruseles, imágenes e
 | `ig_comentarios` | Comentarios de una publicación con sus respuestas | No | read |
 | `ig_responder_comentario` | Responde a un comentario como la cuenta | Sí | external |
 
-`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de Kiril (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
+`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.
@@ -43,4 +43,4 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - Instagram no programa por API: la cola local publica a su hora solo en modo público; en privado queda retenida.
 - Rechaza pies de foto sin divulgación de afiliación, patrocinio o IA cuando la pieza lo requiere.
 - Límite de la plataforma: 100 publicaciones por API cada 24 h (`ig_limite`).
-- Toda llamada queda en la auditoría de Kiril con agente, ciclo, parámetros y resultado.
+- Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.

@@ -26,4 +26,4 @@ Casos de farmacovigilancia (ICSR).
 | `casos.enviar` | Enviar a EudraVigilance | Sí |
 
 ## Seguridad
-- Toda llamada queda en la auditoría de Kiril.
+- Toda llamada queda en la auditoría de CWP.

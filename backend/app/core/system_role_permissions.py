@@ -26,7 +26,7 @@ _LEGACY_ROLE_OPERADOR = "operador_npl"
 
 SYSTEM_ROLE_DESCRIPTIONS = {
     SYSTEM_ROLE_SUPER_ADMIN: "Super administrador con todos los permisos",
-    SYSTEM_ROLE_ADMIN: "Administrador de plataforma Kiril",
+    SYSTEM_ROLE_ADMIN: "Administrador de plataforma CWP",
     SYSTEM_ROLE_OPERADOR: "Operador — inbox y consulta al agente",
     SYSTEM_ROLE_AUDITOR: "Auditor — supervisión y audit trail (solo lectura)",
 }

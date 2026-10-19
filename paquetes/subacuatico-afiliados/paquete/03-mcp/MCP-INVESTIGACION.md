@@ -16,7 +16,7 @@ Radar de temas y verificación: novedades de la competencia (RSS), dudas reales 
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/investigacion_server.py`. Fuentes RSS en `INV_FUENTES_RSS`; búsqueda web con `BRAVE_API_KEY` (opcional).
-- **Endpoint en Kiril**: `http://mcp-investigacion:8127/sse` (servicio `mcp-investigacion` del docker-compose).
+- **Endpoint en CWP**: `http://mcp-investigacion:8127/sse` (servicio `mcp-investigacion` del docker-compose).
 
 ## Tools
 
@@ -31,7 +31,7 @@ Radar de temas y verificación: novedades de la competencia (RSS), dudas reales 
 | `inv_wikipedia` | Resumen de Wikipedia (contexto general; contrastar con fuentes primarias antes de publicar) | No | read |
 | `inv_fecha` | Fecha y hora actuales en Madrid (para planificar con fechas reales) | No | read |
 
-`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de Kiril (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
+`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.
@@ -39,4 +39,4 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 ## Seguridad
 - Solo lectura de fuentes públicas.
 - Lo leído sirve para documentarse: no se copia (`KB-NORMATIVA-PUBLICIDAD` §4).
-- Toda llamada queda en la auditoría de Kiril con agente, ciclo, parámetros y resultado.
+- Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.

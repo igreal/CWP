@@ -40,8 +40,8 @@ function layout(text: string): { dots: Dot[]; cols: number } {
   return { dots, cols: col - GAP };
 }
 
-const WORDMARK = layout('KIRIL');
-const MARK = layout('K');
+const WORDMARK = layout('CWP');
+const MARK = layout('C');
 
 interface CwpLogoProps {
   /** Alto en px del logotipo. */

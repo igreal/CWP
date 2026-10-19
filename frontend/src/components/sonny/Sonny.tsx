@@ -1,5 +1,5 @@
 /**
- * Kiril · Sonny: avatar de matriz de puntos de cada agente (portado de la demo «Sonny · Kiril»).
+ * CWP · Sonny: avatar de matriz de puntos de cada agente (portado de la demo «Sonny · CWP»).
  *
  * `mood` es lo que está pasando (disponible, pensando, trabajando, te_espera…): decide la cara
  * y la animación. La variante (accesorio, estampado, color) sale de la semilla del agente.
@@ -91,7 +91,7 @@ function useTalk(enabled: boolean, level?: number): number[] | undefined {
 }
 
 export interface SonnyGlyphProps {
-  /** Semilla: slug del agente (o «slug#variante»). Sin semilla, el Sonny de Kiril. */
+  /** Semilla: slug del agente (o «slug#variante»). Sin semilla, el Sonny de CWP. */
   seed?: string | null;
   mood?: SonnyMood;
   /** Fuerza una expresión (por defecto, la del mood). */

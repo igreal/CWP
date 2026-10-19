@@ -1,5 +1,5 @@
 #!/bin/bash
-# Kiril (CWP 5.0) · despliega en el Synology los cambios hechos en el Mac.
+# CWP 5.0 · despliega en el Synology los cambios hechos en el Mac.
 #
 #   1. Comprueba que estás en la rama cwp-5.0 y enseña los cambios.
 #   2. Hace commit (te pide el mensaje; Intro = «Despliegue AAAA-MM-DD HH:MM») y push a GitHub.
@@ -98,7 +98,7 @@ fi
 say "Comprobando https://$NAS_DOMINIO/health …"
 for _ in 1 2 3 4 5 6; do
   if curl -fsS -m 5 "https://$NAS_DOMINIO/health" >/dev/null 2>&1; then
-    ok "Kiril en el NAS actualizado a $(git rev-parse --short HEAD) · https://$NAS_DOMINIO"
+    ok "CWP en el NAS actualizado a $(git rev-parse --short HEAD) · https://$NAS_DOMINIO"
     echo; read -r -p "Pulsa Intro para cerrar…" _ || true; exit 0
   fi
   sleep 5

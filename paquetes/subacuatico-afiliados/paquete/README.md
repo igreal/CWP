@@ -2,16 +2,16 @@
 id: ORG-SUBACUATICO
 tipo: paquete-organizacion
 nombre: Subacuático — Medio digital de buceo monetizado con afiliación (empresa híbrida)
-plataforma_destino: Kiril
+plataforma_destino: CWP
 version: 2.0.0
 fecha: 2026-10-13
 estado: listo para importación
 idioma: es-ES
 ---
 
-# Subacuático — Paquete de organización para Kiril
+# Subacuático — Paquete de organización para CWP
 
-Medio digital de buceo en español (www.subacuatico.com, YouTube, Instagram @subacuatico_web y TikTok) que vive de la **afiliación** a tiendas de equipo de buceo y a plataformas de viajes y cruceros de buceo, y de los compromisos con marcas. Una **empresa híbrida**: siete puestos humanos que deciden, aprueban y responden, y doce **Digital Workers (DW)** que ejecutan el proceso de publicación de punta a punta y se coordinan por el bus de mensajería de Kiril.
+Medio digital de buceo en español (www.subacuatico.com, YouTube, Instagram @subacuatico_web y TikTok) que vive de la **afiliación** a tiendas de equipo de buceo y a plataformas de viajes y cruceros de buceo, y de los compromisos con marcas. Una **empresa híbrida**: siete puestos humanos que deciden, aprueban y responden, y doce **Digital Workers (DW)** que ejecutan el proceso de publicación de punta a punta y se coordinan por el bus de mensajería de CWP.
 
 El proceso que se automatiza es el de `01 Proceso de Publicación de Subacuatico`: **Director Creativo → Planificación → Redacción y Vídeo → Calidad → Publicación → Analítica → Director Creativo**, con la hoja **BacklogSubacuatico** como columna vertebral (estados Borrador → Pendiente → Planificado → Pendiente de Revisión → Revisado → Publicado).
 
@@ -19,7 +19,7 @@ Sistemas conectados por MCP: Google Sheets (backlog), Gmail (marcas), Google Doc
 
 ## Estructura
 
-| Carpeta | Contenido | Se importa en Kiril como |
+| Carpeta | Contenido | Se importa en CWP como |
 |---|---|---|
 | `00-organizacion/` | Empresa, organigrama y RACI, roles humanos, gobierno y guardarraíles, orquestación (eventos y canales del bus), arquitectura | Unidades, puestos, políticas, canales de mensajería |
 | `01-agentes/` | 12 Digital Workers (DW-00 … DW-11) | Agentes |

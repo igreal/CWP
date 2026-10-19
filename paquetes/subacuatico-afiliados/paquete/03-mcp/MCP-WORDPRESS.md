@@ -16,7 +16,7 @@ Blog de Subacuático: borradores de artículos, biblioteca de medios, programaci
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/wordpress_server.py` sobre la API REST de WordPress con contraseña de aplicación (`WP_URL`, `WP_USER`, `WP_APP_PASSWORD`). Enlaces cortos con el plugin Redirection. Guarda `articulo.html` en la carpeta de la pieza.
-- **Endpoint en Kiril**: `http://mcp-wordpress:8120/sse` (servicio `mcp-wordpress` del docker-compose).
+- **Endpoint en CWP**: `http://mcp-wordpress:8120/sse` (servicio `mcp-wordpress` del docker-compose).
 
 ## Tools
 
@@ -35,7 +35,7 @@ Blog de Subacuático: borradores de artículos, biblioteca de medios, programaci
 | `wp_crear_redireccion` | Enlace corto de afiliado /ir/<slug> → URL de afiliado (plugin Redirection, 307, sin indexar) | No | external |
 | `wp_responder_comentario` | Responde a un comentario del blog como la cuenta de Subacuático (aprobado por una persona) | Sí | external |
 
-`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de Kiril (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
+`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.
@@ -45,4 +45,4 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - Una entrada ya publicada solo se modifica con `permitir_publicada=true` (corrección aprobada).
 - Sin borrado de entradas ni de medios.
 - Avisos automáticos de calidad: sin <h1>, con <h2>, `rel="sponsored"` en enlaces de afiliado, `alt` en imágenes, longitud mínima.
-- Toda llamada queda en la auditoría de Kiril con agente, ciclo, parámetros y resultado.
+- Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.

@@ -16,7 +16,7 @@ Backlog editorial y calendario de Subacuático en la hoja BacklogSubacuatico (al
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/sheets_server.py` sobre las APIs de Sheets y Drive (OAuth de la cuenta de Google de Subacuático, `./cwp-mac.sh google-autorizar`). Las pestañas se tratan como tablas con cabecera en la fila 1. La hoja la prepara `./cwp-mac.sh subacuatico-preparar` (ver `KB-BACKLOG`).
-- **Endpoint en Kiril**: `http://mcp-sheets:8111/sse` (servicio `mcp-sheets` del docker-compose).
+- **Endpoint en CWP**: `http://mcp-sheets:8111/sse` (servicio `mcp-sheets` del docker-compose).
 
 ## Tools
 
@@ -31,7 +31,7 @@ Backlog editorial y calendario de Subacuático en la hoja BacklogSubacuatico (al
 | `sheets_escribir_rango` | Escribe una matriz de valores ([[...],[...]]) en un rango A1 | No | external |
 | `sheets_crear` | Crea una hoja nueva | No | external |
 
-`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de Kiril (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
+`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.
@@ -40,4 +40,4 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - Sin tools de borrado de filas ni de pestañas.
 - Las filas se localizan por su ID (`SUB-AAAA-nnnn`); `sheets_actualizar_fila` falla si hay 0 o más de una coincidencia.
 - Los agentes escriben `hoja="backlog"` (alias), nunca ids sueltos.
-- Toda llamada queda en la auditoría de Kiril con agente, ciclo, parámetros y resultado.
+- Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.

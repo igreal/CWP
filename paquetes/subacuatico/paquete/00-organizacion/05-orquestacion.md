@@ -72,8 +72,8 @@ Cada activo aprobado entra al DAM (DW-15) con su procedencia.
 | `audio.generado` | DW-07 | DW-16 | QA sonoro |
 | `qa.superado` | DW-16 | DW-04 | Verificación |
 | `verificacion.superada` / `verificacion.veto` | DW-04 | DW-09 / autor | Cumplimiento / corregir |
-| `cumplimiento.superado` / `cumplimiento.veto` | DW-09 | Kiril (aprobación) / autor | Pedir aprobación / corregir |
-| `aprobacion.concedida` | Kiril (humano) | DW-08, DW-10, DW-13, DW-15 | Localizar, publicar, entregar, archivar |
+| `cumplimiento.superado` / `cumplimiento.veto` | DW-09 | CWP (aprobación) / autor | Pedir aprobación / corregir |
+| `aprobacion.concedida` | CWP (humano) | DW-08, DW-10, DW-13, DW-15 | Localizar, publicar, entregar, archivar |
 | `pieza.publicada` | DW-10 | DW-11, DW-12 | Medir, enlazar |
 | `comentario.recibido` | MCP-REDES / MCP-CMS | DW-10 | Responder o escalar |
 | `reclamacion.recibida` | DW-10 / MCP-EMAIL | DW-09 | Procedimiento de retirada (SOP-07) |

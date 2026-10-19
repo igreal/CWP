@@ -37,4 +37,4 @@ SK-CONSENTIMIENTO-IMAGEN-VOZ, SK-ONBOARDING-CLIENTE
 
 ## Seguridad
 - La empresa firma solo por HUM-01.
-- Toda llamada se registra en la auditoría de Kiril con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+- Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.

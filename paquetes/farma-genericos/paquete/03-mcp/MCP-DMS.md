@@ -29,4 +29,4 @@ SOPs, registros maestros, informes y certificados.
 | `formacion.leer` | Matriz de formación | No |
 
 ## Seguridad
-- Toda llamada queda en la auditoría de Kiril.
+- Toda llamada queda en la auditoría de CWP.

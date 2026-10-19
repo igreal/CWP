@@ -40,4 +40,4 @@ SK-RETIRADA-CONTENIDO, SK-FACTURAR-COBRAR
 
 ## Seguridad
 - DKIM/SPF/DMARC.
-- Toda llamada se registra en la auditoría de Kiril con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+- Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.

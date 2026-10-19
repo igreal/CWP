@@ -33,7 +33,7 @@ Los plazos regulatorios mandan sobre cualquier otra prioridad.
 | `literatura.caso` | DW-09 | DW-08 | Crear caso |
 | `suministro.riesgo` | DW-10 | HUM-05, DW-00 | Plan de contingencia |
 | `licitacion.publicada` | MCP-LICITACIONES | DW-11 | Análisis de pliego |
-| `aprobacion.concedida` | Kiril | DW-00 | Continuar flujo |
+| `aprobacion.concedida` | CWP | DW-00 | Continuar flujo |
 
 ## 5. Protocolo de traspaso
 Cada traspaso incluye expediente, estado, fuentes y siguiente paso.

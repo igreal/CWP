@@ -27,4 +27,4 @@ Lectura de buzones funcionales y envío de borradores.
 | `enviar` | Enviar correo externo | Sí |
 
 ## Seguridad
-- Toda llamada queda en la auditoría de Kiril.
+- Toda llamada queda en la auditoría de CWP.

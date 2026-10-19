@@ -17,7 +17,7 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   microsoft_error: 'No se pudo completar el inicio de sesión con Microsoft.',
   domain_blocked: 'Esa cuenta no pertenece a un dominio autorizado.',
   account_disabled: 'La cuenta está desactivada. Contacta con un administrador.',
-  user_not_provisioned: 'Tu cuenta aún no está dada de alta en Kiril.',
+  user_not_provisioned: 'Tu cuenta aún no está dada de alta en CWP.',
   role_missing: 'No hay un rol por defecto para cuentas nuevas. Contacta con un administrador.',
 };
 

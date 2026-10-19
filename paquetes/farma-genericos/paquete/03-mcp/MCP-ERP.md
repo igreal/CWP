@@ -31,4 +31,4 @@ Lotes, stock, órdenes de fabricación y compras, precios.
 | `lote.liberar` | Cambiar estado de lote | Sí |
 
 ## Seguridad
-- Toda llamada queda en la auditoría de Kiril.
+- Toda llamada queda en la auditoría de CWP.

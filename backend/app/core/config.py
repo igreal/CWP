@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     MICROSOFT_DEFAULT_ROLE: str = "operador"
 
     # Organización que aparece en el system prompt de los agentes.
-    CWP_ORG_NAME: str = "Kiril"
+    CWP_ORG_NAME: str = "Cognition Workers"
 
     # Proveedor LLM: ollama (local, por defecto) · openai (cualquier API compatible:
     # vLLM, LM Studio, llama.cpp…) · azure (Azure OpenAI / AI Foundry, stack original).

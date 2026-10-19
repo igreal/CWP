@@ -1,17 +1,17 @@
-# CWP · Cognition Workers Platform · 4.0
+# CWP · Cognition Workers Platform · 5.0
 
-## CWP 4.0 · marca Kiril
+## CWP 5.0 · multiempresa y multidepartamento
 
-La aplicación se presenta como **Kiril** (consola, logotipo, título, API, avisos, textos que leen
-los agentes y contenido de los paquetes). Carpetas, ficheros, variables `CWP_*`, `.env.mac`,
-contenedores (`name: cwp`), volúmenes y scripts (`cwp-mac.sh`) siguen como CWP.
-
-- El cambio lo aplica `deploy/kiril_rebrand.py` (idempotente). Tras fusionar cambios de 3.x:
-  `python3 deploy/kiril_rebrand.py --dry-run` y después sin `--dry-run`.
-- Se conservan como CWP: etiquetas de Gmail `CWP/…` (`GMAIL_PREFIJO_ETIQUETAS`), carpetas de
-  Drive `CWP · <empresa>`, cabeceras `CWP_AGENT_BUNDLE`/`CWP_AGENT_PATCH` y los históricos ya guardados.
-- Comparte proyecto Docker y volúmenes con 3.2: no se levantan a la vez. Arranque: `lanzar-cwp-4.0.command`.
-
+- **Empresas aisladas** (solo comparten el catálogo de conectores MCP) y **departamentos** que solo
+  comparten el conocimiento general de la empresa. Solo el superadmin cambia de empresa y departamento.
+- **Agentes 24/7** en el servicio `worker` (programadas, colas continuas, eventos MCP, mensajería),
+  con cuotas por empresa.
+- **Empresas virtuales en un solo archivo** (`.cwpkg`): vista previa, merge versionado y reversión.
+- Logo por empresa y color/rótulo por departamento.
+- La marca vuelve a ser **CWP** (la 4.0 se presentaba como «Kiril»): `deploy/cwp_rebrand.py` para el
+  código y la migración `028_marca_cwp` + `backend/scripts/marca_cwp.py` para los datos ya guardados.
+- Guía completa: [`docs/cwp-5.0.md`](docs/cwp-5.0.md). Arranque en el Mac: `lanzar-cwp-5.0.command`;
+  despliegue en el NAS: `desplegar-nas.command`.
 
 Plataforma on-prem para diseñar, gobernar y operar **Digital Workers**: agentes de IA con misión, reglas, skills, conocimiento y permisos explícitos, que trabajan en ciclos trazables y piden datos o aprobación a las personas cuando lo necesitan.
 

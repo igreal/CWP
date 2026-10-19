@@ -1,4 +1,4 @@
-"""Kiril 4.0 · Salud de los agentes para el panel de Mi inbox y el mapa en vivo.
+"""CWP 4.0 · Salud de los agentes para el panel de Mi inbox y el mapa en vivo.
 
 Distingue, con señales objetivas y que se limpian solas:
 

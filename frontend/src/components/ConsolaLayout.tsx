@@ -283,7 +283,7 @@ const monoLabelSx = {
   textTransform: 'uppercase' as const,
 };
 
-/** Sonny de Kiril junto al logotipo: parpadea en reposo y sonríe al pasar el ratón. */
+/** Sonny de CWP junto al logotipo: parpadea en reposo y sonríe al pasar el ratón. */
 function SidebarSonny({ size }: { size: number }) {
   const [hover, setHover] = useState(false);
   return (

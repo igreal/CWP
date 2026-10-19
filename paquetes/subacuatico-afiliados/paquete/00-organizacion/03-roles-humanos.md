@@ -9,7 +9,7 @@ ambito: todos los agentes
 
 # Puestos humanos
 
-Las personas **deciden, aprueban, firman y responden** ante lectores, marcas, redes de afiliación y plataformas. Cada una es usuaria de Kiril: en **Mi inbox** recibe las aprobaciones, dudas y avisos de los agentes que supervisa, y en **Supervisión → Mensajería** ve y puede intervenir el tráfico entre agentes. Al arrancar, todos los puestos internos los ocupa la dirección; se reasignan desde Organización → Organigrama o en `config.yaml`.
+Las personas **deciden, aprueban, firman y responden** ante lectores, marcas, redes de afiliación y plataformas. Cada una es usuaria de CWP: en **Mi inbox** recibe las aprobaciones, dudas y avisos de los agentes que supervisa, y en **Supervisión → Mensajería** ve y puede intervenir el tráfico entre agentes. Al arrancar, todos los puestos internos los ocupa la dirección; se reasignan desde Organización → Organigrama o en `config.yaml`.
 
 ---
 
@@ -54,7 +54,7 @@ Las personas **deciden, aprueban, firman y responden** ante lectores, marcas, re
 
 ## HUM-06 · Datos, Plataforma IA y Automatización
 
-- Administra Kiril, los modelos de IA y su gasto, los conectores MCP y sus credenciales (Google, WordPress, Instagram, TikTok, Pexels).
+- Administra CWP, los modelos de IA y su gasto, los conectores MCP y sus credenciales (Google, WordPress, Instagram, TikTok, Pexels).
 - Supervisa DW-07. Aprueba cambios de prompts, skills, permisos, niveles de autonomía y tareas programadas.
 - Controla el **modo de publicación** (`SUBACUATICO_MODO_PUBLICACION`) y los guardarraíles de la mensajería entre agentes.
 - Punto de contacto de protección de datos (comentarios, correos de marcas, analítica).
@@ -62,11 +62,11 @@ Las personas **deciden, aprueban, firman y responden** ante lectores, marcas, re
 
 ## HUM-07 · Asesor Técnico-Científico de Buceo (externo)
 
-- Instructor de buceo en activo y/o biólogo marino colaborador, bajo convenio. No es usuario de Kiril: recibe consultas por correo que prepara DW-11 y responde a HUM-03.
+- Instructor de buceo en activo y/o biólogo marino colaborador, bajo convenio. No es usuario de CWP: recibe consultas por correo que prepara DW-11 y responde a HUM-03.
 - Valida las piezas de técnica, seguridad, medicina del buceo, fauna y conservación cuando DW-11 o DW-05 lo piden.
 - Tiene derecho a vetar una pieza por seguridad; el veto solo lo levanta HUM-01 con justificación registrada.
 
-## Terceros (no son usuarios de Kiril)
+## Terceros (no son usuarios de CWP)
 
 Lectores y seguidores, marcas y agencias, redes y programas de afiliación (Amazon, Awin, Booking, GetYourGuide, Civitatis, LiveAboard…), centros de buceo y operadores, plataformas (Google, Meta, TikTok), fotógrafos y bancos de imágenes. Los agentes solo preparan borradores dirigidos a ellos.
 
