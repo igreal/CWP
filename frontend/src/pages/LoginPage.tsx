@@ -48,6 +48,14 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [focus, setFocus] = useState<'email' | 'password' | null>(null);
+  const [appVersion, setAppVersion] = useState('');
+
+  useEffect(() => {
+    fetch('/health')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.version && setAppVersion(d.version))
+      .catch(() => {});
+  }, []);
   const [oauthLoading, setOauthLoading] = useState(false);
   const [oauthEnabled, setOauthEnabled] = useState(false);
   const [empresas, setEmpresas] = useState<{ slug: string; nombre: string; url: string }[]>([]);
@@ -138,9 +146,14 @@ export function LoginPage() {
       >
         Acceso a {brandAssets.productName}
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 6 }}>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: appVersion ? 1 : 6 }}>
         {oauthEnabled ? 'Entra con tu cuenta corporativa o con tu email.' : 'Entra con tu email y contraseña.'}
       </Typography>
+      {appVersion && (
+        <Typography sx={{ fontSize: 11, color: colors.text.tertiary, fontFamily: typography.fontFamilyMono, mb: 5 }}>
+          CWP · Cognition Workers Platform · v{appVersion}
+        </Typography>
+      )}
 
       {error && (
         <Alert severity={empresas.length ? 'info' : 'error'} sx={{ mb: 2, '& .MuiAlert-message': { width: '100%', display: 'block' } }}>

@@ -348,7 +348,7 @@ export function InboxPage() {
     setOpeningAgentSlug('__mini-yo__');
     setError('');
     try {
-      const { data } = await apiService.http.get('/miniyo');
+      const { data } = await apiService.http.get('/miniyo', { timeout: 120_000 });
       await openChat(data.slug);
     } catch (err) {
       setError(errorMessage(err, 'No se pudo abrir tu Mini-yo.'));
@@ -414,6 +414,12 @@ export function InboxPage() {
 
   const totals = panel?.totales;
   const consultable = useMemo(() => new Map(agents.map((a) => [a.slug, a])), [agents]);
+  // CWP 6.0 · primer trabajo activo por agente → log de una línea en su ficha.
+  const jobByAgent = useMemo(() => {
+    const m = new Map<string, AgentJob>();
+    for (const j of panel?.trabajos ?? []) if (!m.has(j.agente)) m.set(j.agente, j);
+    return m;
+  }, [panel]);
 
   // CWP 6.0 · Mini-yo va aparte y la parrilla se filtra/ordena según la vista elegida.
   const miniyo = panel?.agentes.find((a) => isMiniyo(a)) ?? null;
@@ -536,8 +542,7 @@ export function InboxPage() {
                 <Chip size="small" color="primary" variant="outlined" label="tu agente generalista" sx={{ height: 20 }} />
               </Box>
               <Typography sx={{ fontSize: typeScale.caption, color: 'text.secondary' }}>
-                {miniyo?.mision ||
-                  'Te representa dentro de CWP: puede usar todas las herramientas y hablar con el resto de agentes por ti.'}
+                {'Tu agente generalista — conectores, skills y conocimiento, y coordina al resto de agentes por ti.'}
               </Typography>
             </Box>
             {openingAgentSlug === '__mini-yo__' ? <CircularProgress size={18} /> : <ChatOutlinedIcon sx={{ color: 'text.secondary' }} />}
@@ -683,6 +688,7 @@ export function InboxPage() {
                 <AgentTile
                   key={a.slug}
                   a={a}
+                  job={jobByAgent.get(a.slug)}
                   canChat={consultable.has(a.slug)}
                   opening={openingAgentSlug === a.slug}
                   onChat={() => void openChat(a.slug)}
@@ -820,12 +826,14 @@ export function InboxPage() {
 
 function AgentTile({
   a,
+  job,
   canChat,
   opening,
   onChat,
   onLaunch,
 }: {
   a: AgentPanelItem;
+  job?: AgentJob;
   canChat: boolean;
   opening: boolean;
   onChat: () => void;
@@ -872,6 +880,16 @@ function AgentTile({
                 ? ` · activo ${sinceLabel(a.ultima_actividad)}`
                 : ''}
         </Typography>
+        {/* CWP 6.0 · log de una línea: qué está haciendo mientras carga hasta «Operativo» */}
+        {job && (
+          <Typography
+            noWrap
+            title={`${job.estado_label} · ${job.titulo}`}
+            sx={{ fontFamily: typography.fontFamilyMono, fontSize: typeScale.micro, color: 'text.secondary', lineHeight: 1.3 }}
+          >
+            {`▸ ${job.estado_label} · ${job.titulo}`}
+          </Typography>
+        )}
       </Box>
       <Box sx={{ display: 'flex', gap: 0.25, flexShrink: 0 }}>
         {canChat && (
