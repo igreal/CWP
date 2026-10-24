@@ -101,12 +101,56 @@ class ZipPaquete:
                 continue
             text = data.decode("utf-8")
             fm, body = _split_frontmatter(text)
-            did = str(fm.get("id") or fm.get("slug") or PurePosixPath(name).stem)
+            # doc-id: frontmatter «id»/«slug»; si no, el prefijo código del nombre
+            # (DW-00-coordinador-upbc.md → DW-00 · KB-ORG-02-puestos-humanos.md → KB-ORG-02)
+            stem = PurePosixPath(name).stem
+            m = re.match(r"^([A-Z]{2,}(?:-[A-Z0-9]+)+)\b", stem)
+            did = str(fm.get("id") or fm.get("slug") or (m.group(1) if m else stem))
             # parse_sop solo procesa docs con tipo=procedimiento; los SOP del
             # kit no lo declaran (llevan «proceso: SOP-XX» o carpeta NN-sop).
             if not fm.get("tipo") and (fm.get("proceso") or did.upper().startswith("SOP-") or "/sop/" in name):
                 fm["tipo"] = "procedimiento"
             self.docs[did] = (fm, body, _DocPath(name, text))
+        self._ensure_organigrama()
+
+    def _ensure_organigrama(self) -> None:
+        """build_plan saca unidades/miembros de un diagrama mermaid en KB-ORG-02.
+        Si el doc no lo trae, lo sintetizamos desde paquete.json (unidades,
+        puestos y agentes por unidad; cada miembro reporta al responsable de su unidad)."""
+        entry = self.docs.get("KB-ORG-02")
+        if not entry:
+            return
+        from app.services.org_package_loader import parse_organigrama
+
+        if parse_organigrama(entry[1]).get("units"):
+            return  # el doc ya trae un organigrama mermaid utilizable
+        unidades = {u["id"]: u for u in self.pjson.get("unidades") or []}
+        if not unidades:
+            return
+        lines = ["\n\n```mermaid", "graph TD"]
+        miembros: dict[str, list[str]] = {uid: [] for uid in unidades}
+        for h in self.pjson.get("puestos") or []:
+            uid = h.get("unidad")
+            if uid in miembros:
+                miembros[uid].append(str(h["id"]).replace("-", ""))
+        for a in self.pjson.get("agentes") or []:
+            uid = a.get("unidad")
+            if uid in miembros:
+                miembros[uid].append(str(a["id"]).replace("-", ""))
+        for uid, u in unidades.items():
+            # parse_organigrama exige clave \w+ en el subgraph: «U-DIR» → «UDIR»
+            lines.append(f'  subgraph {str(uid).replace("-", "")}["{u.get("nombre") or uid}"]')
+            lines += [f"    {m}[\"{m}\"]" for m in miembros[uid]]
+            lines.append("  end")
+        for uid, u in unidades.items():
+            jefe = str(u.get("responsable") or "").replace("-", "")
+            for m in miembros[uid]:
+                if jefe and m != jefe:
+                    lines.append(f"  {jefe} --> {m}")
+        lines.append("```")
+        fm, body, p = entry
+        # parse_organigrama lee el PRIMER bloque mermaid: el nuestro va delante.
+        self.docs["KB-ORG-02"] = (fm, "\n".join(lines) + "\n" + body, p)
 
     def rel(self, p: _DocPath) -> str:
         """Ruta relativa a la raíz de contenido (``paquete/``) — para agrupar por carpeta."""
@@ -229,7 +273,9 @@ def _cfg(pjson: dict[str, Any], owner_email: str | None) -> dict[str, Any]:
     cfg: dict[str, Any] = {
         "estado_agentes": "activo",
         "publicar_skills": True,
-        "borrar_conocimiento_anterior": False,
+        # Necesario para que la recarga de un paquete sea idempotente (wipe
+        # también limpia áreas de conocimiento, que chocan por path_prefix).
+        "borrar_conocimiento_anterior": True,
         "conceder_rol_operador": True,
         "responsable_por_defecto": owner_email,
     }
@@ -291,6 +337,7 @@ def load_org_zip(
 
     # Nombre/organización de la empresa destino, no la del paquete.
     bundle = paq.bundle(org_name=name)
+    bundle["organization"][0]["id"] = f"ORG-{slug.upper()}"
     cfg = _cfg(paq.pjson, owner_email)
 
     with tenant_scope(str(tenant.id), str(dept.id) if dept else None):
