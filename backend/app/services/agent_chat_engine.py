@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import re
 import threading
 import time
 import contextvars
@@ -10,7 +11,7 @@ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterator
 
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.config import settings
 from app.core.logger import ErrorCodes, get_logger
@@ -134,12 +135,15 @@ def _load_agent_with_grants(db: Session, agent: Agent | None) -> Agent | None:
     return (
         db.query(Agent)
         .options(
-            joinedload(Agent.mcp_grants)
+            # selectinload: un IN por colección. Con joinedload, agentes con muchos
+            # grants (Mini-yo: 43 conectores × tools × skills) generan un producto
+            # cartesiano que tardaba ~22 s por consulta de chat.
+            selectinload(Agent.mcp_grants)
             .joinedload(AgentMcpGrant.mcp_server)
-            .joinedload(McpServer.tools),
-            joinedload(Agent.mcp_tool_grants),
-            joinedload(Agent.skills),
-            joinedload(Agent.knowledge_grants).joinedload(AgentKnowledgeGrant.area),
+            .selectinload(McpServer.tools),
+            selectinload(Agent.mcp_tool_grants),
+            selectinload(Agent.skills),
+            selectinload(Agent.knowledge_grants).joinedload(AgentKnowledgeGrant.area),
         )
         .filter(Agent.id == agent.id)
         .first()
@@ -571,6 +575,7 @@ class _ChatCtx:
     messages: list[dict[str, Any]]
     trace: list[str] = field(default_factory=list)
     tool_results: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
+    lazy_catalog: list[dict[str, Any]] = field(default_factory=list)
     new_ctx: str | None = None
     new_search_ctx: dict[str, str] | None = None
 
@@ -614,6 +619,15 @@ def _prepare_chat_turn(
         is_tool_allowed=_combined_tool_allowed(agent_tool_access, user_tool_access),
     )
 
+    # Resolución perezosa: si el agente tiene demasiadas tools de conectores (o lo
+    # pide con response_config.lazy_tools) no van al prompt — el modelo las descubre
+    # con buscar_tools. El registry conserva todas las concedidas: la ejecución no
+    # cambia, solo lo que ve el modelo.
+    lazy_mode = _lazy_catalog_enabled(loaded, len(tools))
+    lazy_catalog = tools if lazy_mode else []
+    if lazy_mode:
+        tools = []
+
     # Conocimiento: acceso efectivo = áreas del agente ∩ áreas del rol del usuario.
     knowledge_access = combine_knowledge_access(
         resolve_agent_knowledge_access(loaded),
@@ -653,6 +667,10 @@ def _prepare_chat_turn(
     if spider_schemas:
         tools = tools + spider_schemas
         internal_tool_names = internal_tool_names | spider_tools.SPIDER_TOOL_NAMES
+
+    if lazy_mode:
+        tools = tools + [_BUSCAR_TOOLS_SCHEMA]
+        internal_tool_names = internal_tool_names | {TOOL_DISCOVERY_NAME}
 
     new_ctx = session_ctx
     new_search_ctx = merge_search_ctx(session_search_ctx, infer_search_ctx_from_user_text(user_text))
@@ -700,6 +718,8 @@ def _prepare_chat_turn(
             messages[0]["content"] += "\n\n" + case_prompt_section(db, loaded, case_step)
         except Exception as exc:  # noqa: BLE001 — sin directorio, el agente trabaja igual
             logger.warning("Sin directorio de puestos para el prompt", extra_data={"error": str(exc)})
+    if lazy_mode:
+        messages[0]["content"] += "\n\n" + _lazy_prompt_section(len(lazy_catalog))
 
     completion_kwargs: dict[str, Any] = {
         "temperature": 0.2,
@@ -725,6 +745,7 @@ def _prepare_chat_turn(
         max_rounds=max_rounds,
         max_tools_round=max_tools_round,
         messages=messages,
+        lazy_catalog=lazy_catalog,
         new_ctx=new_ctx,
         new_search_ctx=new_search_ctx,
     )
@@ -775,6 +796,83 @@ def _chat_tool_start_event(ctx: _ChatCtx, tool_name: str) -> tuple[str, Any]:
     )
 
 
+# CWP 6.0 · resolución perezosa de tools de conectores (lazy tool catalog):
+# con muchas tools concedidas el agente no recibe los schemas en el prompt;
+# los descubre con la tool interna buscar_tools y luego las llama por nombre.
+TOOL_DISCOVERY_NAME = "buscar_tools"
+LAZY_TOOLS_THRESHOLD = 60
+
+_BUSCAR_TOOLS_SCHEMA: dict[str, Any] = {
+    "type": "function",
+    "function": {
+        "name": TOOL_DISCOVERY_NAME,
+        "description": (
+            "Descubre las tools de los conectores concedidas al agente. Devuelve los schemas "
+            "completos de las más relevantes para poder llamarlas por su nombre en el siguiente paso."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "consulta": {
+                    "type": "string",
+                    "description": (
+                        "Qué necesitas hacer: la acción, el dato o el conector "
+                        "(ej. «enviar email», «vídeo de YouTube», «facturas», «wordpress»)."
+                    ),
+                },
+                "limite": {
+                    "type": "integer",
+                    "description": "Máximo de tools a devolver (1-15; por defecto 8).",
+                },
+            },
+            "required": ["consulta"],
+        },
+    },
+}
+
+
+def _lazy_catalog_enabled(agent: Agent | None, schema_count: int) -> bool:
+    flag = (agent.response_config or {}).get("lazy_tools") if agent else None
+    return bool(flag) if flag is not None else schema_count > LAZY_TOOLS_THRESHOLD
+
+
+def _lazy_prompt_section(catalog_size: int) -> str:
+    return (
+        f"Tienes acceso a las tools de tus conectores ({catalog_size} disponibles), pero sus "
+        f"schemas no vienen precargados. Cuando necesites una fuente externa, usa primero "
+        f"«{TOOL_DISCOVERY_NAME}» describiendo lo que quieres hacer y luego llama a la tool "
+        "devuelta por su nombre."
+    )
+
+
+def _search_lazy_catalog(ctx: _ChatCtx, args: dict[str, Any]) -> str:
+    tokens = [t for t in re.split(r"[^\w]+", str(args.get("consulta") or "").lower()) if len(t) >= 3]
+    limit = max(1, min(int(args.get("limite") or 8), 15))
+    scored: list[tuple[int, dict[str, Any]]] = []
+    for schema in ctx.lazy_catalog:
+        fn = schema.get("function") or {}
+        name = str(fn.get("name") or "")
+        haystack = f"{name} {fn.get('description') or ''}".lower()
+        score = sum(3 if t in name.lower() else 1 for t in tokens if t in haystack)
+        if score:
+            scored.append((score, schema))
+    scored.sort(key=lambda item: -item[0])
+    hits = [schema for _, schema in scored[:limit]]
+    if not hits:
+        return json.dumps(
+            {
+                "ok": False,
+                "error": "Ninguna tool coincide; prueba con el nombre del conector o del dato.",
+                "tools_disponibles": len(ctx.lazy_catalog),
+            },
+            ensure_ascii=False,
+        )
+    return json.dumps(
+        {"ok": True, "tools": hits, "nota": "Ya puedes llamar a estas tools por su nombre."},
+        ensure_ascii=False,
+    )
+
+
 def _run_internal_tool_call(ctx: _ChatCtx, tc: Any) -> tuple[str, Any]:
     """Ejecuta una tool interna (conocimiento, bus, expediente, spider) en este hilo
     y devuelve el evento ``tool_done`` listo para emitir."""
@@ -787,7 +885,9 @@ def _run_internal_tool_call(ctx: _ChatCtx, tc: Any) -> tuple[str, Any]:
         args = json.loads(tc.function.arguments or "{}")
     except json.JSONDecodeError:
         args = {}
-    if tool_name in spider_tools.SPIDER_TOOL_NAMES:
+    if tool_name == TOOL_DISCOVERY_NAME:
+        tool_content = _search_lazy_catalog(ctx, args)
+    elif tool_name in spider_tools.SPIDER_TOOL_NAMES:
         tool_content = spider_tools.execute(
             ctx.db, tool_name, args, agent=ctx.agent, user=ctx.user,
             session_id=str(ctx.session_id) if ctx.session_id else None,
@@ -820,7 +920,8 @@ def _run_internal_tool_call(ctx: _ChatCtx, tc: Any) -> tuple[str, Any]:
     except json.JSONDecodeError:
         ok = False
     trace_label = (
-        f"spider · {tool_name}" if tool_name in spider_tools.SPIDER_TOOL_NAMES
+        f"catálogo · {tool_name}" if tool_name == TOOL_DISCOVERY_NAME
+        else f"spider · {tool_name}" if tool_name in spider_tools.SPIDER_TOOL_NAMES
         else f"expediente · {tool_name}" if tool_name in CASE_TOOL_NAMES
         else f"mensajería · {tool_name}" if tool_name in BUS_TOOL_NAMES
         else f"conocimiento · {tool_name}"

@@ -82,6 +82,8 @@ def _ensure_in_tenant(db: Session, user: User) -> Agent:
                     "Si una acción tiene efecto externo, pide confirmación salvo que ya esté aprobada.",
                 ],
                 "owner_user_id": str(user.id),
+                # Tiene todas las tools del catálogo: resolución perezosa vía buscar_tools.
+                "response_config": {"lazy_tools": True},
                 "skill_slugs": skill_slugs,
                 "mcp_grants": mcp_grants,
                 "knowledge_grants": knowledge_grants,
@@ -103,4 +105,7 @@ def _ensure_in_tenant(db: Session, user: User) -> Agent:
             "knowledge_grants": knowledge_grants,
         },
     )
+    if not (agente.response_config or {}).get("lazy_tools"):
+        agente.response_config = {**(agente.response_config or {}), "lazy_tools": True}
+        db.commit()
     return agente
