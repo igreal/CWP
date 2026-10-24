@@ -456,6 +456,7 @@ def test_storage_backend_selection(monkeypatch):
     monkeypatch.setattr(settings, "RUN_FILES_BACKEND", "auto")
     monkeypatch.setattr(settings, "AZURE_STORAGE_CONNECTION_STRING", "")
     monkeypatch.setattr(settings, "AZURE_STORAGE_ACCOUNT_URL", "")
+    monkeypatch.setattr(settings, "LOCAL_STORAGE_ROOT", "")
     reset_run_file_storage()
     assert isinstance(get_run_file_storage(), MemoryRunFileStorage)
 
@@ -472,6 +473,7 @@ def test_storage_fails_closed_in_production(monkeypatch):
     monkeypatch.setattr(settings, "ENVIRONMENT", "production")
     monkeypatch.setattr(settings, "AZURE_STORAGE_CONNECTION_STRING", "")
     monkeypatch.setattr(settings, "AZURE_STORAGE_ACCOUNT_URL", "")
+    monkeypatch.setattr(settings, "LOCAL_STORAGE_ROOT", "")
 
     for backend in ("auto", "memory"):
         monkeypatch.setattr(settings, "RUN_FILES_BACKEND", backend)

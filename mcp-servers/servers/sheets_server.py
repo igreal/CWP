@@ -22,10 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from mcp.server.fastmcp import FastMCP
-
-from shared.tenant_ctx import tenant_tool
-
 from shared import google_client as G
+from shared.tenant_ctx import tenant_tool
 
 mcp = FastMCP("Sheets", host=os.getenv("MCP_HOST", "0.0.0.0"), port=int(os.getenv("MCP_SHEETS_PORT", "8111")))
 

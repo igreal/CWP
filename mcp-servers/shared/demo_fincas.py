@@ -21,16 +21,16 @@ _APELLIDOS = ["García", "Martín", "Pérez", "Sanz", "Herrero", "Gómez", "Rodr
 
 COMUNIDADES: list[dict[str, Any]] = [
     {"id": "CP-001", "nombre": "C.P. Paseo de Zorrilla 112", "direccion": "Paseo de Zorrilla 112", "municipio": "Valladolid",
-     "cif": "H00000001", "empresa": "001", "plantas": 6, "puertas": "ABCD", "locales": 2, "cuota_anual": Decimal("54000"),
+     "cif": "H00000001", "empresa": "001", "plantas": 6, "puertas": "ABCD", "locales": 2, "cuota_anual": Decimal(54000),
      "ascensor": "Sí", "ult_ascensor": "2024-05-14", "ite": "2019-03-01", "seguro": "Aseguradora Demo · póliza 88-1203",
      "vto_seguro": "2027-01-31", "fondo_pct": 10, "morosos": {"3B": 5, "5D": 9, "L2": 3}},
     {"id": "CP-002", "nombre": "C.P. Calle Gamazo 8", "direccion": "Calle Gamazo 8", "municipio": "Valladolid",
-     "cif": "H00000002", "empresa": "002", "plantas": 4, "puertas": "AB", "locales": 1, "cuota_anual": Decimal("21600"),
+     "cif": "H00000002", "empresa": "002", "plantas": 4, "puertas": "AB", "locales": 1, "cuota_anual": Decimal(21600),
      "ascensor": "Sí", "ult_ascensor": "2022-10-03", "ite": "2016-06-20", "seguro": "Aseguradora Demo · póliza 88-2210",
      "vto_seguro": "2026-11-15", "fondo_pct": 10, "morosos": {"2A": 4}},
     {"id": "CP-003", "nombre": "C.P. Residencial Parquesol Norte", "direccion": "Calle Ciudad de la Habana 21",
      "municipio": "Valladolid", "cif": "H00000003", "empresa": "003", "plantas": 5, "puertas": "ABCDEF", "locales": 0,
-     "cuota_anual": Decimal("72000"), "ascensor": "Sí", "ult_ascensor": "2025-02-11", "ite": "",
+     "cuota_anual": Decimal(72000), "ascensor": "Sí", "ult_ascensor": "2025-02-11", "ite": "",
      "seguro": "Aseguradora Demo · póliza 88-3302", "vto_seguro": "2027-03-01", "fondo_pct": 12,
      "morosos": {"1C": 2, "4F": 7}},
 ]
@@ -74,7 +74,7 @@ def propietarios(c: dict[str, Any]) -> list[dict[str, Any]]:
     """Propiedades con coeficiente (suman 100,00) y titular ficticio."""
     unidades = [f"{p}{l}" for p in range(1, c["plantas"] + 1) for l in c["puertas"]]
     unidades += [f"L{i}" for i in range(1, c["locales"] + 1)]
-    pesos = [Decimal("1.6") if u.startswith("L") else Decimal("1") for u in unidades]
+    pesos = [Decimal("1.6") if u.startswith("L") else Decimal(1) for u in unidades]
     total = sum(pesos)
     coefs = [_q(Decimal(100) * p / total) for p in pesos]
     coefs[-1] += Decimal(100) - sum(coefs)

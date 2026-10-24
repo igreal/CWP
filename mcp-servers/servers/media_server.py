@@ -23,17 +23,15 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import sys
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import httpx
 from mcp.server.fastmcp import FastMCP
-
 from shared import gemini as GM
 from shared import montaje as MT
 from shared import subacuatico as S
@@ -260,7 +258,7 @@ def media_locucion(pieza: str, nombre: str, texto: str, voz: str = "Kore",
 
 # ─────────────────────────── banco de imágenes (Pexels) ───────────────────────────
 
-_TRANSPORT: Optional[httpx.BaseTransport] = None
+_TRANSPORT: httpx.BaseTransport | None = None
 
 
 def _pexels(path: str, params: dict[str, Any]) -> dict[str, Any]:

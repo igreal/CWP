@@ -16,17 +16,18 @@ import functools
 import inspect
 import json
 import re
-from typing import Any, Callable, Optional
+from collections.abc import Callable
+from typing import Any
 
-_ctx: contextvars.ContextVar[Optional[dict[str, Any]]] = contextvars.ContextVar("cwp_mcp_ctx", default=None)
+_ctx: contextvars.ContextVar[dict[str, Any] | None] = contextvars.ContextVar("cwp_mcp_ctx", default=None)
 _SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 
 
-def current() -> Optional[dict[str, Any]]:
+def current() -> dict[str, Any] | None:
     return _ctx.get()
 
 
-def tenant_slug() -> Optional[str]:
+def tenant_slug() -> str | None:
     """Slug de la empresa, o None si es la empresa heredada/instalación de una sola empresa."""
     c = _ctx.get()
     if not c or c.get("legacy"):
@@ -35,13 +36,13 @@ def tenant_slug() -> Optional[str]:
     return slug if _SLUG_RE.match(slug) else None
 
 
-def google_token() -> Optional[str]:
+def google_token() -> str | None:
     c = _ctx.get() or {}
     g = c.get("google") or {}
     return g.get("token") or None
 
 
-def _parse(raw: str) -> Optional[dict[str, Any]]:
+def _parse(raw: str) -> dict[str, Any] | None:
     if not raw:
         return None
     try:
@@ -70,7 +71,7 @@ def tenant_tool(fn: Callable[..., Any]) -> Callable[..., Any]:
     return wrapper
 
 
-def section(name: str) -> Optional[dict[str, Any]]:
+def section(name: str) -> dict[str, Any] | None:
     """Bloque del contexto inyectado por CWP (``m365``, ``jira``…), o None."""
     c = _ctx.get() or {}
     value = c.get(name)

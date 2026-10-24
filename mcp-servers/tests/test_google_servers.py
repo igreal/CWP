@@ -12,10 +12,10 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from shared import google_client as G  # noqa: E402
-from servers import docs_server as DS  # noqa: E402
-from servers import gmail_server as GM  # noqa: E402
-from servers import sheets_server as SS  # noqa: E402
+from servers import docs_server as DS
+from servers import gmail_server as GM
+from servers import sheets_server as SS
+from shared import google_client as G
 
 
 @pytest.fixture(autouse=True)
@@ -40,7 +40,7 @@ def test_resolve_id_alias_url_id(auth_dir):
 
 
 def test_gmail_extract_body_prefiere_texto_y_lista_adjuntos():
-    enc = lambda s: base64.urlsafe_b64encode(s.encode()).decode()  # noqa: E731
+    enc = lambda s: base64.urlsafe_b64encode(s.encode()).decode()
     payload = {"mimeType": "multipart/mixed", "parts": [
         {"mimeType": "multipart/alternative", "parts": [
             {"mimeType": "text/plain", "body": {"data": enc("Hola, hay una fuga")}},

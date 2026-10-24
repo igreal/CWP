@@ -15,6 +15,8 @@ export interface AgentPanelItem {
   sonny?: string | null;
   activo: boolean;
   estado: AgentPanelState;
+  /** Misión/descripción del agente (CWP 6.0: se muestra completa en la parrilla). */
+  mision?: string | null;
   ejecutable: boolean;
   modo: string;
   ciclos_activos: number;

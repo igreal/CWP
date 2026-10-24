@@ -16,12 +16,13 @@ import os
 import struct
 import time
 import wave
-from typing import Any, Callable, Iterator, Optional
+from collections.abc import Callable, Iterator
+from typing import Any
 
 import httpx
 
 BASE = os.getenv("GEMINI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta")
-_TRANSPORT: Optional[httpx.BaseTransport] = None
+_TRANSPORT: httpx.BaseTransport | None = None
 
 
 class GeminiNoConfigurado(RuntimeError):
@@ -67,7 +68,7 @@ def _post(path: str, body: dict[str, Any], timeout: float = 120) -> dict[str, An
     return r.json()
 
 
-def generar_imagen(prompt: str, aspecto: str = "16:9", referencias: Optional[list[tuple[str, bytes]]] = None,
+def generar_imagen(prompt: str, aspecto: str = "16:9", referencias: list[tuple[str, bytes]] | None = None,
                    tamano: str = "2K") -> tuple[str, bytes]:
     m = modelo("imagen")
     entrada: list[dict[str, Any]] = [{"type": "text", "text": prompt}]
@@ -148,7 +149,7 @@ def locucion(texto: str, voz: str = "Kore", estilo: str = "", progreso: Callable
     return pcm_a_wav(pcm_total, rate)
 
 
-def iniciar_video(prompt: str, aspecto: str = "9:16", duracion: int = 8, imagen: Optional[tuple[str, bytes]] = None,
+def iniciar_video(prompt: str, aspecto: str = "9:16", duracion: int = 8, imagen: tuple[str, bytes] | None = None,
                   resolucion: str = "720p", negativo: str = "") -> str:
     inst: dict[str, Any] = {"prompt": prompt}
     if imagen:

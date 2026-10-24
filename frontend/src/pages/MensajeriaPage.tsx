@@ -62,7 +62,9 @@ import { errorMessage } from '../utils/errorMessage';
 import { canEditPage } from '../utils/pagePermissions';
 
 type Scope = { kind: 'todo' } | { kind: 'directos' } | { kind: 'canal'; slug: string };
-type StatusFilter = 'todo' | 'atencion' | 'cola' | 'entregados' | 'cerrados';
+type StatusFilter =
+  | 'todo' | 'atencion' | 'cola' | 'entregados' | 'cerrados'
+  | 'en_cola' | 'por_aprobar' | 'retenido' | 'error' | 'entregado';
 
 const STATUS_FILTER: Record<StatusFilter, { label: string; estados?: string }> = {
   todo: { label: 'Todo' },
@@ -70,6 +72,12 @@ const STATUS_FILTER: Record<StatusFilter, { label: string; estados?: string }> =
   cola: { label: 'En cola', estados: 'en_cola,entregando' },
   entregados: { label: 'Entregados', estados: 'entregado' },
   cerrados: { label: 'Cancelados / caducados', estados: 'cancelado,caducado' },
+  // Granulares: los KPI de arriba actúan también de filtro.
+  en_cola: { label: 'Solo en cola', estados: 'en_cola' },
+  por_aprobar: { label: 'Por aprobar', estados: 'pendiente_aprobacion' },
+  retenido: { label: 'Retenidos', estados: 'retenido' },
+  error: { label: 'Errores', estados: 'error' },
+  entregado: { label: 'Entregados', estados: 'entregado' },
 };
 
 const Mono = ({ children, sx }: { children: React.ReactNode; sx?: object }) => (
@@ -198,15 +206,33 @@ export function MensajeriaPage() {
         </Box>
         <KpiCompactStrip
           items={[
-            { value: summary?.en_cola ?? '—', label: 'En cola', intent: summary?.en_cola ? 'info' : undefined },
+            {
+              value: summary?.en_cola ?? '—', label: 'En cola', intent: summary?.en_cola ? 'info' : undefined,
+              active: status === 'en_cola',
+              onClick: () => setStatus(status === 'en_cola' ? 'todo' : 'en_cola'),
+            },
             {
               value: summary?.pendientes_aprobacion ?? '—',
               label: 'Por aprobar',
               intent: summary?.pendientes_aprobacion ? 'warning' : undefined,
+              active: status === 'por_aprobar',
+              onClick: () => setStatus(status === 'por_aprobar' ? 'todo' : 'por_aprobar'),
             },
-            { value: summary?.retenidos ?? '—', label: 'Retenidos', intent: summary?.retenidos ? 'warning' : undefined },
-            { value: summary?.errores ?? '—', label: 'Errores', intent: summary?.errores ? 'error' : undefined },
-            { value: summary?.entregados_24h ?? '—', label: 'Entregados 24 h' },
+            {
+              value: summary?.retenidos ?? '—', label: 'Retenidos', intent: summary?.retenidos ? 'warning' : undefined,
+              active: status === 'retenido',
+              onClick: () => setStatus(status === 'retenido' ? 'todo' : 'retenido'),
+            },
+            {
+              value: summary?.errores ?? '—', label: 'Errores', intent: summary?.errores ? 'error' : undefined,
+              active: status === 'error',
+              onClick: () => setStatus(status === 'error' ? 'todo' : 'error'),
+            },
+            {
+              value: summary?.entregados_24h ?? '—', label: 'Entregados 24 h',
+              active: status === 'entregado',
+              onClick: () => setStatus(status === 'entregado' ? 'todo' : 'entregado'),
+            },
             { value: summary?.hilos_24h ?? '—', label: 'Hilos 24 h' },
             {
               value: summary ? (summary.redis ? 'Redis' : 'Ticker') : '—',

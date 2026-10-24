@@ -7,6 +7,7 @@ import { ConsolaLayout } from './components/ConsolaLayout';
 import { LoginPage } from './pages/LoginPage';
 import { RecoverPasswordPage } from './pages/RecoverPasswordPage';
 import { SetupAdminPage } from './pages/SetupAdminPage';
+import { GeneradorPage } from './pages/GeneradorPage';
 import { AgentesPage } from './pages/AgentesPage';
 import { CapacidadesPage } from './pages/CapacidadesPage';
 import { ConocimientoPage } from './pages/ConocimientoPage';
@@ -111,6 +112,7 @@ export default function App() {
             <Route path="auditoria" element={<TabGuard tab="auditoria"><AuditoriaPage /></TabGuard>} />
             <Route path="mensajeria" element={<TabGuard tab="mensajeria"><MensajeriaPage /></TabGuard>} />
             <Route path="programadas" element={<TabGuard tab="agentes"><ProgramadasPage /></TabGuard>} />
+            <Route path="generador" element={<TabGuard tab="agentes"><GeneradorPage /></TabGuard>} />
             <Route path="agentes" element={<TabGuard tab="agentes"><AgentesPage /></TabGuard>} />
             <Route path="capacidades" element={<TabGuard tab="capacidades"><CapacidadesPage /></TabGuard>} />
             <Route path="mcps" element={<TabGuard tab="mcps"><McpsPage /></TabGuard>} />

@@ -1,0 +1,112 @@
+# Argos · Inteligencia Competitiva — conectores MCP para CWP 5
+# La imagen se construye una vez (servicio mcp-ic-grafo) y la reutilizan los demás.
+# NAS:  docker compose -f docker-compose.yml -f docker-compose.nas.yml -f deploy/docker-compose.ic.yml --env-file .env.nas up -d --build
+# Mac:  docker compose -f docker-compose.yml -f docker-compose.mac.yml -f deploy/docker-compose.ic.yml --env-file .env.mac up -d --build
+x-ic: &ic
+  image: cwp-mcp-ic:1.0.0
+  restart: unless-stopped
+  env_file: [.env.ic]
+  volumes:
+    - ./datos/ic:/data/ic
+  logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+
+services:
+  mcp-ic-web:
+    <<: *ic
+    pull_policy: never
+    depends_on: [mcp-ic-grafo]
+    container_name: cwp-mcp-ic-web
+    environment: {SERVER: ic_web, MCP_PORT: "8130"}
+    expose: ["8130"]
+    labels: {cwp.mcp: "mcp-ic-web", cwp.mcp.url: "http://mcp-ic-web:8130/sse"}
+
+  mcp-ic-registros:
+    <<: *ic
+    pull_policy: never
+    depends_on: [mcp-ic-grafo]
+    container_name: cwp-mcp-ic-registros
+    environment: {SERVER: ic_registros, MCP_PORT: "8131"}
+    expose: ["8131"]
+    labels: {cwp.mcp: "mcp-ic-registros", cwp.mcp.url: "http://mcp-ic-registros:8131/sse"}
+
+  mcp-ic-publico:
+    <<: *ic
+    pull_policy: never
+    depends_on: [mcp-ic-grafo]
+    container_name: cwp-mcp-ic-publico
+    environment: {SERVER: ic_publico, MCP_PORT: "8132"}
+    expose: ["8132"]
+    labels: {cwp.mcp: "mcp-ic-publico", cwp.mcp.url: "http://mcp-ic-publico:8132/sse"}
+
+  mcp-ic-innovacion:
+    <<: *ic
+    pull_policy: never
+    depends_on: [mcp-ic-grafo]
+    container_name: cwp-mcp-ic-innovacion
+    environment: {SERVER: ic_innovacion, MCP_PORT: "8133"}
+    expose: ["8133"]
+    labels: {cwp.mcp: "mcp-ic-innovacion", cwp.mcp.url: "http://mcp-ic-innovacion:8133/sse"}
+
+  mcp-ic-talento:
+    <<: *ic
+    pull_policy: never
+    depends_on: [mcp-ic-grafo]
+    container_name: cwp-mcp-ic-talento
+    environment: {SERVER: ic_talento, MCP_PORT: "8134"}
+    expose: ["8134"]
+    labels: {cwp.mcp: "mcp-ic-talento", cwp.mcp.url: "http://mcp-ic-talento:8134/sse"}
+
+  mcp-ic-voz:
+    <<: *ic
+    pull_policy: never
+    depends_on: [mcp-ic-grafo]
+    container_name: cwp-mcp-ic-voz
+    environment: {SERVER: ic_voz, MCP_PORT: "8135"}
+    expose: ["8135"]
+    labels: {cwp.mcp: "mcp-ic-voz", cwp.mcp.url: "http://mcp-ic-voz:8135/sse"}
+
+  mcp-ic-medios:
+    <<: *ic
+    pull_policy: never
+    depends_on: [mcp-ic-grafo]
+    container_name: cwp-mcp-ic-medios
+    environment: {SERVER: ic_medios, MCP_PORT: "8136"}
+    expose: ["8136"]
+    labels: {cwp.mcp: "mcp-ic-medios", cwp.mcp.url: "http://mcp-ic-medios:8136/sse"}
+
+  mcp-ic-mercado:
+    <<: *ic
+    pull_policy: never
+    depends_on: [mcp-ic-grafo]
+    container_name: cwp-mcp-ic-mercado
+    environment: {SERVER: ic_mercado, MCP_PORT: "8137"}
+    expose: ["8137"]
+    labels: {cwp.mcp: "mcp-ic-mercado", cwp.mcp.url: "http://mcp-ic-mercado:8137/sse"}
+
+  mcp-ic-grafo:
+    <<: *ic
+    build:
+      context: ./mcp-servers
+      dockerfile: ic/Dockerfile
+    container_name: cwp-mcp-ic-grafo
+    environment: {SERVER: ic_grafo, MCP_PORT: "8138"}
+    expose: ["8138"]
+    labels: {cwp.mcp: "mcp-ic-grafo", cwp.mcp.url: "http://mcp-ic-grafo:8138/sse"}
+
+  mcp-ic-difusion:
+    <<: *ic
+    pull_policy: never
+    depends_on: [mcp-ic-grafo]
+    container_name: cwp-mcp-ic-difusion
+    environment: {SERVER: ic_difusion, MCP_PORT: "8139"}
+    expose: ["8139"]
+    labels: {cwp.mcp: "mcp-ic-difusion", cwp.mcp.url: "http://mcp-ic-difusion:8139/sse"}
+
+  mcp-ic-crm:
+    <<: *ic
+    pull_policy: never
+    depends_on: [mcp-ic-grafo]
+    container_name: cwp-mcp-ic-crm
+    environment: {SERVER: ic_crm, MCP_PORT: "8140"}
+    expose: ["8140"]
+    labels: {cwp.mcp: "mcp-ic-crm", cwp.mcp.url: "http://mcp-ic-crm:8140/sse"}

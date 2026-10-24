@@ -1,0 +1,47 @@
+# Universo vigilado de la empresa cliente. Lo mantiene el Director de inteligencia
+# (HUM-01) o el analista del sector. Copia en <IC_DATA_ROOT>/tenants/<empresa>/.
+empresa_propia:
+  nombre: "Cliente Ejemplo, S.A."
+  dominios: [cliente-ejemplo.es]
+
+sector:
+  nombre: "Comercialización de energía"
+  palabras_clave: [comercializadora, energía, electricidad, autoconsumo, fotovoltaica]
+  cpv: ["09310000", "65300000", "09331000"]        # prefijos CPV
+  paises_ted: [ESP, PRT]
+  provincias_borme: [MADRID, BARCELONA, VALENCIA]  # títulos del BORME sección A
+  borme_objeto: [comercialización de energía, energía eléctrica, autoconsumo]
+  boe_palabras: [energía eléctrica, CNMC, autoconsumo, peajes, bono social]
+  bdns_palabras: [autoconsumo, eficiencia energética]
+  rss: []
+  gdelt_consulta: '("comercializadora eléctrica" OR "mercado eléctrico") sourcecountry:SP'
+  keywords_seo: [tarifa luz, mejor tarifa luz, placas solares precio]
+
+competidores:
+  - nombre: "Competidor Uno"
+    nivel: competidor_directo
+    alias: ["C1 Energía"]
+    ids: {cif: "A00000000", dominios: [competidor-uno.es], razon_social: "COMPETIDOR UNO SA"}
+    web:
+      sitemap: true
+      urls:
+        - {url: "https://competidor-uno.es/", tipo: mensaje}
+        - {url: "https://competidor-uno.es/tarifas", tipo: precios}
+    ats: {proveedor: greenhouse, cuenta: competidoruno}
+    innovacion: {solicitante_patentes: "Competidor Uno", github: [], ror: []}
+    voz: {appstore: ["000000000"], google_places: [], pais: es}
+    medios: {consulta: '"Competidor Uno"', idioma: spanish, rss: []}
+    mercado: {meta_page_ids: [], paises: [ES], tranco: true}
+
+crm:                       # opcional (mcp-ic-crm)
+  propiedad_competidor: competidor
+  propiedad_motivo: closed_lost_reason
+  etapa_ganada: closedwon
+  etapa_perdida: closedlost
+
+umbrales:
+  contratacion_masiva: 5          # ofertas nuevas de una función en 30 días
+  resenas_negativas_salto: 0.10   # subida del % de negativas
+  alerta_flash: 0.75              # relevancia mínima para alerta inmediata
+
+relevancia: {}                    # sobrescribe pesos: {capa: {...}, tipo: {...}, nivel: {...}}

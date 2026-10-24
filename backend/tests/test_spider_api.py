@@ -185,6 +185,29 @@ def test_spider_api_recorrido(api: Tracker, monkeypatch):
     payload["riesgos"] = payload.get("riesgos", []) + ["Prueba e2e"]
     assert_status(api.put(f"{T}/propuestas/{pid}", json={"payload": payload}), 200, "PUT propuesta")
     assert_status(api.get(f"{T}/propuestas/{pid}/diff"), 200, "GET diff")
+
+    # Aprobar exige que las tools del borrador existan y estén clasificadas:
+    # en una BD sin conectores sincronizados se siembran las del payload.
+    from app.models.mcp_server import McpServer
+    from app.models.mcp_tool import McpTool
+
+    slugs = list((payload.get("agente") or {}).get("mcp_tools") or [])
+    slugs += list((payload.get("ampliacion") or {}).get("mcp_tools_añadir") or [])
+    if slugs:
+        _s = _SL()
+        try:
+            server = _s.query(McpServer).filter(McpServer.slug == "e2e-spider").first()
+            if server is None:
+                server = McpServer(slug="e2e-spider", name="E2E Spider", status="activo")
+                _s.add(server)
+                _s.flush()
+            for slug in slugs:
+                if _s.query(McpTool).filter(McpTool.slug == slug).first() is None:
+                    _s.add(McpTool(server_id=server.id, slug=slug, name=slug, governance="read"))
+            _s.commit()
+        finally:
+            _s.close()
+
     r = api.post(f"{T}/propuestas/{pid}/aprobar", json={"nota": "e2e"})
     assert_status(r, 200, "POST aprobar")
     assert_status(api.post(f"{T}/propuestas/{pid}/avanzar", json={}), 200, "avanzar a replay")

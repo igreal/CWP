@@ -9,7 +9,7 @@
  *   al agente por el bus. La pestaña «Historial» conserva la actividad trazada de antes.
  */
 import axios from 'axios';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Box,
@@ -34,6 +34,9 @@ import DoneAllIcon from '@mui/icons-material/DoneAll';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
 import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import PsychologyAltOutlinedIcon from '@mui/icons-material/PsychologyAltOutlined';
 import { useNavigate } from 'react-router-dom';
 import { AgentChatDrawer } from '../components/AgentChatDrawer';
 import { RunDrawer } from '../components/RunDrawer';
@@ -94,6 +97,35 @@ const KIND_COLOR: Record<string, 'default' | 'success' | 'error' | 'info' | 'war
 };
 
 type Tab = NoticeFilter | 'historial';
+
+/** CWP 6.0 · Preferencias de la pantalla, persistidas en el navegador (sobreviven al logout). */
+const LS = {
+  split: 'cwp.inbox.split',
+  filter: 'cwp.inbox.agentFilter',
+  sort: 'cwp.inbox.agentSort',
+  enMarcha: 'cwp.inbox.enMarcha',
+};
+
+type AgentFilter = 'todos' | 'activos' | 'cola' | 'bloqueados' | 'disponible' | 'pausados';
+type AgentSort = 'estado' | 'nombre' | 'actividad';
+
+const AGENT_FILTERS: { key: AgentFilter; label: string; match: (a: AgentPanelItem) => boolean }[] = [
+  { key: 'todos', label: 'Todos', match: () => true },
+  { key: 'activos', label: 'Activos', match: (a) => ['trabajando', 'esperando_persona'].includes(a.estado) },
+  { key: 'cola', label: 'Con trabajo en cola', match: (a) => a.estado === 'en_cola' },
+  { key: 'bloqueados', label: 'Bloqueados', match: (a) => ['bloqueado', 'sin_saldo'].includes(a.estado) },
+  { key: 'disponible', label: 'Disponibles', match: (a) => ['disponible', 'terminado'].includes(a.estado) },
+  { key: 'pausados', label: 'Pausados', match: (a) => a.estado === 'pausado' },
+];
+
+const AGENT_SORTS: { key: AgentSort; label: string }[] = [
+  { key: 'estado', label: 'Por estado' },
+  { key: 'nombre', label: 'Por nombre' },
+  { key: 'actividad', label: 'Por actividad' },
+];
+
+// El slug del Mini-yo lo genera el backend desde el nombre («Mini-yo de X» → mini_yo_de_x).
+const isMiniyo = (a: { slug: string }) => a.slug.startsWith('mini_yo') || a.slug.startsWith('mini-yo');
 
 const TABS: { key: Tab; label: string; count?: keyof NoticeCounts }[] = [
   { key: 'todo', label: 'Todo', count: 'total' },
@@ -172,6 +204,74 @@ export function InboxPage() {
   const [runDrawerOpen, setRunDrawerOpen] = useState(false);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
 
+  // CWP 6.0 · distribución y vista de la parrilla, recordadas entre sesiones.
+  const [split, setSplit] = useState<number>(() => {
+    const v = Number(localStorage.getItem(LS.split));
+    return Number.isFinite(v) && v >= 25 && v <= 75 ? v : 44;
+  });
+  const [agentFilter, setAgentFilter] = useState<AgentFilter>(() =>
+    AGENT_FILTERS.some((f) => f.key === localStorage.getItem(LS.filter))
+      ? (localStorage.getItem(LS.filter) as AgentFilter)
+      : 'todos',
+  );
+  const [agentSort, setAgentSort] = useState<AgentSort>(() =>
+    AGENT_SORTS.some((s) => s.key === localStorage.getItem(LS.sort))
+      ? (localStorage.getItem(LS.sort) as AgentSort)
+      : 'estado',
+  );
+  const [enMarchaOpen, setEnMarchaOpen] = useState(true);
+  const [enMarchaPct, setEnMarchaPct] = useState<number>(() => {
+    const v = Number(localStorage.getItem(LS.enMarcha));
+    return Number.isFinite(v) && v >= 10 && v <= 70 ? v : 30;
+  });
+  const splitRef = useRef<HTMLDivElement>(null);
+  const agentsColRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    localStorage.setItem(LS.split, String(split));
+  }, [split]);
+  useEffect(() => {
+    localStorage.setItem(LS.enMarcha, String(enMarchaPct));
+  }, [enMarchaPct]);
+  useEffect(() => {
+    localStorage.setItem(LS.filter, agentFilter);
+  }, [agentFilter]);
+  useEffect(() => {
+    localStorage.setItem(LS.sort, agentSort);
+  }, [agentSort]);
+
+  const startSplitDrag = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const rect = splitRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const move = (ev: MouseEvent) => {
+      const pct = ((ev.clientX - rect.left) / rect.width) * 100;
+      setSplit(Math.min(75, Math.max(25, pct)));
+    };
+    const up = () => {
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseup', up);
+    };
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+  };
+
+  const startEnMarchaDrag = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const rect = agentsColRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const move = (ev: MouseEvent) => {
+      const pct = ((ev.clientY - rect.top) / rect.height) * 100;
+      setEnMarchaPct(Math.min(70, Math.max(10, pct)));
+    };
+    const up = () => {
+      window.removeEventListener('mousemove', move);
+      window.removeEventListener('mouseup', up);
+    };
+    window.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', up);
+  };
+
   const loadPanel = useCallback(async () => {
     try {
       const [p, a] = await Promise.all([bandejaApi.panel(), apiService.listConsultableAgents()]);
@@ -243,6 +343,20 @@ export function InboxPage() {
     }
   };
 
+  // CWP 6.0 · Mini-yo: se crea a demanda en el backend y luego abre su chat.
+  const openMiniyo = async () => {
+    setOpeningAgentSlug('__mini-yo__');
+    setError('');
+    try {
+      const { data } = await apiService.http.get('/miniyo');
+      await openChat(data.slug);
+    } catch (err) {
+      setError(errorMessage(err, 'No se pudo abrir tu Mini-yo.'));
+    } finally {
+      setOpeningAgentSlug(null);
+    }
+  };
+
   const handleResetChat = async () => {
     if (!session?.agent_slug) return;
     setResetting(true);
@@ -301,6 +415,21 @@ export function InboxPage() {
   const totals = panel?.totales;
   const consultable = useMemo(() => new Map(agents.map((a) => [a.slug, a])), [agents]);
 
+  // CWP 6.0 · Mini-yo va aparte y la parrilla se filtra/ordena según la vista elegida.
+  const miniyo = panel?.agentes.find((a) => isMiniyo(a)) ?? null;
+  const agentCards = useMemo(() => {
+    const all = (panel?.agentes ?? []).filter((a) => !isMiniyo(a));
+    const match = AGENT_FILTERS.find((f) => f.key === agentFilter)?.match ?? (() => true);
+    const list = all.filter(match);
+    if (agentSort === 'nombre') {
+      return [...list].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    }
+    if (agentSort === 'actividad') {
+      return [...list].sort((a, b) => (b.ultima_actividad || '').localeCompare(a.ultima_actividad || ''));
+    }
+    return list; // 'estado': mantiene el orden del backend (los que te necesitan, primero)
+  }, [panel, agentFilter, agentSort]);
+
   return (
     <PageShell fullHeight>
       {/* Cabecera compacta */}
@@ -320,12 +449,20 @@ export function InboxPage() {
               label: 'Te esperan',
               intent: totals?.esperando_persona ? 'warning' : undefined,
               extras: ['Ciclos que piden datos, aprobación o confirmar el cierre'],
+              active: tab === 'accion',
+              onClick: () => setTab(tab === 'accion' ? 'todo' : 'accion'),
             },
-            { value: counts?.sin_leer ?? '—', label: 'Sin leer', intent: counts?.sin_leer ? 'info' : undefined },
+            {
+              value: counts?.sin_leer ?? '—', label: 'Sin leer', intent: counts?.sin_leer ? 'info' : undefined,
+              active: tab === 'sin_leer',
+              onClick: () => setTab(tab === 'sin_leer' ? 'todo' : 'sin_leer'),
+            },
             {
               value: counts?.fallos_24h ?? '—',
               label: 'Fallos 24 h',
               intent: counts?.fallos_24h ? 'error' : undefined,
+              active: tab === 'problemas',
+              onClick: () => setTab(tab === 'problemas' ? 'todo' : 'problemas'),
             },
             {
               value: totals ? `${totals.coste_hoy.toFixed(2)} $` : '—',
@@ -334,7 +471,16 @@ export function InboxPage() {
             },
           ]}
         />
-        <Box sx={{ ml: 'auto' }}>
+        <Box sx={{ ml: 'auto', display: 'flex', gap: 1, alignItems: 'center' }}>
+          <CorporateButton
+            size="small"
+            colorVariant="toolbar"
+            startIcon={<PsychologyAltOutlinedIcon />}
+            disabled={openingAgentSlug === '__mini-yo__'}
+            onClick={() => void openMiniyo()}
+          >
+            Mi Mini-yo
+          </CorporateButton>
           <RefreshButton onClick={reload} />
         </Box>
       </Box>
@@ -346,20 +492,76 @@ export function InboxPage() {
       )}
 
       <Box
+        ref={splitRef}
         sx={{
           flex: 1,
           minHeight: 0,
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 5fr) minmax(0, 7fr)' },
-          gap: 2,
+          gridTemplateColumns: {
+            xs: '1fr',
+            lg: `minmax(0, ${split}fr) 12px minmax(0, ${100 - split}fr)`,
+          },
+          gap: { xs: 2, lg: 0.5 },
           overflow: { xs: 'auto', lg: 'hidden' },
         }}
       >
         {/* ───────────── Agentes ───────────── */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, minHeight: 0, overflow: { lg: 'auto' } }}>
+        <Box
+          ref={agentsColRef}
+          sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, minHeight: 0, overflow: 'hidden' }}
+        >
+          {/* Mi Mini-yo: posición destacada fija sobre la parrilla */}
+          <Box
+            onClick={() => void openMiniyo()}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.5,
+              px: 2,
+              py: 1.5,
+              border: `1px solid ${colors.accent.main}`,
+              borderRadius: '12px',
+              bgcolor: 'background.paper',
+              cursor: 'pointer',
+              flexShrink: 0,
+              '&:hover': { bgcolor: colors.background.secondary },
+            }}
+          >
+            <Sonny seed={miniyo?.sonny || miniyo?.slug || 'mini-yo'} mood="trabajando" size={44} />
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                <Typography sx={{ fontSize: typeScale.body, fontWeight: 700 }}>
+                  {miniyo?.nombre || 'Mi Mini-yo'}
+                </Typography>
+                <Chip size="small" color="primary" variant="outlined" label="tu agente generalista" sx={{ height: 20 }} />
+              </Box>
+              <Typography sx={{ fontSize: typeScale.caption, color: 'text.secondary' }}>
+                {miniyo?.mision ||
+                  'Te representa dentro de CWP: puede usar todas las herramientas y hablar con el resto de agentes por ti.'}
+              </Typography>
+            </Box>
+            {openingAgentSlug === '__mini-yo__' ? <CircularProgress size={18} /> : <ChatOutlinedIcon sx={{ color: 'text.secondary' }} />}
+          </Box>
+
+          {/* En marcha: alto ajustable arrastrando el divisor de abajo */}
+          <Box
+            sx={{
+              flex: '0 0 auto',
+              maxHeight: { lg: enMarchaOpen ? `${enMarchaPct}%` : 'none' },
+              display: 'flex',
+              flexDirection: 'column',
+              minHeight: 0,
+            }}
+          >
           <Panel
             title={`En marcha${panel ? ` · ${panel.trabajos.length}` : ''}`}
+            action={
+              <IconButton size="small" onClick={() => setEnMarchaOpen((v) => !v)} aria-label="Mostrar/ocultar trabajos en marcha">
+                {enMarchaOpen ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+              </IconButton>
+            }
           >
+            <Collapse in={enMarchaOpen} sx={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
             {!panel ? (
               <Box sx={{ p: 3, textAlign: 'center' }}>
                 <CircularProgress size={22} />
@@ -407,18 +609,77 @@ export function InboxPage() {
                 </Box>
               ))
             )}
+            </Collapse>
           </Panel>
+          </Box>
 
+          {/* Divisor horizontal: reparte el alto entre En marcha y la parrilla */}
+          {enMarchaOpen && (
+            <Box
+              onMouseDown={startEnMarchaDrag}
+              role="separator"
+              aria-orientation="horizontal"
+              title="Arrastra para repartir el alto"
+              sx={{
+                display: { xs: 'none', lg: 'flex' },
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'row-resize',
+                userSelect: 'none',
+                flexShrink: 0,
+                py: 0.25,
+              }}
+            >
+              <Box sx={{ height: 3, width: 40, borderRadius: 2, bgcolor: colors.border.strong }} />
+            </Box>
+          )}
+
+          <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
           <Panel title={`Agentes${totals ? ` · ${totals.agentes}` : ''}`}>
+            {/* CWP 6.0 · filtros y orden de la parrilla */}
+            <Box sx={{ px: 1.25, pt: 1, display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
+              <ToggleButtonGroup
+                size="small"
+                exclusive
+                value={agentFilter}
+                onChange={(_, v: AgentFilter | null) => v && setAgentFilter(v)}
+                sx={{ flexWrap: 'wrap', '& .MuiToggleButton-root': { whiteSpace: 'nowrap', py: 0.25, px: 1 } }}
+              >
+                {AGENT_FILTERS.map((f) => {
+                  const n = (panel?.agentes ?? []).filter((a) => !isMiniyo(a) && f.match(a)).length;
+                  return (
+                    <ToggleButton key={f.key} value={f.key}>
+                      {f.label} · {n}
+                    </ToggleButton>
+                  );
+                })}
+              </ToggleButtonGroup>
+              <ToggleButtonGroup
+                size="small"
+                exclusive
+                value={agentSort}
+                onChange={(_, v: AgentSort | null) => v && setAgentSort(v)}
+                sx={{ ml: 'auto', '& .MuiToggleButton-root': { whiteSpace: 'nowrap', py: 0.25, px: 1 } }}
+              >
+                {AGENT_SORTS.map((s) => (
+                  <ToggleButton key={s.key} value={s.key}>
+                    {s.label}
+                  </ToggleButton>
+                ))}
+              </ToggleButtonGroup>
+            </Box>
+            <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', px: 1, pb: 1 }}>
             <Box
               sx={{
                 display: 'grid',
-                gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
-                gap: 1,
-                p: 1.25,
+                // min(100%,…) garantiza ≥1 columna por estrecho que deje el usuario la parrilla.
+                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 220px), 1fr))',
+                // Todas las pastillas miden igual (la fila toma el alto de la más alta).
+                gridAutoRows: '1fr',
+                gap: 0.75,
               }}
             >
-              {(panel?.agentes || []).map((a) => (
+              {agentCards.map((a) => (
                 <AgentTile
                   key={a.slug}
                   a={a}
@@ -431,13 +692,34 @@ export function InboxPage() {
                   }}
                 />
               ))}
-              {panel && panel.agentes.length === 0 && (
+              {panel && agentCards.length === 0 && (
                 <Typography variant="body2" color="text.secondary" sx={{ p: 1 }}>
-                  No tienes acceso a ningún agente todavía.
+                  {panel.agentes.length === 0
+                    ? 'No tienes acceso a ningún agente todavía.'
+                    : 'Ningún agente coincide con este filtro.'}
                 </Typography>
               )}
             </Box>
+            </Box>
           </Panel>
+          </Box>
+        </Box>
+
+        {/* Divisor arrastrable entre parrilla y bandeja */}
+        <Box
+          onMouseDown={startSplitDrag}
+          role="separator"
+          aria-orientation="vertical"
+          title="Arrastra para ajustar el ancho"
+          sx={{
+            display: { xs: 'none', lg: 'flex' },
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'col-resize',
+            userSelect: 'none',
+          }}
+        >
+          <Box sx={{ width: 3, height: 40, borderRadius: 2, bgcolor: colors.border.strong }} />
         </Box>
 
         {/* ───────────── Bandeja ───────────── */}
@@ -561,22 +843,23 @@ function AgentTile({
       sx={{
         display: 'flex',
         alignItems: 'center',
-        gap: 1,
-        p: 1,
-        pl: 1.25,
+        gap: 0.75,
+        py: 0.5,
+        px: 1,
         border: `1px solid ${colors.border.subtle}`,
         borderLeft: `3px solid ${meta.color}`,
-        borderRadius: '8px',
+        borderRadius: '6px',
         opacity: a.activo ? 1 : 0.6,
         minWidth: 0,
+        bgcolor: 'background.paper',
       }}
     >
-      <Sonny seed={a.sonny || a.slug} mood={a.activo ? sonnyForAgentState(a.estado) : 'pausado'} size={40} />
-      <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography noWrap sx={{ fontSize: typeScale.body, fontWeight: 600 }} title={a.nombre}>
+      <Sonny seed={a.sonny || a.slug} mood={a.activo ? sonnyForAgentState(a.estado) : 'pausado'} size={28} />
+      <Box sx={{ minWidth: 0, flex: 1, lineHeight: 1.25 }}>
+        <Typography sx={{ fontSize: typeScale.body, fontWeight: 600, lineHeight: 1.25 }} title={a.nombre}>
           {a.nombre}
         </Typography>
-        <Typography noWrap sx={{ fontSize: typeScale.micro, color: 'text.secondary' }}>
+        <Typography sx={{ fontSize: typeScale.micro, color: 'text.secondary', lineHeight: 1.25 }}>
           <Box component="span" sx={{ color: meta.color === colors.border.strong ? 'text.secondary' : meta.color, fontWeight: 600 }}>
             {a.estado === 'sin_saldo' && <EuroIcon sx={{ fontSize: 'inherit', verticalAlign: '-0.1em', mr: 0.25 }} />}
             {meta.label}
@@ -590,24 +873,26 @@ function AgentTile({
                 : ''}
         </Typography>
       </Box>
-      {canChat && (
-        <Tooltip title="Iniciar consulta">
-          <span>
-            <IconButton size="small" onClick={onChat} disabled={opening || !a.activo} aria-label={`Consultar a ${a.nombre}`}>
-              {opening ? <CircularProgress size={16} /> : <ChatOutlinedIcon fontSize="small" />}
-            </IconButton>
-          </span>
-        </Tooltip>
-      )}
-      {canChat && a.ejecutable && (
-        <Tooltip title="Lanzar ciclo">
-          <span>
-            <IconButton size="small" onClick={onLaunch} disabled={!a.activo} aria-label={`Lanzar ciclo de ${a.nombre}`}>
-              <PlayCircleOutlineIcon fontSize="small" />
-            </IconButton>
-          </span>
-        </Tooltip>
-      )}
+      <Box sx={{ display: 'flex', gap: 0.25, flexShrink: 0 }}>
+        {canChat && (
+          <Tooltip title="Iniciar consulta">
+            <span>
+              <IconButton size="small" onClick={onChat} disabled={opening || !a.activo} aria-label={`Consultar a ${a.nombre}`}>
+                {opening ? <CircularProgress size={16} /> : <ChatOutlinedIcon fontSize="small" />}
+              </IconButton>
+            </span>
+          </Tooltip>
+        )}
+        {canChat && a.ejecutable && (
+          <Tooltip title="Lanzar ciclo">
+            <span>
+              <IconButton size="small" onClick={onLaunch} disabled={!a.activo} aria-label={`Lanzar ciclo de ${a.nombre}`}>
+                <PlayCircleOutlineIcon fontSize="small" />
+              </IconButton>
+            </span>
+          </Tooltip>
+        )}
+      </Box>
     </Box>
   );
 }

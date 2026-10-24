@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+import uuid
 
 import pytest
 
@@ -15,6 +16,11 @@ def test_senal_por_redis_despierta_al_despachador(monkeypatch):
     except Exception:  # noqa: BLE001
         pytest.skip("Redis no disponible")
     from app.core.tenancy import require_tenant_id
+
+    # Stream y grupo propios del test: si hay un stack CWP en vivo compartiendo
+    # este Redis, su consumidor del grupo «cwp-bus» robaría la señal.
+    monkeypatch.setattr(BUS, "STREAM_KEY", f"cwp:bus:test:{uuid.uuid4().hex[:8]}")
+    monkeypatch.setattr(BUS, "STREAM_GROUP", f"cwp-bus-test-{uuid.uuid4().hex[:8]}")
 
     seen: list[str] = []
     monkeypatch.setattr(BUS, "dispatch_pending", lambda db, *a, **k: seen.append("despacho") or 0)

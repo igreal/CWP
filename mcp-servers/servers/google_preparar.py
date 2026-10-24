@@ -16,10 +16,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from shared import demo_fincas as D  # noqa: E402
-from shared import google_client as G  # noqa: E402
-from servers.docs_server import markdown_requests  # noqa: E402
-from servers.sheets_server import quote_tab  # noqa: E402
+from servers.docs_server import markdown_requests
+from servers.sheets_server import quote_tab
+from shared import demo_fincas as D
+from shared import google_client as G
 
 # Estructura del registro maestro. Debe coincidir con KB-REGISTRO-MAESTRO del paquete de organización.
 REGISTRO: dict[str, list[str]] = {

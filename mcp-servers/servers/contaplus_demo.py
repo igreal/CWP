@@ -17,9 +17,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from shared import contaplus as C  # noqa: E402
-from shared import demo_fincas as D  # noqa: E402
-from shared.dbf import write_dbf  # noqa: E402
+from shared import contaplus as C
+from shared import demo_fincas as D
+from shared.dbf import write_dbf
 
 SUBCTA_FIELDS = [("COD", "C", 12, 0), ("TITULO", "C", 40, 0), ("NIF", "C", 15, 0), ("DOMICILIO", "C", 35, 0),
                  ("POBLACION", "C", 25, 0), ("PROVINCIA", "C", 20, 0), ("CODPOSTAL", "C", 5, 0)]

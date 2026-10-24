@@ -14,14 +14,13 @@ import json
 import os
 import sys
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import httpx
 from mcp.server.fastmcp import FastMCP
-
 from shared.tenant_ctx import section, tenant_tool
 
 mcp = FastMCP("Jira", host=os.getenv("MCP_HOST", "0.0.0.0"), port=int(os.getenv("MCP_JIRA_PORT", "8115")))
@@ -44,7 +43,7 @@ def _conn() -> tuple[str, str, bool]:
     return base, "Basic " + base64.b64encode(raw).decode(), True
 
 
-def _call(method: str, path: str, *, params: Optional[dict] = None, body: Optional[dict] = None) -> Any:
+def _call(method: str, path: str, *, params: dict | None = None, body: dict | None = None) -> Any:
     base, auth, cloud = _conn()
     api = "3" if cloud else "2"
     r = httpx.request(method, f"{base}/rest/api/{api}{path}", params=params, json=body, timeout=30,

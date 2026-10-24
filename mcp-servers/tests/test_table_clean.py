@@ -14,8 +14,8 @@ from openpyxl import Workbook, load_workbook
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from servers.utils_server import tabla_limpiar  # noqa: E402
-from shared.table_clean import clean_table  # noqa: E402
+from servers.utils_server import tabla_limpiar
+from shared.table_clean import clean_table
 
 HEADER = ["id_destino_ruta", "ruta", "tipo", "id_expediente", "nombre_doc", "matricula_doc"]
 REGLAS = dict(

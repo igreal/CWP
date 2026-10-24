@@ -11,10 +11,11 @@ import os
 import shutil
 import subprocess
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 FORMATOS_VIDEO = {"youtube": (1920, 1080), "short": (1080, 1920), "cuadrado": (1080, 1080)}
 FORMATOS_IMAGEN = {
@@ -29,7 +30,7 @@ FPS = 30
 COLOR_MARCA = os.getenv("SUBACUATICO_COLOR", "#0a4f70")
 
 
-def _fuente(tamano: int, negrita: bool = True, base: Optional[Path] = None) -> ImageFont.FreeTypeFont:
+def _fuente(tamano: int, negrita: bool = True, base: Path | None = None) -> ImageFont.FreeTypeFont:
     candidatos = []
     if base:
         candidatos += [base / "marca" / ("fuente-negrita.ttf" if negrita else "fuente.ttf")]
@@ -69,8 +70,8 @@ def _hex(c: str, a: int = 255) -> tuple[int, int, int, int]:
     return int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16), a
 
 
-def componer_imagen(base_img: Optional[Path], destino: Path, formato: str, titulo: str = "", etiqueta: str = "",
-                    logo: Optional[Path] = None, rotulo_ia: bool = False, raiz: Optional[Path] = None) -> dict[str, Any]:
+def componer_imagen(base_img: Path | None, destino: Path, formato: str, titulo: str = "", etiqueta: str = "",
+                    logo: Path | None = None, rotulo_ia: bool = False, raiz: Path | None = None) -> dict[str, Any]:
     if formato not in FORMATOS_IMAGEN:
         raise ValueError(f"formato: {', '.join(FORMATOS_IMAGEN)}")
     w, h = FORMATOS_IMAGEN[formato]
@@ -120,7 +121,7 @@ def componer_imagen(base_img: Optional[Path], destino: Path, formato: str, titul
 
 
 def capa_texto(w: int, h: int, texto: str, posicion: str = "abajo", titulo: bool = False, rotulo_ia: bool = False,
-               logo: Optional[Path] = None, raiz: Optional[Path] = None) -> Image.Image:
+               logo: Path | None = None, raiz: Path | None = None) -> Image.Image:
     capa = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(capa)
     vertical = h > w
@@ -180,7 +181,7 @@ def info(fichero: Path) -> dict[str, Any]:
     return json.loads(r.stdout or "{}")
 
 
-def _segmento(i: int, escena: dict[str, Any], visual: Optional[Path], w: int, h: int, dur: float, capa: Path, tmp: Path) -> Path:
+def _segmento(i: int, escena: dict[str, Any], visual: Path | None, w: int, h: int, dur: float, capa: Path, tmp: Path) -> Path:
     out = tmp / f"seg{i:03d}.mp4"
     n = max(1, int(round(dur * FPS)))
     ajuste = f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1"
@@ -204,8 +205,8 @@ def _segmento(i: int, escena: dict[str, Any], visual: Optional[Path], w: int, h:
 
 
 def montar_video(escenas: list[dict[str, Any]], resolver: Callable[[str], Path], destino: Path, formato: str,
-                 locucion: Optional[Path] = None, musica: Optional[Path] = None, rotulo_ia: bool = False,
-                 logo: Optional[Path] = None, ajustar_a_locucion: bool = True, raiz: Optional[Path] = None,
+                 locucion: Path | None = None, musica: Path | None = None, rotulo_ia: bool = False,
+                 logo: Path | None = None, ajustar_a_locucion: bool = True, raiz: Path | None = None,
                  progreso: Callable[[str], None] = lambda _m: None) -> dict[str, Any]:
     if formato not in FORMATOS_VIDEO:
         raise ValueError(f"formato: {', '.join(FORMATOS_VIDEO)}")

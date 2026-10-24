@@ -26,7 +26,7 @@ import sys
 import unicodedata
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 from urllib.parse import parse_qsl, quote, urlencode, urlparse, urlunparse
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,12 +35,11 @@ sys.path.insert(0, str(ROOT))
 import httpx
 import yaml
 from mcp.server.fastmcp import FastMCP
-
 from shared import subacuatico as S
 from shared.tenant_ctx import tenant_tool
 
 mcp = FastMCP("Afiliados", host=os.getenv("MCP_HOST", "0.0.0.0"), port=int(os.getenv("MCP_AFILIADOS_PORT", "8125")))
-_TRANSPORT: Optional[httpx.BaseTransport] = None
+_TRANSPORT: httpx.BaseTransport | None = None
 
 CANALES = {"blog": "web", "web": "web", "youtube": "yt", "yt": "yt", "short": "ys", "youtube_short": "ys",
            "instagram": "ig", "ig": "ig", "tiktok": "tt", "tt": "tt", "newsletter": "nl", "email": "nl"}
@@ -322,10 +321,10 @@ def af_enlaces(pieza: str = "", programa: str = "", estado: str = "") -> str:
         return _json(S.error_payload(exc))
 
 
-AGOTADO_RE = re.compile(r"(agotado|no disponible|sin stock|out of stock|currently unavailable|producto descatalogado)", re.I)
+AGOTADO_RE = re.compile(r"(agotado|no disponible|sin stock|out of stock|currently unavailable|producto descatalogado)", re.IGNORECASE)
 
 
-def comprobar_url(url: str) -> tuple[str, Optional[int]]:
+def comprobar_url(url: str) -> tuple[str, int | None]:
     try:
         with httpx.Client(timeout=20, follow_redirects=True, transport=_TRANSPORT,
                           headers={"User-Agent": "Mozilla/5.0 (compatible; SubacuaticoLinkCheck/1.0)", "Accept-Language": "es-ES"}) as h:
@@ -358,7 +357,7 @@ def af_verificar_enlaces(pieza: str = "", max_enlaces: int = 40) -> str:
             q += " ORDER BY COALESCE(comprobado,'') LIMIT ?"
             a.append(max(1, min(int(max_enlaces or 40), 200)))
             filas = [dict(r) for r in c.execute(q, a).fetchall()]
-        vistos: dict[str, tuple[str, Optional[int]]] = {}
+        vistos: dict[str, tuple[str, int | None]] = {}
         for f in filas:
             res = vistos.get(f["url_destino"]) or comprobar_url(f["url_destino"])
             vistos[f["url_destino"]] = res
@@ -411,7 +410,7 @@ def leer_informe(texto: str) -> list[dict[str, Any]]:
         raise ValueError(f"No encuentro la columna de comisión en el CSV. Cabecera: {filas[idx] if filas else []}")
     out = []
     for f in filas[idx + 1:]:
-        g = lambda k: f[mapa[k]] if mapa[k] is not None and mapa[k] < len(f) else ""  # noqa: E731
+        g = lambda k: f[mapa[k]] if mapa[k] is not None and mapa[k] < len(f) else ""
         sid = g("subid").strip().lower()
         m = re.match(r"^(sub-\d{4}-\d{4})-(web|yt|ys|ig|tt|nl)$", sid)
         out.append({"fecha": g("fecha").strip()[:10], "subid": sid, "pieza": m.group(1).upper() if m else None,

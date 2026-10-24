@@ -189,6 +189,7 @@ def build_panel(db: Session, user: User) -> dict[str, Any]:
             state = "disponible"
         out_agents.append({
             "slug": a.slug, "nombre": a.name, "icono": a.icon, "sonny": sonny_seed(a), "activo": bool(a.enabled), "estado": state,
+            "mision": a.mission,
             "ejecutable": agent_is_executable(a), "modo": a.mode, **p,
             "motivo": h.get("motivo") if state in ("sin_saldo", "bloqueado", "terminado") else None,
             "motivo_desde": h.get("desde") if state in ("sin_saldo", "bloqueado", "terminado") else None,

@@ -20,7 +20,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 from urllib.parse import quote, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,12 +28,11 @@ sys.path.insert(0, str(ROOT))
 
 import httpx
 from mcp.server.fastmcp import FastMCP
-
 from shared import subacuatico as S
 from shared.tenant_ctx import tenant_tool
 
 mcp = FastMCP("Investigacion", host=os.getenv("MCP_HOST", "0.0.0.0"), port=int(os.getenv("MCP_INVESTIGACION_PORT", "8127")))
-_TRANSPORT: Optional[httpx.BaseTransport] = None
+_TRANSPORT: httpx.BaseTransport | None = None
 UA = "Mozilla/5.0 (compatible; SubacuaticoResearch/1.0; +https://www.subacuatico.com)"
 
 FUENTES_POR_DEFECTO = [
@@ -49,7 +48,7 @@ def _json(data: Any) -> str:
     return json.dumps(data, ensure_ascii=False, default=str)
 
 
-def _get(url: str, params: Optional[dict] = None, headers: Optional[dict] = None, timeout: float = 25) -> httpx.Response:
+def _get(url: str, params: dict | None = None, headers: dict | None = None, timeout: float = 25) -> httpx.Response:
     with httpx.Client(timeout=timeout, follow_redirects=True, transport=_TRANSPORT,
                       headers={"User-Agent": UA, "Accept-Language": "es-ES,es;q=0.9,en;q=0.6", **(headers or {})}) as c:
         r = c.get(url, params=params)
@@ -62,7 +61,7 @@ def fuentes() -> list[str]:
     return [u.strip() for u in raw.split(",") if u.strip()] if raw else FUENTES_POR_DEFECTO
 
 
-def _texto(el: Optional[ET.Element]) -> str:
+def _texto(el: ET.Element | None) -> str:
     return (el.text or "").strip() if el is not None else ""
 
 
@@ -147,9 +146,9 @@ def inv_reddit(subreddit: str = "scuba", orden: str = "top", periodo: str = "wee
 
 
 def extraer_texto(h: str) -> tuple[str, str]:
-    titulo = re.search(r"<title[^>]*>(.*?)</title>", h, re.S | re.I)
-    h = re.sub(r"<(script|style|noscript|svg|nav|footer|header|form)[^>]*>.*?</\1>", " ", h, flags=re.S | re.I)
-    h = re.sub(r"<(br|/p|/h\d|/li|/tr)>", "\n", h, flags=re.I)
+    titulo = re.search(r"<title[^>]*>(.*?)</title>", h, re.DOTALL | re.IGNORECASE)
+    h = re.sub(r"<(script|style|noscript|svg|nav|footer|header|form)[^>]*>.*?</\1>", " ", h, flags=re.DOTALL | re.IGNORECASE)
+    h = re.sub(r"<(br|/p|/h\d|/li|/tr)>", "\n", h, flags=re.IGNORECASE)
     t = html.unescape(re.sub(r"<[^>]+>", " ", h))
     t = re.sub(r"[ \t]+", " ", t)
     t = re.sub(r"\n\s*\n+", "\n\n", t)

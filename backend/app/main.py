@@ -8,10 +8,11 @@ from slowapi.util import get_remote_address
 
 from app.core.config import settings
 from app.core.init_db import init_db
+from app.core.version import CWP_VERSION
 from app.core.logger import get_logger
 from app.api import auth, admin, access, platform, inbox, audit, runs, knowledge, org
 from app.api import cases, integrations, public, scheduled, superadmin, tenant_admin
-from app.api import bandeja, discovery, messaging, departments, packages
+from app.api import bandeja, discovery, messaging, departments, packages, generator
 
 logger = get_logger(__name__)
 limiter = Limiter(key_func=get_remote_address)
@@ -42,7 +43,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="CWP API",
     description="Plataforma de agentes gobernados — control plane",
-    version="5.0.0",
+    version=CWP_VERSION,
     lifespan=lifespan,
     docs_url="/docs" if settings.APP_SECURITY_MODE != "production" else None,
     redoc_url="/redoc" if settings.APP_SECURITY_MODE != "production" else None,
@@ -66,7 +67,7 @@ app.add_middleware(
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "service": "cwp-api"}
+    return {"status": "ok", "service": "cwp-api", "version": CWP_VERSION}
 
 
 @app.get("/health/ready")
@@ -86,10 +87,12 @@ async def health_ready():
         # El cliente ya configurado, no uno nuevo: el de la aplicacion lleva las
         # credenciales de Entra ID y crear otro aqui solo comprueba una conexion
         # que nadie usa (daba "Authentication required" con el backend sano).
-        from app.core.security import redis_client
+        # Además get_redis_client reintenta si el primer intento falló al arrancar.
+        from app.core.security import get_redis_client
 
+        redis_client = get_redis_client()
         if redis_client is None:
-            raise RuntimeError("cliente de Redis no inicializado en el arranque")
+            raise RuntimeError("cliente de Redis no disponible")
         redis_client.ping()
         checks["redis"] = "ok"
     except Exception as exc:
@@ -129,3 +132,4 @@ app.include_router(discovery.transform_router, prefix="/api/transformacion", tag
 app.include_router(superadmin.router, prefix="/api/superadmin", tags=["operador de la plataforma"])
 app.include_router(departments.router, prefix="/api", tags=["departamentos y contexto"])
 app.include_router(packages.router, prefix="/api/superadmin", tags=["paquetes .cwpkg y cuotas"])
+app.include_router(generator.router, prefix="/api", tags=["generador · Mini-yo"])

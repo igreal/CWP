@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import datetime as dt
 import struct
+from collections.abc import Iterator
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 ENCODING = "cp850"  # ContaPlus (MS-DOS/Windows) usa OEM 850
 
@@ -63,9 +64,9 @@ def iter_records(path: str | Path, encoding: str = ENCODING) -> Iterator[dict[st
                 elif t in ("N", "F"):
                     s = raw.decode("ascii", "replace").strip().replace(",", ".")
                     try:
-                        out[fd["name"]] = Decimal(s) if s and s not in ("-", ".") else Decimal("0")
+                        out[fd["name"]] = Decimal(s) if s and s not in ("-", ".") else Decimal(0)
                     except InvalidOperation:
-                        out[fd["name"]] = Decimal("0")
+                        out[fd["name"]] = Decimal(0)
                 elif t == "D":
                     s = raw.decode("ascii", "replace").strip()
                     try:

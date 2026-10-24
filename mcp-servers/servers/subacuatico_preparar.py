@@ -20,9 +20,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from shared import google_client as G  # noqa: E402
-from shared import subacuatico as S  # noqa: E402
-from servers.sheets_server import col_letter, quote_tab  # noqa: E402
+from servers.sheets_server import col_letter, quote_tab
+from shared import google_client as G
+from shared import subacuatico as S
 
 NOMBRE = "BacklogSubacuatico"
 

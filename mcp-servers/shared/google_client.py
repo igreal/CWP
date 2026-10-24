@@ -92,7 +92,6 @@ def recursos_path() -> Path:
 
 def load_credentials():
     """Credenciales de usuario válidas (refresca y persiste el token si caducó)."""
-    from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
 
     from shared import tenant_ctx
@@ -120,7 +119,7 @@ def _credenciales_de_fichero(msg: str):
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
 
-    AUTORIZAR_MSG = msg  # noqa: N806 (mensaje del perfil)
+    AUTORIZAR_MSG = msg
     tp = token_path()
     if not tp.exists():
         raise GoogleNoAutorizado(AUTORIZAR_MSG)
@@ -130,7 +129,7 @@ def _credenciales_de_fichero(msg: str):
             if creds.expired and creds.refresh_token:
                 try:
                     creds.refresh(Request())
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     raise GoogleNoAutorizado(
                         f"El token de Google no se pudo renovar ({exc}). {AUTORIZAR_MSG}"
                     ) from exc

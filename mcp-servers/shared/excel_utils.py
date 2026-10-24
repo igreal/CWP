@@ -91,8 +91,7 @@ def _probe_shape(ws: Any) -> tuple[int, int, str]:
         for j, cell in enumerate(row, start=1):
             if cell is not None and str(cell).strip() != "":
                 filled = j
-        if filled > cols:
-            cols = filled
+        cols = max(cols, filled)
     return filas, cols, _dimension_a1(filas, cols)
 
 

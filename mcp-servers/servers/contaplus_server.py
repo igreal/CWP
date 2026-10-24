@@ -22,10 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from mcp.server.fastmcp import FastMCP
-
-from shared.tenant_ctx import tenant_tool
-
 from shared import contaplus as C
+from shared.tenant_ctx import tenant_tool
 
 mcp = FastMCP("ContaPlus", host=os.getenv("MCP_HOST", "0.0.0.0"), port=int(os.getenv("MCP_CONTAPLUS_PORT", "8113")))
 

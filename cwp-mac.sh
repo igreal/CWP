@@ -165,9 +165,19 @@ ensure_datos() {
            datos/subacuatico/marca datos/subacuatico/musica
 }
 
+bump_version() {  # incrementa el parche de VERSION antes de compilar: la consola muestra el build
+  local f=VERSION v
+  v=$(cat "$f" 2>/dev/null || echo "6.0.0")
+  local base="${v%.*}" par="${v##*.}"
+  [[ "$par" =~ ^[0-9]+$ ]] || { echo "$v" > "$f"; return; }
+  echo "$base.$((par + 1))" > "$f"
+  say "Versión de build: $(cat "$f")"
+}
+
 cmd_up() {
   check_host; ensure_env; ensure_key; ensure_datos
-  say "Construyendo y arrancando CWP 3.1…"
+  bump_version
+  say "Construyendo y arrancando CWP 6.0…"
   dc up --build -d
   wait_api || die "La API no arranca. Mira ./cwp-mac.sh logs"
   check_llm_from_backend
@@ -430,6 +440,7 @@ cmd_actualizar() {  # copia de seguridad + reconstruir (aplica migraciones, p. e
     warn "PostgreSQL no está arrancado: se actualiza sin copia previa."
   fi
   say "Reconstruyendo y arrancando (las migraciones se aplican al arrancar)…"
+  bump_version
   dc up --build -d
   wait_api || die "La API no arranca. Mira ./cwp-mac.sh logs  (volver atrás: restaura $copia.sql)"
   dc exec -T backend python -m alembic current 2>/dev/null | tail -1 | sed 's/^/  versión de la base de datos: /'

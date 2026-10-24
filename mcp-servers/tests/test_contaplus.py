@@ -12,9 +12,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from shared import contaplus as C  # noqa: E402
-from shared import demo_fincas as D  # noqa: E402
-from shared.dbf import iter_records, write_dbf  # noqa: E402
+from shared import contaplus as C
+from shared import demo_fincas as D
+from shared.dbf import iter_records, write_dbf
 
 
 @pytest.fixture()
@@ -85,7 +85,7 @@ def test_suenlace_posiciones(cp):
     lines = (C.enlace_dir() / r["carpeta"] / "SUENLACE.DAT").read_bytes().decode("ascii").split("\r\n")
     l1 = lines[0]
     assert len(l1) == C.SUENLACE_LONGITUD
-    field = lambda line, a, n: line[a - 1: a - 1 + n]  # noqa: E731
+    field = lambda line, a, n: line[a - 1: a - 1 + n]
     assert int(field(l1, 1, 6)) == r["primer_asiento"]
     assert field(l1, 7, 8) == "20260930"
     assert field(l1, 15, 12).strip() == "62200000"

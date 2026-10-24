@@ -23,16 +23,15 @@ import json
 import os
 import sys
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import httpx
 from mcp.server.fastmcp import FastMCP
-
 from shared import subacuatico as S
 from shared import wp_client as W
 from shared.tenant_ctx import tenant_tool
@@ -41,7 +40,7 @@ mcp = FastMCP("Instagram", host=os.getenv("MCP_HOST", "0.0.0.0"), port=int(os.ge
 
 API = os.getenv("IG_GRAPH_URL", "https://graph.instagram.com")
 VERSION = os.getenv("IG_API_VERSION", "v25.0")
-_TRANSPORT: Optional[httpx.BaseTransport] = None
+_TRANSPORT: httpx.BaseTransport | None = None
 TIPOS = ("IMAGE", "CAROUSEL", "REELS", "STORIES")
 
 

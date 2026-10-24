@@ -163,8 +163,8 @@ def test_excel_rango_from_row_6_returns_63_rows():
 
 
 def test_excel_leer_and_read_workbook_removed():
-    import shared.excel_utils as eu
     import servers.utils_server as us
+    import shared.excel_utils as eu
 
     assert not hasattr(us, "excel_leer")
     assert not hasattr(eu, "read_workbook")
@@ -240,7 +240,6 @@ def test_excel_rango_hoja_index():
 
 
 def test_resolve_hoja_name():
-    from shared.excel_utils import resolve_hoja_name
 
     names = ["Hoja1", "Hoja2"]
     assert resolve_hoja_name("", names) == "Hoja1"

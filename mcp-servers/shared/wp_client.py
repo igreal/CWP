@@ -8,7 +8,7 @@ from __future__ import annotations
 import mimetypes
 import os
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import httpx
 
@@ -30,22 +30,22 @@ def base() -> str:
     return url
 
 
-def _client(transport: Optional[httpx.BaseTransport] = None) -> httpx.Client:
+def _client(transport: httpx.BaseTransport | None = None) -> httpx.Client:
     return httpx.Client(base_url=base(), auth=(os.getenv("WP_USER", ""), os.getenv("WP_APP_PASSWORD", "").replace(" ", "")),
                         timeout=60, transport=transport or _TRANSPORT, follow_redirects=True,
                         headers={"User-Agent": "CWP-Subacuatico/1.0"})
 
 
-_TRANSPORT: Optional[httpx.BaseTransport] = None  # los tests inyectan un MockTransport
+_TRANSPORT: httpx.BaseTransport | None = None  # los tests inyectan un MockTransport
 
 
-def set_transport(t: Optional[httpx.BaseTransport]) -> None:
+def set_transport(t: httpx.BaseTransport | None) -> None:
     global _TRANSPORT
     _TRANSPORT = t
 
 
-def call(method: str, path: str, *, params: Optional[dict] = None, json: Any = None,
-         content: Optional[bytes] = None, headers: Optional[dict] = None) -> Any:
+def call(method: str, path: str, *, params: dict | None = None, json: Any = None,
+         content: bytes | None = None, headers: dict | None = None) -> Any:
     ruta = path if path.startswith("/wp-json") else f"/wp-json/wp/v2{path}"
     with _client() as c:
         r = c.request(method, ruta, params=params, json=json, content=content, headers=headers)

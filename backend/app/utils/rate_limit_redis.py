@@ -13,11 +13,9 @@ from app.core.circuit_breaker import redis_circuit_breaker, CircuitBreakerOpenEr
 
 logger = get_logger(__name__)
 
-# Importar redis_client desde security
-try:
-    from app.core.security import redis_client
-except ImportError:
-    redis_client = None
+# El cliente Redis compartido vive en security y se resuelve perezoso: si el
+# arranque coincidió con Redis aún iniciando, aquí se reintenta con backoff.
+from app.core.security import get_redis_client
 
 
 def parse_limit_string(limit: str) -> Tuple[int, int]:
@@ -90,7 +88,8 @@ async def check_rate_limit(
         return
     
     # Si Redis no está disponible
-    if not redis_client:
+    client = get_redis_client()
+    if not client:
         if fail_open:
             logger.warning(
                 "Redis no disponible para rate limiting, permitiendo request (fail open)",
@@ -112,7 +111,7 @@ async def check_rate_limit(
     
     try:
         # Usar circuit breaker para proteger contra fallos de Redis
-        result = redis_circuit_breaker.call(_check_rate_limit_internal, redis_key, limit_count, window_seconds)
+        result = redis_circuit_breaker.call(_check_rate_limit_internal, redis_key, limit_count, window_seconds, client)
         
         if not result['allowed']:
             # Calcular tiempo hasta que expire el siguiente intento
@@ -177,15 +176,16 @@ async def check_rate_limit(
             )
 
 
-def _check_rate_limit_internal(redis_key: str, limit_count: int, window_seconds: int) -> dict:
+def _check_rate_limit_internal(redis_key: str, limit_count: int, window_seconds: int, client) -> dict:
     """
     Función interna que realiza la verificación de rate limit usando Redis.
     Usa algoritmo sliding window con sorted set.
-    
+
     Args:
         redis_key: Clave de Redis para el rate limit
         limit_count: Número máximo de intentos permitidos
         window_seconds: Ventana de tiempo en segundos
+        client: Cliente Redis ya resuelto
     
     Returns:
         Dict con:
@@ -197,14 +197,14 @@ def _check_rate_limit_internal(redis_key: str, limit_count: int, window_seconds:
     window_start = now - window_seconds
     
     # Limpiar timestamps antiguos (fuera de la ventana)
-    redis_client.zremrangebyscore(redis_key, 0, window_start)
-    
+    client.zremrangebyscore(redis_key, 0, window_start)
+
     # Contar intentos actuales en la ventana
-    current_count = redis_client.zcard(redis_key)
-    
+    current_count = client.zcard(redis_key)
+
     if current_count >= limit_count:
         # Calcular tiempo hasta que expire el intento más antiguo
-        oldest_entries = redis_client.zrange(redis_key, 0, 0, withscores=True)
+        oldest_entries = client.zrange(redis_key, 0, 0, withscores=True)
         if oldest_entries:
             oldest_timestamp = oldest_entries[0][1]
             # Tiempo hasta que expire el intento más antiguo + ventana completa
@@ -224,11 +224,11 @@ def _check_rate_limit_internal(redis_key: str, limit_count: int, window_seconds:
     # Agregar timestamp actual al sorted set
     # Usar timestamp como score y como member (para evitar duplicados exactos)
     member = str(now)
-    redis_client.zadd(redis_key, {member: now})
-    
+    client.zadd(redis_key, {member: now})
+
     # Establecer expiración en la clave (limpieza automática)
     # Usar window_seconds + margen de seguridad
-    redis_client.expire(redis_key, window_seconds + 60)
+    client.expire(redis_key, window_seconds + 60)
     
     return {
         'allowed': True,
@@ -248,12 +248,13 @@ def clear_rate_limit_key(key: str) -> bool:
     Returns:
         True si se eliminó correctamente, False si hubo error
     """
-    if not redis_client:
+    client = get_redis_client()
+    if not client:
         return False
-    
+
     try:
         redis_key = f"rate_limit:{key}"
-        deleted = redis_circuit_breaker.call(lambda: redis_client.delete(redis_key))
+        deleted = redis_circuit_breaker.call(lambda: client.delete(redis_key))
         return deleted > 0
     except Exception as e:
         logger.warning(f"Error al limpiar clave de rate limiting: {e}")
@@ -271,20 +272,21 @@ def get_rate_limit_info(key: str) -> Optional[dict]:
     Returns:
         Dict con información del rate limit o None si hay error
     """
-    if not redis_client:
+    client = get_redis_client()
+    if not client:
         return None
-    
+
     try:
         redis_key = f"rate_limit:{key}"
         now = time.time()
-        
+
         # Obtener todas las entradas
         entries = redis_circuit_breaker.call(
-            lambda: redis_client.zrange(redis_key, 0, -1, withscores=True)
+            lambda: client.zrange(redis_key, 0, -1, withscores=True)
         )
-        
+
         # Obtener TTL
-        ttl = redis_circuit_breaker.call(lambda: redis_client.ttl(redis_key))
+        ttl = redis_circuit_breaker.call(lambda: client.ttl(redis_key))
         
         return {
             'key': key,

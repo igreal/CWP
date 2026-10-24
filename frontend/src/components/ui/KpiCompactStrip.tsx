@@ -13,6 +13,9 @@ import type { KpiStripItem } from './KpiStrip';
 export interface KpiCompactItem extends KpiStripItem {
   /** Contenido del tooltip; si falta se usan los extras. */
   hint?: React.ReactNode;
+  /** Si la píldora actúa de filtro, se marca como activa. */
+  active?: boolean;
+  onClick?: () => void;
 }
 
 export interface KpiCompactStripProps {
@@ -38,6 +41,8 @@ export const KpiCompactStrip: React.FC<KpiCompactStripProps> = ({ items, sx }) =
       ) : null);
       const pill = (
         <Box
+          component={item.onClick ? 'button' : 'div'}
+          onClick={item.onClick}
           sx={{
             display: 'inline-flex',
             alignItems: 'baseline',
@@ -45,9 +50,10 @@ export const KpiCompactStrip: React.FC<KpiCompactStripProps> = ({ items, sx }) =
             px: 1.25,
             py: 0.375,
             borderRadius: 999,
-            border: `1px solid ${colors.border.subtle}`,
-            bgcolor: 'background.paper',
-            cursor: tip ? 'help' : 'default',
+            border: `1px solid ${item.active ? colors.border.strong : colors.border.subtle}`,
+            bgcolor: item.active ? colors.background.secondary : 'background.paper',
+            cursor: item.onClick ? 'pointer' : tip ? 'help' : 'default',
+            ...(item.onClick ? { '&:hover': { borderColor: colors.border.strong } } : {}),
             ...(r.tone ? toneCellSx(r.tone) : {}),
           }}
         >

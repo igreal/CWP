@@ -7,6 +7,7 @@ import threading
 import time
 import contextvars
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from dataclasses import dataclass, field
 from typing import Any, Callable, Iterator
 
 from sqlalchemy.orm import Session, joinedload
@@ -544,31 +545,65 @@ def _validate_agent_chat(agent: Agent | None) -> ChatTurnResult | None:
     return None
 
 
-def iter_agent_chat_events(
+@dataclass
+class _ChatCtx:
+    """Estado del bucle de rondas de un turno de chat.
+
+    Solo vive dentro de ``iter_agent_chat_events``: agrupa lo que cada paso
+    auxiliar necesita sin arrastrar una decena de parámetros. ``messages``,
+    ``trace`` y ``tool_results`` se mutan en sitio durante el bucle.
+    """
+
+    db: Session
+    agent: Agent
+    user: User | None
+    session: ConversationSession | None
+    session_id: str | None
+    correlation_id: str | None
+    user_text: str
+    registry: dict[str, Any]
+    knowledge_access: Any
+    internal_tool_names: Any
+    restricted_tools: Any
+    completion_kwargs: dict[str, Any]
+    max_rounds: int
+    max_tools_round: int
+    messages: list[dict[str, Any]]
+    trace: list[str] = field(default_factory=list)
+    tool_results: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
+    new_ctx: str | None = None
+    new_search_ctx: dict[str, str] | None = None
+
+
+def _prepare_chat_turn(
     db: Session,
     user_text: str,
     session_ctx: str | None,
     history: list[ConversationMessage] | None,
     agent: Agent | None,
-    session_search_ctx: dict[str, str] | None = None,
+    session_search_ctx: dict[str, str] | None,
     *,
-    user: User | None = None,
-    correlation_id: str | None = None,
-    session_id: str | None = None,
-    session: ConversationSession | None = None,
+    user: User | None,
+    session_id: str | None,
+    session: ConversationSession | None,
 ) -> Iterator[tuple[str, Any]]:
-    """Generador de eventos de progreso + resultado final ('result', ChatTurnResult)."""
+    """Valida el agente, resuelve sus tools (MCP + internas) y arma el historial.
+
+    Emite ``status`` al entrar y, si algo no se puede preparar, ``result`` con
+    el error. Devuelve el ``_ChatCtx`` listo para el bucle (o None si ya se
+    emitió un resultado de error).
+    """
     err = _validate_agent_chat(agent)
     if err:
         yield ("result", err)
-        return
+        return None
 
     yield ("status", {"message": "Analizando tu consulta…"})
 
     loaded = _load_agent_with_grants(db, agent)  # type: ignore[arg-type]
     if not loaded:
         yield ("result", _error_result("No se pudo cargar la configuración del agente."))
-        return
+        return None
 
     servers = _agent_servers(loaded)
     agent_tool_access = resolve_agent_tool_access(loaded)
@@ -592,7 +627,6 @@ def iter_agent_chat_events(
         build_case_tool_schemas,
         case_prompt_section,
         current_step,
-        execute_case_tool,
         orchestration_enabled,
     )
 
@@ -607,7 +641,6 @@ def iter_agent_chat_events(
         BUS_TOOL_NAMES,
         build_bus_tool_schemas,
         bus_prompt_section,
-        execute_bus_tool,
     )
 
     tools = tools + build_bus_tool_schemas(loaded)
@@ -668,8 +701,6 @@ def iter_agent_chat_events(
         except Exception as exc:  # noqa: BLE001 — sin directorio, el agente trabaja igual
             logger.warning("Sin directorio de puestos para el prompt", extra_data={"error": str(exc)})
 
-    trace: list[str] = []
-    tool_results: list[tuple[str, dict[str, Any]]] = []
     completion_kwargs: dict[str, Any] = {
         "temperature": 0.2,
         "max_tokens": chat_max_tokens(loaded),
@@ -678,39 +709,278 @@ def iter_agent_chat_events(
     if tools:
         completion_kwargs["tools"] = tools
 
+    return _ChatCtx(
+        db=db,
+        agent=loaded,
+        user=user,
+        session=session,
+        session_id=session_id,
+        correlation_id=None,
+        user_text=user_text,
+        registry=registry,
+        knowledge_access=knowledge_access,
+        internal_tool_names=internal_tool_names,
+        restricted_tools=restricted_tools,
+        completion_kwargs=completion_kwargs,
+        max_rounds=max_rounds,
+        max_tools_round=max_tools_round,
+        messages=messages,
+        new_ctx=new_ctx,
+        new_search_ctx=new_search_ctx,
+    )
+
+
+def _iter_chat_llm(ctx: _ChatCtx, round_idx: int) -> Iterator[tuple[str, Any]]:
+    """Una llamada al modelo con keepalives SSE. Devuelve la respuesta."""
+    yield (
+        "llm_start",
+        {"round": round_idx + 1, "message": "Razonando y decidiendo qué fuentes consultar…"},
+    )
+    response = None
+    for kind, payload in _iter_blocking_with_keepalives(
+        lambda: _chat_completion_with_retry(
+            ctx.messages,
+            usage_ctx=LlmUsageContext(
+                db=ctx.db,
+                surface=LLM_SURFACE_CHAT,
+                agent_id=str(ctx.agent.id) if ctx.agent.id else None,
+                user_id=str(ctx.user.id) if ctx.user is not None else None,
+                conversation_id=str(ctx.session_id) if ctx.session_id else None,
+                deployment=ctx.completion_kwargs.get("deployment"),
+            ),
+            **ctx.completion_kwargs,
+        ),
+        message="Esperando respuesta del modelo…",
+    ):
+        if kind == "__result__":
+            response = payload
+        else:
+            yield kind, payload
+    assert response is not None
+    return response
+
+
+def _chat_tool_start_event(ctx: _ChatCtx, tool_name: str) -> tuple[str, Any]:
+    server = ctx.registry.get(tool_name)
+    return (
+        "tool_start",
+        {
+            "tool": tool_name,
+            "server": server.slug if server else "conocimiento"
+            if tool_name in KNOWLEDGE_TOOL_NAMES
+            else "expediente" if tool_name in ctx.internal_tool_names
+            else None,
+            "label": tool_progress_label(tool_name),
+        },
+    )
+
+
+def _run_internal_tool_call(ctx: _ChatCtx, tc: Any) -> tuple[str, Any]:
+    """Ejecuta una tool interna (conocimiento, bus, expediente, spider) en este hilo
+    y devuelve el evento ``tool_done`` listo para emitir."""
+    from app.services.bus_tools import BUS_TOOL_NAMES, execute_bus_tool
+    from app.services.case_tools import CASE_TOOL_NAMES, execute_case_tool
+    from app.services.discovery import tools as spider_tools
+
+    tool_name = tc.function.name
     try:
-        for round_idx in range(max_rounds):
-            yield (
-                "llm_start",
-                {"round": round_idx + 1, "message": "Razonando y decidiendo qué fuentes consultar…"},
+        args = json.loads(tc.function.arguments or "{}")
+    except json.JSONDecodeError:
+        args = {}
+    if tool_name in spider_tools.SPIDER_TOOL_NAMES:
+        tool_content = spider_tools.execute(
+            ctx.db, tool_name, args, agent=ctx.agent, user=ctx.user,
+            session_id=str(ctx.session_id) if ctx.session_id else None,
+        )
+    elif tool_name in BUS_TOOL_NAMES:
+        tool_content = execute_bus_tool(
+            ctx.db, tool_name, args, agent=ctx.agent, user=ctx.user,
+            session_id=str(ctx.session_id) if ctx.session_id else None,
+        )
+    elif tool_name in CASE_TOOL_NAMES:
+        tool_content = execute_case_tool(
+            ctx.db, tool_name, args, agent=ctx.agent, user=ctx.user,
+            session_id=str(ctx.session_id) if ctx.session_id else None,
+        )
+    else:
+        tool_content = execute_knowledge_tool(
+            tool_name,
+            args,
+            ctx.knowledge_access,
+            db=ctx.db,
+            actor_label=ctx.agent.name,
+            correlation_id=ctx.correlation_id,
+            agent_id=ctx.agent.id,
+            user_id=ctx.user.id if ctx.user is not None else None,
+        )
+    ok = True
+    try:
+        parsed = json.loads(tool_content)
+        ok = bool(parsed.get("ok", True)) and "error" not in parsed
+    except json.JSONDecodeError:
+        ok = False
+    trace_label = (
+        f"spider · {tool_name}" if tool_name in spider_tools.SPIDER_TOOL_NAMES
+        else f"expediente · {tool_name}" if tool_name in CASE_TOOL_NAMES
+        else f"mensajería · {tool_name}" if tool_name in BUS_TOOL_NAMES
+        else f"conocimiento · {tool_name}"
+    )
+    ctx.trace.append(trace_label)
+    ctx.messages.append(_tool_result_message(tc.id, tool_content))
+    return ("tool_done", {"tool": tool_name, "trace": trace_label, "ok": ok})
+
+
+def _iter_mcp_tool_calls(ctx: _ChatCtx, mcp_calls: list[Any]) -> Iterator[tuple[str, Any]]:
+    """Tools MCP en paralelo con keepalives; deja traza, contexto y mensajes."""
+    max_workers = min(6, len(mcp_calls))
+    db_lock = threading.Lock()
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        future_map = {
+            pool.submit(
+                contextvars.copy_context().run,
+                _run_tool_call,
+                tc,
+                ctx.registry,
+                db=ctx.db,
+                session=ctx.session,
+                agent=ctx.agent,
+                db_lock=db_lock,
+            ): tc
+            for tc in mcp_calls
+        }
+        pending = set(future_map.keys())
+        while pending:
+            done, pending = wait(
+                pending,
+                timeout=KEEPALIVE_INTERVAL_S,
+                return_when=FIRST_COMPLETED,
             )
-            response = None
-            for kind, payload in _iter_blocking_with_keepalives(
-                lambda: _chat_completion_with_retry(
-                    messages,
-                    usage_ctx=LlmUsageContext(
-                        db=db,
-                        surface=LLM_SURFACE_CHAT,
-                        agent_id=str(loaded.id) if loaded.id else None,
-                        user_id=str(user.id) if user is not None else None,
-                        conversation_id=str(session_id) if session_id else None,
-                        deployment=llm_deployment,
-                    ),
-                    **completion_kwargs,
-                ),
-                message="Esperando respuesta del modelo…",
-            ):
-                if kind == "__result__":
-                    response = payload
-                else:
-                    yield kind, payload
-            assert response is not None
+            if not done:
+                yield ("keepalive", {"message": "Consultando fuentes de datos…"})
+                continue
+            for future in done:
+                tc = future_map[future]
+                tool_name = tc.function.name
+                tc_id, tool_content, trace_label, ctx_hint, denied = future.result()
+                ok = True
+                try:
+                    parsed = json.loads(tool_content)
+                    ok = bool(parsed.get("ok", True)) and "error" not in parsed
+                    if ok:
+                        ctx.tool_results.append((tool_name, parsed))
+                except json.JSONDecodeError:
+                    ok = False
+                    parsed = {}
+                if denied and trace_label:
+                    ctx.trace.append(trace_label)
+                try:
+                    tool_args = json.loads(tc.function.arguments or "{}")
+                except json.JSONDecodeError:
+                    tool_args = {}
+                ctx_updates = search_ctx_from_tool_args(tool_name, tool_args)
+                if ctx_updates:
+                    ctx.new_search_ctx = merge_search_ctx(ctx.new_search_ctx, ctx_updates)
+                if ctx_hint:
+                    ctx.new_ctx = ctx_hint
+                if trace_label:
+                    ctx.trace.append(trace_label)
+                yield (
+                    "tool_done",
+                    {
+                        "tool": tool_name,
+                        "trace": trace_label,
+                        "ok": ok,
+                    },
+                )
+                ctx.messages.append(_tool_result_message(tc_id, tool_content))
+
+
+def _chat_final_result(ctx: _ChatCtx, final_text: str) -> ChatTurnResult:
+    """Construye el resultado del turno cuando el modelo responde sin tools."""
+    content_blocks = (compose_content_blocks(ctx.agent, ctx.tool_results) or []) + file_blocks_from_tool_payloads(
+        ctx.tool_results
+    )
+    show_trace = bool((ctx.agent.response_config or {}).get("show_trace_in_html", True))
+    content_html = sanitize_html_pii(
+        markdown_to_safe_html(final_text) + (trace_html(ctx.trace, False) if show_trace else "")
+    )
+    detail_parts: list[str] = []
+    if ctx.new_ctx:
+        detail_parts.append(ctx.new_ctx)
+    if ctx.trace:
+        detail_parts.append(", ".join(ctx.trace))
+    elif not ctx.trace:
+        detail_parts.append("sin tools")
+    if ctx.restricted_tools:
+        detail_parts.append(f"recortadas: {', '.join(sorted(ctx.restricted_tools))}")
+    detail = " · ".join(detail_parts) if detail_parts else "—"
+    serialized_search = serialize_search_ctx(ctx.new_search_ctx)
+    return ChatTurnResult(
+        content_html=content_html,
+        trace=ctx.trace,
+        content_blocks=content_blocks,
+        asset_ctx=ctx.new_ctx,
+        search_ctx=serialized_search,
+        audit_action="consulta · Azure OpenAI + MCP",
+        audit_detail=detail[:500],
+        audit_result="OK",
+    )
+
+
+def _chat_limit_result(ctx: _ChatCtx) -> ChatTurnResult:
+    """Resultado cuando se agota el límite de rondas de tools."""
+    return ChatTurnResult(
+        content_html=markdown_to_safe_html(
+            "He alcanzado el límite de consultas internas. Prueba una pregunta más concreta."
+        )
+        + trace_html(ctx.trace, False),
+        trace=ctx.trace,
+        content_blocks=(compose_content_blocks(ctx.agent, ctx.tool_results) or [])
+        + file_blocks_from_tool_payloads(ctx.tool_results),
+        asset_ctx=ctx.new_ctx,
+        search_ctx=serialize_search_ctx(ctx.new_search_ctx),
+        audit_action="consulta · límite tools",
+        audit_detail=", ".join(ctx.trace),
+        audit_result="OK",
+    )
+
+
+def iter_agent_chat_events(
+    db: Session,
+    user_text: str,
+    session_ctx: str | None,
+    history: list[ConversationMessage] | None,
+    agent: Agent | None,
+    session_search_ctx: dict[str, str] | None = None,
+    *,
+    user: User | None = None,
+    correlation_id: str | None = None,
+    session_id: str | None = None,
+    session: ConversationSession | None = None,
+) -> Iterator[tuple[str, Any]]:
+    """Generador de eventos de progreso + resultado final ('result', ChatTurnResult).
+
+    Estructura: ``_prepare_chat_turn`` arma el turno → bucle de rondas (LLM →
+    tools internas → tools MCP en paralelo) → ``_chat_final_result`` o
+    ``_chat_limit_result``.
+    """
+    ctx = yield from _prepare_chat_turn(
+        db, user_text, session_ctx, history, agent, session_search_ctx,
+        user=user, session_id=session_id, session=session,
+    )
+    if ctx is None:
+        return
+    ctx.correlation_id = correlation_id
+
+    try:
+        for round_idx in range(ctx.max_rounds):
+            response = yield from _iter_chat_llm(ctx, round_idx)
             choice = response.choices[0]
             msg = choice.message
 
             if msg.tool_calls:
                 requested = list(msg.tool_calls)
-                tool_calls, dropped = _cap_tool_calls(requested, max_tools_round)
+                tool_calls, dropped = _cap_tool_calls(requested, ctx.max_tools_round)
                 if dropped:
                     logger.warning(
                         "Turno de chat recortado: demasiadas tools en paralelo",
@@ -718,8 +988,8 @@ def iter_agent_chat_events(
                             "requested": len(requested),
                             "kept": len(tool_calls),
                             "dropped": dropped,
-                            "session_id": session_id,
-                            "agent_slug": loaded.slug,
+                            "session_id": ctx.session_id,
+                            "agent_slug": ctx.agent.slug,
                         },
                     )
                     yield (
@@ -733,210 +1003,46 @@ def iter_agent_chat_events(
                     )
                 planned = [tc.function.name for tc in tool_calls]
                 yield ("tools_planned", {"tools": planned, "count": len(planned)})
-                messages.append(_assistant_message_dump(msg, tool_calls=tool_calls))
+                ctx.messages.append(_assistant_message_dump(msg, tool_calls=tool_calls))
 
                 knowledge_calls = [
-                    tc for tc in tool_calls if tc.function.name in internal_tool_names
+                    tc for tc in tool_calls if tc.function.name in ctx.internal_tool_names
                 ]
                 mcp_calls = [
-                    tc for tc in tool_calls if tc.function.name not in internal_tool_names
+                    tc for tc in tool_calls if tc.function.name not in ctx.internal_tool_names
                 ]
 
                 for tc in tool_calls:
-                    tool_name = tc.function.name
-                    server = registry.get(tool_name)
-                    yield (
-                        "tool_start",
-                        {
-                            "tool": tool_name,
-                            "server": server.slug if server else "conocimiento"
-                            if tool_name in KNOWLEDGE_TOOL_NAMES
-                            else "expediente" if tool_name in internal_tool_names
-                            else None,
-                            "label": tool_progress_label(tool_name),
-                        },
-                    )
+                    yield _chat_tool_start_event(ctx, tc.function.name)
 
                 # Tools de conocimiento: internas y rápidas (blob), se ejecutan en
                 # el hilo principal porque la sesión de BD no es thread-safe.
                 for tc in knowledge_calls:
-                    tool_name = tc.function.name
-                    try:
-                        args = json.loads(tc.function.arguments or "{}")
-                    except json.JSONDecodeError:
-                        args = {}
-                    if tool_name in spider_tools.SPIDER_TOOL_NAMES:
-                        tool_content = spider_tools.execute(
-                            db, tool_name, args, agent=loaded, user=user,
-                            session_id=str(session_id) if session_id else None,
-                        )
-                    elif tool_name in BUS_TOOL_NAMES:
-                        tool_content = execute_bus_tool(
-                            db, tool_name, args, agent=loaded, user=user,
-                            session_id=str(session_id) if session_id else None,
-                        )
-                    elif tool_name in CASE_TOOL_NAMES:
-                        tool_content = execute_case_tool(
-                            db, tool_name, args, agent=loaded, user=user,
-                            session_id=str(session_id) if session_id else None,
-                        )
-                    else:
-                        tool_content = execute_knowledge_tool(
-                            tool_name,
-                            args,
-                            knowledge_access,
-                            db=db,
-                            actor_label=loaded.name,
-                            correlation_id=correlation_id,
-                            agent_id=loaded.id,
-                            user_id=user.id if user is not None else None,
-                        )
-                    ok = True
-                    try:
-                        parsed = json.loads(tool_content)
-                        ok = bool(parsed.get("ok", True)) and "error" not in parsed
-                    except json.JSONDecodeError:
-                        ok = False
-                    trace_label = (
-                        f"spider · {tool_name}" if tool_name in spider_tools.SPIDER_TOOL_NAMES
-                        else f"expediente · {tool_name}" if tool_name in CASE_TOOL_NAMES
-                        else f"mensajería · {tool_name}" if tool_name in BUS_TOOL_NAMES
-                        else f"conocimiento · {tool_name}"
-                    )
-                    trace.append(trace_label)
-                    yield ("tool_done", {"tool": tool_name, "trace": trace_label, "ok": ok})
-                    messages.append(_tool_result_message(tc.id, tool_content))
+                    yield _run_internal_tool_call(ctx, tc)
 
                 if not mcp_calls:
                     continue
 
-                max_workers = min(6, len(mcp_calls))
-                tool_calls = mcp_calls
-                db_lock = threading.Lock()
-                with ThreadPoolExecutor(max_workers=max_workers) as pool:
-                    future_map = {
-                        pool.submit(
-                            contextvars.copy_context().run,
-                            _run_tool_call,
-                            tc,
-                            registry,
-                            db=db,
-                            session=session,
-                            agent=loaded,
-                            db_lock=db_lock,
-                        ): tc
-                        for tc in tool_calls
-                    }
-                    pending = set(future_map.keys())
-                    while pending:
-                        done, pending = wait(
-                            pending,
-                            timeout=KEEPALIVE_INTERVAL_S,
-                            return_when=FIRST_COMPLETED,
-                        )
-                        if not done:
-                            yield ("keepalive", {"message": "Consultando fuentes de datos…"})
-                            continue
-                        for future in done:
-                            tc = future_map[future]
-                            tool_name = tc.function.name
-                            tc_id, tool_content, trace_label, ctx_hint, denied = future.result()
-                            ok = True
-                            try:
-                                parsed = json.loads(tool_content)
-                                ok = bool(parsed.get("ok", True)) and "error" not in parsed
-                                if ok:
-                                    tool_results.append((tool_name, parsed))
-                            except json.JSONDecodeError:
-                                ok = False
-                                parsed = {}
-                            if denied and trace_label:
-                                trace.append(trace_label)
-                            try:
-                                tool_args = json.loads(tc.function.arguments or "{}")
-                            except json.JSONDecodeError:
-                                tool_args = {}
-                            ctx_updates = search_ctx_from_tool_args(tool_name, tool_args)
-                            if ctx_updates:
-                                new_search_ctx = merge_search_ctx(new_search_ctx, ctx_updates)
-                            if ctx_hint:
-                                new_ctx = ctx_hint
-                            if trace_label:
-                                trace.append(trace_label)
-                            yield (
-                                "tool_done",
-                                {
-                                    "tool": tool_name,
-                                    "trace": trace_label,
-                                    "ok": ok,
-                                },
-                            )
-                            messages.append(_tool_result_message(tc_id, tool_content))
+                yield from _iter_mcp_tool_calls(ctx, mcp_calls)
                 continue
 
             final_text = (msg.content or "").strip()
             if not final_text:
                 final_text = "No he podido generar una respuesta. ¿Puedes reformular la pregunta?"
-            content_blocks = (compose_content_blocks(loaded, tool_results) or []) + file_blocks_from_tool_payloads(
-                tool_results
-            )
-            show_trace = bool((loaded.response_config or {}).get("show_trace_in_html", True))
-            content_html = sanitize_html_pii(
-                markdown_to_safe_html(final_text) + (trace_html(trace, False) if show_trace else "")
-            )
-            detail_parts: list[str] = []
-            if new_ctx:
-                detail_parts.append(new_ctx)
-            if trace:
-                detail_parts.append(", ".join(trace))
-            elif not trace:
-                detail_parts.append("sin tools")
-            if restricted_tools:
-                detail_parts.append(f"recortadas: {', '.join(sorted(restricted_tools))}")
-            detail = " · ".join(detail_parts) if detail_parts else "—"
-            serialized_search = serialize_search_ctx(new_search_ctx)
-            yield (
-                "result",
-                ChatTurnResult(
-                    content_html=content_html,
-                    trace=trace,
-                    content_blocks=content_blocks,
-                    asset_ctx=new_ctx,
-                    search_ctx=serialized_search,
-                    audit_action="consulta · Azure OpenAI + MCP",
-                    audit_detail=detail[:500],
-                    audit_result="OK",
-                ),
-            )
+            yield ("result", _chat_final_result(ctx, final_text))
             return
 
-        yield (
-            "result",
-            ChatTurnResult(
-                content_html=markdown_to_safe_html(
-                    "He alcanzado el límite de consultas internas. Prueba una pregunta más concreta."
-                )
-                + trace_html(trace, False),
-                trace=trace,
-                content_blocks=(compose_content_blocks(loaded, tool_results) or [])
-                + file_blocks_from_tool_payloads(tool_results),
-                asset_ctx=new_ctx,
-                search_ctx=serialize_search_ctx(new_search_ctx),
-                audit_action="consulta · límite tools",
-                audit_detail=", ".join(trace),
-                audit_result="OK",
-            ),
-        )
+        yield ("result", _chat_limit_result(ctx))
     except Exception as exc:
         yield (
             "result",
             _classify_chat_error(
                 exc,
                 correlation_id=correlation_id,
-                session_id=session_id,
-                agent_slug=loaded.slug if loaded else None,
+                session_id=ctx.session_id,
+                agent_slug=ctx.agent.slug if ctx.agent else None,
                 user_preview=user_text,
-                tools_trace=trace,
+                tools_trace=ctx.trace,
             ),
         )
 

@@ -182,8 +182,9 @@ def _ensure_super(db) -> None:
 
 def _login(client, email: str, password: str) -> dict[str, str]:
     try:  # varias ejecuciones seguidas no deben toparse con el límite de intentos de login
-        from app.core.security import redis_client
+        from app.core.security import get_redis_client
 
+        redis_client = get_redis_client()
         if redis_client is not None:
             for k in redis_client.scan_iter(match="*login*"):
                 redis_client.delete(k)

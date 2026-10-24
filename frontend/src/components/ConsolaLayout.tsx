@@ -23,13 +23,20 @@ import { ThemeMenuButton } from './ThemeMenuButton';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { ContextSwitcher, DepartmentBand, WorkspaceBrand } from './workspace/Workspace';
 
-const APP_VERSION = import.meta.env.VITE_APP_VERSION ?? '0.2';
 const IS_DEMO = import.meta.env.VITE_DEMO_MODE === 'true';
 
 export function ConsolaLayout() {
   const { user, logout, canViewTab } = useAuth();
   const { isCompanyAdmin } = useWorkspace();
   const location = useLocation();
+  // La versión real la da el backend (/health → VERSION del build); el env es solo reserva.
+  const [appVersion, setAppVersion] = useState<string>(import.meta.env.VITE_APP_VERSION ?? '6.0');
+  useEffect(() => {
+    fetch('/health')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.version && setAppVersion(d.version))
+      .catch(() => undefined);
+  }, []);
   const [anchor, setAnchor] = useState<null | HTMLElement>(null);
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     try {
@@ -183,7 +190,7 @@ export function ConsolaLayout() {
             {(user?.display_name || '—').toUpperCase()} · {(user?.role_name || '—').toUpperCase()}
           </Typography>
           <Typography sx={{ ...monoLabelSx, color: colors.sidebar.textDisabled }}>
-            V{APP_VERSION} · {IS_DEMO ? 'DEMO' : 'ON-PREM'}
+            V{appVersion} · {IS_DEMO ? 'DEMO' : 'ON-PREM'}
           </Typography>
         </Box>
       </Box>

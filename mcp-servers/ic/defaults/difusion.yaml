@@ -1,0 +1,12 @@
+# Transporte: archivo (ensayo: deja .eml en <tenant>/salida) | smtp | gmail | m365
+transporte: archivo
+remitente:
+  nombre: "Argos · Inteligencia"
+  email: inteligencia@cliente-ejemplo.es
+  responder_a: inteligencia@cliente-ejemplo.es
+marca:
+  nombre: "Argos · Inteligencia"
+  color: "#1f3a5f"
+baja_mailto: inteligencia@cliente-ejemplo.es
+max_destinatarios: 500
+smtp: {host: smtp.cliente-ejemplo.es, port: 587}   # credenciales en IC_SMTP_USER / IC_SMTP_PASSWORD

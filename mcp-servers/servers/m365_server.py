@@ -16,14 +16,13 @@ import re
 import sys
 import time
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import httpx
 from mcp.server.fastmcp import FastMCP
-
 from shared.tenant_ctx import section, tenant_tool
 
 mcp = FastMCP("Microsoft 365", host=os.getenv("MCP_HOST", "0.0.0.0"), port=int(os.getenv("MCP_M365_PORT", "8114")))
@@ -36,7 +35,7 @@ def _json(data: Any) -> str:
     return json.dumps(data, ensure_ascii=False, default=str)
 
 
-def _token() -> Optional[str]:
+def _token() -> str | None:
     ctx = section("m365")
     if ctx and ctx.get("token"):
         return ctx["token"]
@@ -60,7 +59,7 @@ def _allowed(mailbox: str) -> bool:
     return not allowed or mailbox.lower() in allowed
 
 
-def _get(path: str, params: Optional[dict] = None) -> dict[str, Any]:
+def _get(path: str, params: dict | None = None) -> dict[str, Any]:
     tok = _token()
     if not tok:
         raise RuntimeError("Microsoft 365 no está conectado en CWP (Descubrimiento → Integraciones)")
@@ -71,7 +70,7 @@ def _get(path: str, params: Optional[dict] = None) -> dict[str, Any]:
     return r.json()
 
 
-def _addr(o: Optional[dict]) -> str:
+def _addr(o: dict | None) -> str:
     return ((o or {}).get("emailAddress") or {}).get("address", "")
 
 

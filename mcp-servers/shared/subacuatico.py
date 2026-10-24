@@ -27,10 +27,11 @@ import threading
 import time
 import traceback
 import uuid
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any
 
 PIEZA_RE = re.compile(r"^SUB-\d{4}-\d{4}$")
 _NOMBRE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")
@@ -54,7 +55,7 @@ def es_publico() -> bool:
 
 
 def ahora_utc() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def parse_fecha(valor: str) -> datetime:
@@ -69,7 +70,7 @@ def parse_fecha(valor: str) -> datetime:
     dt = datetime.fromisoformat(raw)
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=ZoneInfo(os.getenv("TZ", "Europe/Madrid") or "Europe/Madrid"))
-    return dt.astimezone(timezone.utc)
+    return dt.astimezone(UTC)
 
 
 # ─────────────────────────── carpeta de pieza ───────────────────────────
@@ -155,9 +156,9 @@ def registrar_publicacion(pieza: str, canal: str, datos: dict[str, Any]) -> None
 
 MARCAS_AFILIACION = re.compile(
     r"(enlaces? de afiliad|afiliad[oa]s?\b|#afiliad|comisi[oó]n|#ad\b|#publicidad|publicidad|patrocinad|"
-    r"colaboraci[oó]n pagada|promoci[oó]n pagada)", re.I)
+    r"colaboraci[oó]n pagada|promoci[oó]n pagada)", re.IGNORECASE)
 MARCAS_IA = re.compile(r"(generad[oa]s? (con|por) (la )?(ia|inteligencia artificial)|#ia\b|#aigenerated|contenido sint[eé]tico|"
-                       r"im[aá]gen(es)? (de|con) ia|v[ií]deo (de|con) ia|creado con ia)", re.I)
+                       r"im[aá]gen(es)? (de|con) ia|v[ií]deo (de|con) ia|creado con ia)", re.IGNORECASE)
 
 
 def comprobar_divulgacion(texto: str, *, afiliacion: bool, patrocinio: bool, ia: bool) -> list[str]:
@@ -284,7 +285,7 @@ class Cola:
         self.ejecutor = ejecutor
         self.intervalo = intervalo
         self._lock = threading.Lock()
-        self._hilo: Optional[threading.Thread] = None
+        self._hilo: threading.Thread | None = None
 
     def _db(self) -> sqlite3.Connection:
         p = base_dir() / "colas" / f"{self.red}.db"

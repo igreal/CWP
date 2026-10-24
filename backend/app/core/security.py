@@ -52,31 +52,59 @@ def validate_redis_ssl():
 # Validar SSL antes de conectar
 validate_redis_ssl()
 
-try:
-    _redis_kwargs = {
-        "decode_responses": True,
-        "socket_connect_timeout": 5,
-        "socket_timeout": 5,
-    }
-    # El cache de produccion tiene deshabilitada la autenticacion por clave y
-    # solo admite Entra ID. Ver app/core/redis_auth.py.
-    if redis_auth.usa_entra_id():
-        _redis_kwargs["credential_provider"] = redis_auth.build_credential_provider()
-        # Sin credenciales en la URL: el proveedor las aporta en cada conexion.
-        _url_conexion = settings.REDIS_URL
-    else:
-        _url_conexion = redis_url
+def _build_redis_client():
+    """Crea el cliente Redis configurado (Entra ID o clave). None si falla."""
+    try:
+        _redis_kwargs = {
+            "decode_responses": True,
+            "socket_connect_timeout": 5,
+            "socket_timeout": 5,
+        }
+        # El cache de produccion tiene deshabilitada la autenticacion por clave y
+        # solo admite Entra ID. Ver app/core/redis_auth.py.
+        if redis_auth.usa_entra_id():
+            _redis_kwargs["credential_provider"] = redis_auth.build_credential_provider()
+            # Sin credenciales en la URL: el proveedor las aporta en cada conexion.
+            _url_conexion = settings.REDIS_URL
+        else:
+            _url_conexion = redis_url
 
-    redis_client = redis.from_url(_url_conexion, **_redis_kwargs)
-    # Test de conexión inicial
-    redis_client.ping()
-except Exception as e:
-    logger.error(
-        "Error al conectar con Redis",
-        ErrorCodes.REDIS_CONNECTION_ERROR,
-        exc_info=e
-    )
-    redis_client = None
+        client = redis.from_url(_url_conexion, **_redis_kwargs)
+        client.ping()
+        return client
+    except Exception as e:
+        logger.error(
+            "Error al conectar con Redis",
+            ErrorCodes.REDIS_CONNECTION_ERROR,
+            exc_info=e
+        )
+        return None
+
+
+redis_client = _build_redis_client()
+_redis_init_lock = Lock()
+_redis_retry_at = 0.0
+_REDIS_RETRY_BACKOFF_S = 10.0
+
+
+def get_redis_client():
+    """Cliente Redis del proceso, con reconexión perezosa.
+
+    Si el intento inicial falló (Redis aún no estaba arriba al arrancar el
+    contenedor, o un reinicio de Redis), se reintenta como máximo cada
+    ``_REDIS_RETRY_BACKOFF_S`` segundos en lugar de quedar ``None`` para
+    siempre y dejar la autenticación muerta hasta reiniciar el proceso.
+    """
+    global redis_client, _redis_retry_at
+    if redis_client is not None:
+        return redis_client
+    if monotonic() < _redis_retry_at:
+        return None
+    with _redis_init_lock:
+        if redis_client is None and monotonic() >= _redis_retry_at:
+            _redis_retry_at = monotonic() + _REDIS_RETRY_BACKOFF_S
+            redis_client = _build_redis_client()
+    return redis_client
 
 _oauth_memory_lock = Lock()
 _oauth_memory_expiry_mono: Dict[str, float] = {}
@@ -84,7 +112,7 @@ _oauth_memory_warned = False
 
 
 def _oauth_state_memory_fallback_enabled() -> bool:
-    return redis_client is None and settings.APP_SECURITY_MODE == "development"
+    return get_redis_client() is None and settings.APP_SECURITY_MODE == "development"
 
 
 def _oauth_memory_cleanup_locked(now_mono: float) -> None:
@@ -152,7 +180,7 @@ def create_refresh_token() -> str:
 
 def store_refresh_token(token: str, user_id: str) -> None:
     """Almacena refresh token en Redis con circuit breaker"""
-    if not redis_client:
+    if not get_redis_client():
         logger.error("Redis no disponible", ErrorCodes.REDIS_CONNECTION_ERROR)
         raise Exception("Servicio de almacenamiento temporalmente no disponible")
     
@@ -174,7 +202,7 @@ def store_refresh_token(token: str, user_id: str) -> None:
 
 def get_refresh_token_user(token: str) -> Optional[str]:
     """Obtiene el user_id asociado a un refresh token con circuit breaker"""
-    if not redis_client:
+    if not get_redis_client():
         return None
     
     try:
@@ -194,7 +222,7 @@ def get_refresh_token_user(token: str) -> Optional[str]:
 
 def delete_refresh_token(token: str) -> None:
     """Elimina un refresh token de Redis con circuit breaker"""
-    if not redis_client:
+    if not get_redis_client():
         return
     
     try:
@@ -211,7 +239,7 @@ def delete_refresh_token(token: str) -> None:
 
 def blacklist_token(token: str, expires_in: int) -> None:
     """Agrega token a blacklist en Redis con circuit breaker"""
-    if not redis_client:
+    if not get_redis_client():
         return
     
     try:
@@ -228,7 +256,7 @@ def blacklist_token(token: str, expires_in: int) -> None:
 
 def is_token_blacklisted(token: str) -> bool:
     """Verifica si token está en blacklist con circuit breaker"""
-    if not redis_client:
+    if not get_redis_client():
         # Si Redis no está disponible, no bloquear tokens (fallback seguro)
         return False
     
@@ -259,7 +287,7 @@ def generate_csrf_token() -> str:
 
 def store_csrf_token(token: str, user_id: str) -> None:
     """Almacena token CSRF en Redis con expiración corta (1 hora) y circuit breaker"""
-    if not redis_client:
+    if not get_redis_client():
         logger.error("Redis no disponible para CSRF", ErrorCodes.REDIS_CONNECTION_ERROR)
         raise Exception("Servicio de seguridad temporalmente no disponible")
     
@@ -288,7 +316,7 @@ def verify_csrf_token(token: str, user_id: str, cookie_token: Optional[str] = No
     if not token or not user_id:
         return False
     
-    if not redis_client:
+    if not get_redis_client():
         # Si Redis no está disponible, fallar de forma segura (rechazar)
         logger.warning("Redis no disponible para verificar CSRF", ErrorCodes.REDIS_CONNECTION_ERROR)
         return False
@@ -320,7 +348,7 @@ def verify_csrf_token(token: str, user_id: str, cookie_token: Optional[str] = No
 
 def delete_csrf_token(token: str, user_id: str) -> None:
     """Elimina un token CSRF de Redis con circuit breaker"""
-    if not redis_client:
+    if not get_redis_client():
         return
     
     try:
@@ -358,7 +386,7 @@ def generate_setup_token() -> str:
 
 def store_setup_token(token: str) -> None:
     """Almacena el token de inicialización en Redis (expira en 24 horas) con circuit breaker"""
-    if not redis_client:
+    if not get_redis_client():
         logger.error("Redis no disponible para setup token", ErrorCodes.REDIS_CONNECTION_ERROR)
         raise Exception("Servicio de inicialización temporalmente no disponible")
     
@@ -383,7 +411,7 @@ def verify_setup_token(token: str) -> bool:
     if not token:
         return False
     
-    if not redis_client:
+    if not get_redis_client():
         logger.warning("Redis no disponible para verificar setup token", ErrorCodes.REDIS_CONNECTION_ERROR)
         return False
     
@@ -402,7 +430,7 @@ def verify_setup_token(token: str) -> bool:
 
 def get_setup_token() -> Optional[str]:
     """Obtiene el token de inicialización actual con circuit breaker"""
-    if not redis_client:
+    if not get_redis_client():
         return None
     
     try:
@@ -429,7 +457,7 @@ def generate_password_reset_token() -> str:
 
 def store_password_reset_token(token: str, user_id: str, ttl_seconds: int) -> None:
     """Almacena el token de reseteo en Redis con TTL."""
-    if not redis_client:
+    if not get_redis_client():
         logger.error("Redis no disponible para token de reseteo", ErrorCodes.REDIS_CONNECTION_ERROR)
         raise Exception("Servicio temporalmente no disponible")
     key = f"password_reset:{token}"
@@ -451,7 +479,7 @@ def store_password_reset_token(token: str, user_id: str, ttl_seconds: int) -> No
 
 def get_password_reset_user(token: str) -> Optional[str]:
     """Obtiene el user_id asociado a un token de reseteo. None si no existe o expiró."""
-    if not redis_client or not token:
+    if not get_redis_client() or not token:
         return None
     key = f"password_reset:{token}"
     try:
@@ -469,7 +497,7 @@ def get_password_reset_user(token: str) -> Optional[str]:
 
 def delete_password_reset_token(token: str) -> None:
     """Elimina el token de reseteo de Redis (tras uso correcto)."""
-    if not redis_client or not token:
+    if not get_redis_client() or not token:
         return
     key = f"password_reset:{token}"
     try:
@@ -488,7 +516,7 @@ def generate_oauth_state() -> str:
 
 def store_oauth_state(state: str, provider: str) -> None:
     key = f"oauth_state:{provider}:{state}"
-    if redis_client:
+    if get_redis_client():
         try:
             redis_circuit_breaker.call(
                 lambda: redis_client.setex(key, OAUTH_STATE_TTL_SECONDS, "1")
@@ -524,7 +552,7 @@ def consume_oauth_state(state: str, provider: str) -> bool:
     if not state or not provider:
         return False
     key = f"oauth_state:{provider}:{state}"
-    if redis_client:
+    if get_redis_client():
         try:
             exists = redis_circuit_breaker.call(lambda: redis_client.exists(key)) == 1
             if exists:

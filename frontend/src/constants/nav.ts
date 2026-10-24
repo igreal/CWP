@@ -54,6 +54,7 @@ export const CWP_NAV = [
   {
     section: 'Plataforma',
     items: [
+      { id: 'generador', label: 'Generador', path: '/app/generador', icon: AutoFixHighIcon },
       { id: 'agentes', label: 'Agentes', path: '/app/agentes', icon: SmartToyIcon },
       { id: 'conocimiento', label: 'Conocimiento', path: '/app/conocimiento', icon: MenuBookIcon },
       { id: 'capacidades', label: 'Skills', path: '/app/capacidades', icon: BoltIcon },

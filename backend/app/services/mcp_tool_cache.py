@@ -34,9 +34,9 @@ TOOL_PREFIXES_SKIP_CACHE = ("fs_", "af_")
 
 def _redis():
     try:
-        from app.core.security import redis_client
+        from app.core.security import get_redis_client
 
-        return redis_client
+        return get_redis_client()
     except Exception:
         return None
 

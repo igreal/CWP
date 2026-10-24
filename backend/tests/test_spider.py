@@ -131,7 +131,11 @@ def test_mapeo_de_estados_a_pasos():
 
 def test_ingesta_idempotente_y_seudonimizada(db, admin):
     camp = DiscoveryCampaign(name="Ingesta test", owner_user_id=admin.id,
-                             scope={"claves_correlacion": [{"nombre": "factura", "patron": r"F-\d{4}-\d{4}"}]})
+                             scope={"claves_correlacion": [{"nombre": "factura", "patron": r"F-\d{4}-\d{4}"}],
+                                    # Sin dominios internos la ingesta deriva los dominios de las
+                                    # personas del organigrama; en una BD vacía todo sería «interno»
+                                    # y el evento no quedaría marcado como externo.
+                                    "dominios_internos": ["empresa.es"]})
     db.add(camp)
     db.flush()
     src = DiscoverySource(campaign_id=camp.id, kind="demo", name="t", config={})

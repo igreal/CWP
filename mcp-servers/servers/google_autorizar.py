@@ -20,12 +20,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from shared import google_client as G  # noqa: E402
+import select
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qs, urlparse
 
-import select  # noqa: E402
-import threading  # noqa: E402
-from http.server import BaseHTTPRequestHandler, HTTPServer  # noqa: E402
-from urllib.parse import parse_qs, urlparse  # noqa: E402
+from shared import google_client as G
 
 OK_HTML = ("<html><body style='font-family:sans-serif'><h2>CWP ya tiene la autorización de Google.</h2>"
            "<p>Puedes cerrar esta ventana.</p></body></html>").encode()
@@ -37,7 +37,7 @@ def esperar_respuesta(port: int, timeout_s: int = 600) -> str:
     resultado: dict[str, str] = {}
 
     class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):  # noqa: N802
+        def do_GET(self):
             q = parse_qs(urlparse(self.path).query)
             if "code" in q or "error" in q:
                 resultado["url"] = f"http://localhost:{port}{self.path}"

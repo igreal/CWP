@@ -1,0 +1,128 @@
+tareas:
+- id: T-01
+  nombre: Barrido web
+  agente: DW-01
+  cron: 0 5 * * *
+  zona: Europe/Madrid
+  instruccion: Ejecuta web_barrido y aplica triaje-senales a los eventos nuevos.
+  activa: false
+- id: T-02
+  nombre: Barrido de registros (BORME/BOE/EDGAR)
+  agente: DW-02
+  cron: 30 8 * * 1-5
+  zona: Europe/Madrid
+  instruccion: Ejecuta registros_barrido de hoy y aplica triaje-senales.
+  activa: false
+- id: T-03
+  nombre: Barrido de sector público
+  agente: DW-03
+  cron: 0 6 * * *
+  zona: Europe/Madrid
+  instruccion: Ejecuta publico_barrido(5) y aplica triaje-senales.
+  activa: false
+- id: T-04
+  nombre: Barrido de innovación
+  agente: DW-04
+  cron: 0 6 * * 1
+  zona: Europe/Madrid
+  instruccion: Ejecuta innovacion_barrido(7) y aplica triaje-senales.
+  activa: false
+- id: T-05
+  nombre: Barrido de talento
+  agente: DW-05
+  cron: 30 5 * * *
+  zona: Europe/Madrid
+  instruccion: Ejecuta talento_barrido y aplica triaje-senales.
+  activa: false
+- id: T-06
+  nombre: Barrido de voz del cliente
+  agente: DW-06
+  cron: 0 7 * * *
+  zona: Europe/Madrid
+  instruccion: Ejecuta voz_barrido y aplica triaje-senales.
+  activa: false
+- id: T-07
+  nombre: Barrido de medios
+  agente: DW-07
+  cron: 0 */4 * * *
+  zona: Europe/Madrid
+  instruccion: Ejecuta medios_barrido(4), procesa newsletters nuevas y aplica triaje-senales.
+  activa: false
+- id: T-08
+  nombre: Barrido de mercado
+  agente: DW-08
+  cron: 0 7 * * *
+  zona: Europe/Madrid
+  instruccion: Ejecuta mercado_barrido y aplica triaje-senales.
+  activa: false
+- id: T-09
+  nombre: Barrido CRM
+  agente: DW-15
+  cron: 0 7 * * 1
+  zona: Europe/Madrid
+  instruccion: Ejecuta crm_barrido y publica la posición en senales.interno.
+  activa: false
+- id: T-10
+  nombre: Calidad de fuentes
+  agente: DW-10
+  cron: 0 9 * * *
+  zona: Europe/Madrid
+  instruccion: Revisa los barridos de las últimas 24 h y clasifica errores.
+  activa: false
+- id: T-11
+  nombre: Análisis semanal
+  agente: DW-11
+  cron: 0 9 * * 5
+  zona: Europe/Madrid
+  instruccion: Aplica analisis-semanal-sector a los últimos 7 días y entrega a DW-18.
+  activa: false
+- id: T-12
+  nombre: Borrador del boletín semanal
+  agente: DW-18
+  cron: 0 16 * * 5
+  zona: Europe/Madrid
+  instruccion: Aplica redaccion-boletin para la lista «direccion» y la lista «comercial».
+  activa: false
+- id: T-13
+  nombre: Envío del boletín semanal
+  agente: DW-18
+  cron: 0 8 * * 1
+  zona: Europe/Madrid
+  instruccion: Si está verificado y revisado, aplica envio-boletin (pide aprobación
+    a HUM-01).
+  activa: false
+- id: T-14
+  nombre: Vencimientos de predicciones
+  agente: DW-14
+  cron: 0 8 * * *
+  zona: Europe/Madrid
+  instruccion: Aplica resolucion-predicciones a las que vencen en 7 días.
+  activa: false
+- id: T-15
+  nombre: Track record mensual
+  agente: DW-14
+  cron: 0 8 1 * *
+  zona: Europe/Madrid
+  instruccion: Publica track_record en analisis.predicciones.
+  activa: false
+- id: T-16
+  nombre: Perfiles de competidores
+  agente: DW-16
+  cron: 0 10 1 * *
+  zona: Europe/Madrid
+  instruccion: Actualiza la doctrina de cada competidor directo.
+  activa: false
+- id: T-17
+  nombre: Bajas y respuestas
+  agente: DW-21
+  cron: 0 */2 * * *
+  zona: Europe/Madrid
+  instruccion: Aplica gestion-bajas y respuesta-lectores al buzón del boletín.
+  activa: false
+- id: T-18
+  nombre: Coordinación diaria
+  agente: DW-00
+  cron: 30 9 * * *
+  zona: Europe/Madrid
+  instruccion: Aplica coordinacion-ciclo-inteligencia.
+  activa: false

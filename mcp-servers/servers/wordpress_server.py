@@ -24,7 +24,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from mcp.server.fastmcp import FastMCP
-
 from shared import subacuatico as S
 from shared import wp_client as W
 from shared.tenant_ctx import tenant_tool
@@ -75,17 +74,17 @@ def _ids_taxonomia(nombres: str, tax: str) -> list[int]:
 def validar_html(contenido: str) -> list[str]:
     """Avisos de calidad del HTML del artículo (no bloquean)."""
     avisos = []
-    if re.search(r"<h1[\s>]", contenido, re.I):
+    if re.search(r"<h1[\s>]", contenido, re.IGNORECASE):
         avisos.append("el cuerpo no debe llevar <h1> (el título de la entrada ya lo es)")
-    if not re.search(r"<h2[\s>]", contenido, re.I):
+    if not re.search(r"<h2[\s>]", contenido, re.IGNORECASE):
         avisos.append("sin subtítulos <h2>: estructura el artículo")
-    for m in re.finditer(r"<a\s[^>]*href=\"([^\"]+)\"[^>]*>", contenido, re.I):
+    for m in re.finditer(r"<a\s[^>]*href=\"([^\"]+)\"[^>]*>", contenido, re.IGNORECASE):
         tag = m.group(0)
-        if re.search(r"/ir/|amzn\.to|amazon\.|awin1|tradeinn|booking\.com|getyourguide|civitatis|liveaboard", m.group(1), re.I) \
-                and not re.search(r"rel=\"[^\"]*sponsored", tag, re.I):
+        if re.search(r"/ir/|amzn\.to|amazon\.|awin1|tradeinn|booking\.com|getyourguide|civitatis|liveaboard", m.group(1), re.IGNORECASE) \
+                and not re.search(r"rel=\"[^\"]*sponsored", tag, re.IGNORECASE):
             avisos.append(f"enlace de afiliado sin rel=\"sponsored\": {m.group(1)[:80]}")
-    for m in re.finditer(r"<img\s[^>]*>", contenido, re.I):
-        if not re.search(r"alt=\"[^\"]+\"", m.group(0), re.I):
+    for m in re.finditer(r"<img\s[^>]*>", contenido, re.IGNORECASE):
+        if not re.search(r"alt=\"[^\"]+\"", m.group(0), re.IGNORECASE):
             avisos.append("imagen sin texto alternativo (alt)")
             break
     palabras = len(texto_plano(contenido).split())

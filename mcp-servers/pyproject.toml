@@ -1,0 +1,13 @@
+[tool.ruff]
+target-version = "py312"
+src = ["servers", "shared", "tests", "ic"]
+line-length = 120
+
+[tool.ruff.lint]
+# Misma pauta que backend/pyproject.toml: errores reales, no estilo masivo.
+# F = pyflakes · E9 = errores de sintaxis · I001 = imports ordenados
+# UP045/UP017/UP035 = tipado moderno (Optional → X|None, etc.)
+# BLE001 (except Exception a propósito en fronteras de tools MCP), EXE001 y TRY004
+# quedan fuera a propósito: son decisiones deliberadas de este código.
+# RUF100 tampoco: los noqa presentes documentan por qué algo se hace así.
+select = ["E9", "F", "I001", "UP045", "UP017", "UP035", "F541"]

@@ -14,6 +14,7 @@ import base64
 import json
 import time
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from collections.abc import Iterator
 from typing import Any
@@ -1831,10 +1832,568 @@ def advance_run(db: Session, run: AgentRun, event: dict[str, Any]) -> AgentRun:
     return result
 
 
+@dataclass
+class _CycleCtx:
+    """Estado compartido que el bucle de rondas pasa a cada paso auxiliar.
+
+    Solo vive dentro de ``iter_advance_run``: evita arrastrar ocho parámetros
+    por cada función del bucle. ``messages`` se muta en sitio a lo largo del
+    avance (historial que ve el LLM).
+    """
+
+    db: Session
+    run: AgentRun
+    agent: Agent
+    tools: list[dict[str, Any]]
+    registry: dict[str, Any]
+    knowledge_access: Any
+    preconditions: dict[str, Any]
+    messages: list[dict[str, Any]]
+
+
+def _resume_run_for_advance(db: Session, run: AgentRun, event: dict[str, Any]) -> None:
+    """Pasa el run a «running» y deja el paso «resume» con el evento."""
+    run.status = RUN_STATUS_RUNNING
+    run.waiting_on = None
+    run.wake_at = None
+    # Una parada pedida mientras el run estaba suspendido ya no aplica.
+    run.stop_requested = False
+    _bump_version(run)
+    add_step(
+        db, run, "resume", f"evento: {event.get('type', '?')}",
+        # El texto de la persona ya queda en su propio paso; aquí solo el evento.
+        detail={"event": {k: v for k, v in event.items() if k not in ("message", "text", "files")}},
+    )
+    db.commit()
+
+
+def _build_cycle_context(db: Session, run: AgentRun, agent: Agent, event: dict[str, Any]) -> _CycleCtx:
+    """Resuelve tools (MCP, conocimiento, bus, ficheros, control), prompt y mensajes."""
+    # Los runs ejecutan con los grants del agente (actor = agente); el acceso
+    # por usuario aplica al chat, no a ciclos que pueden reanudarse sin persona.
+    servers = _agent_servers(agent)
+    agent_access = resolve_agent_tool_access(agent)
+    mcp_tools, registry, _restricted = build_openai_tools(
+        servers, agent, is_tool_allowed=agent_access.is_tool_allowed
+    )
+    # Conocimiento: en ciclos aplica el grant del agente (actor = agente).
+    knowledge_access = resolve_agent_knowledge_access(agent)
+    knowledge_tools = build_knowledge_tool_schemas(knowledge_access, include_fetch_file=True)
+    from app.services.bus_tools import build_bus_tool_schemas
+
+    tools = (
+        mcp_tools + knowledge_tools + RUN_FILE_TOOL_SCHEMAS + HITO_TOOL_SCHEMAS + CONTROL_TOOL_SCHEMAS
+        + build_bus_tool_schemas(agent)
+    )
+    system_prompt = build_run_system_prompt(db, agent, run)
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": _event_message(event, db, agent, run)},
+    ]
+    record_advance_start(run, event=event, system_prompt=system_prompt, tools=tools)
+    return _CycleCtx(
+        db=db, run=run, agent=agent, tools=tools, registry=registry,
+        knowledge_access=knowledge_access, preconditions=tool_preconditions(agent),
+        messages=messages,
+    )
+
+
+def _stop_if_requested(db: Session, run: AgentRun) -> bool:
+    """Aplica una parada pedida por una persona entre rondas. True = se detuvo."""
+    # Al llegar aquí todo está commiteado, así que el refresh no descarta nada.
+    db.refresh(run)
+    if not run.stop_requested:
+        return False
+    run.stop_requested = False
+    run.status = RUN_STATUS_PAUSED
+    run.waiting_on = {"type": "paused"}
+    _bump_version(run)
+    add_step(db, run, "status", "detenido a petición de una persona")
+    audit_run(
+        db, run,
+        actor_type="system", actor_label="Motor de ciclos",
+        action="ciclo · detenido",
+        detail="parada solicitada por una persona; se reanuda con un mensaje o con Reanudar",
+        result="Aviso",
+    )
+    db.commit()
+    return True
+
+
+def _iter_llm_call(ctx: _CycleCtx, round_idx: int) -> Iterator[tuple[str, Any]]:
+    """Una llamada al modelo con keepalives SSE.
+
+    Devuelve ``(respuesta, deployment, latencia_ms)`` al consumirse con
+    ``yield from``.
+    """
+    llm_started = time.perf_counter()
+    llm_deployment = resolve_llm_deployment(ctx.agent)
+    yield (
+        "llm_start",
+        {"round": round_idx, "message": "Razonando y decidiendo el siguiente paso…"},
+    )
+    response = None
+    for kind, payload in _iter_blocking_with_keepalives(
+        lambda: _chat_completion_with_retry(
+            ctx.messages,
+            tools=ctx.tools,
+            temperature=0.2,
+            max_tokens=chat_max_tokens(ctx.agent),
+            deployment=llm_deployment,
+            usage_ctx=LlmUsageContext(
+                db=ctx.db,
+                surface=LLM_SURFACE_CYCLE,
+                agent_id=str(ctx.run.agent_id) if ctx.run.agent_id else None,
+                user_id=str(ctx.run.created_by) if ctx.run.created_by else None,
+                run_id=str(ctx.run.id),
+                dry_run=bool(ctx.run.dry_run),
+                deployment=llm_deployment,
+            ),
+        ),
+        message="Esperando respuesta del modelo…",
+    ):
+        if kind == "__result__":
+            response = payload
+        else:
+            yield kind, payload
+    assert response is not None
+    return response, llm_deployment, _elapsed_ms(llm_started)
+
+
+def _iter_note_turn(ctx: _CycleCtx, note: str) -> Iterator[tuple[str, Any]]:
+    """Turno sin tools: persiste la nota y deja el recordatorio de seguir/cerrar.
+
+    Devuelve si el ciclo ya está listo para cerrar (para el nudge de extra).
+    """
+    db, run, agent = ctx.db, ctx.run, ctx.agent
+    add_step(
+        db, run, "llm_turn", f"nota: {note[:200]}",
+        detail={"text": note[:_llm_note_max_chars()]},
+    )
+    db.commit()
+    if note and note != "(sin contenido)":
+        yield ("note", {"text": note[:_llm_note_max_chars()], "agent_name": agent.name})
+    ctx.messages.append({"role": "assistant", "content": note})
+    close_ready = _close_ready(db, run, agent)
+    if close_ready:
+        reminder = (
+            "Nota registrada, pero el ciclo NO está cerrado: ninguna nota lo cierra. "
+            "Las paradas del proceso constan cumplidas y sus efectos ejercidos: si el "
+            f"trabajo está terminado, invoca {CONTROL_FINALIZAR} ahora con el resumen."
+        )
+    else:
+        reminder = (
+            "Nota registrada. Continúa el ciclo: usa tools de datos si las necesitas y "
+            "termina el turno con una tool de control (solicitar_datos, solicitar_aprobacion, "
+            "programar_espera o finalizar_ciclo)."
+        )
+    ctx.messages.append({"role": "user", "content": reminder})
+    return close_ready
+
+
+def _split_tool_calls(msg: Any) -> tuple[Any | None, list[Any], list[Any], dict[str, Any]]:
+    """Separa la tool de control (una por turno) de las tools de datos."""
+    control_calls = [tc for tc in msg.tool_calls if tc.function.name in CONTROL_TOOL_NAMES]
+    control_call = control_calls[0] if control_calls else None
+    extra_controls = control_calls[1:]
+    data_calls = [tc for tc in msg.tool_calls if tc.function.name not in CONTROL_TOOL_NAMES]
+    control_args: dict[str, Any] = {}
+    if control_call is not None:
+        try:
+            parsed = json.loads(control_call.function.arguments or "{}")
+            control_args = parsed if isinstance(parsed, dict) else {}
+        except json.JSONDecodeError:
+            control_args = {}
+    return control_call, extra_controls, data_calls, control_args
+
+
+def _reject_extra_controls(ctx: _CycleCtx, extra_controls: list[Any]) -> None:
+    """Solo se atiende una tool de control por turno; las demás se rechazan al modelo."""
+    for extra in extra_controls:
+        extra_err = (
+            "Solo se atiende una tool de control por turno. Esta llamada se ignora."
+        )
+        add_step(
+            ctx.db, ctx.run, "error",
+            f"control ignorado {extra.function.name}: una sola por turno",
+        )
+        ctx.messages.append({
+            "role": "tool",
+            "tool_call_id": extra.id,
+            "content": json.dumps(
+                {"ok": False, "error": extra_err}, ensure_ascii=False
+            ),
+        })
+
+
+def _iter_data_tool_call(ctx: _CycleCtx, tc: Any, finish_reason: str | None) -> Iterator[tuple[str, Any]]:
+    """Ejecuta una tool de datos con sus guardas y deja paso, traza y eventos.
+
+    Devuelve True si la tool marcó un hito (reinicia el presupuesto de rondas).
+    """
+    db, run, agent = ctx.db, ctx.run, ctx.agent
+    hito_ok = False
+    args_error: str | None = None
+    try:
+        args = json.loads(tc.function.arguments or "{}")
+    except json.JSONDecodeError:
+        args = {}
+        args_error = _truncated_args_error(tc.function.arguments, finish_reason)
+    if not isinstance(args, dict):
+        args = {}
+        args_error = args_error or "los argumentos de la tool no son un objeto JSON"
+    started = time.perf_counter()
+    recorded: AgentRunStep | None = None
+    yield (
+        "tool_start",
+        {
+            "tool": tc.function.name,
+            "label": tool_progress_label(tc.function.name),
+        },
+    )
+    # Import perezoso: bus_tools tira del motor y cerraría un ciclo si se
+    # importara arriba del módulo.
+    from app.services.bus_tools import BUS_TOOL_NAMES, execute_bus_tool
+
+    # B2 · Precondiciones verificadas por el motor: si a la tool le
+    # faltan claves en el contexto, se RECHAZA la llamada — la
+    # barrera es estructural, no una frase del prompt.
+    missing = _missing_context_keys(run, ctx.preconditions.get(tc.function.name, []))
+    if args_error:
+        content = _tool_json({"ok": False, "error": args_error})
+        recorded = add_step(
+            db, run, "error",
+            f"tool fallida: {tc.function.name} · argumentos no válidos",
+            detail={
+                "tool": tc.function.name,
+                "ok": False,
+                "error": args_error,
+                "args_chars": len(tc.function.arguments or ""),
+            },
+        )
+        audit_run(
+            db, run,
+            actor_type="system", actor_label="Motor de ciclos",
+            action="ciclo · argumentos de tool no válidos",
+            detail=f"{tc.function.name} · {args_error[:200]}",
+            result="Error",
+        )
+    elif missing:
+        content = _tool_json(
+            {
+                "ok": False,
+                "error": (
+                    f"Precondición incumplida: «{tc.function.name}» requiere en el contexto "
+                    f"del ciclo las claves: {', '.join(missing)}. La tool no se ejecutará "
+                    f"sin ellas: consíguelas antes con {CONTROL_SOLICITAR_DATOS} o "
+                    f"{CONTROL_SOLICITAR_APROBACION}."
+                ),
+            }
+        )
+        add_step(
+            db, run, "error",
+            f"tool bloqueada por precondición: {tc.function.name} · faltan {', '.join(missing)}",
+            detail={
+                "tool": tc.function.name,
+                "missing": missing,
+                **trace_args_fields(args),
+                "ok": False,
+            },
+        )
+        audit_run(
+            db, run,
+            actor_type="system", actor_label="Motor de ciclos",
+            action="ciclo · tool bloqueada por precondición",
+            detail=f"{tc.function.name} · faltan: {', '.join(missing)}",
+            result="Aviso",
+        )
+    elif tc.function.name in FILE_TOOL_NAMES:
+        # Tools internas de ficheros: sin registry ni dry-run (el
+        # almacén es nuestro, guardar artefactos no es efecto externo).
+        content = _execute_file_tool(db, run, agent, tc.function.name, args)
+        art_name = (summarize_tool_result(content).get("artifact") or {}).get("nombre")
+        success_title = (
+            f"fichero guardado: {art_name or tc.function.name}"
+            if tc.function.name == FILE_GUARDAR
+            else f"fichero leído: {art_name or tc.function.name}"
+        )
+        recorded = _record_tool_step(
+            db, run,
+            name=tc.function.name,
+            title=success_title,
+            content=content,
+            duration_ms=_elapsed_ms(started),
+            extra_detail={"args": sanitize_trace_args(args)},
+            actor_label=agent.name,
+        )
+        _bind_run_file_to_step(db, run, recorded)
+    elif tc.function.name == HITO_MARCAR:
+        # Interna, sin efecto externo: deja constancia y el ciclo sigue.
+        content = _execute_hito_tool(db, run, agent, args)
+        hito_outcome = summarize_tool_result(content, duration_ms=_elapsed_ms(started))
+        if hito_outcome.get("ok"):
+            hito_ok = True
+        if not hito_outcome.get("ok"):
+            recorded = _record_tool_step(
+                db, run,
+                name=tc.function.name,
+                title=f"tool fallida: {tc.function.name}",
+                content=content,
+                duration_ms=_elapsed_ms(started),
+                extra_detail={"args": sanitize_trace_args(args)},
+                actor_label=agent.name,
+            )
+    elif tc.function.name in BUS_TOOL_NAMES:
+        # CWP 3.2: mensajería entre agentes y avisos a personas (internas, auditadas).
+        content = execute_bus_tool(db, tc.function.name, args, agent=agent, run=run)
+        recorded = _record_tool_step(
+            db, run,
+            name=tc.function.name,
+            title=f"mensajería · {tc.function.name}",
+            content=content,
+            duration_ms=_elapsed_ms(started),
+            extra_detail={"args": sanitize_trace_args(args)},
+            actor_label=agent.name,
+        )
+    elif tc.function.name in KNOWLEDGE_TOOL_NAMES:
+        # Base de conocimiento: interna, con ACL por área del agente.
+        # La escritura queda auditada dentro del ejecutor.
+        content = execute_knowledge_tool(
+            tc.function.name,
+            args,
+            ctx.knowledge_access,
+            db=db,
+            run=run,
+            actor_label=agent.name,
+            correlation_id=run.correlation_id,
+            agent_id=agent.id,
+        )
+        is_write = tc.function.name == KNOWLEDGE_ESCRIBIR
+        recorded = _record_tool_step(
+            db, run,
+            name=tc.function.name,
+            title=(
+                ("escritura interna · " if is_write else "")
+                + f"conocimiento · {tc.function.name}"
+            ),
+            content=content,
+            duration_ms=_elapsed_ms(started),
+            extra_detail={
+                "args": sanitize_trace_args(args),
+                "write": is_write,
+            },
+            actor_label=agent.name,
+        )
+    elif (
+        _tool_governance(ctx.registry, tc.function.name) is not None
+        and not _is_offered_governance(ctx.registry, tc.function.name)
+    ):
+        # Sin clasificar / legado: no se ejecuta ni se simula.
+        from app.core.mcp_governance import GOVERNANCE_UNCLASSIFIED
+
+        gov = _tool_governance(ctx.registry, tc.function.name) or GOVERNANCE_UNCLASSIFIED
+        content = _tool_json(
+            {
+                "ok": False,
+                "error": (
+                    f"«{tc.function.name}» no está clasificada (gobierno: "
+                    f"«{gov or 'vacío'}»). El motor no la ejecutará hasta que "
+                    "un administrador la marque como lectura, escritura interna "
+                    "o efecto externo."
+                ),
+            }
+        )
+        add_step(
+            db, run, "error",
+            f"tool bloqueada: sin clasificar · {tc.function.name}",
+            detail={
+                "tool": tc.function.name,
+                "governance": gov,
+                **trace_args_fields(args),
+                "ok": False,
+            },
+        )
+        audit_run(
+            db, run,
+            actor_type="system", actor_label="Motor de ciclos",
+            action="ciclo · tool sin clasificar",
+            detail=tc.function.name,
+            result="Aviso",
+        )
+    elif run.dry_run and _has_external_effect(ctx.registry, tc.function.name):
+        # Modo prueba: solo el efecto externo va en seco.
+        content = json.dumps(
+            {
+                "dry_run": True,
+                "ok": True,
+                "mensaje": (
+                    f"Modo prueba: «{tc.function.name}» tiene efecto externo y no se ha "
+                    "ejecutado. Asume que habría funcionado y continúa el proceso."
+                ),
+            },
+            ensure_ascii=False,
+        )
+        recorded = _record_tool_step(
+            db, run,
+            name=tc.function.name,
+            title=f"[EN SECO] {tc.function.name}",
+            content=content,
+            duration_ms=_elapsed_ms(started),
+            extra_detail={"args": sanitize_trace_args(args), "dry_run": True},
+            audit_action="ciclo · tool en seco",
+            actor_label=agent.name,
+            audit_result="Aviso",
+        )
+    else:
+        # Misma pauta que el chat: la tool MCP corre en un hilo y
+        # el SSE emite keepalive. Sin esto, un lote lento (p. ej.
+        # resumen de zona) deja el canal en silencio y el proxy
+        # o el navegador abortan el body («BodyStreamBuffer was aborted»).
+        content = None
+        trace_label = None
+        for kind, payload in _iter_blocking_with_keepalives(
+            lambda: _execute_tool(
+                tc.function.name, args, ctx.registry, db=db, run=run, agent=agent,
+            ),
+            message=f"Consultando {tc.function.name}…",
+            interval=chat_engine.KEEPALIVE_INTERVAL_S,
+        ):
+            if kind == "__result__":
+                content, trace_label, _denied = payload
+            else:
+                yield kind, payload
+        assert content is not None
+        gov = _tool_governance(ctx.registry, tc.function.name)
+        write_call = gov == "write"
+        external_call = gov == "external"
+        prefix = (
+            "efecto externo · " if external_call
+            else "escritura interna · " if write_call
+            else ""
+        )
+        audit_action = None
+        if write_call or external_call:
+            audit_action = (
+                "ciclo · tool de efecto externo"
+                if external_call
+                else "ciclo · tool de escritura interna"
+            )
+        recorded = _record_tool_step(
+            db, run,
+            name=tc.function.name,
+            title=prefix + (trace_label or tc.function.name),
+            content=content,
+            duration_ms=_elapsed_ms(started),
+            extra_detail={
+                "args": sanitize_trace_args(args),
+                "write": write_call,
+                "external": external_call,
+            },
+            audit_action=audit_action,
+            actor_label=agent.name,
+        )
+    if recorded is not None:
+        content = _with_paso(content, recorded.seq)
+    _trace_tool_io(
+        run,
+        name=tc.function.name,
+        args=args,
+        result=content,
+        duration_ms=_elapsed_ms(started),
+        paso=recorded.seq if recorded is not None else None,
+    )
+    db.commit()
+    ctx.messages.append({
+        "role": "tool",
+        "tool_call_id": tc.id,
+        "content": compact_tool_result_for_llm(
+            content, limit=get_int("cycle_tool_result_max_chars"),
+        ),
+    })
+    tool_ok = True
+    if recorded is not None:
+        tool_ok = bool((recorded.detail or {}).get("ok", True))
+    else:
+        try:
+            parsed = json.loads(content)
+            tool_ok = bool(parsed.get("ok", True)) if isinstance(parsed, dict) else False
+        except (json.JSONDecodeError, TypeError):
+            tool_ok = False
+    yield (
+        "tool_done",
+        {
+            "tool": tc.function.name,
+            "ok": tool_ok,
+            "title": recorded.title if recorded is not None else tc.function.name,
+        },
+    )
+    file_evt = _progress_file_event(db, run, recorded, agent)
+    if file_evt:
+        yield ("file_created", file_evt)
+    return hito_ok
+
+
+def _apply_control_call(ctx: _CycleCtx, control_call: Any) -> tuple[bool, bool]:
+    """Aplica la tool de control del turno.
+
+    Devuelve ``(cerrado, devolver_ronda)``: «cerrado» si el ciclo paró o
+    terminó (salir del bucle); «devolver_ronda» si el rechazo es de fase y
+    la ronda no debe contar.
+    """
+    db, run, agent = ctx.db, ctx.run, ctx.agent
+    try:
+        control_args = json.loads(control_call.function.arguments or "{}")
+    except json.JSONDecodeError:
+        control_args = {}
+    handler = _CONTROL_HANDLERS[control_call.function.name]
+    error = citation_guard_error(
+        db, run, agent, control_call.function.name, control_args
+    )
+    if error is None:
+        error = handler(db, run, agent, control_args)
+    if error:
+        # Args inválidos: se devuelve el error al modelo y sigue el bucle.
+        add_step(
+            db, run, "error",
+            f"control inválido {control_call.function.name}: {error[:150]}",
+        )
+        _trace_tool_io(
+            run,
+            name=control_call.function.name,
+            args=control_args,
+            result=json.dumps({"ok": False, "error": error}, ensure_ascii=False),
+            error=error,
+        )
+        db.commit()
+        ctx.messages.append(
+            {
+                "role": "tool",
+                "tool_call_id": control_call.id,
+                "content": json.dumps({"ok": False, "error": error}, ensure_ascii=False),
+            }
+        )
+        return False, _is_phase_control_reject(error)
+
+    _trace_tool_io(
+        run,
+        name=control_call.function.name,
+        args=control_args,
+        result=json.dumps({"ok": True}, ensure_ascii=False),
+    )
+    db.commit()
+    return True, False
+
+
 def iter_advance_run(
     db: Session, run: AgentRun, event: dict[str, Any]
 ) -> Iterator[tuple[str, Any]]:
-    """Igual que ``advance_run``, pero emite progreso (status, tools, ficheros) para SSE."""
+    """Igual que ``advance_run``, pero emite progreso (status, tools, ficheros) para SSE.
+
+    Estructura: prepara el avance → bucle de rondas (LLM → tools de datos →
+    tool de control) → cierre. Cada bloque grueso vive en un auxiliar:
+    ``_build_cycle_context``, ``_iter_llm_call``, ``_iter_data_tool_call`` y
+    ``_apply_control_call``.
+    """
     if run.status not in RUN_ACTIVE_STATUSES and run.status not in (RUN_STATUS_FAILED, RUN_STATUS_ESCALATED):
         raise RunStateError(f"El run está en estado final «{run.status}»")
 
@@ -1855,44 +2414,9 @@ def iter_advance_run(
         raise RunStateError("El agente del run ya no existe")
 
     try:
-        run.status = RUN_STATUS_RUNNING
-        run.waiting_on = None
-        run.wake_at = None
-        # Una parada pedida mientras el run estaba suspendido ya no aplica.
-        run.stop_requested = False
-        _bump_version(run)
-        add_step(
-            db, run, "resume", f"evento: {event.get('type', '?')}",
-            # El texto de la persona ya queda en su propio paso; aquí solo el evento.
-            detail={"event": {k: v for k, v in event.items() if k not in ("message", "text", "files")}},
-        )
-        db.commit()
+        _resume_run_for_advance(db, run, event)
         yield ("status", {"message": "Continuando el ciclo…"})
-
-        # Los runs ejecutan con los grants del agente (actor = agente); el acceso
-        # por usuario aplica al chat, no a ciclos que pueden reanudarse sin persona.
-        servers = _agent_servers(agent)
-        agent_access = resolve_agent_tool_access(agent)
-        mcp_tools, registry, _restricted = build_openai_tools(
-            servers, agent, is_tool_allowed=agent_access.is_tool_allowed
-        )
-        # Conocimiento: en ciclos aplica el grant del agente (actor = agente).
-        knowledge_access = resolve_agent_knowledge_access(agent)
-        knowledge_tools = build_knowledge_tool_schemas(knowledge_access, include_fetch_file=True)
-        from app.services.bus_tools import BUS_TOOL_NAMES, build_bus_tool_schemas, execute_bus_tool
-
-        tools = (
-            mcp_tools + knowledge_tools + RUN_FILE_TOOL_SCHEMAS + HITO_TOOL_SCHEMAS + CONTROL_TOOL_SCHEMAS
-            + build_bus_tool_schemas(agent)
-        )
-        preconditions = tool_preconditions(agent)
-
-        system_prompt = build_run_system_prompt(db, agent, run)
-        messages: list[dict[str, Any]] = [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": _event_message(event, db, agent, run)},
-        ]
-        record_advance_start(run, event=event, system_prompt=system_prompt, tools=tools)
+        ctx = _build_cycle_context(db, run, agent, event)
 
         base_rounds = run_max_rounds_per_advance(agent)
         reminder_from = max(1, base_rounds - _control_reminder_gap())
@@ -1909,100 +2433,34 @@ def iter_advance_run(
 
             renew_lease(db, run.id, owner)
             # Parada pedida por una persona (POST /pause): se aplica entre rondas,
-            # antes de la siguiente llamada al LLM. Al llegar aquí todo está
-            # commiteado, así que el refresh no descarta nada.
-            db.refresh(run)
-            if run.stop_requested:
-                run.stop_requested = False
-                run.status = RUN_STATUS_PAUSED
-                run.waiting_on = {"type": "paused"}
-                _bump_version(run)
-                add_step(db, run, "status", "detenido a petición de una persona")
-                audit_run(
-                    db, run,
-                    actor_type="system", actor_label="Motor de ciclos",
-                    action="ciclo · detenido",
-                    detail="parada solicitada por una persona; se reanuda con un mensaje o con Reanudar",
-                    result="Aviso",
-                )
-                db.commit()
+            # antes de la siguiente llamada al LLM.
+            if _stop_if_requested(db, run):
                 break
             if round_idx >= reminder_from:
-                messages.append(
+                ctx.messages.append(
                     {
                         "role": "user",
                         "content": _control_nudge(close_ready=_close_ready(db, run, agent)),
                     }
                 )
-            llm_started = time.perf_counter()
-            llm_deployment = resolve_llm_deployment(agent)
-            yield (
-                "llm_start",
-                {"round": round_idx, "message": "Razonando y decidiendo el siguiente paso…"},
-            )
-            response = None
-            for kind, payload in _iter_blocking_with_keepalives(
-                lambda: _chat_completion_with_retry(
-                    messages,
-                    tools=tools,
-                    temperature=0.2,
-                    max_tokens=chat_max_tokens(agent),
-                    deployment=llm_deployment,
-                    usage_ctx=LlmUsageContext(
-                        db=db,
-                        surface=LLM_SURFACE_CYCLE,
-                        agent_id=str(run.agent_id) if run.agent_id else None,
-                        user_id=str(run.created_by) if run.created_by else None,
-                        run_id=str(run.id),
-                        dry_run=bool(run.dry_run),
-                        deployment=llm_deployment,
-                    ),
-                ),
-                message="Esperando respuesta del modelo…",
-            ):
-                if kind == "__result__":
-                    response = payload
-                else:
-                    yield kind, payload
-            assert response is not None
+            response, llm_deployment, llm_ms = yield from _iter_llm_call(ctx, round_idx)
             run.turns_used += 1
             msg = response.choices[0].message
             finish_reason = getattr(response.choices[0], "finish_reason", None)
             record_llm_round(
-                run, response, msg, latency_ms=_elapsed_ms(llm_started), model=llm_deployment
+                run, response, msg, latency_ms=llm_ms, model=llm_deployment
             )
 
             if not msg.tool_calls:
                 note = (msg.content or "").strip() or "(sin contenido)"
-                add_step(
-                    db, run, "llm_turn", f"nota: {note[:200]}",
-                    detail={"text": note[:_llm_note_max_chars()]},
-                )
-                db.commit()
-                if note and note != "(sin contenido)":
-                    yield ("note", {"text": note[:_llm_note_max_chars()], "agent_name": agent.name})
-                messages.append({"role": "assistant", "content": note})
-                close_ready = _close_ready(db, run, agent)
-                if close_ready:
-                    reminder = (
-                        "Nota registrada, pero el ciclo NO está cerrado: ninguna nota lo cierra. "
-                        "Las paradas del proceso constan cumplidas y sus efectos ejercidos: si el "
-                        f"trabajo está terminado, invoca {CONTROL_FINALIZAR} ahora con el resumen."
-                    )
-                else:
-                    reminder = (
-                        "Nota registrada. Continúa el ciclo: usa tools de datos si las necesitas y "
-                        "termina el turno con una tool de control (solicitar_datos, solicitar_aprobacion, "
-                        "programar_espera o finalizar_ciclo)."
-                    )
-                messages.append({"role": "user", "content": reminder})
+                close_ready = yield from _iter_note_turn(ctx, note)
                 if (
                     round_idx >= base_rounds
                     and not extra_granted
                 ):
                     extra_granted = True
                     round_limit = base_rounds + _control_extra_rounds()
-                    messages.append(
+                    ctx.messages.append(
                         {
                             "role": "user",
                             "content": _control_nudge(extra=True, close_ready=close_ready),
@@ -2010,39 +2468,15 @@ def iter_advance_run(
                     )
                 continue
 
-            control_calls = [tc for tc in msg.tool_calls if tc.function.name in CONTROL_TOOL_NAMES]
-            control_call = control_calls[0] if control_calls else None
-            extra_controls = control_calls[1:]
-            data_calls = [tc for tc in msg.tool_calls if tc.function.name not in CONTROL_TOOL_NAMES]
-            control_args: dict[str, Any] = {}
-            if control_call is not None:
-                try:
-                    parsed = json.loads(control_call.function.arguments or "{}")
-                    control_args = parsed if isinstance(parsed, dict) else {}
-                except json.JSONDecodeError:
-                    control_args = {}
+            control_call, extra_controls, data_calls, control_args = _split_tool_calls(msg)
             # El razonamiento suele ir en el mismo turno que la tool de control;
             # si no se persiste aquí, la UI del ciclo no tiene nada que mostrar.
             note_text = (msg.content or "").strip() or _control_note_text(control_args)
             persisted = _persist_llm_note(db, run, note_text)
             if persisted is not None and note_text:
                 yield ("note", {"text": note_text[:_llm_note_max_chars()], "agent_name": agent.name})
-            messages.append(_assistant_dump(msg))
-            for extra in extra_controls:
-                extra_err = (
-                    "Solo se atiende una tool de control por turno. Esta llamada se ignora."
-                )
-                add_step(
-                    db, run, "error",
-                    f"control ignorado {extra.function.name}: una sola por turno",
-                )
-                messages.append({
-                    "role": "tool",
-                    "tool_call_id": extra.id,
-                    "content": json.dumps(
-                        {"ok": False, "error": extra_err}, ensure_ascii=False
-                    ),
-                })
+            ctx.messages.append(_assistant_dump(msg))
+            _reject_extra_controls(ctx, extra_controls)
 
             if data_calls:
                 planned = [tc.function.name for tc in data_calls]
@@ -2050,299 +2484,8 @@ def iter_advance_run(
 
             hito_ok_this_round = False
             for tc in data_calls:
-                args_error: str | None = None
-                try:
-                    args = json.loads(tc.function.arguments or "{}")
-                except json.JSONDecodeError:
-                    args = {}
-                    args_error = _truncated_args_error(tc.function.arguments, finish_reason)
-                if not isinstance(args, dict):
-                    args = {}
-                    args_error = args_error or "los argumentos de la tool no son un objeto JSON"
-                started = time.perf_counter()
-                recorded: AgentRunStep | None = None
-                yield (
-                    "tool_start",
-                    {
-                        "tool": tc.function.name,
-                        "label": tool_progress_label(tc.function.name),
-                    },
-                )
-                # B2 · Precondiciones verificadas por el motor: si a la tool le
-                # faltan claves en el contexto, se RECHAZA la llamada — la
-                # barrera es estructural, no una frase del prompt.
-                missing = _missing_context_keys(run, preconditions.get(tc.function.name, []))
-                if args_error:
-                    content = _tool_json({"ok": False, "error": args_error})
-                    recorded = add_step(
-                        db, run, "error",
-                        f"tool fallida: {tc.function.name} · argumentos no válidos",
-                        detail={
-                            "tool": tc.function.name,
-                            "ok": False,
-                            "error": args_error,
-                            "args_chars": len(tc.function.arguments or ""),
-                        },
-                    )
-                    audit_run(
-                        db, run,
-                        actor_type="system", actor_label="Motor de ciclos",
-                        action="ciclo · argumentos de tool no válidos",
-                        detail=f"{tc.function.name} · {args_error[:200]}",
-                        result="Error",
-                    )
-                elif missing:
-                    content = _tool_json(
-                        {
-                            "ok": False,
-                            "error": (
-                                f"Precondición incumplida: «{tc.function.name}» requiere en el contexto "
-                                f"del ciclo las claves: {', '.join(missing)}. La tool no se ejecutará "
-                                f"sin ellas: consíguelas antes con {CONTROL_SOLICITAR_DATOS} o "
-                                f"{CONTROL_SOLICITAR_APROBACION}."
-                            ),
-                        }
-                    )
-                    add_step(
-                        db, run, "error",
-                        f"tool bloqueada por precondición: {tc.function.name} · faltan {', '.join(missing)}",
-                        detail={
-                            "tool": tc.function.name,
-                            "missing": missing,
-                            **trace_args_fields(args),
-                            "ok": False,
-                        },
-                    )
-                    audit_run(
-                        db, run,
-                        actor_type="system", actor_label="Motor de ciclos",
-                        action="ciclo · tool bloqueada por precondición",
-                        detail=f"{tc.function.name} · faltan: {', '.join(missing)}",
-                        result="Aviso",
-                    )
-                elif tc.function.name in FILE_TOOL_NAMES:
-                    # Tools internas de ficheros: sin registry ni dry-run (el
-                    # almacén es nuestro, guardar artefactos no es efecto externo).
-                    content = _execute_file_tool(db, run, agent, tc.function.name, args)
-                    art_name = (summarize_tool_result(content).get("artifact") or {}).get("nombre")
-                    success_title = (
-                        f"fichero guardado: {art_name or tc.function.name}"
-                        if tc.function.name == FILE_GUARDAR
-                        else f"fichero leído: {art_name or tc.function.name}"
-                    )
-                    recorded = _record_tool_step(
-                        db, run,
-                        name=tc.function.name,
-                        title=success_title,
-                        content=content,
-                        duration_ms=_elapsed_ms(started),
-                        extra_detail={"args": sanitize_trace_args(args)},
-                        actor_label=agent.name,
-                    )
-                    _bind_run_file_to_step(db, run, recorded)
-                elif tc.function.name == HITO_MARCAR:
-                    # Interna, sin efecto externo: deja constancia y el ciclo sigue.
-                    content = _execute_hito_tool(db, run, agent, args)
-                    hito_outcome = summarize_tool_result(content, duration_ms=_elapsed_ms(started))
-                    if hito_outcome.get("ok"):
-                        hito_ok_this_round = True
-                    if not hito_outcome.get("ok"):
-                        recorded = _record_tool_step(
-                            db, run,
-                            name=tc.function.name,
-                            title=f"tool fallida: {tc.function.name}",
-                            content=content,
-                            duration_ms=_elapsed_ms(started),
-                            extra_detail={"args": sanitize_trace_args(args)},
-                            actor_label=agent.name,
-                        )
-                elif tc.function.name in BUS_TOOL_NAMES:
-                    # CWP 3.2: mensajería entre agentes y avisos a personas (internas, auditadas).
-                    content = execute_bus_tool(db, tc.function.name, args, agent=agent, run=run)
-                    recorded = _record_tool_step(
-                        db, run,
-                        name=tc.function.name,
-                        title=f"mensajería · {tc.function.name}",
-                        content=content,
-                        duration_ms=_elapsed_ms(started),
-                        extra_detail={"args": sanitize_trace_args(args)},
-                        actor_label=agent.name,
-                    )
-                elif tc.function.name in KNOWLEDGE_TOOL_NAMES:
-                    # Base de conocimiento: interna, con ACL por área del agente.
-                    # La escritura queda auditada dentro del ejecutor.
-                    content = execute_knowledge_tool(
-                        tc.function.name,
-                        args,
-                        knowledge_access,
-                        db=db,
-                        run=run,
-                        actor_label=agent.name,
-                        correlation_id=run.correlation_id,
-                        agent_id=agent.id,
-                    )
-                    is_write = tc.function.name == KNOWLEDGE_ESCRIBIR
-                    recorded = _record_tool_step(
-                        db, run,
-                        name=tc.function.name,
-                        title=(
-                            ("escritura interna · " if is_write else "")
-                            + f"conocimiento · {tc.function.name}"
-                        ),
-                        content=content,
-                        duration_ms=_elapsed_ms(started),
-                        extra_detail={
-                            "args": sanitize_trace_args(args),
-                            "write": is_write,
-                        },
-                        actor_label=agent.name,
-                    )
-                elif (
-                    _tool_governance(registry, tc.function.name) is not None
-                    and not _is_offered_governance(registry, tc.function.name)
-                ):
-                    # Sin clasificar / legado: no se ejecuta ni se simula.
-                    from app.core.mcp_governance import GOVERNANCE_UNCLASSIFIED
-
-                    gov = _tool_governance(registry, tc.function.name) or GOVERNANCE_UNCLASSIFIED
-                    content = _tool_json(
-                        {
-                            "ok": False,
-                            "error": (
-                                f"«{tc.function.name}» no está clasificada (gobierno: "
-                                f"«{gov or 'vacío'}»). El motor no la ejecutará hasta que "
-                                "un administrador la marque como lectura, escritura interna "
-                                "o efecto externo."
-                            ),
-                        }
-                    )
-                    add_step(
-                        db, run, "error",
-                        f"tool bloqueada: sin clasificar · {tc.function.name}",
-                        detail={
-                            "tool": tc.function.name,
-                            "governance": gov,
-                            **trace_args_fields(args),
-                            "ok": False,
-                        },
-                    )
-                    audit_run(
-                        db, run,
-                        actor_type="system", actor_label="Motor de ciclos",
-                        action="ciclo · tool sin clasificar",
-                        detail=tc.function.name,
-                        result="Aviso",
-                    )
-                elif run.dry_run and _has_external_effect(registry, tc.function.name):
-                    # Modo prueba: solo el efecto externo va en seco.
-                    content = json.dumps(
-                        {
-                            "dry_run": True,
-                            "ok": True,
-                            "mensaje": (
-                                f"Modo prueba: «{tc.function.name}» tiene efecto externo y no se ha "
-                                "ejecutado. Asume que habría funcionado y continúa el proceso."
-                            ),
-                        },
-                        ensure_ascii=False,
-                    )
-                    recorded = _record_tool_step(
-                        db, run,
-                        name=tc.function.name,
-                        title=f"[EN SECO] {tc.function.name}",
-                        content=content,
-                        duration_ms=_elapsed_ms(started),
-                        extra_detail={"args": sanitize_trace_args(args), "dry_run": True},
-                        audit_action="ciclo · tool en seco",
-                        actor_label=agent.name,
-                        audit_result="Aviso",
-                    )
-                else:
-                    # Misma pauta que el chat: la tool MCP corre en un hilo y
-                    # el SSE emite keepalive. Sin esto, un lote lento (p. ej.
-                    # resumen de zona) deja el canal en silencio y el proxy
-                    # o el navegador abortan el body («BodyStreamBuffer was aborted»).
-                    content = None
-                    trace_label = None
-                    for kind, payload in _iter_blocking_with_keepalives(
-                        lambda: _execute_tool(
-                            tc.function.name, args, registry, db=db, run=run, agent=agent,
-                        ),
-                        message=f"Consultando {tc.function.name}…",
-                        interval=chat_engine.KEEPALIVE_INTERVAL_S,
-                    ):
-                        if kind == "__result__":
-                            content, trace_label, _denied = payload
-                        else:
-                            yield kind, payload
-                    assert content is not None
-                    gov = _tool_governance(registry, tc.function.name)
-                    write_call = gov == "write"
-                    external_call = gov == "external"
-                    prefix = (
-                        "efecto externo · " if external_call
-                        else "escritura interna · " if write_call
-                        else ""
-                    )
-                    audit_action = None
-                    if write_call or external_call:
-                        audit_action = (
-                            "ciclo · tool de efecto externo"
-                            if external_call
-                            else "ciclo · tool de escritura interna"
-                        )
-                    recorded = _record_tool_step(
-                        db, run,
-                        name=tc.function.name,
-                        title=prefix + (trace_label or tc.function.name),
-                        content=content,
-                        duration_ms=_elapsed_ms(started),
-                        extra_detail={
-                            "args": sanitize_trace_args(args),
-                            "write": write_call,
-                            "external": external_call,
-                        },
-                        audit_action=audit_action,
-                        actor_label=agent.name,
-                    )
-                if recorded is not None:
-                    content = _with_paso(content, recorded.seq)
-                _trace_tool_io(
-                    run,
-                    name=tc.function.name,
-                    args=args,
-                    result=content,
-                    duration_ms=_elapsed_ms(started),
-                    paso=recorded.seq if recorded is not None else None,
-                )
-                db.commit()
-                messages.append({
-                    "role": "tool",
-                    "tool_call_id": tc.id,
-                    "content": compact_tool_result_for_llm(
-                        content, limit=get_int("cycle_tool_result_max_chars"),
-                    ),
-                })
-                tool_ok = True
-                if recorded is not None:
-                    tool_ok = bool((recorded.detail or {}).get("ok", True))
-                else:
-                    try:
-                        parsed = json.loads(content)
-                        tool_ok = bool(parsed.get("ok", True)) if isinstance(parsed, dict) else False
-                    except (json.JSONDecodeError, TypeError):
-                        tool_ok = False
-                yield (
-                    "tool_done",
-                    {
-                        "tool": tc.function.name,
-                        "ok": tool_ok,
-                        "title": recorded.title if recorded is not None else tc.function.name,
-                    },
-                )
-                file_evt = _progress_file_event(db, run, recorded, agent)
-                if file_evt:
-                    yield ("file_created", file_evt)
+                if (yield from _iter_data_tool_call(ctx, tc, finish_reason)):
+                    hito_ok_this_round = True
 
             phase_now = _phase_fingerprint(db, agent, run)
             if hito_ok_this_round or (phase_now != phase_mark and phase_now != (None, None)):
@@ -2359,7 +2502,7 @@ def iter_advance_run(
                 ):
                     extra_granted = True
                     round_limit = base_rounds + _control_extra_rounds()
-                    messages.append(
+                    ctx.messages.append(
                         {
                             "role": "user",
                             "content": _control_nudge(
@@ -2369,49 +2512,12 @@ def iter_advance_run(
                     )
                 continue
 
-            try:
-                control_args = json.loads(control_call.function.arguments or "{}")
-            except json.JSONDecodeError:
-                control_args = {}
-            handler = _CONTROL_HANDLERS[control_call.function.name]
-            error = citation_guard_error(
-                db, run, agent, control_call.function.name, control_args
-            )
-            if error is None:
-                error = handler(db, run, agent, control_args)
-            if error:
-                # Args inválidos: se devuelve el error al modelo y sigue el bucle.
-                add_step(
-                    db, run, "error",
-                    f"control inválido {control_call.function.name}: {error[:150]}",
-                )
-                _trace_tool_io(
-                    run,
-                    name=control_call.function.name,
-                    args=control_args,
-                    result=json.dumps({"ok": False, "error": error}, ensure_ascii=False),
-                    error=error,
-                )
-                db.commit()
-                messages.append(
-                    {
-                        "role": "tool",
-                        "tool_call_id": control_call.id,
-                        "content": json.dumps({"ok": False, "error": error}, ensure_ascii=False),
-                    }
-                )
-                if _is_phase_control_reject(error):
-                    round_idx = max(0, round_idx - 1)
-                continue
-
-            _trace_tool_io(
-                run,
-                name=control_call.function.name,
-                args=control_args,
-                result=json.dumps({"ok": True}, ensure_ascii=False),
-            )
-            db.commit()
-            break
+            closed, refund_round = _apply_control_call(ctx, control_call)
+            if closed:
+                break
+            if refund_round:
+                round_idx = max(0, round_idx - 1)
+            continue
         if run.status == RUN_STATUS_RUNNING:
             _escalate(
                 db, run, agent,

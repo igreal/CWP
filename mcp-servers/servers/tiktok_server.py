@@ -22,21 +22,20 @@ import sys
 import time
 from datetime import timedelta
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import httpx
 from mcp.server.fastmcp import FastMCP
-
 from shared import subacuatico as S
 from shared.tenant_ctx import tenant_tool
 
 mcp = FastMCP("TikTok", host=os.getenv("MCP_HOST", "0.0.0.0"), port=int(os.getenv("MCP_TIKTOK_PORT", "8123")))
 
 API = "https://open.tiktokapis.com/v2"
-_TRANSPORT: Optional[httpx.BaseTransport] = None
+_TRANSPORT: httpx.BaseTransport | None = None
 CHUNK = 10 * 1024 * 1024
 
 
@@ -67,7 +66,7 @@ def _token() -> str:
     return c["access_token"]
 
 
-def _post(path: str, body: dict[str, Any], params: Optional[dict] = None) -> dict[str, Any]:
+def _post(path: str, body: dict[str, Any], params: dict | None = None) -> dict[str, Any]:
     with httpx.Client(timeout=60, transport=_TRANSPORT) as h:
         r = h.post(f"{API}{path}", json=body, params=params,
                    headers={"Authorization": f"Bearer {_token()}", "Content-Type": "application/json; charset=UTF-8"})

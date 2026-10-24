@@ -14,7 +14,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from mcp.server.fastmcp import FastMCP
-
 from shared.excel_utils import (
     XLSX_MIME,
     apply_derivadas,
@@ -31,7 +30,6 @@ from shared.excel_utils import (
     workbook_metadata,
     write_workbook_with_meta,
 )
-from shared.table_clean import clean_table
 from shared.fs_sandbox import (
     DEPOSITO,
     fs_root,
@@ -42,6 +40,7 @@ from shared.fs_sandbox import (
     sha256_file,
     write_bytes,
 )
+from shared.table_clean import clean_table
 
 mcp = FastMCP(
     "Utils",

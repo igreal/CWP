@@ -85,16 +85,18 @@ def _oid_desde_token(token: str) -> str | None:
 def usa_entra_id() -> bool:
     """¿Hay que autenticarse con Entra ID en lugar de con clave?
 
-    Se activa cuando no hay clave configurada o cuando se fuerza por variable
-    de entorno. Así un entorno local con Redis sin TLS y con contraseña sigue
-    funcionando sin cambios.
+    Se activa cuando se fuerza por variable de entorno o cuando la URL apunta a
+    Azure Cache for Redis sin clave configurada (allí la clave está deshabilitada
+    a propósito). Un Redis local u on-prem sin contraseña no debe intentar
+    Entra: no hay identidad Azure y la conexión quedaría muerta.
     """
     forzado = os.environ.get("REDIS_USE_ENTRA_ID", "").strip().lower()
     if forzado in {"1", "true", "yes"}:
         return True
     if forzado in {"0", "false", "no"}:
         return False
-    return not os.environ.get("REDIS_PASSWORD", "").strip()
+    host = os.environ.get("REDIS_URL", "").strip().lower()
+    return ".redis.cache.windows.net" in host and not os.environ.get("REDIS_PASSWORD", "").strip()
 
 
 def build_credential_provider() -> EntraIdCredentialProvider:

@@ -1,0 +1,202 @@
+servidores:
+- nombre: mcp-ic-web
+  url: http://mcp-ic-web:8130/sse
+  puerto: 8130
+  descripcion: 'Webs públicas de competidores: cambios, precios y sitemaps'
+  compartido: true
+  tools:
+  - nombre: fuente_verificar
+    clase: lectura
+  - nombre: web_vigilar
+    clase: interna
+  - nombre: web_texto
+    clase: lectura
+  - nombre: sitemap_novedades
+    clase: interna
+  - nombre: web_barrido
+    clase: interna
+- nombre: mcp-ic-registros
+  url: http://mcp-ic-registros:8131/sse
+  puerto: 8131
+  descripcion: BORME, BOE y SEC EDGAR
+  compartido: true
+  tools:
+  - nombre: borme_buscar
+    clase: lectura
+  - nombre: boe_buscar
+    clase: lectura
+  - nombre: edgar_buscar
+    clase: lectura
+  - nombre: registros_barrido
+    clase: interna
+- nombre: mcp-ic-publico
+  url: http://mcp-ic-publico:8132/sse
+  puerto: 8132
+  descripcion: PLACSP, TED y BDNS
+  compartido: true
+  tools:
+  - nombre: placsp_buscar
+    clase: lectura
+  - nombre: ted_buscar
+    clase: lectura
+  - nombre: bdns_buscar
+    clase: lectura
+  - nombre: publico_barrido
+    clase: interna
+- nombre: mcp-ic-innovacion
+  url: http://mcp-ic-innovacion:8133/sse
+  puerto: 8133
+  descripcion: Patentes EPO, OpenAlex y GitHub
+  compartido: true
+  tools:
+  - nombre: patentes_buscar
+    clase: lectura
+  - nombre: publicaciones_buscar
+    clase: lectura
+  - nombre: releases_github
+    clase: lectura
+  - nombre: innovacion_barrido
+    clase: interna
+- nombre: mcp-ic-talento
+  url: http://mcp-ic-talento:8134/sse
+  puerto: 8134
+  descripcion: Ofertas de empleo en ATS públicos
+  compartido: true
+  tools:
+  - nombre: ofertas_ats
+    clase: lectura
+  - nombre: talento_resumen
+    clase: lectura
+  - nombre: talento_barrido
+    clase: interna
+- nombre: mcp-ic-voz
+  url: http://mcp-ic-voz:8135/sse
+  puerto: 8135
+  descripcion: Reseñas App Store y Google
+  compartido: true
+  tools:
+  - nombre: resenas_app
+    clase: lectura
+  - nombre: resenas_google
+    clase: lectura
+  - nombre: voz_barrido
+    clase: interna
+- nombre: mcp-ic-medios
+  url: http://mcp-ic-medios:8136/sse
+  puerto: 8136
+  descripcion: Noticias GDELT y RSS
+  compartido: true
+  tools:
+  - nombre: noticias_buscar
+    clase: lectura
+  - nombre: rss_leer
+    clase: lectura
+  - nombre: medios_barrido
+    clase: interna
+- nombre: mcp-ic-mercado
+  url: http://mcp-ic-mercado:8137/sse
+  puerto: 8137
+  descripcion: Anuncios Meta, ranking Tranco y cuota de voz SEO
+  compartido: true
+  tools:
+  - nombre: anuncios_activos
+    clase: lectura
+  - nombre: ranking_web
+    clase: lectura
+  - nombre: cuota_voz_seo
+    clase: lectura
+  - nombre: mercado_barrido
+    clase: interna
+- nombre: mcp-ic-grafo
+  url: http://mcp-ic-grafo:8138/sse
+  puerto: 8138
+  descripcion: Grafo temporal del mercado, ACH, predicciones y wargames
+  compartido: true
+  tools:
+  - nombre: vigilancia_obtener
+    clase: lectura
+  - nombre: entidad_buscar
+    clase: lectura
+  - nombre: entidad_alta
+    clase: interna
+  - nombre: relacion_alta
+    clase: interna
+  - nombre: entidad_ficha
+    clase: lectura
+  - nombre: evento_registrar
+    clase: interna
+  - nombre: eventos_consultar
+    clase: lectura
+  - nombre: eventos_marcar_revisados
+    clase: interna
+  - nombre: resumen_periodo
+    clase: lectura
+  - nombre: hipotesis_registrar
+    clase: interna
+  - nombre: hipotesis_listar
+    clase: lectura
+  - nombre: prediccion_registrar
+    clase: interna
+  - nombre: predicciones_listar
+    clase: lectura
+  - nombre: prediccion_resolver
+    clase: interna
+  - nombre: track_record
+    clase: lectura
+  - nombre: perfil_obtener
+    clase: lectura
+  - nombre: perfil_guardar
+    clase: interna
+  - nombre: wargame_registrar
+    clase: interna
+- nombre: mcp-ic-difusion
+  url: http://mcp-ic-difusion:8139/sse
+  puerto: 8139
+  descripcion: Boletines por email a listas de distribución
+  compartido: true
+  tools:
+  - nombre: listas_obtener
+    clase: lectura
+  - nombre: boletin_preparar
+    clase: interna
+  - nombre: boletin_verificar
+    clase: interna
+  - nombre: boletin_obtener
+    clase: lectura
+  - nombre: boletin_enviar_prueba
+    clase: externa
+  - nombre: boletin_enviar
+    clase: externa
+  - nombre: suscripcion_baja
+    clase: interna
+  - nombre: boletines_listar
+    clase: lectura
+- nombre: mcp-ic-crm
+  url: http://mcp-ic-crm:8140/sse
+  puerto: 8140
+  descripcion: Ganadas/perdidas frente a competidores (HubSpot, lectura)
+  compartido: true
+  tools:
+  - nombre: crm_posicion
+    clase: lectura
+  - nombre: crm_barrido
+    clase: interna
+reutiliza:
+- nombre: mcp-gmail
+  tools:
+  - nombre: gmail_buscar
+    clase: lectura
+  - nombre: gmail_leer
+    clase: lectura
+- nombre: mcp-docs
+  tools:
+  - nombre: docs_crear
+    clase: interna
+  - nombre: docs_actualizar
+    clase: interna
+- nombre: mcp-sheets
+  tools:
+  - nombre: sheets_consultar
+    clase: lectura
+  - nombre: sheets_escribir
+    clase: interna

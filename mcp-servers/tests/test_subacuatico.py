@@ -14,18 +14,18 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from shared import gemini as GM  # noqa: E402
-from shared import montaje as MT  # noqa: E402
-from shared import subacuatico as S  # noqa: E402
-from shared import wp_client as W  # noqa: E402
-from servers import afiliados_server as AF  # noqa: E402
-from servers import analitica_server as AN  # noqa: E402
-from servers import investigacion_server as INV  # noqa: E402
-from servers import media_server as MS  # noqa: E402
-from servers import meta_server as META  # noqa: E402
-from servers import tiktok_server as TT  # noqa: E402
-from servers import wordpress_server as WP  # noqa: E402
-from servers import youtube_server as YT  # noqa: E402
+from servers import afiliados_server as AF
+from servers import analitica_server as AN
+from servers import investigacion_server as INV
+from servers import media_server as MS
+from servers import meta_server as META
+from servers import tiktok_server as TT
+from servers import wordpress_server as WP
+from servers import youtube_server as YT
+from shared import gemini as GM
+from shared import montaje as MT
+from shared import subacuatico as S
+from shared import wp_client as W
 
 PIEZA = "SUB-2026-0007"
 
