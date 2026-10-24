@@ -130,6 +130,7 @@ function emptyFormState() {
     checkpointExtra: {} as Record<string, unknown>,
     triggerExtra: {} as Record<string, unknown>,
     busEnabled: true,
+    lazyTools: false,
   };
 }
 
@@ -193,6 +194,7 @@ function formFromAgent(agent: Agent): FormState {
       typeof triggerExtra.mensajeria === 'object' &&
       (triggerExtra.mensajeria as Record<string, unknown>).activa === false
     ),
+    lazyTools: rc.lazy_tools === true,
   };
 }
 
@@ -250,6 +252,7 @@ function buildPayload(form: FormState): AgentCreatePayload & AgentUpdatePayload 
       sonny_variante: form.sonnyVariante,
       show_trace_in_html: form.showTrace,
       presentation_tools: form.presentationTools,
+      lazy_tools: form.lazyTools,
     },
     trigger_config: {
       ...form.triggerExtra,
@@ -1355,6 +1358,16 @@ function EjecucionTab({
           </Box>
         </Box>
       )}
+    </Section>
+    <Section
+      title="Resolución perezosa de tools"
+      hint="Si está activa, el agente no recibe los schemas de todos sus conectores en cada consulta: descubre las tools que necesita con buscar_tools. Útil cuando tiene muchos conectores (Mini-yo la lleva por defecto). Si está desactivada, el comportamiento es el de siempre salvo que supere las 60 tools, que se activa automáticamente."
+    >
+      <FormControlLabel
+        sx={{ m: 0, mb: 5 }}
+        control={<Switch checked={form.lazyTools} onChange={(_, v) => set('lazyTools', v)} disabled={!editable} />}
+        label={<Typography sx={{ fontSize: '14px' }}>Descubrir tools con buscar_tools en vez de cargarlas todas</Typography>}
+      />
     </Section>
     </>
   );

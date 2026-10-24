@@ -36,6 +36,8 @@ export interface AgentResponseConfig {
   presentation_bindings?: Record<string, string>;
   /** CWP · variante de Sonny (0 = la del slug). */
   sonny_variante?: number;
+  /** CWP 6.0 · resolución perezosa: el agente descubre tools con buscar_tools en vez de cargarlas todas. */
+  lazy_tools?: boolean;
 }
 
 export interface AgentAccessGrant {
