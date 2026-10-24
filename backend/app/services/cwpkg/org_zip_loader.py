@@ -245,13 +245,19 @@ def load_org_zip(
     tenant_slug: str,
     tenant_name: str | None = None,
     owner_email: str | None = None,
+    department_slug: str | None = None,
+    department_name: str | None = None,
 ) -> dict[str, Any]:
     """Carga un paquete de organización zip en la empresa ``tenant_slug``.
 
     Crea la empresa si no existe y vuelca el paquete dentro de su scope.
+    Si se indica ``department_slug``, todo el contenido se carga en ese
+    departamento (creado si no existe); si no, en el departamento por defecto.
     Devuelve el resumen (plan + verificación).
     """
+    from app.models.department import Department
     from app.models.tenant import Tenant
+    from app.services.department_service import create_department
     from app.services.tenant_service import create_tenant
 
     zf = zipfile.ZipFile(io.BytesIO(zip_bytes))
@@ -270,11 +276,24 @@ def load_org_zip(
                                owner_password_hash=owner_email and None)
         db.flush()
 
+    dept: Department | None = None
+    if department_slug:
+        dept = (
+            db.query(Department)
+            .filter(Department.slug == department_slug)
+            .first()
+        )
+        if dept is None:
+            with tenant_scope(str(tenant.id)):
+                dept = create_department(db, slug=department_slug,
+                                         name=department_name or department_slug.upper())
+                db.flush()
+
     # Nombre/organización de la empresa destino, no la del paquete.
     bundle = paq.bundle(org_name=name)
     cfg = _cfg(paq.pjson, owner_email)
 
-    with tenant_scope(str(tenant.id)):
+    with tenant_scope(str(tenant.id), str(dept.id) if dept else None):
         plan = build_plan(paq, bundle, cfg)
         wipe(db, plan)
         out = insert(db, plan)
@@ -283,8 +302,8 @@ def load_org_zip(
             db.rollback()
             raise ValueError("Verificación fallida: " + "; ".join(fallos))
         db.commit()
-    return {"empresa": slug, "nombre": name, "resultado": out, "avisos": plan.warnings,
-            "verificacion": "ok"}
+    return {"empresa": slug, "nombre": name, "departamento": dept.slug if dept else None,
+            "resultado": out, "avisos": plan.warnings, "verificacion": "ok"}
 
 
 def preview_org_zip(zip_bytes: bytes) -> dict[str, Any]:
