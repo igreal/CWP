@@ -1147,15 +1147,16 @@ class ApiService {
   }
 
   async createChatSession(agentSlug: string, inboxItemSlug?: string): Promise<ChatSession> {
+    // Con agentes de muchas tools (Mini-yo) la sesión puede tardar más de 30 s.
     const { data } = await this.api.post('/inbox/sessions', {
       agent_slug: agentSlug,
       inbox_item_slug: inboxItemSlug ?? null,
-    });
+    }, { timeout: 120_000 });
     return data;
   }
 
   async getChatSession(sessionId: string): Promise<ChatSession> {
-    const { data } = await this.api.get(`/inbox/sessions/${sessionId}`);
+    const { data } = await this.api.get(`/inbox/sessions/${sessionId}`, { timeout: 120_000 });
     return data;
   }
 
