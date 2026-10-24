@@ -342,6 +342,13 @@ def load_org_zip(
 
     with tenant_scope(str(tenant.id), str(dept.id) if dept else None):
         plan = build_plan(paq, bundle, cfg)
+        # «seguimiento.fuente» puede venir como «mcp:tool» (string); el API la
+        # sirve como objeto {mcp, tool}.
+        for proc in plan.processes:
+            tr = proc.get("tracking")
+            if isinstance(tr, dict) and isinstance(tr.get("fuente"), str):
+                m, _, tool = tr["fuente"].partition(":")
+                tr["fuente"] = {"mcp": m or None, "tool": tool or tr["fuente"]}
         wipe(db, plan)
         out = insert(db, plan)
         fallos = verify(db, plan)
