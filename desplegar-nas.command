@@ -12,7 +12,7 @@
 # Uso:  doble clic, o  ./desplegar-nas.command ["mensaje de commit"]
 # Config (se pide la primera vez y se guarda en .env.despliegue, fuera de git):
 #   NAS_SSH=usuario@ip-o-host   NAS_PUERTO=22   NAS_DIR=/volume1/docker/cwp
-#   NAS_DOMINIO=kiril.nostromo2122.synology.me
+#   NAS_DOMINIO=cwp.nostromo2122.synology.me
 #   GITHUB_TOKEN=github_pat_…   (opcional; para el git pull del NAS si el repo es privado)
 # Los datos (datos/, .env.nas, BD) NO se tocan: solo viaja el código.
 set -euo pipefail
@@ -30,13 +30,13 @@ if [ -z "${NAS_SSH:-}" ]; then
   read -r -p "Usuario e IP/host SSH del NAS (p. ej. israel@192.168.1.50): " NAS_SSH
   read -r -p "Puerto SSH [22]: " NAS_PUERTO
   NAS_PUERTO=${NAS_PUERTO:-22}
-  printf 'NAS_SSH=%s\nNAS_PUERTO=%s\nNAS_DIR=/volume1/docker/cwp\nNAS_DOMINIO=kiril.nostromo2122.synology.me\n' \
+  printf 'NAS_SSH=%s\nNAS_PUERTO=%s\nNAS_DIR=/volume1/docker/cwp\nNAS_DOMINIO=cwp.nostromo2122.synology.me\n' \
     "$NAS_SSH" "$NAS_PUERTO" > "$CONF"
   chmod 600 "$CONF"; ok "Guardado en $CONF"
 fi
 NAS_PUERTO=${NAS_PUERTO:-22}
 NAS_DIR=${NAS_DIR:-/volume1/docker/cwp}
-NAS_DOMINIO=${NAS_DOMINIO:-kiril.nostromo2122.synology.me}
+NAS_DOMINIO=${NAS_DOMINIO:-cwp.nostromo2122.synology.me}
 SSH=(ssh -p "$NAS_PUERTO" -o ServerAliveInterval=30)
 
 # ── 1. Git local ───────────────────────────────────────────────────────────────

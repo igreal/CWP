@@ -5,7 +5,7 @@
 # Requisito: Docker Desktop arrancado (arranca postgres si hace falta).
 set -euo pipefail
 cd "$(dirname "$0")"
-DOMINIO="${1:-kiril.nostromo2122.synology.me}"
+DOMINIO="${1:-cwp.nostromo2122.synology.me}"
 dc() { docker compose --env-file .env.mac -f docker-compose.yml -f docker-compose.mac.yml "$@"; }
 
 docker info >/dev/null 2>&1 || { echo "✖ Docker no responde. Abre Docker Desktop."; exit 1; }

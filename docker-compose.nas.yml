@@ -5,7 +5,7 @@
 # Con -f explícitos NO se carga docker-compose.override.yml (red stack-llm del ZGX).
 # IA en la nube (Gemini/Qwen/OpenRouter), sin Ollama.
 # Publicación: consola en 127.0.0.1:${FRONTEND_PORT}; el proxy inverso de DSM la expone por HTTPS
-# (https://kiril.nostromo2122.synology.me → http://localhost:5179). Backend solo en loopback.
+# (https://cwp.nostromo2122.synology.me → http://localhost:5179). Backend solo en loopback.
 # Guía: docs/despliegue-synology.md
 
 services:
