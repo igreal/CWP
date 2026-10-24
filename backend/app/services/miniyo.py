@@ -50,11 +50,44 @@ def _tenant_for_miniyo(db: Session, user: User) -> str:
     return str(m.tenant_id)
 
 
+def _ensure_membership(db: Session, user: User, tenant_id: str) -> None:
+    """El Mini-yo es «del usuario» y lo valida como responsable: si navega por una
+    empresa sin ser miembro (p. ej. superadmin vía selector), lo damos de alta
+    con nivel básico para que el agente pueda crearse."""
+    m = (
+        db.query(TenantMembership)
+        .filter(
+            TenantMembership.user_id == str(user.id),
+            TenantMembership.tenant_id == str(tenant_id),
+        )
+        .first()
+    )
+    if m is not None and m.is_active:
+        return
+    if m is not None:
+        m.is_active = True
+    else:
+        from app.services.department_service import default_department
+
+        dept = default_department(db)
+        db.add(
+            TenantMembership(
+                tenant_id=tenant_id,
+                user_id=str(user.id),
+                is_active=True,
+                department_id=str(dept.id) if dept else None,
+                level="user",
+            )
+        )
+    db.flush()
+
+
 def ensure_miniyo(db: Session, user: User) -> Agent:
     """Devuelve el Mini-yo del usuario, creándolo con acceso total si no existe."""
     # Agent es TenantScoped: sin empresa en contexto el flush falla (p. ej. superadmin
     # en el dominio raíz). Creamos siempre bajo el tenant resuelto.
     with tenant_scope(_tenant_for_miniyo(db, user)):
+        _ensure_membership(db, user, str(current_tenant_id()))
         return _ensure_in_tenant(db, user)
 
 
