@@ -1,0 +1,71 @@
+tareas:
+  - id: T-01
+    nombre: Renovaciones a 60 días
+    agente: DW-06
+    cron: "0 8 * * *"
+    zona: Europe/Madrid
+    activa: False
+    instruccion: Lista pólizas que vencen en 60 días y prepara comparación de mercado.
+  - id: T-02
+    nombre: Recibos impagados diarios
+    agente: DW-07
+    cron: "0 9 * * *"
+    zona: Europe/Madrid
+    activa: False
+    instruccion: Detecta recibos impagados y arranca la secuencia de avisos.
+  - id: T-03
+    nombre: Seguimiento de siniestros
+    agente: DW-08
+    cron: "0 10 * * *"
+    zona: Europe/Madrid
+    activa: False
+    instruccion: Revisa siniestros abiertos y pide estado a las aseguradoras.
+  - id: T-04
+    nombre: Leads entrantes
+    agente: DW-01
+    cron: "*/15 * * * *"
+    zona: Europe/Madrid
+    activa: False
+    instruccion: Lee formularios y mensajes de entrada y crea leads.
+  - id: T-05
+    nombre: Optimizador 120 días
+    agente: DW-12
+    cron: "0 7 1 * *"
+    zona: Europe/Madrid
+    activa: False
+    instruccion: Revisa programas de grupos a 120 días del vencimiento agrupado.
+  - id: T-06
+    nombre: Auditoría mensual
+    agente: DW-11
+    cron: "0 8 1 * *"
+    zona: Europe/Madrid
+    activa: False
+    instruccion: Audita las operaciones del mes de todos los DW.
+  - id: T-07
+    nombre: DEC anual
+    agente: DW-11
+    cron: "0 8 1 1 *"
+    zona: Europe/Madrid
+    activa: False
+    instruccion: Prepara la declaración anual DEC.
+  - id: T-08
+    nombre: Formación trimestral
+    agente: DW-11
+    cron: "0 8 1 */3 *"
+    zona: Europe/Madrid
+    activa: False
+    instruccion: Revisa el plan de formación continua del equipo.
+  - id: T-09
+    nombre: Coordinación de colas
+    agente: DW-00
+    cron: "0 9 * * 1-5"
+    zona: Europe/Madrid
+    activa: False
+    instruccion: Revisa colas, SLA y atascos entre agentes.
+  - id: T-10
+    nombre: Importación EIAC
+    agente: DW-10
+    cron: "0 6 * * *"
+    zona: Europe/Madrid
+    activa: False
+    instruccion: Importa ficheros EIAC de aseguradoras a Odoo.
