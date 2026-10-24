@@ -2,6 +2,7 @@
 
 Modelo
 ------
+import contextlib
 - Un **mensaje** es un documento (JSONB en PostgreSQL) que un agente, una persona o el sistema deja
   para un agente concreto (``recipient``) o para un **canal** (``channel``), cuyos suscriptores
   «escuchan». Cada destinatario es una **entrega** dentro del documento.
@@ -193,18 +194,33 @@ def thread_sessions(db: Session, thread_id: str) -> list[str]:
     return out
 
 
-def thread_tokens(db: Session, thread_id: str) -> int:
+def thread_tokens(db: Session, thread_id: str, since: datetime | None = None) -> int:
     from app.models.llm_usage import LlmUsageEvent
 
     sessions = thread_sessions(db, thread_id)
     if not sessions:
         return 0
-    used = (
-        db.query(func.coalesce(func.sum(LlmUsageEvent.total_tokens), 0))
-        .filter(LlmUsageEvent.conversation_id.in_(sessions))
+    q = db.query(func.coalesce(func.sum(LlmUsageEvent.total_tokens), 0)).filter(
+        LlmUsageEvent.conversation_id.in_(sessions)
+    )
+    if since is not None:
+        q = q.filter(LlmUsageEvent.created_at >= since)
+    used = q.scalar()
+    return int(used or 0)
+
+
+def _budget_reset_at(db: Session, thread_id: str) -> datetime | None:
+    """Marca de «presupuesto reiniciado»: a partir de ella el hilo vuelve a tener margen."""
+    from app.models.audit_event import AuditEvent
+
+    return (
+        db.query(func.max(AuditEvent.created_at))
+        .filter(
+            AuditEvent.correlation_id == thread_id,
+            AuditEvent.action == "bus · presupuesto reiniciado",
+        )
         .scalar()
     )
-    return int(used or 0)
 
 
 # ─────────────────────────── publicar ───────────────────────────
@@ -421,7 +437,7 @@ def _guardrail(db: Session, msg: BusMessage, sender_agent: Optional[Agent]) -> O
         if devol:
             return devol
         if n_thread and THREAD_TOKEN_BUDGET > 0:
-            used = thread_tokens(db, msg.thread_id)
+            used = thread_tokens(db, msg.thread_id, since=_budget_reset_at(db, msg.thread_id))
             if used >= THREAD_TOKEN_BUDGET:
                 return f"Presupuesto de IA del hilo agotado ({used:,} tokens)".replace(",", ".")
     return None
@@ -534,6 +550,47 @@ def release(db: Session, msg: BusMessage, user: User, note: str | None = None) -
            user_id=str(user.id))
     _resolve_notices(db, msg)
     return msg
+
+
+def unblock_thread(db: Session, thread_id: str, user: User) -> int:
+    """Reinicia el presupuesto de IA del hilo y libera sus mensajes retenidos."""
+    from app.core.tenancy import tenant_scope
+
+    held = db.query(BusMessage).filter(
+        BusMessage.thread_id == thread_id, BusMessage.status == MSG_HELD
+    ).all()
+    tenant_id = str(held[0].tenant_id) if held else None
+    if tenant_id is None:
+        m = db.query(BusMessage).filter(BusMessage.thread_id == thread_id).first()
+        tenant_id = str(m.tenant_id) if m else None
+    with tenant_scope(tenant_id) if tenant_id else contextlib.nullcontext():
+        for msg in held:
+            msg.status = MSG_QUEUED
+            msg.held_reason = None
+            if msg.expires_at and msg.expires_at < _now():
+                msg.expires_at = _now() + DEFAULT_TTL
+            _log(msg, "liberado", _user_label(user), "desbloqueo de hilo")
+            _resolve_notices(db, msg)
+        from app.models.audit_event import AuditEvent
+
+        db.add(AuditEvent(
+            correlation_id=thread_id, actor_type="user", actor_label=_user_label(user)[:200],
+            action="bus · presupuesto reiniciado",
+            detail=f"{len(held)} mensajes liberados",
+            user_id=str(user.id),
+        ))
+        # El hook de empresa corre en flush: hay que hacerlo dentro del scope del hilo.
+        db.flush()
+    return len(held)
+
+
+def unblock_all_held(db: Session, user: User) -> dict[str, int]:
+    """Desbloquea todo: reinicia el presupuesto de cada hilo con retenidos y los libera."""
+    thread_ids = [
+        t for (t,) in db.query(BusMessage.thread_id).filter(BusMessage.status == MSG_HELD).distinct()
+    ]
+    released = sum(unblock_thread(db, tid, user) for tid in thread_ids)
+    return {"hilos_desbloqueados": len(thread_ids), "mensajes_liberados": released}
 
 
 def edit(db: Session, msg: BusMessage, user: User, *, body: str | None = None, subject: str | None = None,

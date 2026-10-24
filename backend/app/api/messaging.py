@@ -219,6 +219,22 @@ def cancel(ref: str, data: ActionIn, db: Session = Depends(get_db), user: User =
     return _act(db, ref, BUS.cancel, user, data.nota)
 
 
+@router.post("/hilos/{thread_id}/desbloquear")
+def unblock_thread(thread_id: str, db: Session = Depends(get_db), user: User = Depends(EDIT)):
+    """Reinicia el presupuesto de IA del hilo y libera sus mensajes retenidos."""
+    liberados = BUS.unblock_thread(db, thread_id, user)
+    db.commit()
+    return {"ok": True, "thread_id": thread_id, "mensajes_liberados": liberados}
+
+
+@router.post("/desbloquear-todo")
+def unblock_all(db: Session = Depends(get_db), user: User = Depends(EDIT)):
+    """Desbloquea todos los hilos con mensajes retenidos."""
+    out = BUS.unblock_all_held(db, user)
+    db.commit()
+    return {"ok": True, **out}
+
+
 @router.post("/mensajes/{ref}/reintentar")
 def retry(ref: str, db: Session = Depends(get_db), user: User = Depends(EDIT)):
     return _act(db, ref, BUS.retry, user, kick=True)
