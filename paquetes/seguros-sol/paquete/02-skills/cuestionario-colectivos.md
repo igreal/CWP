@@ -1,7 +1,7 @@
 ---
-id: cuestionario-colectivos
-nombre: cuestionario colectivos
-tipo: skill
+id: "cuestionario-colectivos"
+nombre: "cuestionario colectivos"
+tipo: "skill"
 ---
 # Skill · cuestionario colectivos
 

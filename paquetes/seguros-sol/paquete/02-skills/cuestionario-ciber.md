@@ -1,7 +1,7 @@
 ---
-id: cuestionario-ciber
-nombre: cuestionario ciber
-tipo: skill
+id: "cuestionario-ciber"
+nombre: "cuestionario ciber"
+tipo: "skill"
 ---
 # Skill · cuestionario ciber
 

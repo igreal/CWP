@@ -1,7 +1,7 @@
 ---
-id: escenarios-renegociacion
-nombre: escenarios renegociacion
-tipo: skill
+id: "escenarios-renegociacion"
+nombre: "escenarios renegociacion"
+tipo: "skill"
 ---
 # Skill · escenarios renegociacion
 

@@ -1,7 +1,7 @@
 ---
-id: comparacion-renovacion
-nombre: comparacion renovacion
-tipo: skill
+id: "comparacion-renovacion"
+nombre: "comparacion renovacion"
+tipo: "skill"
 ---
 # Skill · comparacion renovacion
 

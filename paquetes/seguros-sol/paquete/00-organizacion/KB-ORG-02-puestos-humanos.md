@@ -1,7 +1,7 @@
 ---
-id: KB-ORG-02
-nombre: Puestos humanos
-tipo: doc
+id: "KB-ORG-02"
+nombre: "Puestos humanos"
+tipo: "doc"
 ---
 # Puestos humanos
 

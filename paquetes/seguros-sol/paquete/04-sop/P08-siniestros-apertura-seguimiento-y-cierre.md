@@ -1,8 +1,8 @@
 ---
-id: P08
-proceso: P08
-nombre: Siniestros: apertura, seguimiento y cierre
-tipo: procedimiento
+id: "P08"
+proceso: "P08"
+nombre: "Siniestros: apertura, seguimiento y cierre"
+tipo: "procedimiento"
 ---
 # P08 · Siniestros: apertura, seguimiento y cierre
 

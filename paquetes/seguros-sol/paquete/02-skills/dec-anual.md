@@ -1,7 +1,7 @@
 ---
-id: dec-anual
-nombre: dec anual
-tipo: skill
+id: "dec-anual"
+nombre: "dec anual"
+tipo: "skill"
 ---
 # Skill · dec anual
 

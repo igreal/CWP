@@ -1,7 +1,7 @@
 ---
-id: atencion-quejas
-nombre: atencion quejas
-tipo: skill
+id: "atencion-quejas"
+nombre: "atencion quejas"
+tipo: "skill"
 ---
 # Skill · atencion quejas
 

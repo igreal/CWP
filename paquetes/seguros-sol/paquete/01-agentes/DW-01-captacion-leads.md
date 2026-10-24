@@ -1,12 +1,12 @@
 ---
-id: DW-01
-slug: captacion-leads
-nombre: Captación de leads
-unidad: U-COM
-responsable: HUM-02
+id: "DW-01"
+slug: "captacion-leads"
+nombre: "Captación de leads"
+unidad: "U-COM"
+responsable: "HUM-02"
 autonomia_inicial: 2
 autonomia_techo: 3
-skills: ['alta-odoo-cliente', 'escalado-humano']
+skills: ["alta-odoo-cliente", "escalado-humano"]
 tools: []
 ---
 # DW-01 · Captación de leads

@@ -1,8 +1,8 @@
 ---
-id: P07
-proceso: P07
-nombre: Recibos impagados y devoluciones
-tipo: procedimiento
+id: "P07"
+proceso: "P07"
+nombre: "Recibos impagados y devoluciones"
+tipo: "procedimiento"
 ---
 # P07 · Recibos impagados y devoluciones
 

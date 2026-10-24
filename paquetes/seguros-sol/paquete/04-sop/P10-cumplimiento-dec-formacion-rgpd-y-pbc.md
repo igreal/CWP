@@ -1,8 +1,8 @@
 ---
-id: P10
-proceso: P10
-nombre: Cumplimiento: DEC, formación, RGPD y PBC
-tipo: procedimiento
+id: "P10"
+proceso: "P10"
+nombre: "Cumplimiento: DEC, formación, RGPD y PBC"
+tipo: "procedimiento"
 ---
 # P10 · Cumplimiento: DEC, formación, RGPD y PBC
 

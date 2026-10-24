@@ -1,7 +1,7 @@
 ---
-id: emision-poliza
-nombre: emision poliza
-tipo: skill
+id: "emision-poliza"
+nombre: "emision poliza"
+tipo: "skill"
 ---
 # Skill · emision poliza
 

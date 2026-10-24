@@ -1,7 +1,7 @@
 ---
-id: plan-formacion
-nombre: plan formacion
-tipo: skill
+id: "plan-formacion"
+nombre: "plan formacion"
+tipo: "skill"
 ---
 # Skill · plan formacion
 

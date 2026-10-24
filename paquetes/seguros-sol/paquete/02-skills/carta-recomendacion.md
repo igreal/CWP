@@ -1,7 +1,7 @@
 ---
-id: carta-recomendacion
-nombre: carta recomendacion
-tipo: skill
+id: "carta-recomendacion"
+nombre: "carta recomendacion"
+tipo: "skill"
 ---
 # Skill · carta recomendacion
 

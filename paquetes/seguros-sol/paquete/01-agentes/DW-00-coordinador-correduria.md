@@ -1,9 +1,9 @@
 ---
-id: DW-00
-slug: coordinador-correduria
-nombre: Coordinador de la correduría
-unidad: U-CTL
-responsable: HUM-03
+id: "DW-00"
+slug: "coordinador-correduria"
+nombre: "Coordinador de la correduría"
+unidad: "U-CTL"
+responsable: "HUM-03"
 autonomia_inicial: 2
 autonomia_techo: 3
 skills: []

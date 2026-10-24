@@ -1,7 +1,7 @@
 ---
-id: cuestionario-flotas
-nombre: cuestionario flotas
-tipo: skill
+id: "cuestionario-flotas"
+nombre: "cuestionario flotas"
+tipo: "skill"
 ---
 # Skill · cuestionario flotas
 

@@ -1,7 +1,7 @@
 ---
-id: renovacion-60d
-nombre: renovacion 60d
-tipo: skill
+id: "renovacion-60d"
+nombre: "renovacion 60d"
+tipo: "skill"
 ---
 # Skill · renovacion 60d
 

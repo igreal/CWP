@@ -1,7 +1,7 @@
 ---
-id: escalado-humano
-nombre: escalado humano
-tipo: skill
+id: "escalado-humano"
+nombre: "escalado humano"
+tipo: "skill"
 ---
 # Skill · escalado humano
 

@@ -1,7 +1,7 @@
 ---
-id: KB-ORG-01
-nombre: Unidades
-tipo: doc
+id: "KB-ORG-01"
+nombre: "Unidades"
+tipo: "doc"
 ---
 # Unidades
 

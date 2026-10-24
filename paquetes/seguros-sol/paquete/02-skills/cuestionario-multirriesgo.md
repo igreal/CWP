@@ -1,7 +1,7 @@
 ---
-id: cuestionario-multirriesgo
-nombre: cuestionario multirriesgo
-tipo: skill
+id: "cuestionario-multirriesgo"
+nombre: "cuestionario multirriesgo"
+tipo: "skill"
 ---
 # Skill · cuestionario multirriesgo
 

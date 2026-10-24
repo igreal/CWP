@@ -1,7 +1,7 @@
 ---
-id: mapa-riesgos-cnae
-nombre: mapa riesgos cnae
-tipo: skill
+id: "mapa-riesgos-cnae"
+nombre: "mapa riesgos cnae"
+tipo: "skill"
 ---
 # Skill · mapa riesgos cnae
 

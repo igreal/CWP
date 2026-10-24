@@ -1,8 +1,8 @@
 ---
-id: P03
-proceso: P03
-nombre: Cotización comparada y análisis objetivo
-tipo: procedimiento
+id: "P03"
+proceso: "P03"
+nombre: "Cotización comparada y análisis objetivo"
+tipo: "procedimiento"
 ---
 # P03 · Cotización comparada y análisis objetivo
 

@@ -1,8 +1,8 @@
 ---
-id: P01
-proceso: P01
-nombre: Captación y cualificación de leads
-tipo: procedimiento
+id: "P01"
+proceso: "P01"
+nombre: "Captación y cualificación de leads"
+tipo: "procedimiento"
 ---
 # P01 · Captación y cualificación de leads
 

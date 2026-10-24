@@ -1,7 +1,7 @@
 ---
-id: KB-PROD-01
-nombre: Ramos
-tipo: doc
+id: "KB-PROD-01"
+nombre: "Ramos"
+tipo: "doc"
 ---
 # Ramos
 

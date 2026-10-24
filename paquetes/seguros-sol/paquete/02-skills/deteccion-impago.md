@@ -1,7 +1,7 @@
 ---
-id: deteccion-impago
-nombre: deteccion impago
-tipo: skill
+id: "deteccion-impago"
+nombre: "deteccion impago"
+tipo: "skill"
 ---
 # Skill · deteccion impago
 

@@ -1,7 +1,7 @@
 ---
-id: cierre-siniestro
-nombre: cierre siniestro
-tipo: skill
+id: "cierre-siniestro"
+nombre: "cierre siniestro"
+tipo: "skill"
 ---
 # Skill · cierre siniestro
 

@@ -1,7 +1,7 @@
 ---
-id: analisis-objetivo-mercado
-nombre: analisis objetivo mercado
-tipo: skill
+id: "analisis-objetivo-mercado"
+nombre: "analisis objetivo mercado"
+tipo: "skill"
 ---
 # Skill · analisis objetivo mercado
 

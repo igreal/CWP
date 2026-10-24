@@ -1,7 +1,7 @@
 ---
-id: KB-NORM-01
-nombre: RDL 3/2020 e IDD
-tipo: doc
+id: "KB-NORM-01"
+nombre: "RDL 3/2020 e IDD"
+tipo: "doc"
 ---
 # RDL 3/2020 · IDD
 

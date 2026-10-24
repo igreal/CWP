@@ -1,7 +1,7 @@
 ---
-id: seguimiento-siniestro
-nombre: seguimiento siniestro
-tipo: skill
+id: "seguimiento-siniestro"
+nombre: "seguimiento siniestro"
+tipo: "skill"
 ---
 # Skill · seguimiento siniestro
 

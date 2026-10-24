@@ -1,7 +1,7 @@
 ---
-id: optimizacion-programa
-nombre: optimizacion programa
-tipo: skill
+id: "optimizacion-programa"
+nombre: "optimizacion programa"
+tipo: "skill"
 ---
 # Skill · optimizacion programa
 

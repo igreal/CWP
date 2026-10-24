@@ -1,8 +1,8 @@
 ---
-id: P06
-proceso: P06
-nombre: Renovaciones y revisión anual
-tipo: procedimiento
+id: "P06"
+proceso: "P06"
+nombre: "Renovaciones y revisión anual"
+tipo: "procedimiento"
 ---
 # P06 · Renovaciones y revisión anual
 

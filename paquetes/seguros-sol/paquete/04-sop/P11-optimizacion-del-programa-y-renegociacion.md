@@ -1,8 +1,8 @@
 ---
-id: P11
-proceso: P11
-nombre: Optimización del programa y renegociación
-tipo: procedimiento
+id: "P11"
+proceso: "P11"
+nombre: "Optimización del programa y renegociación"
+tipo: "procedimiento"
 ---
 # P11 · Optimización del programa y renegociación
 

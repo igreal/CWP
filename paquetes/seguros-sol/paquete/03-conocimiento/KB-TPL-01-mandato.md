@@ -1,7 +1,7 @@
 ---
-id: KB-TPL-01
-nombre: Carta-mandato
-tipo: doc
+id: "KB-TPL-01"
+nombre: "Carta-mandato"
+tipo: "doc"
 ---
 # Carta-mandato
 

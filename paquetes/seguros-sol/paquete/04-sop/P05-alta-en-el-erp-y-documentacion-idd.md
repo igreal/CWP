@@ -1,8 +1,8 @@
 ---
-id: P05
-proceso: P05
-nombre: Alta en el ERP y documentación IDD
-tipo: procedimiento
+id: "P05"
+proceso: "P05"
+nombre: "Alta en el ERP y documentación IDD"
+tipo: "procedimiento"
 ---
 # P05 · Alta en el ERP y documentación IDD
 

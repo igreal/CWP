@@ -1,12 +1,12 @@
 ---
-id: DW-03
-slug: diagnostico-riesgos
-nombre: Diagnóstico de riesgos y test de necesidades
-unidad: U-TEC
-responsable: HUM-01
+id: "DW-03"
+slug: "diagnostico-riesgos"
+nombre: "Diagnóstico de riesgos y test de necesidades"
+unidad: "U-TEC"
+responsable: "HUM-01"
 autonomia_inicial: 2
 autonomia_techo: 3
-skills: ['test-necesidades-idd', 'mapa-riesgos-cnae', 'lectura-convenio-colectivo', 'coberturas-obligatorias']
+skills: ["test-necesidades-idd", "mapa-riesgos-cnae", "lectura-convenio-colectivo", "coberturas-obligatorias"]
 tools: []
 ---
 # DW-03 · Diagnóstico de riesgos y test de necesidades

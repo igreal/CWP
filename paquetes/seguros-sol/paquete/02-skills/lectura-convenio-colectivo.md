@@ -1,7 +1,7 @@
 ---
-id: lectura-convenio-colectivo
-nombre: lectura convenio colectivo
-tipo: skill
+id: "lectura-convenio-colectivo"
+nombre: "lectura convenio colectivo"
+tipo: "skill"
 ---
 # Skill · lectura convenio colectivo
 

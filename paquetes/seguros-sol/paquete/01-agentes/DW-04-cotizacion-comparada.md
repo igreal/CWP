@@ -1,12 +1,12 @@
 ---
-id: DW-04
-slug: cotizacion-comparada
-nombre: Cotización comparada y análisis objetivo
-unidad: U-TEC
-responsable: HUM-01
+id: "DW-04"
+slug: "cotizacion-comparada"
+nombre: "Cotización comparada y análisis objetivo"
+unidad: "U-TEC"
+responsable: "HUM-01"
 autonomia_inicial: 1
 autonomia_techo: 2
-skills: ['cotizacion-multicompania', 'comparativa-coberturas', 'analisis-objetivo-mercado', 'propuesta-escenarios', 'carta-recomendacion']
+skills: ["cotizacion-multicompania", "comparativa-coberturas", "analisis-objetivo-mercado", "propuesta-escenarios", "carta-recomendacion"]
 tools: []
 ---
 # DW-04 · Cotización comparada y análisis objetivo

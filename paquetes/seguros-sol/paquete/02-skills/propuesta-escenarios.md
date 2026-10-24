@@ -1,7 +1,7 @@
 ---
-id: propuesta-escenarios
-nombre: propuesta escenarios
-tipo: skill
+id: "propuesta-escenarios"
+nombre: "propuesta escenarios"
+tipo: "skill"
 ---
 # Skill · propuesta escenarios
 

@@ -1,7 +1,7 @@
 ---
-id: cuestionario-rc
-nombre: cuestionario rc
-tipo: skill
+id: "cuestionario-rc"
+nombre: "cuestionario rc"
+tipo: "skill"
 ---
 # Skill · cuestionario rc
 

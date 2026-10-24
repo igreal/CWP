@@ -1,7 +1,7 @@
 ---
-id: test-necesidades-idd
-nombre: test necesidades idd
-tipo: skill
+id: "test-necesidades-idd"
+nombre: "test necesidades idd"
+tipo: "skill"
 ---
 # Skill · test necesidades idd
 

@@ -1,12 +1,12 @@
 ---
-id: DW-12
-slug: optimizador-programa
-nombre: Optimizador de programa de seguros
-unidad: U-TEC
-responsable: HUM-01
+id: "DW-12"
+slug: "optimizador-programa"
+nombre: "Optimizador de programa de seguros"
+unidad: "U-TEC"
+responsable: "HUM-01"
 autonomia_inicial: 2
 autonomia_techo: 3
-skills: ['optimizacion-programa', 'comparativa-coberturas', 'escenarios-renegociacion', 'propuesta-escenarios']
+skills: ["optimizacion-programa", "comparativa-coberturas", "escenarios-renegociacion", "propuesta-escenarios"]
 tools: []
 ---
 # DW-12 · Optimizador de programa de seguros

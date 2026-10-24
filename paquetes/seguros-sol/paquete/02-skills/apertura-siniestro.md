@@ -1,7 +1,7 @@
 ---
-id: apertura-siniestro
-nombre: apertura siniestro
-tipo: skill
+id: "apertura-siniestro"
+nombre: "apertura siniestro"
+tipo: "skill"
 ---
 # Skill · apertura siniestro
 

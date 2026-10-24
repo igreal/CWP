@@ -1,7 +1,7 @@
 ---
-id: expediente-idd
-nombre: expediente idd
-tipo: skill
+id: "expediente-idd"
+nombre: "expediente idd"
+tipo: "skill"
 ---
 # Skill · expediente idd
 

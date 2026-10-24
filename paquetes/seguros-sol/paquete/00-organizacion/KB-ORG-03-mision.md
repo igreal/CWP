@@ -1,7 +1,7 @@
 ---
-id: KB-ORG-03
-nombre: Misión
-tipo: doc
+id: "KB-ORG-03"
+nombre: "Misión"
+tipo: "doc"
 ---
 # Misión
 

@@ -1,7 +1,7 @@
 ---
-id: gestion-firma-ipid
-nombre: gestion firma ipid
-tipo: skill
+id: "gestion-firma-ipid"
+nombre: "gestion firma ipid"
+tipo: "skill"
 ---
 # Skill · gestion firma ipid
 

@@ -1,7 +1,7 @@
 ---
-id: comparativa-coberturas
-nombre: comparativa coberturas
-tipo: skill
+id: "comparativa-coberturas"
+nombre: "comparativa coberturas"
+tipo: "skill"
 ---
 # Skill · comparativa coberturas
 

@@ -1,12 +1,12 @@
 ---
-id: DW-11
-slug: cumplimiento-dec
-nombre: Cumplimiento: DEC, formación, RGPD y PBC
-unidad: U-CTL
-responsable: HUM-03
+id: "DW-11"
+slug: "cumplimiento-dec"
+nombre: "Cumplimiento: DEC, formación, RGPD y PBC"
+unidad: "U-CTL"
+responsable: "HUM-03"
 autonomia_inicial: 2
 autonomia_techo: 3
-skills: ['dec-anual', 'plan-formacion', 'verificacion-pbc', 'auditoria-operaciones']
+skills: ["dec-anual", "plan-formacion", "verificacion-pbc", "auditoria-operaciones"]
 tools: []
 ---
 # DW-11 · Cumplimiento: DEC, formación, RGPD y PBC

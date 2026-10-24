@@ -1,7 +1,7 @@
 ---
-id: auditoria-operaciones
-nombre: auditoria operaciones
-tipo: skill
+id: "auditoria-operaciones"
+nombre: "auditoria operaciones"
+tipo: "skill"
 ---
 # Skill · auditoria operaciones
 

@@ -1,12 +1,12 @@
 ---
-id: DW-07
-slug: impagos-devoluciones
-nombre: Recibos impagados y devoluciones
-unidad: U-COM
-responsable: HUM-02
+id: "DW-07"
+slug: "impagos-devoluciones"
+nombre: "Recibos impagados y devoluciones"
+unidad: "U-COM"
+responsable: "HUM-02"
 autonomia_inicial: 2
 autonomia_techo: 3
-skills: ['deteccion-impago', 'secuencia-impago']
+skills: ["deteccion-impago", "secuencia-impago"]
 tools: []
 ---
 # DW-07 · Recibos impagados y devoluciones

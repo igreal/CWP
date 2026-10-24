@@ -1,12 +1,12 @@
 ---
-id: DW-10
-slug: documentacion-erp
-nombre: Alta en el ERP y documentación IDD
-unidad: U-TEC
-responsable: HUM-01
+id: "DW-10"
+slug: "documentacion-erp"
+nombre: "Alta en el ERP y documentación IDD"
+unidad: "U-TEC"
+responsable: "HUM-01"
 autonomia_inicial: 2
 autonomia_techo: 3
-skills: ['alta-odoo-cliente', 'importacion-eiac', 'expediente-idd']
+skills: ["alta-odoo-cliente", "importacion-eiac", "expediente-idd"]
 tools: []
 ---
 # DW-10 · Alta en el ERP y documentación IDD

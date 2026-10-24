@@ -1,7 +1,7 @@
 ---
-id: secuencia-impago
-nombre: secuencia impago
-tipo: skill
+id: "secuencia-impago"
+nombre: "secuencia impago"
+tipo: "skill"
 ---
 # Skill · secuencia impago
 

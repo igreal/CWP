@@ -1,7 +1,7 @@
 ---
-id: cotizacion-multicompania
-nombre: cotizacion multicompania
-tipo: skill
+id: "cotizacion-multicompania"
+nombre: "cotizacion multicompania"
+tipo: "skill"
 ---
 # Skill · cotizacion multicompania
 

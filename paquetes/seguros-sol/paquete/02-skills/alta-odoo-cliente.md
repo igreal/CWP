@@ -1,7 +1,7 @@
 ---
-id: alta-odoo-cliente
-nombre: alta odoo cliente
-tipo: skill
+id: "alta-odoo-cliente"
+nombre: "alta odoo cliente"
+tipo: "skill"
 ---
 # Skill · alta odoo cliente
 

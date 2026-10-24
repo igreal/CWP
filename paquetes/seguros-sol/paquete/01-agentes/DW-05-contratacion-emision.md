@@ -1,12 +1,12 @@
 ---
-id: DW-05
-slug: contratacion-emision
-nombre: Contratación, firma, cobro y emisión
-unidad: U-TEC
-responsable: HUM-01
+id: "DW-05"
+slug: "contratacion-emision"
+nombre: "Contratación, firma, cobro y emisión"
+unidad: "U-TEC"
+responsable: "HUM-01"
 autonomia_inicial: 1
 autonomia_techo: 2
-skills: ['gestion-firma-ipid', 'carta-mandato', 'emision-poliza', 'expediente-idd']
+skills: ["gestion-firma-ipid", "carta-mandato", "emision-poliza", "expediente-idd"]
 tools: []
 ---
 # DW-05 · Contratación, firma, cobro y emisión

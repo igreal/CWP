@@ -1,7 +1,7 @@
 ---
-id: verificacion-pbc
-nombre: verificacion pbc
-tipo: skill
+id: "verificacion-pbc"
+nombre: "verificacion pbc"
+tipo: "skill"
 ---
 # Skill · verificacion pbc
 

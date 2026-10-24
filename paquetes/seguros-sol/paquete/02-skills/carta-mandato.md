@@ -1,7 +1,7 @@
 ---
-id: carta-mandato
-nombre: carta mandato
-tipo: skill
+id: "carta-mandato"
+nombre: "carta mandato"
+tipo: "skill"
 ---
 # Skill · carta mandato
 

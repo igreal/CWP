@@ -1,12 +1,12 @@
 ---
-id: DW-02
-slug: cualificacion-leads
-nombre: Cualificación de leads
-unidad: U-COM
-responsable: HUM-02
+id: "DW-02"
+slug: "cualificacion-leads"
+nombre: "Cualificación de leads"
+unidad: "U-COM"
+responsable: "HUM-02"
 autonomia_inicial: 2
 autonomia_techo: 3
-skills: ['mapa-riesgos-cnae', 'lectura-convenio-colectivo', 'coberturas-obligatorias']
+skills: ["mapa-riesgos-cnae", "lectura-convenio-colectivo", "coberturas-obligatorias"]
 tools: []
 ---
 # DW-02 · Cualificación de leads

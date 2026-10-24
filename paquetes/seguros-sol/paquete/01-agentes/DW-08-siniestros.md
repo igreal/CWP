@@ -1,12 +1,12 @@
 ---
-id: DW-08
-slug: siniestros
-nombre: Siniestros: apertura, seguimiento y cierre
-unidad: U-TEC
-responsable: HUM-01
+id: "DW-08"
+slug: "siniestros"
+nombre: "Siniestros: apertura, seguimiento y cierre"
+unidad: "U-TEC"
+responsable: "HUM-01"
 autonomia_inicial: 2
 autonomia_techo: 3
-skills: ['apertura-siniestro', 'seguimiento-siniestro', 'cierre-siniestro', 'escalado-humano']
+skills: ["apertura-siniestro", "seguimiento-siniestro", "cierre-siniestro", "escalado-humano"]
 tools: []
 ---
 # DW-08 · Siniestros: apertura, seguimiento y cierre

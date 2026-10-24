@@ -1,7 +1,7 @@
 ---
-id: coberturas-obligatorias
-nombre: coberturas obligatorias
-tipo: skill
+id: "coberturas-obligatorias"
+nombre: "coberturas obligatorias"
+tipo: "skill"
 ---
 # Skill · coberturas obligatorias
 

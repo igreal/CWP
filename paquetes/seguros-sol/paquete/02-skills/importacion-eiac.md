@@ -1,7 +1,7 @@
 ---
-id: importacion-eiac
-nombre: importacion eiac
-tipo: skill
+id: "importacion-eiac"
+nombre: "importacion eiac"
+tipo: "skill"
 ---
 # Skill · importacion eiac
 

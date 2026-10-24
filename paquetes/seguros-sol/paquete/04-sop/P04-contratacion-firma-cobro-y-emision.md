@@ -1,8 +1,8 @@
 ---
-id: P04
-proceso: P04
-nombre: Contratación: firma, cobro y emisión
-tipo: procedimiento
+id: "P04"
+proceso: "P04"
+nombre: "Contratación: firma, cobro y emisión"
+tipo: "procedimiento"
 ---
 # P04 · Contratación: firma, cobro y emisión
 

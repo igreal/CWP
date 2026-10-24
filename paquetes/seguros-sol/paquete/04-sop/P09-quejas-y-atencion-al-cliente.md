@@ -1,8 +1,8 @@
 ---
-id: P09
-proceso: P09
-nombre: Quejas y atención al cliente
-tipo: procedimiento
+id: "P09"
+proceso: "P09"
+nombre: "Quejas y atención al cliente"
+tipo: "procedimiento"
 ---
 # P09 · Quejas y atención al cliente
 

@@ -1,8 +1,8 @@
 ---
-id: P02
-proceso: P02
-nombre: Diagnóstico de riesgos y test de necesidades
-tipo: procedimiento
+id: "P02"
+proceso: "P02"
+nombre: "Diagnóstico de riesgos y test de necesidades"
+tipo: "procedimiento"
 ---
 # P02 · Diagnóstico de riesgos y test de necesidades
 

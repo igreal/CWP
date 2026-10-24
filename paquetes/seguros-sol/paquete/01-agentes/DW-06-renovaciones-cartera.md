@@ -1,12 +1,12 @@
 ---
-id: DW-06
-slug: renovaciones-cartera
-nombre: Renovaciones y revisión anual
-unidad: U-COM
-responsable: HUM-02
+id: "DW-06"
+slug: "renovaciones-cartera"
+nombre: "Renovaciones y revisión anual"
+unidad: "U-COM"
+responsable: "HUM-02"
 autonomia_inicial: 2
 autonomia_techo: 3
-skills: ['renovacion-60d', 'comparacion-renovacion', 'propuesta-escenarios']
+skills: ["renovacion-60d", "comparacion-renovacion", "propuesta-escenarios"]
 tools: []
 ---
 # DW-06 · Renovaciones y revisión anual

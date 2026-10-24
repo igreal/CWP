@@ -1,12 +1,12 @@
 ---
-id: DW-09
-slug: quejas-atencion
-nombre: Quejas y atención al cliente
-unidad: U-TEC
-responsable: HUM-01
+id: "DW-09"
+slug: "quejas-atencion"
+nombre: "Quejas y atención al cliente"
+unidad: "U-TEC"
+responsable: "HUM-01"
 autonomia_inicial: 2
 autonomia_techo: 3
-skills: ['atencion-quejas', 'escalado-humano']
+skills: ["atencion-quejas", "escalado-humano"]
 tools: []
 ---
 # DW-09 · Quejas y atención al cliente
