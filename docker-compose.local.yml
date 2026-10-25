@@ -1,0 +1,36 @@
+# CWP local soberano: Ollama dentro del stack (Linux arm64 · macOS · Windows/WSL2).
+#
+#   docker compose --env-file .env.local -f docker-compose.yml -f docker-compose.local.yml ...
+#
+# Al pasar -f explícitos NO se carga docker-compose.override.yml (red stack-llm del ZGX
+# original) ni los overrides de Mac/NAS. Los agentes hablan con Ollama por la red interna
+# (http://ollama:11434) sin publicar nada al exterior salvo 127.0.0.1:11434.
+
+services:
+  ollama:
+    image: ollama/ollama
+    container_name: cwp-ollama-1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  backend:
+    environment:
+      LLM_PROVIDER: ollama
+      LLM_BASE_URL: http://ollama:11434/v1
+
+  worker:
+    environment:
+      LLM_PROVIDER: ollama
+      LLM_BASE_URL: http://ollama:11434/v1
+
+volumes:
+  ollama_data:
