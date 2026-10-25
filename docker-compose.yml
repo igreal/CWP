@@ -413,6 +413,7 @@ services:
     volumes:
       - odoo_data:/var/lib/odoo
       - ./odoo/addons:/mnt/extra-addons
+    command: --proxy-mode
 
 volumes:
   odoo_db_data:
