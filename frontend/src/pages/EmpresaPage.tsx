@@ -764,7 +764,7 @@ function SuscripcionesIa({ canEdit, onError, onNotice }: { canEdit: boolean; onE
   const [subs, setSubs] = useState<LlmSub[]>([]);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ proveedor: 'openai', nombre: '', api_key: '', modelos: '', prioridad: '0' });
+  const [form, setForm] = useState({ proveedor: 'openai', nombre: '', api_key: '', base_url: '', modelos: '', prioridad: '0' });
   const load = useCallback(() => {
     platformApi.llmSubs().then(setSubs).catch((e: unknown) => onError(errorMessage(e)));
   }, [onError]);
@@ -775,12 +775,13 @@ function SuscripcionesIa({ canEdit, onError, onNotice }: { canEdit: boolean; onE
     try {
       const p: LlmSubIn = {
         proveedor: form.proveedor, nombre: form.nombre, api_key: form.api_key || undefined,
+        base_url: form.base_url || undefined,
         modelos: form.modelos.split(',').map((s) => s.trim()).filter(Boolean),
         prioridad: parseInt(form.prioridad, 10) || 0,
       };
       await platformApi.createLlmSub(p);
       setOpen(false);
-      setForm({ proveedor: 'openai', nombre: '', api_key: '', modelos: '', prioridad: '0' });
+      setForm({ proveedor: 'openai', nombre: '', api_key: '', base_url: '', modelos: '', prioridad: '0' });
       onNotice('Suscripción guardada');
       load();
     } catch (e) {
@@ -838,6 +839,9 @@ function SuscripcionesIa({ canEdit, onError, onNotice }: { canEdit: boolean; onE
                 onChange={(e) => setForm({ ...form, nombre: e.target.value })} required />
               <TextField label="API key" size="small" type="password" value={form.api_key}
                 onChange={(e) => setForm({ ...form, api_key: e.target.value })} sx={{ minWidth: 220 }} />
+              <TextField label="URL base (opcional)" size="small" value={form.base_url}
+                onChange={(e) => setForm({ ...form, base_url: e.target.value })} sx={{ minWidth: 240 }}
+                placeholder="https://…/v1" />
               <TextField label="Modelos (coma)" size="small" value={form.modelos}
                 onChange={(e) => setForm({ ...form, modelos: e.target.value })} sx={{ minWidth: 220 }} />
               <TextField label="Prioridad" size="small" value={form.prioridad}
