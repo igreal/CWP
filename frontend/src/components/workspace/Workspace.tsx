@@ -134,7 +134,9 @@ export function DepartmentBand() {
   const { info } = useWorkspace();
   const d = info?.department;
   if (!d) return null;
-  const fg = contrastText(d.color);
+  // El color de resalto es el corporativo de la empresa; el del departamento es reserva.
+  const bg = info?.tenant?.brand_color || d.color;
+  const fg = contrastText(bg);
   return (
     <Box
       role="status"
@@ -142,7 +144,7 @@ export function DepartmentBand() {
       sx={{
         height: 26,
         flexShrink: 0,
-        bgcolor: d.color,
+        bgcolor: bg,
         color: fg,
         display: 'flex',
         alignItems: 'center',
