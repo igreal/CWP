@@ -159,7 +159,7 @@ const darkColors = {
     error: { main: '#FF5A5F', light: 'rgba(215, 25, 33, 0.14)', dark: '#FF5A5F', contrastText: '#FFFFFF', vibrant: '#D71921' },
     warning: { main: '#E3A93B', light: 'rgba(227, 169, 59, 0.12)', dark: '#E3A93B', contrastText: '#000000', vibrant: '#E3A93B' },
     info: { main: '#8FB3E0', light: 'rgba(143, 179, 224, 0.12)', dark: '#8FB3E0', contrastText: '#000000', vibrant: '#8FB3E0' },
-    accent: { main: '#FFFFFF', light: 'rgba(255, 255, 255, 0.08)', dark: '#FFFFFF', contrastText: '#000000', vibrant: '#FFFFFF' },
+    accent: { main: 'var(--cwp-accent, #FFFFFF)', light: 'rgba(255, 255, 255, 0.08)', dark: '#FFFFFF', contrastText: '#000000', vibrant: 'var(--cwp-accent, #FFFFFF)' },
     accentSecondary: { main: '#9A9A9A', light: 'rgba(255, 255, 255, 0.06)', dark: '#B8B8B8', contrastText: '#000000', vibrant: '#9A9A9A' },
     neutral: { main: '#9A9A9A', light: '#111111', dark: '#E8E8E8', contrastText: '#E8E8E8', subtle: '#111111' },
   },
@@ -172,7 +172,7 @@ const darkColors = {
     textMuted: '#9A9A9A',
     textDisabled: '#6E6E6E',
     activeBg: 'transparent',
-    activeAccent: '#FFFFFF',
+    activeAccent: 'var(--cwp-accent, #FFFFFF)',
     hoverBg: 'rgba(255, 255, 255, 0.04)',
   },
 };
@@ -186,7 +186,7 @@ const lightColors: Palette = {
     main: '#111111', light: '#2A2A2A', dark: '#000000', contrastText: '#FFFFFF',
     dot: '#D71921', onPrimary: '#FFFFFF', onAccent: '#FFFFFF',
   },
-  accent: { main: '#D71921', light: '#FF5A5F', dark: '#A8131A', contrastText: '#FFFFFF' },
+  accent: { main: 'var(--cwp-accent, #D71921)', light: '#FF5A5F', dark: '#A8131A', contrastText: '#FFFFFF' },
   accentSecondary: { main: '#5E5E5E', light: '#7A7A7A', dark: '#3A3A3A', contrastText: '#FFFFFF' },
   ink: { main: '#111111', soft: '#5E5E5E' },
   text: {
@@ -228,7 +228,7 @@ const lightColors: Palette = {
     textMuted: '#5E5E5E',
     textDisabled: '#8A8A8A',
     activeBg: 'transparent',
-    activeAccent: '#D71921',
+    activeAccent: 'var(--cwp-accent, #D71921)',
     hoverBg: 'rgba(0, 0, 0, 0.04)',
   },
 };

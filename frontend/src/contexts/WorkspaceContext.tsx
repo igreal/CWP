@@ -41,6 +41,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     void reload();
   }, [reload]);
 
+  // Marca de la empresa: el color corporativo es el acento global (--cwp-accent).
+  const brandColor = info?.tenant?.brand_color;
+  useEffect(() => {
+    const root = document.documentElement;
+    if (brandColor) root.style.setProperty('--cwp-accent', brandColor);
+    else root.style.removeProperty('--cwp-accent');
+  }, [brandColor]);
+
   const switchTo = useCallback(async (tenant: string | undefined, department: string | undefined) => {
     await workspaceApi.switchContext(tenant, department);
     // Todas las vistas (agentes, inbox, conocimiento…) deben releerse en el nuevo contexto

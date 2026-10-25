@@ -22,6 +22,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageHeader, PageShell } from '../components/ui';
 import { useAuth } from '../contexts/AuthContext';
+import { useWorkspace } from '../contexts/WorkspaceContext';
 import {
   ContaPlusBatch,
   ContaPlusCompany,
@@ -859,6 +860,7 @@ function SuscripcionesIa({ canEdit, onError, onNotice }: { canEdit: boolean; onE
 }
 
 function BrandingCard({ canEdit, onError, onNotice }: { canEdit: boolean; onError: (m: string) => void; onNotice: (m: string) => void }) {
+  const { reload } = useWorkspace();
   const [logo, setLogo] = useState<string | null>(null);
   const [color, setColor] = useState<string>('#0f766e');
   const [busy, setBusy] = useState(false);
@@ -875,7 +877,8 @@ function BrandingCard({ canEdit, onError, onNotice }: { canEdit: boolean; onErro
     setBusy(true);
     try {
       await platformApi.setTenantBranding({ logo: logo || null, color: color || null });
-      onNotice('Marca guardada — recarga para ver el color aplicado');
+      await reload();
+      onNotice('Marca guardada');
     } catch (e) {
       onError(errorMessage(e));
     } finally {
