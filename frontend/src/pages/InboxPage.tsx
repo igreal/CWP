@@ -57,6 +57,8 @@ import {
   sinceLabel,
 } from '../services/busApi';
 import { ChatSession, ConsultableAgent, InboxItem } from '../types/inbox';
+import { AgentConstellation } from '../components/AgentConstellation';
+import { busApi, BusGraph } from '../services/busApi';
 import { colors, typeScale, typography } from '../theme/designTokens';
 import { errorMessage } from '../utils/errorMessage';
 
@@ -104,6 +106,7 @@ const LS = {
   filter: 'cwp.inbox.agentFilter',
   sort: 'cwp.inbox.agentSort',
   enMarcha: 'cwp.inbox.enMarcha',
+  vista: 'cwp.inbox.agentVista',
 };
 
 type AgentFilter = 'todos' | 'activos' | 'cola' | 'bloqueados' | 'disponible' | 'pausados';
@@ -219,6 +222,9 @@ export function InboxPage() {
       ? (localStorage.getItem(LS.sort) as AgentSort)
       : 'estado',
   );
+  const [agentVista, setAgentVista] = useState<'grafo' | 'lista'>(() =>
+    localStorage.getItem(LS.vista) === 'lista' ? 'lista' : 'grafo');
+  const [grafo, setGrafo] = useState<BusGraph | null>(null);
   const [enMarchaOpen, setEnMarchaOpen] = useState(true);
   const [enMarchaPct, setEnMarchaPct] = useState<number>(() => {
     const v = Number(localStorage.getItem(LS.enMarcha));
@@ -238,6 +244,7 @@ export function InboxPage() {
   }, [agentFilter]);
   useEffect(() => {
     localStorage.setItem(LS.sort, agentSort);
+        localStorage.setItem(LS.vista, agentVista);
   }, [agentSort]);
 
   const startSplitDrag = (e: React.MouseEvent) => {
@@ -274,9 +281,10 @@ export function InboxPage() {
 
   const loadPanel = useCallback(async () => {
     try {
-      const [p, a] = await Promise.all([bandejaApi.panel(), apiService.listConsultableAgents()]);
+      const [p, a, g] = await Promise.all([bandejaApi.panel(), apiService.listConsultableAgents(), busApi.graph().catch(() => null)]);
       setPanel(p);
       setAgents(a);
+      setGrafo(g);
     } catch (err) {
       setError(errorMessage(err, 'No se pudo cargar el panel de agentes.'));
     }
@@ -672,8 +680,26 @@ export function InboxPage() {
                   </ToggleButton>
                 ))}
               </ToggleButtonGroup>
+              <ToggleButtonGroup
+                size="small"
+                exclusive
+                value={agentVista}
+                onChange={(_, v: 'grafo' | 'lista' | null) => v && setAgentVista(v)}
+                sx={{ '& .MuiToggleButton-root': { whiteSpace: 'nowrap', py: 0.25, px: 1 } }}
+              >
+                <ToggleButton value="grafo">Constelación</ToggleButton>
+                <ToggleButton value="lista">Lista</ToggleButton>
+              </ToggleButtonGroup>
             </Box>
             <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', px: 1, pb: 1 }}>
+            {agentVista === 'grafo' ? (
+              <AgentConstellation
+                nodes={agentCards.map((a) => ({ slug: a.slug, nombre: a.nombre, estado: a.estado, icono: a.icono }))}
+                channels={grafo?.canales ?? []}
+                messages={grafo?.mensajes ?? []}
+                onAgentClick={(slug) => void openChat(slug)}
+              />
+            ) : (
             <Box
               sx={{
                 display: 'grid',
@@ -706,6 +732,7 @@ export function InboxPage() {
                 </Typography>
               )}
             </Box>
+            )}
             </Box>
           </Panel>
           </Box>

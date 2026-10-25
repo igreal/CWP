@@ -249,3 +249,39 @@ class EditIn(BaseModel):
 @router.patch("/mensajes/{ref}")
 def edit(ref: str, data: EditIn, db: Session = Depends(get_db), user: User = Depends(EDIT)):
     return _act(db, ref, BUS.edit, user, body=data.mensaje, subject=data.asunto, data=data.datos)
+
+
+# ─────────────────────────── grafo (constelación del inbox) ───────────────────────────
+
+
+@router.get("/grafo")
+def message_graph(db: Session = Depends(get_db), user: User = Depends(VIEW)):
+    """Nodos y aristas para la vista constelación: canales (miembros) y mensajes
+    recientes (24 h) con dirección. Los nodos/agentes los aporta el panel del inbox."""
+    from datetime import timedelta
+
+    from app.models.agent_bus import BusMessage
+
+    chans = db.query(BusChannel).all()
+    since = datetime.utcnow() - timedelta(hours=24)
+    msgs = (
+        db.query(BusMessage)
+        .filter(BusMessage.created_at >= since,
+                BusMessage.status.notin_(["cancelado", "caducado"]))
+        .order_by(BusMessage.created_at.desc())
+        .limit(300)
+        .all()
+    )
+    return {
+        "canales": [
+            {"slug": c.slug, "nombre": c.name, "miembros": list(c.subscribers or []),
+             "pausado": c.paused, "aprobacion": c.requires_approval}
+            for c in chans
+        ],
+        "mensajes": [
+            {"codigo": m.code, "de": m.sender_ref, "para": m.recipient,
+             "canal": m.channel, "estado": m.status, "tipo": m.kind,
+             "asunto": (m.subject or "")[:80], "en": m.created_at.isoformat()}
+            for m in msgs
+        ],
+    }

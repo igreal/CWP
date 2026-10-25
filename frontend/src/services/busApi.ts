@@ -220,8 +220,15 @@ export interface BusMessageFilters {
   limit?: number;
 }
 
+export interface BusGraph {
+  canales: { slug: string; nombre: string; miembros: string[]; pausado?: boolean }[];
+  mensajes: { codigo: string; de: string | null; para: string | null; canal: string | null;
+              estado: string; tipo: string; asunto: string; en: string }[];
+}
+
 export const busApi = {
   summary: async (): Promise<BusSummary> => (await http().get('/mensajeria/resumen')).data,
+  graph: async (): Promise<BusGraph> => (await http().get('/mensajeria/grafo')).data,
   agents: async (): Promise<BusAgent[]> => (await http().get('/mensajeria/agentes')).data.agentes,
   channels: async (): Promise<BusChannel[]> => (await http().get('/mensajeria/canales')).data.canales,
   createChannel: async (p: {
