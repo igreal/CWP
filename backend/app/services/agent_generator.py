@@ -134,6 +134,7 @@ def generate_plan(db: Session, descripcion: str, ficheros: list[dict[str, str]] 
         _prompt_plan(texto, catalogo(db)),
         temperature=0.3,
         max_tokens=MAX_PLAN_TOKENS,
+        task="generacion",
     )
     plan = _extraer_json(resp.choices[0].message.content or "")
     plan.setdefault("agentes", [])

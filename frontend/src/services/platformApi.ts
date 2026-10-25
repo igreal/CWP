@@ -206,6 +206,16 @@ export const platformApi = {
     (await h().put('/tenant/llm', { por_defecto })).data,
   testTenantLlm: async (por_defecto: string | null): Promise<Record<string, unknown>> =>
     (await h().post('/tenant/llm/probar', { por_defecto }, { timeout: 120000 })).data,
+  llmSubs: async (): Promise<LlmSub[]> => (await h().get('/tenant/ia/suscripciones')).data,
+  createLlmSub: async (p: LlmSubIn): Promise<LlmSub> => (await h().post('/tenant/ia/suscripciones', p)).data,
+  updateLlmSub: async (id: string, p: LlmSubIn): Promise<LlmSub> =>
+    (await h().put(`/tenant/ia/suscripciones/${id}`, p)).data,
+  deleteLlmSub: async (id: string): Promise<void> => { await h().delete(`/tenant/ia/suscripciones/${id}`); },
+  testLlmSub: async (id: string): Promise<Record<string, unknown>> =>
+    (await h().post(`/tenant/ia/suscripciones/${id}/probar`)).data,
+  tenantBranding: async (): Promise<TenantBranding> => (await h().get('/tenant/branding')).data,
+  setTenantBranding: async (p: { logo?: string | null; color?: string | null }): Promise<{ logo: boolean; color: string | null }> =>
+    (await h().put('/tenant/branding', p)).data,
   billingPlans: async (): Promise<PlanInfo[]> => (await h().get('/tenant/billing/plans')).data,
   checkout: async (plan: string): Promise<{ url: string }> => (await h().post('/tenant/billing/checkout', { plan })).data,
   portal: async (): Promise<{ url: string }> => (await h().post('/tenant/billing/portal')).data,
@@ -480,3 +490,14 @@ export const STEP_STATUS: Record<string, { label: string; color: 'default' | 'su
   rechazado: { label: 'No se pudo', color: 'error' },
   cancelado: { label: 'Cancelado', color: 'default' },
 };
+
+export interface LlmSub {
+  id: string; proveedor: string; nombre: string; tiene_clave: boolean;
+  base_url: string | null; modelos: string[]; prioridad: number;
+  activa: boolean; tope_mensual_cents: number | null;
+}
+export interface LlmSubIn {
+  proveedor: string; nombre: string; api_key?: string | null; base_url?: string | null;
+  modelos?: string[]; prioridad?: number; activa?: boolean; tope_mensual_cents?: number | null;
+}
+export interface TenantBranding { logo: string | null; color: string | null }

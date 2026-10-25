@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Optional
 
+import re
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -156,3 +158,144 @@ def my_tenants(db: Session = Depends(get_db), user=Depends(get_current_user)):
 
     return [{"slug": t.slug, "nombre": t.name, "url": tenant_url(t.slug, "/app"),
              "actual": str(t.id) == str(current_tenant_id())} for t in user_tenants(db, user.id)]
+
+
+# ─────────────────────────── suscripciones de IA ───────────────────────────
+
+
+def _sub_out(s) -> dict:
+    return {
+        "id": str(s.id), "proveedor": s.provider, "nombre": s.name,
+        "tiene_clave": bool(s.api_key_enc), "base_url": s.base_url,
+        "modelos": list(s.models or []), "prioridad": s.priority,
+        "activa": s.is_active, "tope_mensual_cents": s.monthly_budget_cents,
+    }
+
+
+@router.get("/ia/suscripciones")
+def list_llm_subs(db: Session = Depends(get_db), user=Depends(require_page_view("config"))):
+    """Suscripciones de IA contratadas por la empresa (sin las claves)."""
+    from app.models.tenant import TenantLlmSubscription
+
+    _tenant(db)
+    subs = (db.query(TenantLlmSubscription)
+            .order_by(TenantLlmSubscription.priority.desc(), TenantLlmSubscription.created_at)
+            .all())
+    return [_sub_out(s) for s in subs]
+
+
+class LlmSubIn(BaseModel):
+    proveedor: str = Field(min_length=2, max_length=40)
+    nombre: str = Field(min_length=2, max_length=120)
+    api_key: Optional[str] = Field(default=None, max_length=400)
+    base_url: Optional[str] = Field(default=None, max_length=300)
+    modelos: list[str] = Field(default_factory=list, max_length=40)
+    prioridad: int = 0
+    activa: bool = True
+    tope_mensual_cents: Optional[int] = None
+
+
+@router.post("/ia/suscripciones")
+def create_llm_sub(data: LlmSubIn, db: Session = Depends(get_db),
+                   user=Depends(require_page_edit("config"))):
+    from app.core.crypto import encrypt_str
+    from app.models.tenant import TenantLlmSubscription
+
+    _tenant(db)
+    prov = data.proveedor.strip().lower()
+    if db.query(TenantLlmSubscription).filter(TenantLlmSubscription.provider == prov).first():
+        raise HTTPException(status_code=400, detail=f"Ya hay una suscripción de {prov}")
+    s = TenantLlmSubscription(
+        provider=prov, name=data.nombre.strip(),
+        api_key_enc=encrypt_str(data.api_key) if data.api_key else None,
+        base_url=(data.base_url or "").strip() or None,
+        models=[m.strip() for m in data.modelos if m.strip()],
+        priority=data.prioridad, is_active=bool(data.activa),
+        monthly_budget_cents=data.tope_mensual_cents,
+    )
+    db.add(s)
+    db.commit()
+    return _sub_out(s)
+
+
+@router.put("/ia/suscripciones/{sub_id}")
+def update_llm_sub(sub_id: str, data: LlmSubIn, db: Session = Depends(get_db),
+                   user=Depends(require_page_edit("config"))):
+    from app.core.crypto import encrypt_str
+    from app.models.tenant import TenantLlmSubscription
+
+    _tenant(db)
+    s = db.get(TenantLlmSubscription, sub_id)
+    if s is None:
+        raise HTTPException(status_code=404, detail="Suscripción no encontrada")
+    s.name = data.nombre.strip()
+    if data.api_key:
+        s.api_key_enc = encrypt_str(data.api_key)
+    s.base_url = (data.base_url or "").strip() or None
+    s.models = [m.strip() for m in data.modelos if m.strip()]
+    s.priority = data.prioridad
+    s.is_active = bool(data.activa)
+    s.monthly_budget_cents = data.tope_mensual_cents
+    db.commit()
+    return _sub_out(s)
+
+
+@router.delete("/ia/suscripciones/{sub_id}")
+def delete_llm_sub(sub_id: str, db: Session = Depends(get_db),
+                   user=Depends(require_page_edit("config"))):
+    from app.models.tenant import TenantLlmSubscription
+
+    _tenant(db)
+    s = db.get(TenantLlmSubscription, sub_id)
+    if s is None:
+        raise HTTPException(status_code=404, detail="Suscripción no encontrada")
+    db.delete(s)
+    db.commit()
+    return {"ok": True}
+
+
+@router.post("/ia/suscripciones/{sub_id}/probar")
+def test_llm_sub(sub_id: str, db: Session = Depends(get_db),
+                 user=Depends(require_page_edit("config"))):
+    """Ping al proveedor de la suscripción (modelo eficiente por defecto)."""
+    from app.services.llm.task_router import ping_tenant_subscription
+
+    _tenant(db)
+    out = ping_tenant_subscription(db, sub_id)
+    if out is None:
+        raise HTTPException(status_code=404, detail="Suscripción no encontrada")
+    return out
+
+
+# ─────────────────────────── marca (logo + color) ───────────────────────────
+
+
+class BrandingIn(BaseModel):
+    logo: Optional[str] = Field(default=None)            # data URL (≤ 400 KB)
+    color: Optional[str] = Field(default=None, max_length=9)  # «#rrggbb»
+
+
+@router.put("/branding")
+def set_branding(data: BrandingIn, db: Session = Depends(get_db),
+                 user=Depends(require_page_edit("config"))):
+    t = _tenant(db)
+    if data.logo is not None:
+        logo = data.logo.strip()
+        if logo and not logo.startswith("data:image/"):
+            raise HTTPException(status_code=400, detail="El logo debe ser una imagen (data URL)")
+        if len(logo) > 400_000:
+            raise HTTPException(status_code=400, detail="Logo demasiado grande (máx. ~300 KB)")
+        t.logo = logo or None
+    if data.color is not None:
+        c = data.color.strip()
+        if c and not re.fullmatch(r"#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?", c):
+            raise HTTPException(status_code=400, detail="Color inválido (usa #rrggbb)")
+        t.brand_color = c or None
+    db.commit()
+    return {"logo": bool(t.logo), "color": t.brand_color}
+
+
+@router.get("/branding")
+def get_branding(db: Session = Depends(get_db), user=Depends(get_current_user)):
+    t = _tenant(db)
+    return {"logo": t.logo, "color": t.brand_color}

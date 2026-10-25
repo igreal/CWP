@@ -6,6 +6,7 @@ from app.services.tenant_service import scope_users as _scope_users  # noqa: E40
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from pydantic import BaseModel, Field
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
@@ -930,3 +931,86 @@ async def delete_skill(
 # Los endpoints de conocimiento viven en app/api/knowledge.py: la base de
 # conocimiento ya no es un catálogo SQL sino un grafo de documentos en Blob
 # segmentado por áreas (ver knowledge_area_service / knowledge_storage).
+
+
+# ─────────────────────────── automejora de agentes ───────────────────────────
+
+
+class SelfImproveIn(BaseModel):
+    cambio: dict = Field(default_factory=dict)
+    razon: str = Field(default="", max_length=2000)
+
+
+def _agent_or_404(db: Session, slug: str) -> Agent:
+    a = agent_catalog.get_agent(db, slug)
+    if a is None:
+        raise HTTPException(status_code=404, detail="Agente no encontrado")
+    return a
+
+
+@router.post("/agents/{slug}/proponer-mejora", status_code=201)
+def propose_self_improvement(slug: str, data: SelfImproveIn,
+                             db: Session = Depends(get_db),
+                             user=Depends(require_page_edit("agentes"))):
+    """Propone un cambio de misión/skills del agente; va al inbox de su responsable."""
+    from app.services.agent_self_review import propose_self_improvement as _propose
+
+    agent = _agent_or_404(db, slug)
+    if not data.cambio:
+        raise HTTPException(status_code=400, detail="Falta el cambio propuesto")
+    item = _propose(db, agent, change=data.cambio, rationale=data.razon,
+                    by_user_id=str(user.id))
+    db.commit()
+    return {"id": str(item.id), "slug": item.slug, "estado": "pendiente"}
+
+
+@router.get("/agents/{slug}/propuestas")
+def list_self_proposals(slug: str, db: Session = Depends(get_db),
+                        user=Depends(require_page_view("agentes"))):
+    from app.models.inbox_item import InboxItem
+    from app.services.agent_self_review import ITEM_TYPE
+
+    agent = _agent_or_404(db, slug)
+    items = (db.query(InboxItem)
+             .filter(InboxItem.agent_id == agent.id, InboxItem.item_type == ITEM_TYPE)
+             .order_by(InboxItem.created_at.desc()).limit(50).all())
+    return [{"id": str(i.id), "titulo": i.title, "razon": i.description,
+             "propuesta": (i.scope or {}).get("propuesta"), "resuelta": i.resolved,
+             "estado": i.process_status, "fecha": i.created_at.isoformat()}
+            for i in items]
+
+
+@router.post("/propuestas/{item_id}/aplicar")
+def apply_self_proposal(item_id: str, db: Session = Depends(get_db),
+                        user=Depends(require_page_edit("agentes"))):
+    """Aplica una propuesta de automejora aprobada (mission/skills del agente)."""
+    from app.models.inbox_item import InboxItem
+    from app.services.agent_self_review import apply_proposal
+
+    item = db.get(InboxItem, item_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Propuesta no encontrada")
+    try:
+        agent = apply_proposal(db, item)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    db.commit()
+    return {"ok": True, "agente": agent.slug}
+
+
+@router.post("/propuestas/{item_id}/rechazar")
+def reject_self_proposal(item_id: str, data: SelfImproveIn,
+                         db: Session = Depends(get_db),
+                         user=Depends(require_page_edit("agentes"))):
+    from app.models.inbox_item import InboxItem
+    from app.services.agent_self_review import reject_proposal
+
+    item = db.get(InboxItem, item_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Propuesta no encontrada")
+    try:
+        reject_proposal(db, item, note=data.razon or None)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    db.commit()
+    return {"ok": True}

@@ -157,6 +157,32 @@ class TenantIntegration(TenantScoped, Base):
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
 
+class TenantLlmSubscription(TenantScoped, Base):
+    """Suscripción de IA contratada por la empresa (su API key propia).
+
+    La empresa puede tener varias (p. ej. OpenAI + Gemini); el router de modelos
+    elige entre ellas por tipo de tarea, coste y telemetría real de uso.
+    ``api_key_enc`` se cifra igual que las integraciones (Fernet de la plataforma).
+    """
+
+    __tablename__ = "tenant_llm_subscriptions"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "provider", name="uq_tenant_llm_sub_provider"),
+    )
+
+    id = Column(GUID(), primary_key=True, default=_uid)
+    provider = Column(String(40), nullable=False)          # openai | gemini | qwen | local | ...
+    name = Column(Unicode(120), nullable=False)            # «OpenAI producción»
+    api_key_enc = Column(UnicodeText, nullable=True)       # cifrada; None = usa clave de plataforma
+    base_url = Column(String(300), nullable=True)          # override opcional
+    models = Column(PortableJSON, nullable=False, default=list)  # ["gpt-4.1-mini", ...]
+    priority = Column(Integer, nullable=False, default=0)  # mayor = preferida en el ranking
+    is_active = Column(Boolean, nullable=False, default=True)
+    monthly_budget_cents = Column(Integer, nullable=True)  # None = sin tope propio
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+
 class BillingEvent(Base):
     """Eventos de Stripe procesados (idempotencia y auditoría de cobros)."""
 

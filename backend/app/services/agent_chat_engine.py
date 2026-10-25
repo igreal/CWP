@@ -395,7 +395,7 @@ def _chat_completion_with_retry(
     started = time.perf_counter()
     for attempt in range(2):
         try:
-            response = chat_completion(messages, **kwargs)
+            response = chat_completion(messages, task="chat", **kwargs)
             maybe_record_llm_usage(
                 response,
                 usage_ctx,

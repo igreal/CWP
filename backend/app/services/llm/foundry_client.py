@@ -257,6 +257,7 @@ def chat_completion(
     temperature: float = 0.2,
     max_tokens: int = 900,
     deployment: str | None = None,
+    task: str | None = None,
 ):
     """Una ronda de chat completions (opcionalmente con tools).
 
@@ -266,7 +267,7 @@ def chat_completion(
     En modo nube (LLM_PROVIDER=cloud), un 429/5xx/timeout del modelo principal reintenta
     una vez con LLM_FALLBACK_REF.
     """
-    resolved = _route(deployment)
+    resolved = _route(deployment, task=task)
     try:
         return _complete(resolved, messages, tools=tools, tool_choice=tool_choice,
                          temperature=temperature, max_tokens=max_tokens, deployment=deployment)
@@ -405,15 +406,23 @@ def with_thought_signatures(messages: list[dict]) -> list[dict]:
     return out
 
 
-def _route(deployment: str | None):
-    """Resuelve proveedor/modelo y comprueba la cuota de la empresa (sesión corta)."""
+def _route(deployment: str | None, task: str | None = None):
+    """Resuelve proveedor/modelo y comprueba la cuota de la empresa (sesión corta).
+
+    ``task``: chat | extraccion | ciclo | generacion | sintesis — sin deployment
+    explícito, el router por tarea elige el modelo más eficiente (reglas + uso real).
+    """
     from app.core.database import SessionLocal
     from app.services.llm.llm_router import check_quota, resolve
 
     db = SessionLocal()
     try:
         check_quota(db)
-        return resolve(db, deployment)
+        if deployment or not task:
+            return resolve(db, deployment)
+        from app.services.llm.task_router import select_model_for_task
+
+        return select_model_for_task(db, task)
     finally:
         db.close()
 

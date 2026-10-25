@@ -34,6 +34,7 @@ import {
   formatTokens,
   platformApi,
 } from '../services/platformApi';
+import type { LlmSub, LlmSubIn } from '../services/platformApi';
 import { errorMessage } from '../utils/errorMessage';
 import { canEditPage } from '../utils/pagePermissions';
 
@@ -152,9 +153,15 @@ export function EmpresaPage() {
       {!info ? (
         <CircularProgress />
       ) : section === 'general' ? (
-        <GeneralSection info={info} canEdit={canEdit} onSaved={setInfo} onError={setError} />
+        <>
+          <GeneralSection info={info} canEdit={canEdit} onSaved={setInfo} onError={setError} />
+          <BrandingCard canEdit={canEdit} onError={setError} onNotice={setNotice} />
+        </>
       ) : section === 'ia' ? (
-        <IaSection canEdit={canEdit} onError={setError} />
+        <>
+          <IaSection canEdit={canEdit} onError={setError} />
+          <SuscripcionesIa canEdit={canEdit} onError={setError} onNotice={setNotice} />
+        </>
       ) : section === 'integraciones' ? (
         <IntegracionesSection canEdit={canEdit} onError={setError} onNotice={setNotice} orgName={info.nombre} />
       ) : (
@@ -750,5 +757,152 @@ function SuscripcionSection({ info, canEdit, onError }: { info: TenantInfo; canE
         </Box>
       )}
     </>
+  );
+}
+
+function SuscripcionesIa({ canEdit, onError, onNotice }: { canEdit: boolean; onError: (m: string) => void; onNotice: (m: string) => void }) {
+  const [subs, setSubs] = useState<LlmSub[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ proveedor: 'openai', nombre: '', api_key: '', modelos: '', prioridad: '0' });
+  const load = useCallback(() => {
+    platformApi.llmSubs().then(setSubs).catch((e: unknown) => onError(errorMessage(e)));
+  }, [onError]);
+  useEffect(() => { load(); }, [load]);
+
+  const crear = async () => {
+    setBusy(true);
+    try {
+      const p: LlmSubIn = {
+        proveedor: form.proveedor, nombre: form.nombre, api_key: form.api_key || undefined,
+        modelos: form.modelos.split(',').map((s) => s.trim()).filter(Boolean),
+        prioridad: parseInt(form.prioridad, 10) || 0,
+      };
+      await platformApi.createLlmSub(p);
+      setOpen(false);
+      setForm({ proveedor: 'openai', nombre: '', api_key: '', modelos: '', prioridad: '0' });
+      onNotice('Suscripción guardada');
+      load();
+    } catch (e) {
+      onError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const probar = async (id: string) => {
+    const r = await platformApi.testLlmSub(id).catch((e: unknown) => ({ ok: false, error: errorMessage(e) })) as Record<string, unknown>;
+    onNotice(r.ok ? `OK · ${r.model || ''} · ${r.latencia_ms ?? '?'}ms` : `Fallo: ${r.error || 'sin respuesta'}`);
+  };
+  const borrar = async (id: string) => {
+    if (!window.confirm('¿Eliminar la suscripción?')) return;
+    await platformApi.deleteLlmSub(id).catch((e: unknown) => onError(errorMessage(e)));
+    load();
+  };
+
+  return (
+    <Box sx={{ mt: 3 }}>
+      <Card title="Suscripciones de IA"
+        actions={canEdit ? <Button variant="outlined" size="small" onClick={() => setOpen((o) => !o)}>Añadir</Button> : undefined}>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          Las suscripciones de IA contratadas por la empresa, con su API key. El router elige el modelo más eficiente
+          por tarea entre ellas y las de la plataforma.
+        </Typography>
+        {subs.length === 0 && (
+          <Typography variant="body2" color="text.secondary">Sin suscripciones propias — se usan las de la plataforma.</Typography>
+        )}
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+          {subs.map((s) => (
+            <Box key={s.id} sx={{ display: 'flex', alignItems: 'center', gap: 2, p: 1, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+              <Box sx={{ flex: 1 }}>
+                <b>{s.nombre}</b>{' '}
+                <Typography component="span" variant="caption" color="text.secondary">
+                  {s.proveedor} · {s.modelos.join(', ') || 'modelos por defecto'}
+                </Typography>
+              </Box>
+              <Typography variant="caption" color="text.secondary">{s.tiene_clave ? 'clave propia' : 'clave plataforma'}</Typography>
+              {canEdit && <Button size="small" onClick={() => void probar(s.id)}>Probar</Button>}
+              {canEdit && <Button size="small" color="error" onClick={() => void borrar(s.id)}>Borrar</Button>}
+            </Box>
+          ))}
+        </Box>
+        {open && (
+          <Box sx={{ mt: 2, p: 2, border: '1px dashed', borderColor: 'divider', borderRadius: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+              <TextField select label="Proveedor" size="small" value={form.proveedor}
+                onChange={(e) => setForm({ ...form, proveedor: e.target.value })} sx={{ minWidth: 150 }}>
+                {['openai', 'gemini', 'anthropic', 'mistral', 'deepseek', 'qwen', 'local', 'custom'].map((p) => (
+                  <MenuItem key={p} value={p}>{p}</MenuItem>
+                ))}
+              </TextField>
+              <TextField label="Nombre" size="small" value={form.nombre}
+                onChange={(e) => setForm({ ...form, nombre: e.target.value })} required />
+              <TextField label="API key" size="small" type="password" value={form.api_key}
+                onChange={(e) => setForm({ ...form, api_key: e.target.value })} sx={{ minWidth: 220 }} />
+              <TextField label="Modelos (coma)" size="small" value={form.modelos}
+                onChange={(e) => setForm({ ...form, modelos: e.target.value })} sx={{ minWidth: 220 }} />
+              <TextField label="Prioridad" size="small" value={form.prioridad}
+                onChange={(e) => setForm({ ...form, prioridad: e.target.value })} sx={{ width: 110 }} />
+            </Box>
+            <Box sx={{ display: 'flex', gap: 1 }}>
+              <Button variant="contained" size="small" disabled={busy || !form.nombre.trim()} onClick={() => void crear()}>Guardar</Button>
+              <Button size="small" onClick={() => setOpen(false)}>Cancelar</Button>
+            </Box>
+          </Box>
+        )}
+      </Card>
+    </Box>
+  );
+}
+
+function BrandingCard({ canEdit, onError, onNotice }: { canEdit: boolean; onError: (m: string) => void; onNotice: (m: string) => void }) {
+  const [logo, setLogo] = useState<string | null>(null);
+  const [color, setColor] = useState<string>('#0f766e');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    platformApi.tenantBranding().then((b) => { setLogo(b.logo); if (b.color) setColor(b.color); }).catch(() => undefined);
+  }, []);
+  const onFile = (f: File | undefined) => {
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => setLogo(String(r.result || ''));
+    r.readAsDataURL(f);
+  };
+  const save = async () => {
+    setBusy(true);
+    try {
+      await platformApi.setTenantBranding({ logo: logo || null, color: color || null });
+      onNotice('Marca guardada — recarga para ver el color aplicado');
+    } catch (e) {
+      onError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Box sx={{ mt: 3 }}>
+      <Card title="Marca de la empresa">
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          Logo y color de resalto de la empresa en la plataforma.
+        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
+          {logo
+            ? <Box component="img" src={logo} alt="logo" sx={{ height: 40, maxWidth: 160, objectFit: 'contain' }} />
+            : <Typography variant="caption" color="text.secondary">Sin logo</Typography>}
+          {canEdit && (
+            <Button component="label" variant="outlined" size="small">
+              Subir logo
+              <input hidden type="file" accept="image/*" onChange={(e) => onFile(e.target.files?.[0])} />
+            </Button>
+          )}
+          {canEdit && (
+            <input type="color" value={color} onChange={(e) => setColor(e.target.value)}
+              style={{ width: 44, height: 32, border: 'none', background: 'none', cursor: 'pointer' }} />
+          )}
+          {canEdit && (
+            <Button variant="contained" size="small" disabled={busy} onClick={() => void save()}>Guardar marca</Button>
+          )}
+        </Box>
+      </Card>
+    </Box>
   );
 }

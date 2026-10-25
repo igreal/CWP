@@ -74,7 +74,7 @@ export function AuthSplitLayout({ children, sonnyMood = 'disponible' }: AuthSpli
               {brandAssets.productLongName}
             </Typography>}
             <Typography sx={{ fontSize: '17px', lineHeight: 1.55, color: colors.text.secondary, maxWidth: 460 }}>
-              Digital Workers gobernados: misión, reglas, permisos y trazabilidad de cada decisión.
+              Tu empresa híbrida: empleados y digital workers maximizando productividad, seguridad y soberanía.
             </Typography>
           </Box>
 
