@@ -154,3 +154,80 @@ def contaplus_mark_imported(codigo: str, lote: str, db: Session = Depends(get_db
         return CF.mark_imported(db, codigo, lote)
     except (CF.ContaPlusFilesError, FileNotFoundError) as exc:
         raise _cf_error(exc) from exc
+
+
+# ─────────────────────────── Odoo ───────────────────────────
+
+ODOO_PROVIDER = "odoo"
+
+
+def _odoo_out(integ) -> dict:
+    meta = integ.meta if integ else {}
+    return {"configurado": bool(integ and integ.data_enc),
+            "url": meta.get("url"), "db": meta.get("db"),
+            "usuario": meta.get("usuario"), "company_id": meta.get("company_id"),
+            "estado": integ.status if integ else "sin_configurar"}
+
+
+@router.get("/odoo")
+def get_odoo(db: Session = Depends(get_db), user=Depends(require_page_view("config"))):
+    from app.models.tenant import TenantIntegration
+
+    require_tenant_id()
+    integ = db.query(TenantIntegration).filter(TenantIntegration.provider == ODOO_PROVIDER).first()
+    return _odoo_out(integ)
+
+
+class OdooIn(BaseModel):
+    url: str
+    db: str
+    usuario: str
+    api_key: str
+    company_id: Optional[int] = None
+
+
+@router.put("/odoo")
+def put_odoo(data: OdooIn, db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    from app.core.crypto import encrypt_json
+    from app.models.tenant import TenantIntegration
+
+    require_tenant_id()
+    integ = db.query(TenantIntegration).filter(TenantIntegration.provider == ODOO_PROVIDER).first()
+    if integ is None:
+        integ = TenantIntegration(provider=ODOO_PROVIDER)
+        db.add(integ)
+    payload = {"url": data.url.rstrip("/"), "db": data.db, "usuario": data.usuario,
+               "api_key": data.api_key, "company_id": data.company_id}
+    integ.data_enc = encrypt_json(payload)
+    integ.meta = {"url": payload["url"], "db": payload["db"],
+                  "usuario": payload["usuario"], "company_id": payload["company_id"]}
+    integ.status = "conectado"
+    db.commit()
+    return _odoo_out(integ)
+
+
+@router.delete("/odoo")
+def delete_odoo(db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    from app.models.tenant import TenantIntegration
+
+    require_tenant_id()
+    integ = db.query(TenantIntegration).filter(TenantIntegration.provider == ODOO_PROVIDER).first()
+    if integ:
+        db.delete(integ)
+        db.commit()
+    return {"ok": True}
+
+
+@router.post("/odoo/probar")
+def test_odoo(data: OdooIn, db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    import xmlrpc.client
+
+    try:
+        common = xmlrpc.client.ServerProxy(f"{data.url.rstrip('/')}/xmlrpc/2/common", allow_none=True)
+        version = common.version()
+        uid = common.authenticate(data.db, data.usuario, data.api_key, {})
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}
+    if not uid:
+        return {"ok": False, "error": "Autenticación rechazada por Odoo"}
+    return {"ok": True, "version": version.get("server_version"), "uid": uid}

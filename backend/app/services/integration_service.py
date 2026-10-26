@@ -83,7 +83,29 @@ def build_mcp_ctx(db: Session, tool_name: str, server_slug: str = "") -> Optiona
     name = (tool_name or "").lower()
     if name.startswith("m365_") or name.startswith("jira_"):
         ctx.update(_spider_ctx(db, name))
+    if name.startswith("odoo_") or "odoo" in (server_slug or "").lower():
+        ctx["odoo"] = _odoo_ctx(db, tenant.id)
     return json.dumps(ctx, ensure_ascii=False)
+
+
+def _odoo_ctx(db: Session, tenant_id: str) -> Optional[dict[str, Any]]:
+    """Credenciales Odoo de la empresa (tenant_integrations provider=odoo), descifradas.
+
+    Una empresa CWP = una empresa Odoo: company_id fija el filtro de datos.
+    """
+    try:
+        integ = db.query(TenantIntegration).filter(
+            TenantIntegration.provider == "odoo").first()
+    except Exception:  # noqa: BLE001
+        integ = None
+    if not integ or not integ.data_enc:
+        return None
+    try:
+        raw = decrypt_json(integ.data_enc) or {}
+    except Exception:  # noqa: BLE001
+        return None
+    return {"url": raw.get("url"), "db": raw.get("db"), "usuario": raw.get("usuario"),
+            "api_key": raw.get("api_key"), "company_id": raw.get("company_id")}
 
 
 def _spider_ctx(db: Session, tool_name: str) -> dict[str, Any]:

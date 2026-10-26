@@ -221,6 +221,13 @@ export const platformApi = {
   portal: async (): Promise<{ url: string }> => (await h().post('/tenant/billing/portal')).data,
   myTenants: async (): Promise<MyTenant[]> => (await h().get('/tenant/mis-empresas')).data,
 
+  odooIntegration: async (): Promise<{ configurado: boolean; url: string | null; db: string | null; usuario: string | null; company_id: number | null; estado: string }> =>
+    (await h().get('/tenant/integraciones/odoo')).data,
+  setOdooIntegration: async (p: { url: string; db: string; usuario: string; api_key: string; company_id?: number | null }) =>
+    (await h().put('/tenant/integraciones/odoo', p)).data,
+  deleteOdooIntegration: async (): Promise<void> => { await h().delete('/tenant/integraciones/odoo'); },
+  testOdooIntegration: async (p: { url: string; db: string; usuario: string; api_key: string }) =>
+    (await h().post('/tenant/integraciones/odoo/probar', p)).data,
   integrations: async (): Promise<Integration[]> => (await h().get('/tenant/integraciones')).data.integraciones,
   googleConnect: async (): Promise<{ url: string }> => (await h().post('/tenant/integraciones/google/conectar')).data,
   googleDisconnect: async (): Promise<void> => {

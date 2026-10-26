@@ -465,6 +465,7 @@ function IntegracionesSection({
           </Box>
         )}
       </Card>
+      <OdooCard canEdit={canEdit} onError={onError} onNotice={onNotice} />
       <ContaPlusCard canEdit={canEdit} onError={onError} />
     </>
   );
@@ -911,5 +912,90 @@ function BrandingCard({ canEdit, onError, onNotice }: { canEdit: boolean; onErro
         </Box>
       </Card>
     </Box>
+  );
+}
+
+
+function OdooCard({ canEdit, onError, onNotice }: { canEdit: boolean; onError: (m: string) => void; onNotice: (m: string) => void }) {
+  const [cfg, setCfg] = useState<{ configurado: boolean; url: string | null; db: string | null; usuario: string | null; company_id: number | null; estado: string } | null>(null);
+  const [form, setForm] = useState({ url: '', db: '', usuario: '', api_key: '', company_id: '' });
+  const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  const load = useCallback(() => {
+    platformApi.odooIntegration().then((c) => {
+      setCfg(c);
+      if (c.url) setForm((f) => ({ ...f, url: c.url || '', db: c.db || '', usuario: c.usuario || '',
+        company_id: c.company_id ? String(c.company_id) : '' }));
+    }).catch((e: unknown) => onError(errorMessage(e)));
+  }, [onError]);
+  useEffect(() => { load(); }, [load]);
+
+  const guardar = async () => {
+    setBusy(true);
+    try {
+      await platformApi.setOdooIntegration({ url: form.url, db: form.db, usuario: form.usuario,
+        api_key: form.api_key, company_id: form.company_id ? parseInt(form.company_id, 10) : null });
+      setOpen(false); load();
+      onNotice('Odoo configurado — una empresa CWP = una empresa Odoo');
+    } catch (e) { onError(errorMessage(e)); } finally { setBusy(false); }
+  };
+  const probar = async () => {
+    setBusy(true);
+    const r = await platformApi.testOdooIntegration({ url: form.url, db: form.db, usuario: form.usuario,
+      api_key: form.api_key }).catch((e: unknown) => ({ ok: false, error: errorMessage(e) }));
+    onNotice(r.ok ? `Conexión OK · Odoo ${r.version || ''}` : `Fallo: ${r.error || 'sin respuesta'}`);
+    setBusy(false);
+  };
+  const borrar = async () => {
+    if (!window.confirm('¿Quitar la configuración de Odoo?')) return;
+    setBusy(true);
+    try { await platformApi.deleteOdooIntegration(); load(); } catch (e) { onError(errorMessage(e)); }
+    setBusy(false);
+  };
+
+  return (
+    <Card title="Odoo (ERP · CRM · Facturación · Compras · Marketing)"
+      actions={<Chip size="small" label={cfg?.configurado ? `Conectado · ${cfg.db || ''}` : 'Sin configurar'}
+                     color={cfg?.configurado ? 'success' : 'default'} />}>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        Una empresa de CWP = una empresa de Odoo. Los agentes crean ofertas, pedidos, facturas, clientes y
+        oportunidades en tu instancia con las reglas de aprobación del conector.
+      </Typography>
+      {cfg?.configurado && (
+        <Typography variant="body2" sx={{ mb: 2 }}>
+          <b>{cfg.url}</b> · BD <b>{cfg.db}</b> · usuario <b>{cfg.usuario}</b>
+          {cfg.company_id ? ` · empresa ${cfg.company_id}` : ''}
+        </Typography>
+      )}
+      {canEdit && (
+        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Button variant="contained" size="small" onClick={() => setOpen((o) => !o)}>
+            {cfg?.configurado ? 'Editar' : 'Configurar'}
+          </Button>
+          {cfg?.configurado && <Button color="error" size="small" onClick={() => void borrar()} disabled={busy}>Quitar</Button>}
+        </Box>
+      )}
+      {open && canEdit && (
+        <Box sx={{ mt: 2, p: 2, border: '1px dashed', borderColor: 'divider', borderRadius: 1,
+                   display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+            <TextField label="URL" size="small" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })}
+              placeholder="https://odoo.midominio.com" sx={{ minWidth: 240 }} />
+            <TextField label="Base de datos" size="small" value={form.db} onChange={(e) => setForm({ ...form, db: e.target.value })} />
+            <TextField label="Usuario" size="small" value={form.usuario} onChange={(e) => setForm({ ...form, usuario: e.target.value })} />
+            <TextField label="API key" size="small" type="password" value={form.api_key}
+              onChange={(e) => setForm({ ...form, api_key: e.target.value })} sx={{ minWidth: 220 }} />
+            <TextField label="Empresa ID (opcional)" size="small" value={form.company_id}
+              onChange={(e) => setForm({ ...form, company_id: e.target.value })} sx={{ width: 170 }} />
+          </Box>
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            <Button variant="contained" size="small" disabled={busy || !form.url || !form.db || !form.usuario || !form.api_key}
+              onClick={() => void guardar()}>Guardar</Button>
+            <Button variant="outlined" size="small" disabled={busy} onClick={() => void probar()}>Probar</Button>
+            <Button size="small" onClick={() => setOpen(false)}>Cancelar</Button>
+          </Box>
+        </Box>
+      )}
+    </Card>
   );
 }

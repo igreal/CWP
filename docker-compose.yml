@@ -106,6 +106,17 @@ services:
       - ./datos/contaplus:/data/contaplus
     command: ["python", "servers/contaplus_server.py"]
 
+  # Odoo ERP/CRM por empresa (credenciales cifradas en tenant_integrations, provider=odoo)
+  mcp-odoo:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_ODOO_PORT: 8125
+      ODOO_URL: ${ODOO_URL:-http://odoo:8069}
+      ODOO_DB: ${ODOO_DB:-odoo}
+      TZ: Europe/Madrid
+    command: ["python", "servers/odoo_server.py"]
+
   # CWP Spider: Microsoft 365 y Jira para los digital workers (token y URL los inyecta CWP por empresa)
   mcp-m365:
     build: ./mcp-servers
