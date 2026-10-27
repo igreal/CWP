@@ -466,6 +466,7 @@ function IntegracionesSection({
         )}
       </Card>
       <OdooCard canEdit={canEdit} onError={onError} onNotice={onNotice} />
+      <DevinCard canEdit={canEdit} onError={onError} onNotice={onNotice} />
       <ContaPlusCard canEdit={canEdit} onError={onError} />
     </>
   );
@@ -992,6 +993,88 @@ function OdooCard({ canEdit, onError, onNotice }: { canEdit: boolean; onError: (
             <Button variant="contained" size="small" disabled={busy || !form.url || !form.db || !form.usuario || !form.api_key}
               onClick={() => void guardar()}>Guardar</Button>
             <Button variant="outlined" size="small" disabled={busy} onClick={() => void probar()}>Probar</Button>
+            <Button size="small" onClick={() => setOpen(false)}>Cancelar</Button>
+          </Box>
+        </Box>
+      )}
+    </Card>
+  );
+}
+
+
+function DevinCard({ canEdit, onError, onNotice }: { canEdit: boolean; onError: (m: string) => void; onNotice: (m: string) => void }) {
+  const [cfg, setCfg] = useState<{ configurado: boolean; api_url: string | null; org_id: string | null; modelo: string | null; estado: string } | null>(null);
+  const [form, setForm] = useState({ api_key: '', org_id: '', api_url: 'https://api.devin.ai', modelo: 'swe' });
+  const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  const load = useCallback(() => {
+    platformApi.devinIntegration().then((c) => {
+      setCfg(c);
+      if (c.api_url) setForm((f) => ({ ...f, api_url: c.api_url || f.api_url, org_id: c.org_id || '', modelo: c.modelo || 'swe' }));
+    }).catch((e: unknown) => onError(errorMessage(e)));
+  }, [onError]);
+  useEffect(() => { load(); }, [load]);
+
+  const guardar = async () => {
+    setBusy(true);
+    try {
+      await platformApi.setDevinIntegration({ api_key: form.api_key, org_id: form.org_id || null,
+        api_url: form.api_url, modelo: form.modelo });
+      setOpen(false); load();
+      onNotice('Devin configurado — los agentes ya pueden crear sesiones SWE');
+    } catch (e) { onError(errorMessage(e)); } finally { setBusy(false); }
+  };
+  const probar = async () => {
+    setBusy(true);
+    const r = await platformApi.testDevinIntegration({ api_key: form.api_key, org_id: form.org_id || null,
+      api_url: form.api_url }).catch((e: unknown) => ({ ok: false, error: errorMessage(e) }));
+    onNotice(r.ok ? `Conexión OK · Devin API ${r.status || ''}` : `Fallo: ${r.error || 'sin respuesta'}`);
+    setBusy(false);
+  };
+  const borrar = async () => {
+    if (!window.confirm('¿Quitar la configuración de Devin?')) return;
+    setBusy(true);
+    try { await platformApi.deleteDevinIntegration(); load(); } catch (e) { onError(errorMessage(e)); }
+    setBusy(false);
+  };
+
+  return (
+    <Card title="Devin (agente SWE en la nube)"
+      actions={<Chip size="small" label={cfg?.configurado ? `Conectado${cfg.org_id ? ` · org ${cfg.org_id}` : ''}` : 'Sin configurar'}
+                     color={cfg?.configurado ? 'success' : 'default'} />}>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        Tus digital workers delegan trabajos de código e investigación a sesiones de Devin que corren SWE-2:
+        crear sesión, mandar mensajes, leer estado y resultado. Clave de Service User de api.devin.ai.
+      </Typography>
+      {cfg?.configurado && (
+        <Typography variant="body2" sx={{ mb: 2 }}>
+          <b>{cfg.api_url}</b> · modelo <b>{cfg.modelo || 'swe'}</b>{cfg.org_id ? ` · org ${cfg.org_id}` : ' · cuenta personal'}
+        </Typography>
+      )}
+      {canEdit && (
+        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Button variant="contained" size="small" onClick={() => setOpen((o) => !o)}>
+            {cfg?.configurado ? 'Editar' : 'Configurar'}
+          </Button>
+          {cfg?.configurado && <Button color="error" size="small" onClick={() => void borrar()} disabled={busy}>Quitar</Button>}
+        </Box>
+      )}
+      {open && canEdit && (
+        <Box sx={{ mt: 2, p: 2, border: '1px dashed', borderColor: 'divider', borderRadius: 1,
+                   display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+            <TextField label="API key (apk_/cog_)" size="small" type="password" value={form.api_key}
+              onChange={(e) => setForm({ ...form, api_key: e.target.value })} sx={{ minWidth: 280 }} />
+            <TextField label="Org ID (opcional)" size="small" value={form.org_id}
+              onChange={(e) => setForm({ ...form, org_id: e.target.value })} sx={{ width: 220 }} />
+            <TextField label="API URL" size="small" value={form.api_url}
+              onChange={(e) => setForm({ ...form, api_url: e.target.value })} sx={{ minWidth: 240 }} />
+            <TextField label="Modelo" size="small" value={form.modelo}
+              onChange={(e) => setForm({ ...form, modelo: e.target.value })} sx={{ width: 130 }} />
+          </Box>
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            <Button variant="contained" size="small" disabled={busy || !form.api_key} onClick={() => void guardar()}>Guardar</Button>
+            <Button variant="outlined" size="small" disabled={busy || !form.api_key} onClick={() => void probar()}>Probar</Button>
             <Button size="small" onClick={() => setOpen(false)}>Cancelar</Button>
           </Box>
         </Box>

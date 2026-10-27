@@ -221,6 +221,13 @@ export const platformApi = {
   portal: async (): Promise<{ url: string }> => (await h().post('/tenant/billing/portal')).data,
   myTenants: async (): Promise<MyTenant[]> => (await h().get('/tenant/mis-empresas')).data,
 
+  devinIntegration: async (): Promise<{ configurado: boolean; api_url: string | null; org_id: string | null; modelo: string | null; estado: string }> =>
+    (await h().get('/tenant/integraciones/devin')).data,
+  setDevinIntegration: async (p: { api_key: string; org_id?: string | null; api_url?: string; modelo?: string }) =>
+    (await h().put('/tenant/integraciones/devin', p)).data,
+  deleteDevinIntegration: async (): Promise<void> => { await h().delete('/tenant/integraciones/devin'); },
+  testDevinIntegration: async (p: { api_key: string; org_id?: string | null; api_url?: string }) =>
+    (await h().post('/tenant/integraciones/devin/probar', p)).data,
   odooIntegration: async (): Promise<{ configurado: boolean; url: string | null; db: string | null; usuario: string | null; company_id: number | null; estado: string }> =>
     (await h().get('/tenant/integraciones/odoo')).data,
   setOdooIntegration: async (p: { url: string; db: string; usuario: string; api_key: string; company_id?: number | null }) =>

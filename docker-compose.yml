@@ -119,6 +119,16 @@ services:
       TZ: Europe/Madrid
     command: ["python", "servers/odoo_server.py"]
 
+  # Devin Cloud (sesiones SWE) — credenciales por empresa en tenant_integrations (provider=devin)
+  mcp-devin:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_DEVIN_PORT: 8126
+      DEVIN_API_URL: ${DEVIN_API_URL:-https://api.devin.ai}
+      TZ: Europe/Madrid
+    command: ["python", "servers/devin_server.py"]
+
   # CWP Spider: Microsoft 365 y Jira para los digital workers (token y URL los inyecta CWP por empresa)
   mcp-m365:
     build: ./mcp-servers

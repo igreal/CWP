@@ -231,3 +231,76 @@ def test_odoo(data: OdooIn, db: Session = Depends(get_db), user=Depends(require_
     if not uid:
         return {"ok": False, "error": "Autenticación rechazada por Odoo"}
     return {"ok": True, "version": version.get("server_version"), "uid": uid}
+
+
+# ─────────────────────────── Devin (SWE-2) ───────────────────────────
+
+DEVIN_PROVIDER = "devin"
+
+
+def _devin_out(integ) -> dict:
+    meta = (integ.meta or {}) if integ else {}
+    return {"configurado": bool(integ and integ.data_enc),
+            "api_url": meta.get("api_url"), "org_id": meta.get("org_id"),
+            "modelo": meta.get("modelo"), "estado": integ.status if integ else "sin_configurar"}
+
+
+@router.get("/devin")
+def get_devin(db: Session = Depends(get_db), user=Depends(require_page_view("config"))):
+    from app.models.tenant import TenantIntegration
+
+    require_tenant_id()
+    integ = db.query(TenantIntegration).filter(TenantIntegration.provider == DEVIN_PROVIDER).first()
+    return _devin_out(integ)
+
+
+class DevinIn(BaseModel):
+    api_key: str
+    org_id: Optional[str] = None
+    api_url: str = "https://api.devin.ai"
+    modelo: str = "swe"
+
+
+@router.put("/devin")
+def put_devin(data: DevinIn, db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    from app.core.crypto import encrypt_json
+    from app.models.tenant import TenantIntegration
+
+    require_tenant_id()
+    integ = db.query(TenantIntegration).filter(TenantIntegration.provider == DEVIN_PROVIDER).first()
+    if integ is None:
+        integ = TenantIntegration(provider=DEVIN_PROVIDER)
+        db.add(integ)
+    payload = {"api_url": data.api_url.rstrip("/"), "api_key": data.api_key,
+               "org_id": data.org_id or "", "modelo": data.modelo or "swe"}
+    integ.data_enc = encrypt_json(payload)
+    integ.meta = {"api_url": payload["api_url"], "org_id": payload["org_id"], "modelo": payload["modelo"]}
+    integ.status = "conectado"
+    db.commit()
+    return _devin_out(integ)
+
+
+@router.delete("/devin")
+def delete_devin(db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    from app.models.tenant import TenantIntegration
+
+    require_tenant_id()
+    integ = db.query(TenantIntegration).filter(TenantIntegration.provider == DEVIN_PROVIDER).first()
+    if integ:
+        db.delete(integ)
+        db.commit()
+    return {"ok": True}
+
+
+@router.post("/devin/probar")
+def test_devin(data: DevinIn, db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    import urllib.request as _req
+
+    base = f"/v3/organizations/{data.org_id}" if data.org_id else "/v1"
+    req = _req.Request(f"{data.api_url.rstrip('/')}{base}/sessions?limit=1",
+                       headers={"Authorization": f"Bearer {data.api_key}", "Accept": "application/json"})
+    try:
+        with _req.urlopen(req, timeout=30) as r:
+            return {"ok": True, "status": r.status}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": str(exc)[:300]}

@@ -90,7 +90,25 @@ def build_mcp_ctx(db: Session, tool_name: str, server_slug: str = "", agente: st
         ctx.update(_spider_ctx(db, name))
     if name.startswith("odoo_") or "odoo" in (server_slug or "").lower():
         ctx["odoo"] = _odoo_ctx(db, tenant.id)
+    if name.startswith("devin_") or "devin" in (server_slug or "").lower():
+        ctx["devin"] = _provider_ctx(db, "devin", ("api_url", "api_key", "org_id", "modelo"))
     return json.dumps(ctx, ensure_ascii=False)
+
+
+def _provider_ctx(db: Session, provider: str, keys: tuple[str, ...]) -> Optional[dict[str, Any]]:
+    """Credenciales de tenant_integrations descifradas → bloque del cwp_ctx."""
+    try:
+        integ = db.query(TenantIntegration).filter(
+            TenantIntegration.provider == provider).first()
+    except Exception:  # noqa: BLE001
+        integ = None
+    if not integ or not integ.data_enc:
+        return None
+    try:
+        raw = decrypt_json(integ.data_enc) or {}
+    except Exception:  # noqa: BLE001
+        return None
+    return {k: raw.get(k) for k in keys}
 
 
 def _odoo_ctx(db: Session, tenant_id: str) -> Optional[dict[str, Any]]:
