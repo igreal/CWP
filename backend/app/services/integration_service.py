@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.crypto import decrypt_json, encrypt_json
 from app.core.logger import get_logger
-from app.core.tenancy import current_tenant_id
+from app.core.tenancy import current_department_id, current_tenant_id
 from app.models.tenant import Tenant, TenantIntegration
 
 logger = get_logger(__name__)
@@ -62,7 +62,7 @@ def _is_google_tool(tool_name: str, server_slug: str = "") -> bool:
     return name.startswith(_GOOGLE_TOOL_PREFIXES) or any(k in slug for k in ("gmail", "sheets", "docs", "google"))
 
 
-def build_mcp_ctx(db: Session, tool_name: str, server_slug: str = "") -> Optional[str]:
+def build_mcp_ctx(db: Session, tool_name: str, server_slug: str = "", agente: str = "") -> Optional[str]:
     """JSON de ``cwp_ctx`` para la empresa actual (None fuera de contexto de empresa)."""
     tid = current_tenant_id()
     if not tid:
@@ -72,6 +72,11 @@ def build_mcp_ctx(db: Session, tool_name: str, server_slug: str = "") -> Optiona
         return None
     legacy = (tenant.settings or {}).get("storage_prefix", None) == ""
     ctx: dict[str, Any] = {"tenant": tenant.slug, "tenant_id": str(tenant.id), "legacy": legacy, "google": None}
+    dept = current_department_id()
+    if dept:
+        ctx["dept"] = dept
+    if agente:
+        ctx["agente"] = agente
     if _is_google_tool(tool_name, server_slug):
         try:
             tok = google_access_token(db)
@@ -137,12 +142,12 @@ def _spider_ctx(db: Session, tool_name: str) -> dict[str, Any]:
     return out
 
 
-def apply_ctx(db: Session, tool: Any, server: Any, tool_name: str, args: dict[str, Any]) -> dict[str, Any]:
+def apply_ctx(db: Session, tool: Any, server: Any, tool_name: str, args: dict[str, Any], agente: str = "") -> dict[str, Any]:
     """Quita cualquier ``cwp_ctx`` enviado por el modelo e inyecta el de la empresa si la tool lo admite."""
     out = {k: v for k, v in (args or {}).items() if k != CTX_ARG}
     schema = getattr(tool, "input_schema", None) if tool is not None else None
     if db is not None and tool_accepts_ctx(schema):
-        ctx = build_mcp_ctx(db, tool_name, getattr(server, "slug", ""))
+        ctx = build_mcp_ctx(db, tool_name, getattr(server, "slug", ""), agente)
         if ctx:
             out[CTX_ARG] = ctx
     return out

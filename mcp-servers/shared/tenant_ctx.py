@@ -76,3 +76,10 @@ def section(name: str) -> dict[str, Any] | None:
     c = _ctx.get() or {}
     value = c.get(name)
     return value if isinstance(value, dict) else None
+
+
+def field(name: str) -> str | None:
+    """Valor simple del contexto inyectado (``dept``, ``agente``…)."""
+    c = _ctx.get() or {}
+    v = c.get(name)
+    return v if isinstance(v, str) and v else None

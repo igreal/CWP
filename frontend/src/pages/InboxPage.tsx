@@ -58,6 +58,7 @@ import {
 } from '../services/busApi';
 import { ChatSession, ConsultableAgent, InboxItem } from '../types/inbox';
 import { AgentConstellation } from '../components/AgentConstellation';
+import { DocumentosPanel } from '../components/DocumentosPanel';
 import { busApi, BusGraph } from '../services/busApi';
 import { colors, typeScale, typography } from '../theme/designTokens';
 import { errorMessage } from '../utils/errorMessage';
@@ -825,6 +826,7 @@ export function InboxPage() {
         </Panel>
       </Box>
 
+      <DocumentosPanel />
       <AgentChatDrawer
         open={chatOpen}
         session={session}

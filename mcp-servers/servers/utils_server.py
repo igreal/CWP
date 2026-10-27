@@ -30,6 +30,7 @@ from shared.excel_utils import (
     workbook_metadata,
     write_workbook_with_meta,
 )
+from shared.tenant_ctx import field
 from shared.fs_sandbox import (
     DEPOSITO,
     fs_root,
@@ -559,6 +560,65 @@ def fs_renombrar(origen: str, destino: str) -> str:
         return _json(result)
     except Exception as exc:
         return _json({"ok": False, "error": str(exc)})
+
+
+
+
+# ─────────────────────────── Mis documentos (CWP 7.0) ───────────────────────────
+# Los agentes cogen/dejan documentos en el gestor de la empresa llamando a la API
+# interna del backend (/api/internal/documentos) — un único dueño de datos.
+
+_DOCS_API = os.getenv("CWP_DOCS_API", "http://backend:8000/api/internal/documentos")
+_DOCS_TOKEN = os.getenv("CWP_INTERNAL_TOKEN", "")
+
+
+def _docs_http(method: str, path: str, payload: dict | None = None) -> dict:
+    import urllib.request
+    req = urllib.request.Request(
+        f"{_DOCS_API}{path}", method=method,
+        data=json.dumps(payload).encode() if payload is not None else None,
+        headers={"Content-Type": "application/json", "X-CWP-Internal": _DOCS_TOKEN})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read().decode())
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+@mcp.tool(name="docs_listar")
+def docs_listar(ambito: str = "") -> str:
+    """Lista los documentos del gestor «Mis documentos» de la empresa.
+
+    Los agentes ven lo de su departamento y lo general. ambito: "" (todo),
+    "general" (compartido entre departamentos) o "departamento" (solo el suyo).
+    """
+    dept = field("dept")
+    q = f"?dept_id={dept}" if dept else ""
+    return _json(_docs_http("GET", f"/list{q}"))
+
+
+@mcp.tool(name="docs_coger")
+def docs_coger(doc_id: str) -> str:
+    """Descarga un documento del gestor por su id → {…, content_base64}.
+
+    Los ids salen de docs_listar. El binario llega en base64 para pasarlo a
+    fs_escribir, excel_*, etc.
+    """
+    dept = field("dept")
+    q = f"?dept_id={dept}" if dept else ""
+    return _json(_docs_http("GET", f"/get/{doc_id}{q}"))
+
+
+@mcp.tool(name="docs_dejar")
+def docs_dejar(filename: str, content_base64: str, ambito: str = "departamento",
+               content_type: str = "application/octet-stream") -> str:
+    """Deja un documento en «Mis documentos»: visible para el departamento
+    (ambito="departamento") o para toda la empresa (ambito="general").
+    """
+    return _json(_docs_http("POST", "/put", {
+        "filename": filename, "content_base64": content_base64,
+        "content_type": content_type, "ambito": ambito,
+        "agente": field("agente") or "", "department_id": field("dept")}))
 
 
 if __name__ == "__main__":

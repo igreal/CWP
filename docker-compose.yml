@@ -57,6 +57,8 @@ services:
     environment:
       MCP_UTILS_PORT: 8105
       UTILS_FS_ROOT: /data/utils-fs
+      CWP_DOCS_API: http://backend:8000/api/internal/documentos
+      CWP_INTERNAL_TOKEN: ${CWP_INTERNAL_TOKEN:-cwp-internal}
     volumes:
       - mcp_utils_data:/data/utils-fs
     command: ["python", "servers/utils_server.py"]
@@ -308,6 +310,7 @@ services:
       RUNS_CLOSE_GRACE_HOURS: ${RUNS_CLOSE_GRACE_HOURS:-72}
       KNOWLEDGE_READ_MAX_CHARS: ${KNOWLEDGE_READ_MAX_CHARS:-20000}
       # Ficheros de ciclos y conocimiento en disco (ciclos/ y knowledge/).
+      CWP_INTERNAL_TOKEN: ${CWP_INTERNAL_TOKEN:-cwp-internal}
       LOCAL_STORAGE_ROOT: /data/cwp
       # Multiempresa (plataforma). Sin CWP_BASE_DOMAIN funciona como una sola empresa.
       CWP_DEFAULT_TENANT: ${CWP_DEFAULT_TENANT:-principal}

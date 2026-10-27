@@ -18,6 +18,8 @@ import TravelExploreIcon from '@mui/icons-material/TravelExplore';
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh';
 import ForumIcon from '@mui/icons-material/Forum';
 import ApartmentIcon from '@mui/icons-material/Apartment';
+import ScatterPlotIcon from '@mui/icons-material/ScatterPlot';
+import DescriptionIcon from '@mui/icons-material/Description';
 export { colors, spacing, typography, cwpTokens } from '../theme/designTokens';
 
 export const CWP_NAV = [
@@ -27,6 +29,8 @@ export const CWP_NAV = [
       { id: 'inbox', label: 'Mi inbox', path: '/app/inbox', icon: InboxIcon },
       { id: 'mensajeria', label: 'Mensajería', path: '/app/mensajeria', icon: ForumIcon },
       { id: 'expedientes', label: 'Expedientes', path: '/app/expedientes', icon: FolderSharedIcon },
+      { id: 'constelacion', label: 'Constelación', path: '/app/constelacion', icon: ScatterPlotIcon },
+      { id: 'documentos', label: 'Mis documentos', path: '/app/documentos', icon: DescriptionIcon },
     ],
   },
   {

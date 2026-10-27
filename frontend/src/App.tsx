@@ -30,6 +30,8 @@ import { ExpedientesPage } from './pages/ExpedientesPage';
 import { DescubrimientoPage } from './pages/DescubrimientoPage';
 import { TransformacionPage } from './pages/TransformacionPage';
 import { DepartamentosPage } from './pages/DepartamentosPage';
+import { ConstelacionPage } from './pages/ConstelacionPage';
+import { MisDocumentosPage } from './pages/MisDocumentosPage';
 import { platformApi } from './services/platformApi';
 import { useAuth } from './contexts/AuthContext';
 
@@ -97,6 +99,8 @@ export default function App() {
           <Route path="/app" element={<ConsolaLayout />}>
             <Route index element={<DefaultRedirect />} />
             <Route path="inbox" element={<TabGuard tab="inbox"><InboxPage /></TabGuard>} />
+            <Route path="constelacion" element={<TabGuard tab="constelacion"><ConstelacionPage /></TabGuard>} />
+            <Route path="documentos" element={<TabGuard tab="documentos"><MisDocumentosPage /></TabGuard>} />
             <Route path="inbox/runs/:runId" element={<TabGuard tab="inbox"><RunPage /></TabGuard>} />
             <Route path="inbox/chats/:chatId" element={<TabGuard tab="inbox"><ChatPage /></TabGuard>} />
             <Route path="expedientes" element={<TabGuard tab="inbox"><ExpedientesPage /></TabGuard>} />
