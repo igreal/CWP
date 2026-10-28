@@ -304,3 +304,102 @@ def test_devin(data: DevinIn, db: Session = Depends(get_db), user=Depends(requir
             return {"ok": True, "status": r.status}
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "error": str(exc)[:300]}
+
+
+# ─────────────────────────── Email (IMAP/SMTP) ───────────────────────────
+
+EMAIL_PROVIDER = "email"
+_EMAIL_META = ("imap_host", "imap_port", "smtp_host", "smtp_port", "usuario",
+               "remitente", "nombre_remitente", "carpeta")
+
+
+def _email_out(integ) -> dict:
+    meta = (integ.meta or {}) if integ else {}
+    out = {"configurado": bool(integ and integ.data_enc), "estado": integ.status if integ else "sin_configurar"}
+    out.update({k: meta.get(k) for k in _EMAIL_META})
+    return out
+
+
+@router.get("/email")
+def get_email(db: Session = Depends(get_db), user=Depends(require_page_view("config"))):
+    from app.models.tenant import TenantIntegration
+
+    require_tenant_id()
+    integ = db.query(TenantIntegration).filter(TenantIntegration.provider == EMAIL_PROVIDER).first()
+    return _email_out(integ)
+
+
+class EmailIn(BaseModel):
+    imap_host: str
+    smtp_host: str
+    usuario: str
+    password: str
+    imap_port: int = 993
+    smtp_port: int = 587
+    remitente: Optional[str] = None
+    nombre_remitente: Optional[str] = None
+    carpeta: str = "INBOX"
+
+
+@router.put("/email")
+def put_email(data: EmailIn, db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    from app.core.crypto import encrypt_json
+    from app.models.tenant import TenantIntegration
+
+    require_tenant_id()
+    integ = db.query(TenantIntegration).filter(TenantIntegration.provider == EMAIL_PROVIDER).first()
+    if integ is None:
+        integ = TenantIntegration(provider=EMAIL_PROVIDER)
+        db.add(integ)
+    payload = {"imap_host": data.imap_host, "imap_port": data.imap_port,
+               "smtp_host": data.smtp_host, "smtp_port": data.smtp_port,
+               "usuario": data.usuario, "password": data.password,
+               "remitente": data.remitente or data.usuario,
+               "nombre_remitente": data.nombre_remitente or "", "carpeta": data.carpeta or "INBOX"}
+    integ.data_enc = encrypt_json(payload)
+    integ.meta = {k: v for k, v in payload.items() if k != "password"}
+    integ.status = "conectado"
+    db.commit()
+    return _email_out(integ)
+
+
+@router.delete("/email")
+def delete_email(db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    from app.models.tenant import TenantIntegration
+
+    require_tenant_id()
+    integ = db.query(TenantIntegration).filter(TenantIntegration.provider == EMAIL_PROVIDER).first()
+    if integ:
+        db.delete(integ)
+        db.commit()
+    return {"ok": True}
+
+
+@router.post("/email/probar")
+def test_email(data: EmailIn, db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    import imaplib
+    import smtplib
+    import ssl
+
+    out: dict = {"imap": None, "smtp": None}
+    try:
+        ctx = ssl.create_default_context()
+        m = imaplib.IMAP4_SSL(data.imap_host, data.imap_port, ssl_context=ctx)
+        m.login(data.usuario, data.password)
+        m.logout()
+        out["imap"] = "ok"
+    except Exception as exc:  # noqa: BLE001
+        out["imap"] = str(exc)[:200]
+    try:
+        ctx = ssl.create_default_context()
+        if data.smtp_port == 465:
+            s = smtplib.SMTP_SSL(data.smtp_host, data.smtp_port, context=ctx, timeout=20)
+        else:
+            s = smtplib.SMTP(data.smtp_host, data.smtp_port, timeout=20)
+            s.starttls(context=ctx)
+        s.login(data.usuario, data.password)
+        s.quit()
+        out["smtp"] = "ok"
+    except Exception as exc:  # noqa: BLE001
+        out["smtp"] = str(exc)[:200]
+    return {"ok": out["imap"] == "ok" and out["smtp"] == "ok", **out}

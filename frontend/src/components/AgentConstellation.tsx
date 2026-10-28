@@ -63,8 +63,8 @@ export function AgentConstellation({
     const m = new Map<string, Pt>();
     const n = nodes.length;
     if (!n) return m;
-    const rx = Math.min(W, Math.max(360, n * 90)) / 2 - 60;
-    const ry = H / 2 - 55;
+    const rx = Math.min(W, Math.max(400, n * 100)) / 2 - 70;
+    const ry = H / 2 - 80;
     nodes.forEach((node, i) => {
       const a = (i / n) * Math.PI * 2 - Math.PI / 2;
       m.set(node.slug, { x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry });
@@ -143,14 +143,19 @@ export function AgentConstellation({
           return (
             <g key={node.slug} transform={`translate(${p.x} ${p.y})`} style={{ cursor: 'pointer' }}
               onClick={() => onAgentClick(node.slug)}>
-              <circle r="19" fill={colors.sidebar.bg} stroke={col} strokeWidth="2" />
-              <text textAnchor="middle" dy="4.5" fontSize="11" fontWeight={600}
+              <circle r="34" fill={colors.sidebar.bg} stroke={col} strokeWidth="3" />
+              <circle r="34" fill="none" stroke={col} strokeWidth="1" opacity="0.25" strokeDasharray="3 3" />
+              <text textAnchor="middle" dy="7" fontSize="19" fontWeight={700}
                 fill={colors.sidebar.text} fontFamily={typography.fontFamily}>
                 {initials}
               </text>
-              <text textAnchor="middle" dy="34" fontSize="9.5" fill={colors.sidebar.textMuted}
+              <text textAnchor="middle" dy="50" fontSize="12" fontWeight={600}
+                fill={colors.sidebar.text} fontFamily={typography.fontFamily}>
+                {node.nombre.length > 22 ? `${node.nombre.slice(0, 21)}…` : node.nombre}
+              </text>
+              <text textAnchor="middle" dy="66" fontSize="10" fill={col}
                 fontFamily={typography.fontFamily}>
-                {node.nombre.length > 16 ? `${node.nombre.slice(0, 15)}…` : node.nombre}
+                {node.estado.replace(/_/g, ' ')}
               </text>
               <title>{`${node.nombre} · ${node.estado}`}</title>
             </g>

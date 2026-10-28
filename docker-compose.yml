@@ -119,6 +119,15 @@ services:
       TZ: Europe/Madrid
     command: ["python", "servers/odoo_server.py"]
 
+  # Buzón corporativo por empresa (IMAP/SMTP) — credenciales en tenant_integrations (provider=email)
+  mcp-email:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_EMAIL_PORT: 8127
+      TZ: Europe/Madrid
+    command: ["python", "servers/email_server.py"]
+
   # Devin Cloud (sesiones SWE) — credenciales por empresa en tenant_integrations (provider=devin)
   mcp-devin:
     build: ./mcp-servers

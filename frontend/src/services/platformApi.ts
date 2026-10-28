@@ -221,6 +221,15 @@ export const platformApi = {
   portal: async (): Promise<{ url: string }> => (await h().post('/tenant/billing/portal')).data,
   myTenants: async (): Promise<MyTenant[]> => (await h().get('/tenant/mis-empresas')).data,
 
+  emailIntegration: async (): Promise<Record<string, unknown> & { configurado: boolean; estado: string }> =>
+    (await h().get('/tenant/integraciones/email')).data,
+  setEmailIntegration: async (p: { imap_host: string; smtp_host: string; usuario: string; password: string;
+    imap_port?: number; smtp_port?: number; remitente?: string; nombre_remitente?: string; carpeta?: string }) =>
+    (await h().put('/tenant/integraciones/email', p)).data,
+  deleteEmailIntegration: async (): Promise<void> => { await h().delete('/tenant/integraciones/email'); },
+  testEmailIntegration: async (p: { imap_host: string; smtp_host: string; usuario: string; password: string;
+    imap_port?: number; smtp_port?: number }) =>
+    (await h().post('/tenant/integraciones/email/probar', p)).data,
   devinIntegration: async (): Promise<{ configurado: boolean; api_url: string | null; org_id: string | null; modelo: string | null; estado: string }> =>
     (await h().get('/tenant/integraciones/devin')).data,
   setDevinIntegration: async (p: { api_key: string; org_id?: string | null; api_url?: string; modelo?: string }) =>

@@ -621,5 +621,80 @@ def docs_dejar(filename: str, content_base64: str, ambito: str = "departamento",
         "agente": field("agente") or "", "department_id": field("dept")}))
 
 
+
+
+@mcp.tool(name="docs_crear")
+def docs_crear(filename: str, formato: str, contenido: str, ambito: str = "departamento",
+               titulo: str = "") -> str:
+    """Crea un documento ofimático y lo deja en «Mis documentos».
+
+    formato: xlsx | docx | pptx | md | csv
+    contenido:
+      - xlsx: JSON {hojas: {nombre: [[fila], [fila], …]}}
+      - docx: JSON {parrafos: [{texto, estilo?}]} — estilos: heading1..3, normal, list
+      - pptx: JSON {diapositivas: [{titulo, texto? | puntos?: [...]}]}
+      - md:   texto markdown plano
+      - csv:  JSON {filas: [[col], [col], …]} o texto CSV
+    """
+    fmt = (formato or "").lower().lstrip(".")
+    import io
+    try:
+        if fmt == "md":
+            blob = contenido.encode("utf-8"); mime = "text/markdown"
+        elif fmt == "csv":
+            try:
+                rows = json.loads(contenido).get("filas")
+            except Exception:
+                rows = None
+            if rows is None:
+                blob = contenido.encode("utf-8")
+            else:
+                import csv as _csv
+                buf = io.StringIO(); w = _csv.writer(buf)
+                for r in rows: w.writerow(r)
+                blob = buf.getvalue().encode("utf-8")
+            mime = "text/csv"
+        elif fmt == "xlsx":
+            from openpyxl import Workbook
+            wb = Workbook(); wb.remove(wb.active)
+            hojas = json.loads(contenido).get("hojas", {"Hoja1": []})
+            for nombre, filas in hojas.items():
+                ws = wb.create_sheet(str(nombre)[:31])
+                for fila in filas: ws.append(fila)
+            bio = io.BytesIO(); wb.save(bio); blob = bio.getvalue()
+            mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        elif fmt == "docx":
+            from docx import Document as _Docx
+            doc = _Docx()
+            if titulo: doc.add_heading(titulo, 0)
+            for p in json.loads(contenido).get("parrafos", []):
+                est = p.get("estilo", "normal"); txt = p.get("texto", "")
+                if est.startswith("heading"): doc.add_heading(txt, int(est[-1]))
+                elif est == "list": doc.add_paragraph(txt, style="List Bullet")
+                else: doc.add_paragraph(txt)
+            bio = io.BytesIO(); doc.save(bio); blob = bio.getvalue()
+            mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        elif fmt == "pptx":
+            from pptx import Presentation
+            from pptx.util import Inches, Pt
+            prs = Presentation()
+            for s in json.loads(contenido).get("diapositivas", []):
+                slide = prs.slides.add_slide(prs.slide_layouts[1])
+                slide.shapes.title.text = s.get("titulo", "")
+                body = slide.placeholders[1].text_frame
+                puntos = s.get("puntos") or ([s["texto"]] if s.get("texto") else [])
+                for i, pto in enumerate(puntos):
+                    (body.paragraphs[0] if i == 0 else body.add_paragraph()).text = pto
+            bio = io.BytesIO(); prs.save(bio); blob = bio.getvalue()
+            mime = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        else:
+            return _json({"ok": False, "error": f"Formato no soportado: {fmt} (xlsx|docx|pptx|md|csv)"})
+    except Exception as exc:
+        return _json({"ok": False, "error": f"No se pudo generar {fmt}: {exc}"})
+
+    return docs_dejar(filename=filename, content_base64=base64.b64encode(blob).decode(),
+                      ambito=ambito, content_type=mime)
+
+
 if __name__ == "__main__":
     mcp.run(transport="sse")

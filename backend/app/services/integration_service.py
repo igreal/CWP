@@ -92,6 +92,10 @@ def build_mcp_ctx(db: Session, tool_name: str, server_slug: str = "", agente: st
         ctx["odoo"] = _odoo_ctx(db, tenant.id)
     if name.startswith("devin_") or "devin" in (server_slug or "").lower():
         ctx["devin"] = _provider_ctx(db, "devin", ("api_url", "api_key", "org_id", "modelo"))
+    if name.startswith("email_") or "email" in (server_slug or "").lower():
+        ctx["email"] = _provider_ctx(db, "email", ("imap_host", "imap_port", "smtp_host", "smtp_port",
+                                                 "usuario", "password", "remitente",
+                                                 "nombre_remitente", "carpeta"))
     return json.dumps(ctx, ensure_ascii=False)
 
 

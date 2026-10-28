@@ -467,6 +467,7 @@ function IntegracionesSection({
       </Card>
       <OdooCard canEdit={canEdit} onError={onError} onNotice={onNotice} />
       <DevinCard canEdit={canEdit} onError={onError} onNotice={onNotice} />
+      <EmailCard canEdit={canEdit} onError={onError} onNotice={onNotice} />
       <ContaPlusCard canEdit={canEdit} onError={onError} />
     </>
   );
@@ -1075,6 +1076,94 @@ function DevinCard({ canEdit, onError, onNotice }: { canEdit: boolean; onError: 
           <Box sx={{ display: 'flex', gap: 1 }}>
             <Button variant="contained" size="small" disabled={busy || !form.api_key} onClick={() => void guardar()}>Guardar</Button>
             <Button variant="outlined" size="small" disabled={busy || !form.api_key} onClick={() => void probar()}>Probar</Button>
+            <Button size="small" onClick={() => setOpen(false)}>Cancelar</Button>
+          </Box>
+        </Box>
+      )}
+    </Card>
+  );
+}
+
+
+function EmailCard({ canEdit, onError, onNotice }: { canEdit: boolean; onError: (m: string) => void; onNotice: (m: string) => void }) {
+  const [cfg, setCfg] = useState<Record<string, unknown> & { configurado: boolean; estado: string } | null>(null);
+  const [form, setForm] = useState({ imap_host: '', smtp_host: '', usuario: '', password: '',
+    imap_port: '993', smtp_port: '587', remitente: '', nombre_remitente: '', carpeta: 'INBOX' });
+  const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  const load = useCallback(() => {
+    platformApi.emailIntegration().then((c) => {
+      setCfg(c);
+      setForm((f) => ({ ...f, imap_host: String(c.imap_host || ''), smtp_host: String(c.smtp_host || ''),
+        usuario: String(c.usuario || ''), imap_port: String(c.imap_port || 993),
+        smtp_port: String(c.smtp_port || 587), remitente: String(c.remitente || ''),
+        nombre_remitente: String(c.nombre_remitente || ''), carpeta: String(c.carpeta || 'INBOX') }));
+    }).catch((e: unknown) => onError(errorMessage(e)));
+  }, [onError]);
+  useEffect(() => { load(); }, [load]);
+
+  const guardar = async () => {
+    setBusy(true);
+    try {
+      await platformApi.setEmailIntegration({ imap_host: form.imap_host, smtp_host: form.smtp_host,
+        usuario: form.usuario, password: form.password,
+        imap_port: parseInt(form.imap_port, 10), smtp_port: parseInt(form.smtp_port, 10),
+        remitente: form.remitente || undefined, nombre_remitente: form.nombre_remitente || undefined,
+        carpeta: form.carpeta });
+      setOpen(false); load();
+      onNotice('Buzón configurado — los agentes ya pueden leer y enviar correo');
+    } catch (e) { onError(errorMessage(e)); } finally { setBusy(false); }
+  };
+  const probar = async () => {
+    setBusy(true);
+    const r = await platformApi.testEmailIntegration({ imap_host: form.imap_host, smtp_host: form.smtp_host,
+      usuario: form.usuario, password: form.password,
+      imap_port: parseInt(form.imap_port, 10), smtp_port: parseInt(form.smtp_port, 10) })
+      .catch((e: unknown) => ({ ok: false, imap: errorMessage(e), smtp: '' }));
+    onNotice(r.ok ? 'Conexión OK · IMAP y SMTP responden'
+      : `Fallo — IMAP: ${r.imap || '?'} · SMTP: ${r.smtp || '?'}`);
+    setBusy(false);
+  };
+  const borrar = async () => {
+    if (!window.confirm('¿Quitar la configuración del buzón?')) return;
+    setBusy(true);
+    try { await platformApi.deleteEmailIntegration(); load(); } catch (e) { onError(errorMessage(e)); }
+    setBusy(false);
+  };
+
+  return (
+    <Card title="Email (buzón corporativo · IMAP/SMTP)"
+      actions={<Chip size="small" label={cfg?.configurado ? `Conectado · ${String(cfg.usuario || '')}` : 'Sin configurar'}
+                     color={cfg?.configurado ? 'success' : 'default'} />}>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        Un buzón por empresa: los agentes leen la bandeja, buscan correos y envían respuestas con
+        las reglas de aprobación del conector. Compatible con cualquier IMAP/SMTP.
+      </Typography>
+      {canEdit && (
+        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+          <Button variant="contained" size="small" onClick={() => setOpen((o) => !o)}>
+            {cfg?.configurado ? 'Editar' : 'Configurar'}
+          </Button>
+          {cfg?.configurado && <Button color="error" size="small" onClick={() => void borrar()} disabled={busy}>Quitar</Button>}
+        </Box>
+      )}
+      {open && canEdit && (
+        <Box sx={{ mt: 2, p: 2, border: '1px dashed', borderColor: 'divider', borderRadius: 1,
+                   display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+            <TextField label="IMAP host" size="small" value={form.imap_host} onChange={(e) => setForm({ ...form, imap_host: e.target.value })} placeholder="imap.midominio.com" />
+            <TextField label="Puerto IMAP" size="small" value={form.imap_port} onChange={(e) => setForm({ ...form, imap_port: e.target.value })} sx={{ width: 110 }} />
+            <TextField label="SMTP host" size="small" value={form.smtp_host} onChange={(e) => setForm({ ...form, smtp_host: e.target.value })} placeholder="smtp.midominio.com" />
+            <TextField label="Puerto SMTP" size="small" value={form.smtp_port} onChange={(e) => setForm({ ...form, smtp_port: e.target.value })} sx={{ width: 110 }} />
+            <TextField label="Usuario" size="small" value={form.usuario} onChange={(e) => setForm({ ...form, usuario: e.target.value })} />
+            <TextField label="Contraseña" size="small" type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+            <TextField label="Remitente" size="small" value={form.remitente} onChange={(e) => setForm({ ...form, remitente: e.target.value })} placeholder="= usuario si vacío" />
+            <TextField label="Nombre remitente" size="small" value={form.nombre_remitente} onChange={(e) => setForm({ ...form, nombre_remitente: e.target.value })} />
+            <TextField label="Carpeta" size="small" value={form.carpeta} onChange={(e) => setForm({ ...form, carpeta: e.target.value })} sx={{ width: 120 }} />
+          </Box>
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            <Button variant="contained" size="small" disabled={busy || !form.imap_host || !form.smtp_host || !form.usuario || !form.password} onClick={() => void guardar()}>Guardar</Button>
+            <Button variant="outlined" size="small" disabled={busy} onClick={() => void probar()}>Probar</Button>
             <Button size="small" onClick={() => setOpen(false)}>Cancelar</Button>
           </Box>
         </Box>
