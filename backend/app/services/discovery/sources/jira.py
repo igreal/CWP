@@ -34,7 +34,13 @@ class JiraSource(BaseSource):
         else:
             raw = f"{creds.get('email', '')}:{creds.get('api_token', '')}".encode()
             headers["Authorization"] = "Basic " + base64.b64encode(raw).decode()
-        base = str(creds["base_url"]).rstrip("/")
+        from app.utils.outbound_url import validate_outbound_url
+
+        try:
+            base = validate_outbound_url(str(creds["base_url"]).rstrip("/"),
+                                         allow_hosts={"atlassian.net"})
+        except ValueError as exc:
+            raise SourceError(f"URL de Jira rechazada: {exc}") from exc
         return httpx.Client(base_url=base, headers=headers, timeout=settings.SPIDER_HTTP_TIMEOUT_S), creds
 
     def _get(self, c: httpx.Client, path: str, params: dict[str, Any]) -> dict[str, Any]:

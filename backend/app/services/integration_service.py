@@ -188,7 +188,7 @@ def google_redirect_uri() -> str:
     return platform_url("/api/public/google/callback")
 
 
-def _sign_state(tenant_id: str, user_id: str) -> str:
+def _sign_state(tenant_id: str, user_id: str, browser_nonce: str = "") -> str:
     from app.core.security import store_oauth_state
 
     nonce = uuid.uuid4().hex
@@ -197,6 +197,7 @@ def _sign_state(tenant_id: str, user_id: str) -> str:
         "tid": str(tenant_id),
         "uid": str(user_id),
         "n": nonce,
+        "bn": browser_nonce,
         "aud": _STATE_AUD,
         "exp": int(time.time()) + 600,
     }
@@ -215,7 +216,8 @@ def verify_state(state: str) -> dict[str, Any]:
     return data
 
 
-def google_authorize_url(tenant_id: str, user_id: str, login_hint: str = "") -> str:
+def google_authorize_url(tenant_id: str, user_id: str, login_hint: str = "",
+                         browser_nonce: str = "") -> str:
     if not google_oauth_enabled():
         raise IntegrationError("La plataforma no tiene configurado el cliente OAuth de Google.")
     params = {
@@ -226,7 +228,7 @@ def google_authorize_url(tenant_id: str, user_id: str, login_hint: str = "") -> 
         "access_type": "offline",
         "prompt": "consent",
         "include_granted_scopes": "true",
-        "state": _sign_state(tenant_id, user_id),
+        "state": _sign_state(tenant_id, user_id, browser_nonce),
     }
     if login_hint:
         params["login_hint"] = login_hint

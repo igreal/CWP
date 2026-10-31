@@ -140,15 +140,15 @@ def ping_tenant_subscription(db: Session, sub_id: str) -> Optional[dict[str, Any
     if s is None:
         return None
     preset = PRESETS.get(s.provider, {})
-    base_url = (s.base_url or preset.get("base_url") or "").rstrip("/")
     api_key = decrypt_str(s.api_key_enc) if s.api_key_enc else None
-    if not api_key:  # sin clave propia → la de plataforma para ese proveedor
+    if api_key:
+        base_url = (s.base_url or preset.get("base_url") or "").rstrip("/")
+    else:  # sin clave propia → plataforma: solo con el base_url del proveedor
         from app.models.tenant import LlmProvider
 
         prov = db.query(LlmProvider).filter(LlmProvider.slug == s.provider).first()
         api_key = provider_api_key(prov) if prov else None
-        if not base_url and prov:
-            base_url = (prov.base_url or "").rstrip("/")
+        base_url = ((prov.base_url if prov else None) or preset.get("base_url") or "").rstrip("/")
     model = (s.models or [None])[0] or ((preset.get("models") or [{}])[0].get("id"))
     if not model:
         return {"ok": False, "error": "Sin modelo configurado en la suscripción"}

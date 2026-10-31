@@ -26,11 +26,20 @@ def list_integrations(db: Session = Depends(get_db), user=Depends(require_page_v
 
 @router.post("/google/conectar")
 def google_connect(db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    import secrets
+
+    from fastapi.responses import JSONResponse
+
+    nonce = secrets.token_urlsafe(24)
     try:
-        url = IS.google_authorize_url(require_tenant_id(), str(user.id), login_hint=user.email or "")
+        url = IS.google_authorize_url(require_tenant_id(), str(user.id),
+                                      login_hint=user.email or "", browser_nonce=nonce)
     except IS.IntegrationError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return {"url": url}
+    resp = JSONResponse({"url": url})
+    resp.set_cookie("cwp_google_nonce", nonce, max_age=600, httponly=True,
+                    samesite="lax", secure=True)
+    return resp
 
 
 @router.delete("/google")
@@ -263,6 +272,12 @@ class DevinIn(BaseModel):
 
 @router.put("/devin")
 def put_devin(data: DevinIn, db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    from app.utils.outbound_url import validate_outbound_url
+
+    try:
+        data.api_url = validate_outbound_url(data.api_url, allow_hosts={"api.devin.ai"})
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
     from app.core.crypto import encrypt_json
     from app.models.tenant import TenantIntegration
 
@@ -296,8 +311,14 @@ def delete_devin(db: Session = Depends(get_db), user=Depends(require_page_edit("
 def test_devin(data: DevinIn, db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
     import urllib.request as _req
 
+    from app.utils.outbound_url import validate_outbound_url
+
+    try:
+        safe_url = validate_outbound_url(data.api_url, allow_hosts={"api.devin.ai"})
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}
     base = f"/v3/organizations/{data.org_id}" if data.org_id else "/v1"
-    req = _req.Request(f"{data.api_url.rstrip('/')}{base}/sessions?limit=1",
+    req = _req.Request(f"{safe_url}{base}/sessions?limit=1",
                        headers={"Authorization": f"Bearer {data.api_key}", "Accept": "application/json"})
     try:
         with _req.urlopen(req, timeout=30) as r:

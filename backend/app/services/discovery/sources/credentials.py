@@ -33,6 +33,15 @@ def get_credentials(db: Session, provider: str) -> Optional[dict[str, Any]]:
 def save_credentials(db: Session, provider: str, data: dict[str, Any]) -> TenantIntegration:
     if provider not in PROVIDERS:
         raise ValueError(f"Integración desconocida: {provider}")
+    if provider == JIRA:
+        from app.utils.outbound_url import validate_outbound_url
+
+        data = dict(data)
+        try:
+            data["base_url"] = validate_outbound_url(
+                data.get("base_url", ""), allow_hosts={"atlassian.net"})
+        except ValueError as exc:
+            raise ValueError(f"URL de Jira rechazada: {exc}") from exc
     missing = [k for k in REQUIRED[provider] if not str(data.get(k) or "").strip()]
     if provider == JIRA and not (data.get("api_token") or data.get("pat")):
         missing.append("api_token o pat")

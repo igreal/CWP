@@ -182,6 +182,7 @@ def google_callback(
     code: str = Query("", max_length=2048),
     state: str = Query("", max_length=4096),
     error: str = Query("", max_length=200),
+    request: Request = None,
     db: Session = Depends(get_db),
 ):
     """Vuelta del consentimiento de Google (URI de redirección única de la plataforma)."""
@@ -196,6 +197,10 @@ def google_callback(
         data = IS.verify_state(state)
     except IS.IntegrationError as exc:
         return RedirectResponse(platform_url(f"/?google=error&msg={quote(str(exc))}"), status_code=302)
+    # El callback debe venir del navegador que inició el flujo (nonce HttpOnly en cookie)
+    cookie_nonce = request.cookies.get("cwp_google_nonce") if request else None
+    if data.get("bn") and cookie_nonce != data["bn"]:
+        return RedirectResponse(platform_url("/?google=error&msg=navegador-no-vinculado"), status_code=302)
     tid, uid = data["tid"], data["uid"]
     with system_scope():
         tenant = db.get(Tenant, tid)
