@@ -40,7 +40,7 @@ Servicios: `frontend` (nginx + consola React/PWA), `backend` (FastAPI), `worker`
 
 - **Sin autenticar**: `/api/auth/login|refresh|recuperar-password|restablecer-password`, `/api/auth/setup-token` + `create-first-admin` (solo sin admin), `/api/setup` (onboarding), `/api/public/*` (alta de empresa, planes, `tls-ask`, webhook Stripe firmado, callback OAuth de Google), `/health*`, `/docs` fuera de production, sitio web `web`.
 - **Autenticados**: JWT HS256 con `tid` de empresa (cookie por subdominio o Bearer), CSRF por cabecera en rutas mutadoras; roles de empresa (`super_admin`, `admin`, `operador`, `auditor`) y operador de plataforma (`require_platform_operator`).
-- **Internos**: `/api/internal/web|db|documentos` con cabecera `X-CWP-Internal` = `CWP_INTERNAL_TOKEN`; **sin token configurado no hay comprobación**. Están en el mismo puerto público del backend.
+- **Internos**: `/api/internal/web|db|documentos` con cabecera `X-CWP-Internal` = `CWP_INTERNAL_TOKEN` (valor por defecto `cwp-internal` en `docker-compose.yml`; **si está vacío no hay comprobación**). Operan en `system_scope()` con la empresa que indica el llamante. Son alcanzables por el puerto público del backend y por el proxy `/api/` de nginx.
 - **Ficheros**: subidas a ciclos, conocimiento, documentos y paquetes (Caddy `max_size 210MB`).
 - **Indirectos**: todo texto que llega al LLM y las herramientas que este decide llamar (MCP, `db_*`, publicación web, correo, redes sociales).
 
@@ -80,6 +80,6 @@ Pendiente de confirmar. *(Suposición: nada excluido.)*
 ## 9. Preguntas abiertas
 
 - ¿Qué modo es el despliegue principal (SaaS público, on-prem o ambos)? ¿Exposición real del modo on-prem (LAN, Tailscale, Internet)?
-- ¿Es obligatorio `CWP_INTERNAL_TOKEN` en algún modo? ¿Deben `/api/internal/*` alcanzarse desde fuera de la red Docker?
+- ¿Debe `CWP_INTERNAL_TOKEN` ser obligatorio y aleatorio? ¿Deben `/api/internal/*` alcanzarse desde fuera de la red Docker?
 - ¿Riesgo aceptado: valores por defecto de desarrollo en `.env*.example`, contenido de demo en `paquetes/`, `*.command` y scripts locales?
 - ¿Qué integraciones externas están activas en producción?
