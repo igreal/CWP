@@ -778,8 +778,10 @@ def db_actualizar(tabla: str, filtro: str, cambios: str) -> str:
 @mcp.tool(name="db_borrar")
 def db_borrar(tabla: str, filtro: str) -> str:
     """Borra filas que cumplan el filtro (obligatorio, igualdad). filtro: JSON."""
+    dept = field("dept")
+    dp = f"&dept_id={urllib.parse.quote(dept)}" if dept else ""
     return _json(_db_http("DELETE", f"/{tabla}/filas", params=
-        f"tenant={urllib.parse.quote(field('tenant') or '')}&filtro={urllib.parse.quote(filtro or '{}')}"))
+        f"tenant={urllib.parse.quote(field('tenant') or '')}{dp}&filtro={urllib.parse.quote(filtro or '{}')}"))
 
 
 @mcp.tool(name="db_eliminar_tabla")

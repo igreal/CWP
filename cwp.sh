@@ -18,7 +18,8 @@ ensure_env() {
   if [ ! -f .env ]; then
     cp .env.example .env
     secret=$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 48)
-    sed -i "s/^JWT_SECRET=.*/JWT_SECRET=${secret}/" .env
+    sed -i "s/^CWP_INTERNAL_TOKEN=$(openssl rand -hex 24)
+JWT_SECRET=.*/JWT_SECRET=${secret}/" .env
     echo "· .env creado a partir de .env.example (JWT_SECRET aleatorio). Revisa LLM_MODEL."
   fi
   # Multiempresa: clave de cifrado de secretos (claves de IA, tokens de Google). Se genera una vez.

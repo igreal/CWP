@@ -30,8 +30,9 @@ def _ident(v: str, qué: str = "identificador") -> str:
     return s
 
 
-def _table(slug: str) -> str:
-    return f"{_SCHEMA}.t_{_ident(slug, 'tabla')}"
+def _table(slug: str, tenant_id: str) -> str:
+    short = tenant_id.replace("-", "")[:12]
+    return f"{_SCHEMA}.t_{short}_{_ident(slug, 'tabla')}"
 
 
 def ensure(dw: Session) -> None:
@@ -60,15 +61,18 @@ def ensure(dw: Session) -> None:
     dw.commit()
 
 
-def _meta(dw: Session, slug: str, dept_id: Optional[str]) -> Optional[dict]:
+def _meta(dw: Session, slug: str, tenant_id: str, dept_id: Optional[str]) -> Optional[dict]:
     row = dw.execute(text(f"""SELECT id, tenant_id, department_id, slug, nombre,
         descripcion, columnas, created_by, created_at
-        FROM {_SCHEMA}.dw_tables WHERE slug = :s
-        ORDER BY created_at LIMIT 1"""), {"s": slug}).mappings().first()
+        FROM {_SCHEMA}.dw_tables
+        WHERE tenant_id = :t AND slug = :s
+          AND (department_id IS NULL OR department_id::text = :d)
+        ORDER BY created_at LIMIT 1"""),
+        {"t": tenant_id, "s": slug, "d": dept_id or ""}).mappings().first()
     if not row:
         return None
-    if row["department_id"] is not None and dept_id and str(row["department_id"]) != dept_id:
-        return None
+    if row["department_id"] is not None and not dept_id:
+        return None  # tabla de departamento sin dept_id → inaccesible
     return dict(row)
 
 
@@ -92,7 +96,7 @@ def create_table(dw: Session, tenant_id: str, dept_id: Optional[str], nombre: st
                  columnas: list[dict], descripcion: str = "", created_by: str = "") -> dict:
     ensure(dw)
     slug = _ident(re.sub(r"[^a-z0-9_]+", "_", nombre.strip().lower()), "nombre de tabla")
-    if _meta(dw, slug, dept_id):
+    if _meta(dw, slug, tenant_id, dept_id):
         raise ValueError(f"Ya existe la tabla «{slug}»")
     cols = [{"nombre": _ident(c.get("nombre", ""), "columna"),
              "tipo": _TYPES.get((c.get("tipo") or "texto").lower(), "text")}
@@ -100,7 +104,7 @@ def create_table(dw: Session, tenant_id: str, dept_id: Optional[str], nombre: st
     if not cols:
         raise ValueError("La tabla necesita al menos una columna")
     ddl = ", ".join(f"{c['nombre']} {c['tipo']}" for c in cols)
-    dw.execute(text(f"""CREATE TABLE {_table(slug)} (
+    dw.execute(text(f"""CREATE TABLE {_table(slug, tenant_id)} (
         id bigserial PRIMARY KEY, created_at timestamp DEFAULT now(),
         updated_at timestamp DEFAULT now(), {ddl})"""))
     dw.execute(text(f"""INSERT INTO {_SCHEMA}.dw_tables
@@ -109,12 +113,12 @@ def create_table(dw: Session, tenant_id: str, dept_id: Optional[str], nombre: st
         {"t": tenant_id, "d": dept_id, "s": slug, "n": nombre, "ds": descripcion,
          "cs": __import__("json").dumps(cols), "cb": created_by})
     dw.commit()
-    return _meta_out(_meta(dw, slug, dept_id))
+    return _meta_out(_meta(dw, slug, tenant_id, dept_id))
 
 
 def insert_rows(dw: Session, tenant_id: str, dept_id: Optional[str],
                 slug: str, filas: list[dict]) -> dict:
-    meta = _meta(dw, slug, dept_id)
+    meta = _meta(dw, slug, tenant_id, dept_id)
     if not meta:
         raise ValueError(f"Tabla «{slug}» no encontrada o no visible")
     cols = {c["nombre"] for c in meta["columnas"]}
@@ -124,15 +128,15 @@ def insert_rows(dw: Session, tenant_id: str, dept_id: Optional[str],
         if not data:
             continue
         ks = ", ".join(data); vs = ", ".join(f":{k}" for k in data)
-        dw.execute(text(f"INSERT INTO {_table(slug)} ({ks}) VALUES ({vs})"), data)
+        dw.execute(text(f"INSERT INTO {_table(slug, tenant_id)} ({ks}) VALUES ({vs})"), data)
         done += 1
     dw.commit()
     return {"ok": True, "insertadas": done}
 
 
-def read_rows(dw: Session, dept_id: Optional[str], slug: str,
+def read_rows(dw: Session, tenant_id: str, dept_id: Optional[str], slug: str,
               filtro: Optional[dict] = None, limite: int = 200) -> dict:
-    meta = _meta(dw, slug, dept_id)
+    meta = _meta(dw, slug, tenant_id, dept_id)
     if not meta:
         raise ValueError(f"Tabla «{slug}» no encontrada o no visible")
     cols = {c["nombre"] for c in meta["columnas"]} | {"id", "created_at", "updated_at"}
@@ -142,16 +146,16 @@ def read_rows(dw: Session, dept_id: Optional[str], slug: str,
             params[k] = v
     if params:
         where = "WHERE " + " AND ".join(f"{k} = :{k}" for k in params)
-    rows = dw.execute(text(f"SELECT * FROM {_table(slug)} {where} "
+    rows = dw.execute(text(f"SELECT * FROM {_table(slug, tenant_id)} {where} "
                            f"ORDER BY id DESC LIMIT :lim"),
                       {**params, "lim": min(limite, _MAX_LIMIT)}).mappings().all()
     return {"tabla": slug, "columnas": meta["columnas"], "filas": [dict(r) for r in rows],
             "total": len(rows)}
 
 
-def update_rows(dw: Session, dept_id: Optional[str], slug: str,
+def update_rows(dw: Session, tenant_id: str, dept_id: Optional[str], slug: str,
                 filtro: dict, cambios: dict) -> dict:
-    meta = _meta(dw, slug, dept_id)
+    meta = _meta(dw, slug, tenant_id, dept_id)
     if not meta:
         raise ValueError(f"Tabla «{slug}» no encontrada o no visible")
     cols = {c["nombre"] for c in meta["columnas"]}
@@ -164,14 +168,14 @@ def update_rows(dw: Session, dept_id: Optional[str], slug: str,
     set_sql = ", ".join(f"{k} = :s_{k}" for k in sets)
     where_sql = " AND ".join(f"{k[2:]} = :{k}" for k in wheres)
     params = {f"s_{k}": v for k, v in sets.items()} | wheres
-    r = dw.execute(text(f"UPDATE {_table(slug)} SET {set_sql}, "
+    r = dw.execute(text(f"UPDATE {_table(slug, tenant_id)} SET {set_sql}, "
                         f"updated_at = now() WHERE {where_sql}"), params)
     dw.commit()
     return {"ok": True, "actualizadas": r.rowcount}
 
 
-def delete_rows(dw: Session, dept_id: Optional[str], slug: str, filtro: dict) -> dict:
-    meta = _meta(dw, slug, dept_id)
+def delete_rows(dw: Session, tenant_id: str, dept_id: Optional[str], slug: str, filtro: dict) -> dict:
+    meta = _meta(dw, slug, tenant_id, dept_id)
     if not meta:
         raise ValueError(f"Tabla «{slug}» no encontrada o no visible")
     cols = {c["nombre"] for c in meta["columnas"]}
@@ -179,16 +183,16 @@ def delete_rows(dw: Session, dept_id: Optional[str], slug: str, filtro: dict) ->
     if not wheres:
         raise ValueError("El filtro es obligatorio — sin filtro se borraría todo")
     where_sql = " AND ".join(f"{k[2:]} = :{k}" for k in wheres)
-    r = dw.execute(text(f"DELETE FROM {_table(slug)} WHERE {where_sql}"), wheres)
+    r = dw.execute(text(f"DELETE FROM {_table(slug, tenant_id)} WHERE {where_sql}"), wheres)
     dw.commit()
     return {"ok": True, "borradas": r.rowcount}
 
 
-def drop_table(dw: Session, dept_id: Optional[str], slug: str) -> dict:
-    meta = _meta(dw, slug, dept_id)
+def drop_table(dw: Session, tenant_id: str, dept_id: Optional[str], slug: str) -> dict:
+    meta = _meta(dw, slug, tenant_id, dept_id)
     if not meta:
         raise ValueError(f"Tabla «{slug}» no encontrada o no visible")
-    dw.execute(text(f"DROP TABLE IF EXISTS {_table(slug)}"))
+    dw.execute(text(f"DROP TABLE IF EXISTS {_table(slug, tenant_id)}"))
     dw.execute(text(f"DELETE FROM {_SCHEMA}.dw_tables WHERE id = :i"), {"i": meta["id"]})
     dw.commit()
     return {"ok": True, "eliminada": slug}
