@@ -21,6 +21,9 @@ https:// {
 		Referrer-Policy strict-origin-when-cross-origin
 		-Server
 	}
+	handle /api/internal/* {
+		respond 404
+	}
 	reverse_proxy frontend:80 {
 		header_up Host {host}
 		header_up X-Forwarded-Host {host}
