@@ -1,0 +1,11 @@
+{
+  "name": "CWP · Mi Mini-yo",
+  "short_name": "Mini-yo",
+  "start_url": "/app/inbox",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "icons": [
+    { "src": "/sonny.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

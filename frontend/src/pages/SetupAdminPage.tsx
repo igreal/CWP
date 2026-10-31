@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Box, Button, Typography } from '@mui/material';
+import { Alert, Box, Button, Divider, Typography } from '@mui/material';
 import { AuthSplitLayout } from '../components/AuthSplitLayout';
 import { CorporateTextField } from '../components/ui/CorporateTextField';
 import { useAuth } from '../contexts/AuthContext';
@@ -13,6 +13,8 @@ import { validatePassword } from '../utils/passwordValidator';
 export function SetupAdminPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [empresa, setEmpresa] = useState('');
+  const [comercial, setComercial] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -59,17 +61,27 @@ export function SetupAdminPage() {
 
     setLoading(true);
     try {
+      // 1) primer super_admin (endurece setup hasta que existe uno)
       await apiService.createFirstAdmin({
         email,
         password,
         first_name: firstName.trim(),
         last_name: lastName.trim(),
       });
+      // 2) empresa + MCPs + Mini-yo (onboarding completo)
+      await apiService.http.post('/api/setup', {
+        nombre_empresa: empresa,
+        denominacion_comercial: comercial || null,
+        email,
+        password,
+        nombre: firstName.trim(),
+        apellidos: lastName.trim(),
+      });
       await login(email, password);
       navigate('/app', { replace: true });
     } catch (err) {
       setError(
-        errorMessage(err, 'No se ha podido crear el administrador. Inténtalo de nuevo.'),
+        errorMessage(err, 'No se ha podido completar el onboarding. Inténtalo de nuevo.'),
       );
     } finally {
       setLoading(false);
@@ -90,11 +102,11 @@ export function SetupAdminPage() {
           mb: 0.5,
         }}
       >
-        Crear administrador
+        Configurar {brandAssets.productName}
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        No hay administrador en {brandAssets.productName}. Crea el primer usuario con acceso
-        completo a la plataforma.
+        La plataforma nace vacía: empresa, administrador y conectores en un paso.
+        Después podrás descargar el prompt para generar tus agentes (.cwpkg).
       </Typography>
 
       {error && (
@@ -104,6 +116,23 @@ export function SetupAdminPage() {
       )}
 
       <Box component="form" onSubmit={handleSubmit} sx={{ ...authFormStackSx() }}>
+        <Typography variant="overline" color="text.secondary">Empresa</Typography>
+        <CorporateTextField
+          fullWidth
+          label="Nombre de la empresa"
+          value={empresa}
+          onChange={(e) => setEmpresa(e.target.value)}
+          required
+          helperText="El identificador se deriva del nombre."
+        />
+        <CorporateTextField
+          fullWidth
+          label="Denominación comercial (opcional)"
+          value={comercial}
+          onChange={(e) => setComercial(e.target.value)}
+        />
+        <Divider sx={{ my: 1 }} />
+        <Typography variant="overline" color="text.secondary">Super administrador</Typography>
         <CorporateTextField
           fullWidth
           label="Nombre"
@@ -118,7 +147,6 @@ export function SetupAdminPage() {
           value={lastName}
           onChange={(e) => setLastName(e.target.value)}
           autoComplete="family-name"
-          required
         />
         <CorporateTextField
           fullWidth
@@ -149,20 +177,21 @@ export function SetupAdminPage() {
           required
         />
         <Button
-          fullWidth
           type="submit"
           variant="contained"
-          disabled={loading || !firstName || !lastName || !email || !password || !confirmPassword}
-          sx={{
-            py: 1.15,
-            borderRadius: '4.8px',
-            fontFamily: typography.fontFamilyDisplay,
-            fontWeight: typography.fontWeight.semibold,
-            boxShadow: 'none',
-            '&:hover': { boxShadow: 'none', bgcolor: colors.primary.light },
-          }}
+          size="large"
+          disabled={loading || !empresa.trim()}
+          sx={{ mt: 1 }}
         >
-          {loading ? 'Creando…' : 'Crear administrador'}
+          {loading ? 'Configurando…' : 'Crear plataforma'}
+        </Button>
+        <Button
+          href="/api/setup/prompt-cwpkg"
+          variant="text"
+          size="small"
+          sx={{ alignSelf: 'center' }}
+        >
+          Descargar prompt para generar .cwpkg
         </Button>
       </Box>
     </AuthSplitLayout>

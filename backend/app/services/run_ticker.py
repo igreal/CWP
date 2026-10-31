@@ -12,6 +12,7 @@ import time
 
 from app.core.config import settings
 from app.core.logger import get_logger
+import os
 
 logger = get_logger(__name__)
 
@@ -153,6 +154,7 @@ def _loop() -> None:
             woken = _tick_once()
             if woken:
                 logger.info("Ticker de runs: ejecuciones reanudadas", extra_data={"woken": woken})
+            _daily_usage_report()
         except Exception as exc:
             logger.error("Fallo en ticker de runs", exc_info=exc)
 
@@ -171,3 +173,71 @@ def start_run_ticker() -> None:
 
 def stop_run_ticker() -> None:
     _stop.set()
+
+
+# ─────────────────────────── Reporte diario de uso (CWP 8.0) ───────────────────────────
+
+_LAST_REPORT_DAY = {"day": None}
+
+
+def _daily_usage_report() -> None:
+    """Reporta los usuarios activos del día a facturacion@cognitionworkers.com.
+
+    Envía una vez al día (marca en memoria del worker). Sin SMTP configurado
+    (CWP_SMTP_HOST/…) registra el informe en logs — no bloquea el ticker.
+    """
+    import smtplib
+    import ssl
+    from datetime import datetime, timedelta
+    from email.mime.text import MIMEText
+
+    today = datetime.utcnow().date()
+    if _LAST_REPORT_DAY["day"] == today or datetime.utcnow().hour < 6:
+        return  # ya enviado hoy o demasiado pronto
+    try:
+        from app.core.database import SessionLocal
+        from app.models.user import User
+        from sqlalchemy import func, text
+
+        db = SessionLocal()
+        try:
+            desde = datetime.combine(today, datetime.min.time())
+            activos = db.query(func.count(User.id)).filter(
+                User.last_login_at >= desde).scalar() or 0
+            total = db.query(func.count(User.id)).scalar() or 0
+            empresas = db.execute(text(
+                "SELECT slug, count(DISTINCT u.id) FROM tenants t "
+                "LEFT JOIN tenant_memberships m ON m.tenant_id=t.id "
+                "LEFT JOIN users u ON u.id=m.user_id AND u.last_login_at >= :d "
+                "GROUP BY t.slug"), {"d": desde}).all()
+        finally:
+            db.close()
+        lineas = [f"CWP · usuarios activos {today}", "",
+                  f"Usuarios activos hoy: {activos}", f"Usuarios totales: {total}", ""]
+        for slug, n in empresas:
+            lineas.append(f"  {slug}: {n}")
+        cuerpo = "\n".join(lineas)
+
+        host = getattr(settings, "CWP_SMTP_HOST", "") or os.getenv("CWP_SMTP_HOST", "")
+        if not host:
+            logger.info("Reporte diario (sin SMTP)", extra_data={"activos": activos, "total": total})
+            _LAST_REPORT_DAY["day"] = today
+            return
+        port = int(os.getenv("CWP_SMTP_PORT", "587"))
+        msg = MIMEText(cuerpo, "plain", "utf-8")
+        msg["Subject"] = f"CWP usuarios diarios · {today} · {activos} activos"
+        msg["From"] = os.getenv("CWP_SMTP_FROM", "cwp@cognitionworkers.com")
+        msg["To"] = "facturacion@cognitionworkers.com"
+        ctx = ssl.create_default_context()
+        s = smtplib.SMTP_SSL(host, port, context=ctx, timeout=30) if port == 465             else smtplib.SMTP(host, port, timeout=30)
+        if port != 465:
+            s.starttls(context=ctx)
+        user_ = os.getenv("CWP_SMTP_USER", "")
+        if user_:
+            s.login(user_, os.getenv("CWP_SMTP_PASSWORD", ""))
+        s.sendmail(msg["From"], [msg["To"]], msg.as_string())
+        s.quit()
+        _LAST_REPORT_DAY["day"] = today
+        logger.info("Reporte diario enviado", extra_data={"activos": activos})
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Reporte diario falló", extra_data={"error": str(exc)[:200]})

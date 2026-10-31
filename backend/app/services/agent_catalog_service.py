@@ -413,6 +413,7 @@ def create_agent(db: Session, data: dict[str, Any], creator: Any | None = None) 
 
     if data.get("mcp_grants"):
         sync_mcp_grants(db, agent, data["mcp_grants"])
+    _auto_grant_default_servers(db, agent)
     if data.get("skill_slugs") is not None:
         sync_skills(db, agent, data["skill_slugs"])
     if data.get("knowledge_grants") is not None:
@@ -674,3 +675,17 @@ def delete_agent_rows(db: Session, agent: Agent) -> list[str]:
     db.delete(agent)
     db.flush()
     return blob_refs
+
+
+def _auto_grant_default_servers(db: Session, agent: Agent) -> None:
+    """CWP 8.0: todo agente nace con acceso a los conectores por defecto
+    (utils → Mis documentos, ficheros y workspace DB de su departamento)."""
+    from app.models.mcp_server import McpServer
+
+    default_slugs = ("utils",)
+    granted = {g.mcp_server_id for g in agent.mcp_grants or []}
+    for slug in default_slugs:
+        server = db.query(McpServer).filter(McpServer.slug == slug).first()
+        if server and server.id not in granted:
+            db.add(AgentMcpGrant(agent_id=agent.id, mcp_server_id=server.id,
+                                 access_level="all", tenant_id=agent.tenant_id))

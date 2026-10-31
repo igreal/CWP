@@ -788,5 +788,52 @@ def db_eliminar_tabla(tabla: str) -> str:
     return _json(_db_http("DELETE", f"/tablas/{tabla}", params=f"tenant={_t()}{_d()}"))
 
 
+
+
+# ─────────────────────────── Sitio web de la empresa (CWP 8.0) ───────────────────────────
+
+_WEB_API = os.getenv("CWP_WEB_API", "http://backend:8000/api/internal/web")
+
+
+def _web_http(method: str, path: str, payload: dict | None = None, params: str = "") -> dict:
+    q = f"?{params}" if params else ""
+    req = urllib.request.Request(
+        f"{_WEB_API}{path}{q}", method=method,
+        data=json.dumps(payload).encode() if payload is not None else None,
+        headers={"Content-Type": "application/json", "X-CWP-Internal": _DOCS_TOKEN})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read().decode())
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+@mcp.tool(name="web_listar")
+def web_listar() -> str:
+    """Lista los ficheros del sitio web de la empresa (rutas y tamaños)."""
+    return _json(_web_http("GET", "/ficheros"))
+
+
+@mcp.tool(name="web_leer")
+def web_leer(path: str) -> str:
+    """Lee un fichero del sitio web (texto; binarios llegan en base64)."""
+    import urllib.parse
+    return _json(_web_http("GET", "/fichero", params=f"path={urllib.parse.quote(path)}"))
+
+
+@mcp.tool(name="web_publicar")
+def web_publicar(path: str, contenido: str) -> str:
+    """Publica/actualiza un fichero del sitio web (html, css, js, md, svg, txt…).
+    Máx 512 KB. La página principal es index.html."""
+    return _json(_web_http("PUT", "/fichero", {"path": path, "contenido": contenido}))
+
+
+@mcp.tool(name="web_borrar")
+def web_borrar(path: str) -> str:
+    """Elimina un fichero del sitio web."""
+    import urllib.parse
+    return _json(_web_http("DELETE", "/fichero", params=f"path={urllib.parse.quote(path)}"))
+
+
 if __name__ == "__main__":
     mcp.run(transport="sse")

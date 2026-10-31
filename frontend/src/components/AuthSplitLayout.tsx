@@ -52,7 +52,10 @@ export function AuthSplitLayout({ children, sonnyMood = 'disponible' }: AuthSpli
           }}
         >
           <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Typography sx={monoLabelSx}>{brandAssets.companyName}</Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Sonny mood="disponible" size={22} />
+              <Typography sx={monoLabelSx}>{brandAssets.companyName}</Typography>
+            </Box>
             <Typography sx={monoLabelSx}>ON-PREM · IA LOCAL</Typography>
           </Box>
 

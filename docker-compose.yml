@@ -119,6 +119,17 @@ services:
       TZ: Europe/Madrid
     command: ["python", "servers/odoo_server.py"]
 
+  # Sitio web de la empresa — nginx sirve el volumen; el agente de
+  # comunicación publica ficheros vía /api/internal/web (mismo volumen montado en backend)
+  web:
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - cwp_website:/usr/share/nginx/html:ro
+      - ./website:/data/website-src:ro
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
   # Buzón corporativo por empresa (IMAP/SMTP) — credenciales en tenant_integrations (provider=email)
   mcp-email:
     build: ./mcp-servers
@@ -364,6 +375,7 @@ services:
       - "${BACKEND_PORT:-8003}:8000"
     volumes:
       - cwp_files:/data/cwp
+      - cwp_website:/data/website
       - ./datos/contaplus:/data/contaplus
       - ./paquetes:/app/paquetes:ro
       - ./datos/spider:/data/spider:ro
@@ -398,6 +410,7 @@ services:
       start_period: 120s
     volumes:
       - cwp_files:/data/cwp
+      - cwp_website:/data/website
       - ./datos/contaplus:/data/contaplus
       - ./paquetes:/app/paquetes:ro
       - ./datos/spider:/data/spider:ro
@@ -449,6 +462,7 @@ services:
     command: --proxy-mode
 
 volumes:
+  cwp_website:
   odoo_db_data:
   odoo_data:
   postgres_data:

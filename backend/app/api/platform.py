@@ -427,6 +427,14 @@ async def post_agent_bundle_patch(
     return AgentBundlePatchOut(**plan_to_out(plan, dry_run=False, applied=True))
 
 
+
+def _is_super_admin(user) -> bool:
+    if getattr(user, "is_superadmin", False):
+        return True
+    role = getattr(user, "role", None)
+    return getattr(role, "name", "") == "super_admin"
+
+
 @router.patch("/agents/{slug}", response_model=AgentOut)
 async def update_agent(
     slug: str,
@@ -447,6 +455,9 @@ async def update_agent(
             detail="No se puede editar un agente archivado. Restáuralo primero.",
         )
     changed_fields = list(data.model_dump(exclude_unset=True).keys())
+    if ("guardrails" in changed_fields or "reglas" in changed_fields) and not _is_super_admin(user):
+        raise HTTPException(status_code=403,
+            detail="Solo el super administrador puede modificar los guardarraíles")
     try:
         agent = agent_catalog.update_agent(db, agent, data.model_dump(exclude_unset=True))
     except ValueError as exc:
@@ -884,6 +895,9 @@ async def update_skill(
     db: Session = Depends(get_db),
     user=Depends(require_page_edit("capacidades")),
 ):
+    if "guardrails" in (body.model_dump(exclude_unset=True) or {}) and not _is_super_admin(user):
+        raise HTTPException(status_code=403,
+            detail="Solo el super administrador puede modificar los guardarraíles")
     skill = catalog.update_skill(db, slug, body.model_dump(exclude_unset=True), user)
     return SkillOut(**catalog.skill_to_out(skill, db))
 
