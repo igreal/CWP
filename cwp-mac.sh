@@ -54,6 +54,7 @@ ensure_env() {
   [ -f "$ENV_FILE" ] || {
     cp .env.mac.example "$ENV_FILE"
     set_kv JWT_SECRET "$(rand 48)"
+    set_kv CWP_INTERNAL_TOKEN "$(rand 48)"
     set_kv CWP_SECRETS_KEY "$(rand 48)"
     say ".env.mac creado."
   }

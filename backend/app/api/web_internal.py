@@ -22,9 +22,11 @@ _ALLOWED = {".html", ".htm", ".css", ".js", ".txt", ".md", ".svg",
 _MAX_SIZE = 512 * 1024
 
 
+from app.core.internal_auth import check_internal as _check_token
+
+
 def _check(token: Optional[str]) -> None:
-    if _INTERNAL_TOKEN and token != _INTERNAL_TOKEN:
-        raise HTTPException(403, "Llamada interna no autorizada")
+    _check_token(token)
 
 
 def _safe(path: str) -> Path:
@@ -32,8 +34,10 @@ def _safe(path: str) -> Path:
     if ".." in p.split("/"):
         raise HTTPException(400, "Ruta no permitida")
     full = (_WEB_DIR / p).resolve()
-    if not str(full).startswith(str(_WEB_DIR.resolve())):
-        raise HTTPException(400, "Ruta fuera del sitio")
+    try:
+        full.relative_to(_WEB_DIR.resolve())
+    except ValueError:
+        raise HTTPException(400, "Ruta fuera del sitio") from None
     if full.suffix.lower() not in _ALLOWED:
         raise HTTPException(400, f"Extensión no permitida «{full.suffix}»")
     return full

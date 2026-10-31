@@ -22,9 +22,11 @@ internal = APIRouter()
 _INTERNAL_TOKEN = os.getenv("CWP_INTERNAL_TOKEN", "")
 
 
+from app.core.internal_auth import check_internal as _check_token
+
+
 def _check(token: Optional[str]) -> None:
-    if _INTERNAL_TOKEN and token != _INTERNAL_TOKEN:
-        raise HTTPException(403, "Llamada interna no autorizada")
+    _check_token(token)
 
 
 def _tenant_id(db: Session, tenant: str) -> str:
@@ -98,7 +100,8 @@ def leer(slug: str, tenant: str = Query(...), dept_id: Optional[str] = Query(Non
     f = _json.loads(filtro) if filtro else None
     with system_scope():
         _tenant_id(db, tenant)  # valida
-        return _wrap(WDB.read_rows, db, dept_id, slug, f, limite)
+        tid = _tenant_id(db, tenant)
+        return _wrap(WDB.read_rows, db, tid, dept_id, slug, f, limite)
 
 
 @internal.post("/{slug}/filas")
@@ -106,8 +109,8 @@ def insertar(slug: str, data: FilasIn, token: Optional[str] = Header(None, alias
              db: Session = Depends(get_db)):
     _check(token)
     with system_scope():
-        _tenant_id(db, data.tenant)
-        return _wrap(WDB.insert_rows, db, data.tenant, data.department_id, slug, data.filas)
+        tid = _tenant_id(db, data.tenant)
+        return _wrap(WDB.insert_rows, db, tid, data.department_id, slug, data.filas)
 
 
 @internal.put("/{slug}/filas")
@@ -115,8 +118,8 @@ def actualizar(slug: str, data: UpdateIn, token: Optional[str] = Header(None, al
                db: Session = Depends(get_db)):
     _check(token)
     with system_scope():
-        _tenant_id(db, data.tenant)
-        return _wrap(WDB.update_rows, db, data.department_id, slug, data.filtro, data.cambios)
+        tid = _tenant_id(db, data.tenant)
+        return _wrap(WDB.update_rows, db, tid, data.department_id, slug, data.filtro, data.cambios)
 
 
 @internal.delete("/{slug}/filas")
@@ -127,8 +130,8 @@ def borrar(slug: str, tenant: str = Query(...), dept_id: Optional[str] = Query(N
     import json as _json
     f = _json.loads(filtro) if filtro else {}
     with system_scope():
-        _tenant_id(db, tenant)
-        return _wrap(WDB.delete_rows, db, dept_id, slug, f)
+        tid = _tenant_id(db, tenant)
+        return _wrap(WDB.delete_rows, db, tid, dept_id, slug, f)
 
 
 @internal.delete("/tablas/{slug}")
@@ -137,5 +140,5 @@ def eliminar_tabla(slug: str, tenant: str = Query(...), dept_id: Optional[str] =
                    db: Session = Depends(get_db)):
     _check(token)
     with system_scope():
-        _tenant_id(db, tenant)
-        return _wrap(WDB.drop_table, db, dept_id, slug)
+        tid = _tenant_id(db, tenant)
+        return _wrap(WDB.drop_table, db, tid, dept_id, slug)

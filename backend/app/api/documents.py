@@ -131,9 +131,11 @@ def delete_document(doc_id: str, db: Session = Depends(get_db),
 # ─────────────────────────── API interna para agentes (MCP utils) ───────────────────────────
 
 
+from app.core.internal_auth import check_internal as _check_token
+
+
 def _check_internal(token: Optional[str]) -> str:
-    if _INTERNAL_TOKEN and token != _INTERNAL_TOKEN:
-        raise HTTPException(403, "Llamada interna no autorizada")
+    _check_token(token)
     return ""
 
 
@@ -155,7 +157,7 @@ def agent_docs_list(dept_id: Optional[str] = Query(None), token: Optional[str] =
 
 
 @internal.get("/get/{doc_id}")
-def agent_docs_get(doc_id: str, dept_id: Optional[str] = Query(None),
+def agent_docs_get(doc_id: str, dept_id: str = Query(...),
                    token: Optional[str] = Header(None, alias="X-CWP-Internal"),
                    db: Session = Depends(get_db)):
     _check_internal(token)
