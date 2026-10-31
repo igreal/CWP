@@ -53,14 +53,18 @@ Servicios: `frontend` (nginx + consola React/PWA), `backend` (FastAPI), `worker`
 - **Facturación y cuotas** (planes, presupuestos de LLM).
 - **El host** (Docker, volúmenes, Ollama).
 
-## 6. Atacantes *(suposición: todos importan)*
+## 6. Atacantes
 
-1. **Visitante anónimo de Internet** (SaaS): alta pública, endpoints públicos, toma de subdominios, webhooks.
+Confirmado por el propietario: se despliegan **ambos modos** (SaaS multiempresa en Internet y on-prem de una empresa).
+
+Prioritarios (confirmado):
+1. **Visitante anónimo de Internet**: alta pública, endpoints públicos (incluidos `/api/internal/*` si son alcanzables), toma de subdominios, webhooks.
 2. **Empresa cliente maliciosa** (SaaS, alta gratuita): intenta leer o escribir datos o secretos de otra empresa, o consumir recursos/LLM ajenos.
 3. **Usuario de bajo rol** dentro de una empresa (operador/auditor) que escala a admin/super_admin o usa herramientas no concedidas.
-4. **Contenido no confiable** (correo entrante, documentos, webs, resultados MCP, paquetes) que inyecta instrucciones al LLM para exfiltrar datos o forzar acciones externas.
-5. **Atacante en la red local** (on-prem): puertos 8003/5179/8080 y `/api/internal/*`.
-6. **Operador de la plataforma**: confiable *(suposición)*.
+
+No marcados como prioritarios por el propietario (siguen en alcance, sin peso extra):
+- Contenido no confiable que inyecta instrucciones al LLM.
+- Atacante en la red local on-prem (puertos 8003/5179/8080).
 
 ## 7. Controles existentes
 
@@ -75,11 +79,10 @@ Servicios: `frontend` (nginx + consola React/PWA), `backend` (FastAPI), `worker`
 
 ## 8. Fuera de alcance / riesgo aceptado
 
-Pendiente de confirmar. *(Suposición: nada excluido.)*
+Nada (confirmado por el propietario): los valores por defecto de desarrollo, el contenido de demo y las acciones del operador de la plataforma cuentan.
 
 ## 9. Preguntas abiertas
 
-- ¿Qué modo es el despliegue principal (SaaS público, on-prem o ambos)? ¿Exposición real del modo on-prem (LAN, Tailscale, Internet)?
+- ¿Exposición real del modo on-prem (LAN, Tailscale, Internet)?
 - ¿Debe `CWP_INTERNAL_TOKEN` ser obligatorio y aleatorio? ¿Deben `/api/internal/*` alcanzarse desde fuera de la red Docker?
-- ¿Riesgo aceptado: valores por defecto de desarrollo en `.env*.example`, contenido de demo en `paquetes/`, `*.command` y scripts locales?
 - ¿Qué integraciones externas están activas en producción?
