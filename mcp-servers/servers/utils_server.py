@@ -696,5 +696,97 @@ def docs_crear(filename: str, formato: str, contenido: str, ambito: str = "depar
                       ambito=ambito, content_type=mime)
 
 
+
+
+# ─────────────────────────── Workspace DB (CWP 7.0) ───────────────────────────
+# Tablas reales que los agentes crean y consultan — sustituye a Excel/Sheets
+# para datos estructurados. Misma API interna que docs_*.
+
+_DB_API = os.getenv("CWP_DB_API", "http://backend:8000/api/internal/db")
+
+
+def _db_http(method: str, path: str, payload: dict | None = None, params: str = "") -> dict:
+    import urllib.parse, urllib.request
+    q = f"?{params}" if params else ""
+    req = urllib.request.Request(
+        f"{_DB_API}{path}{q}", method=method,
+        data=json.dumps(payload).encode() if payload is not None else None,
+        headers={"Content-Type": "application/json", "X-CWP-Internal": _DOCS_TOKEN})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read().decode())
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+def _t() -> str:
+    return urllib.parse.quote(field("tenant") or "")
+
+
+def _d() -> str:
+    d = field("dept")
+    return f"&dept_id={urllib.parse.quote(d)}" if d else ""
+
+
+@mcp.tool(name="db_tablas")
+def db_tablas() -> str:
+    """Lista las tablas de la base de datos de la empresa (las del departamento y las generales)."""
+    return _json(_db_http("GET", "/tablas", params=f"tenant={_t()}{_d()}"))
+
+
+@mcp.tool(name="db_crear_tabla")
+def db_crear_tabla(nombre: str, columnas: str, descripcion: str = "", ambito: str = "departamento") -> str:
+    """Crea una tabla real en la base de datos de la empresa.
+
+    columnas: JSON de objetos [{"nombre": "cliente", "tipo": "texto"}, ...]
+    tipos: texto, numero, fecha, bool, json. ambito: departamento | general.
+    Nombres: minúsculas, dígitos y _, empiezan por letra.
+    """
+    cols = json.loads(columnas or "[]")
+    return _json(_db_http("POST", "/tablas", {
+        "tenant": field("tenant"), "nombre": nombre, "columnas": cols,
+        "descripcion": descripcion, "ambito": ambito,
+        "department_id": field("dept"), "agente": field("agente") or ""}))
+
+
+@mcp.tool(name="db_leer")
+def db_leer(tabla: str, filtro: str = "", limite: int = 200) -> str:
+    """Lee filas de una tabla. filtro: JSON opcional {"columna": "valor"} (igualdad)."""
+    params = f"tenant={_t()}{_d()}"
+    if filtro:
+        params += f"&filtro={urllib.parse.quote(filtro)}"
+    params += f"&limite={limite}"
+    return _json(_db_http("GET", f"/{tabla}/filas", params=params))
+
+
+@mcp.tool(name="db_insertar")
+def db_insertar(tabla: str, filas: str) -> str:
+    """Inserta filas en una tabla. filas: JSON [{"col": "valor", ...}, ...]"""
+    return _json(_db_http("POST", f"/{tabla}/filas", {
+        "tenant": field("tenant"), "department_id": field("dept"),
+        "filas": json.loads(filas or "[]")}))
+
+
+@mcp.tool(name="db_actualizar")
+def db_actualizar(tabla: str, filtro: str, cambios: str) -> str:
+    """Actualiza filas que cumplan el filtro (obligatorio). filtro/cambios: JSON {"col": "valor"}."""
+    return _json(_db_http("PUT", f"/{tabla}/filas", {
+        "tenant": field("tenant"), "department_id": field("dept"),
+        "filtro": json.loads(filtro or "{}"), "cambios": json.loads(cambios or "{}")}))
+
+
+@mcp.tool(name="db_borrar")
+def db_borrar(tabla: str, filtro: str) -> str:
+    """Borra filas que cumplan el filtro (obligatorio, igualdad). filtro: JSON."""
+    return _json(_db_http("DELETE", f"/{tabla}/filas", params=
+        f"tenant={urllib.parse.quote(field('tenant') or '')}&filtro={urllib.parse.quote(filtro or '{}')}"))
+
+
+@mcp.tool(name="db_eliminar_tabla")
+def db_eliminar_tabla(tabla: str) -> str:
+    """Elimina una tabla entera de la base de datos (irreversible)."""
+    return _json(_db_http("DELETE", f"/tablas/{tabla}", params=f"tenant={_t()}{_d()}"))
+
+
 if __name__ == "__main__":
     mcp.run(transport="sse")
