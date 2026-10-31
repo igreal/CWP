@@ -8,8 +8,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.dependencies import get_current_user, verify_csrf
-from app.api.dependencies import require_page_edit
+from app.core.dependencies import get_current_user, require_page_edit, verify_csrf
 from app.models.user import User
 from app.services import agent_generator as GEN
 from app.services import miniyo as MINIYO
