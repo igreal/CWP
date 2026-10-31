@@ -277,6 +277,8 @@ def patch_source(sid: str, payload: SourcePatch, db: Session = Depends(get_db), 
     s = db.get(DiscoverySource, sid)
     if s is None:
         raise HTTPException(404, "Fuente no encontrada")
+    _campaign(db, s.campaign_id)
+    _campaign(db, s.campaign_id)  # IDOR: la campaña decide el departamento
     if payload.name is not None:
         s.name = payload.name
     if payload.config is not None:
@@ -295,6 +297,8 @@ def delete_source(sid: str, db: Session = Depends(get_db), user: User = Depends(
     s = db.get(DiscoverySource, sid)
     if s is None:
         raise HTTPException(404, "Fuente no encontrada")
+    _campaign(db, s.campaign_id)
+    _campaign(db, s.campaign_id)
     _audit(db, user, "SPIDER_SOURCE_DELETE", s.name)
     db.delete(s)
     db.commit()
@@ -308,6 +312,7 @@ def test_source(sid: str, db: Session = Depends(get_db), _: User = Depends(_edit
     s = db.get(DiscoverySource, sid)
     if s is None:
         raise HTTPException(404, "Fuente no encontrada")
+    _campaign(db, s.campaign_id)
     try:
         return source_class(s.kind)(db, s, s.campaign).check()
     except SourceError as exc:
