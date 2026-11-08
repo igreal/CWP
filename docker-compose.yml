@@ -139,6 +139,15 @@ services:
       TZ: Europe/Madrid
     command: ["python", "servers/email_server.py"]
 
+  # Higgsfield (vídeo/imagen IA) — credenciales por empresa en tenant_integrations (provider=higgsfield)
+  mcp-higgsfield:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_HIGGSFIELD_PORT: 8130
+      TZ: Europe/Madrid
+    command: ["python", "servers/higgsfield_server.py"]
+
   # Devin Cloud (sesiones SWE) — credenciales por empresa en tenant_integrations (provider=devin)
   mcp-devin:
     build: ./mcp-servers

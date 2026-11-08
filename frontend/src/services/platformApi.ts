@@ -230,6 +230,13 @@ export const platformApi = {
   testEmailIntegration: async (p: { imap_host: string; smtp_host: string; usuario: string; password: string;
     imap_port?: number; smtp_port?: number }) =>
     (await h().post('/tenant/integraciones/email/probar', p)).data,
+  higgsfieldIntegration: async (): Promise<Record<string, unknown> & { configurado: boolean; estado: string }> =>
+    (await h().get('/tenant/integraciones/higgsfield')).data,
+  setHiggsfieldIntegration: async (p: { api_key_id: string; api_key_secret: string; base_url?: string }) =>
+    (await h().put('/tenant/integraciones/higgsfield', p)).data,
+  deleteHiggsfieldIntegration: async (): Promise<void> => { await h().delete('/tenant/integraciones/higgsfield'); },
+  testHiggsfieldIntegration: async (p: { api_key_id: string; api_key_secret: string; base_url?: string }) =>
+    (await h().post('/tenant/integraciones/higgsfield/probar', p)).data,
   devinIntegration: async (): Promise<{ configurado: boolean; api_url: string | null; org_id: string | null; modelo: string | null; estado: string }> =>
     (await h().get('/tenant/integraciones/devin')).data,
   setDevinIntegration: async (p: { api_key: string; org_id?: string | null; api_url?: string; modelo?: string }) =>
