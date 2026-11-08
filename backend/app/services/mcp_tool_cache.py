@@ -11,7 +11,8 @@ from app.core.logger import get_logger
 logger = get_logger(__name__)
 
 # v2: invalida entradas previas; dossier compuesto excluido del cache
-_CACHE_VERSION = "v2"
+# v3: la clave incluye el departamento (CWP 9: mismos agentes y llamadas en varios departamentos)
+_CACHE_VERSION = "v3"
 
 # Orquestadores / búsquedas: no cachear (composición multi-fuente o resultados amplios)
 TOOLS_SKIP_CACHE = frozenset(
@@ -24,12 +25,19 @@ TOOLS_SKIP_CACHE = frozenset(
         "fs_depositar",
         "fs_renombrar",
         "fs_recoger",
+        "inv_fecha",  # la fecha y hora no se pueden servir de una caché de 15 min
+        "listar_destinos",
     }
 )
 
 # Prefijos sin cache: ficheros (fs_) y afiliación (af_), cuyo estado local cambia
-# (programas.yaml, catálogo, enlaces, ingresos) y debe leerse siempre en vivo.
-TOOL_PREFIXES_SKIP_CACHE = ("fs_", "af_")
+# (programas.yaml, catálogo, enlaces, ingresos) y debe leerse siempre en vivo; y el estado
+# editorial de MCP-CONTENIDOS (backlog, piezas, registros, cuentas, publicaciones) y la carpeta
+# de pieza de MCP-MEDIA, que los agentes leen justo después de escribir.
+TOOL_PREFIXES_SKIP_CACHE = (
+    "fs_", "af_",
+    "pieza_", "backlog_", "registro_", "serie_", "cuenta_", "publicacion_", "contenidos_",
+)
 
 
 def _redis():
@@ -57,11 +65,21 @@ def _tenant_key() -> str:
     return str(tid) if tid else "-"
 
 
+def _department_key() -> str:
+    """Las tools de dominio reciben el departamento en cwp_ctx, que no forma parte de los
+    argumentos: sin esto, dos departamentos con la misma llamada compartirían respuesta."""
+    from app.core.tenancy import current_department_id
+
+    did = current_department_id()
+    return str(did) if did else "-"
+
+
 def cache_key(server_slug: str, tool_name: str, arguments: dict[str, Any]) -> str:
     payload = json.dumps(
         {
             "v": _CACHE_VERSION,
             "tenant": _tenant_key(),
+            "department": _department_key(),
             "server": server_slug,
             "tool": tool_name,
             "args": {k: v for k, v in arguments.items() if k != "cwp_ctx"},
