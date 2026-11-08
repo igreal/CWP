@@ -138,7 +138,7 @@ def _runtime_out(db: Session) -> PlatformRuntimeOut:
 
 
 @router.get("/runtime", response_model=PlatformRuntimeOut)
-async def platform_runtime(
+def platform_runtime(
     db: Session = Depends(get_db),
     _user=Depends(require_page_view("config")),
 ):
@@ -146,7 +146,7 @@ async def platform_runtime(
 
 
 @router.patch("/runtime", response_model=PlatformRuntimeOut)
-async def patch_platform_runtime(
+def patch_platform_runtime(
     payload: PlatformRuntimePatch,
     db: Session = Depends(get_db),
     user=Depends(require_page_edit("config")),
@@ -183,7 +183,7 @@ async def post_llm_ping(_user=Depends(require_page_view("config"))):
 
 
 @router.get("/dashboard/summary", response_model=DashboardSummaryOut)
-async def dashboard_summary(
+def dashboard_summary(
     db: Session = Depends(get_db),
     _user=Depends(require_page_view("dashboard")),
     days: int = Query(7, description="Ventana: 1, 7 o 30 días"),
@@ -207,7 +207,7 @@ async def dashboard_summary(
 
 
 @router.get("/llm-prices", response_model=list[LlmPriceVersionOut])
-async def list_llm_prices(
+def list_llm_prices(
     db: Session = Depends(get_db),
     _user=Depends(require_page_view("config")),
 ):
@@ -224,7 +224,7 @@ async def list_llm_prices(
 
 
 @router.post("/llm-prices", response_model=LlmPriceVersionOut)
-async def create_llm_price(
+def create_llm_price(
     payload: LlmPriceVersionCreate,
     db: Session = Depends(get_db),
     _user=Depends(require_page_edit("config")),
@@ -248,7 +248,7 @@ async def create_llm_price(
 
 
 @router.post("/llm-prices/recalculate")
-async def recalculate_llm_costs(
+def recalculate_llm_costs(
     deployment: str | None = Query(None, max_length=120),
     db: Session = Depends(get_db),
     _user=Depends(require_page_edit("config")),
@@ -262,7 +262,7 @@ async def recalculate_llm_costs(
 
 
 @router.get("/roles/picker", response_model=list[RolePickerOut])
-async def roles_picker(
+def roles_picker(
     db: Session = Depends(get_db),
     _user=Depends(require_page_view("agentes")),
 ):
@@ -277,7 +277,7 @@ async def roles_picker(
 
 
 @router.get("/users/picker/{user_id}", response_model=UserPickerOut)
-async def user_picker_one(
+def user_picker_one(
     user_id: str,
     db: Session = Depends(get_db),
     _user=Depends(require_any_page_view(["agentes", "capacidades"])),
@@ -300,7 +300,7 @@ async def user_picker_one(
 
 
 @router.get("/users/picker", response_model=list[UserPickerOut])
-async def users_picker(
+def users_picker(
     q: Optional[str] = Query(None, max_length=100),
     limit: int = Query(40, ge=1, le=100),
     db: Session = Depends(get_db),
@@ -329,7 +329,7 @@ async def users_picker(
 
 
 @router.get("/agents", response_model=list[AgentBriefOut])
-async def list_agents(
+def list_agents(
     db: Session = Depends(get_db),
     _user=Depends(require_page_view("agentes")),
     include_archived: bool = Query(False),
@@ -339,7 +339,7 @@ async def list_agents(
 
 
 @router.post("/agents", response_model=AgentOut, status_code=201)
-async def create_agent(
+def create_agent(
     data: AgentCreate,
     db: Session = Depends(get_db),
     user=Depends(require_page_edit("agentes")),
@@ -361,7 +361,7 @@ async def create_agent(
 
 
 @router.get("/agents/{slug}", response_model=AgentOut)
-async def get_agent(
+def get_agent(
     slug: str,
     db: Session = Depends(get_db),
     _user=Depends(require_page_view("agentes")),
@@ -373,7 +373,7 @@ async def get_agent(
 
 
 @router.get("/agents/{slug}/export")
-async def export_agent_bundle(
+def export_agent_bundle(
     slug: str,
     db: Session = Depends(get_db),
     _user=Depends(require_superadmin),
@@ -398,7 +398,7 @@ async def export_agent_bundle(
 
 
 @router.post("/agents/{slug}/bundle-patch", response_model=AgentBundlePatchOut)
-async def post_agent_bundle_patch(
+def post_agent_bundle_patch(
     slug: str,
     body: AgentBundlePatchIn,
     db: Session = Depends(get_db),
@@ -436,7 +436,7 @@ def _is_super_admin(user) -> bool:
 
 
 @router.patch("/agents/{slug}", response_model=AgentOut)
-async def update_agent(
+def update_agent(
     slug: str,
     data: AgentUpdate,
     db: Session = Depends(get_db),
@@ -476,7 +476,7 @@ async def update_agent(
 
 
 @router.post("/agents/{slug}/duplicate", response_model=AgentOut, status_code=201)
-async def duplicate_agent(
+def duplicate_agent(
     slug: str,
     db: Session = Depends(get_db),
     user=Depends(require_page_edit("agentes")),
@@ -500,7 +500,7 @@ async def duplicate_agent(
 
 
 @router.post("/agents/{slug}/archive", response_model=AgentOut)
-async def archive_agent(
+def archive_agent(
     slug: str,
     db: Session = Depends(get_db),
     user=Depends(require_page_edit("agentes")),
@@ -525,7 +525,7 @@ async def archive_agent(
 
 
 @router.post("/agents/{slug}/restore", response_model=AgentOut)
-async def restore_agent(
+def restore_agent(
     slug: str,
     db: Session = Depends(get_db),
     user=Depends(require_page_edit("agentes")),
@@ -550,7 +550,7 @@ async def restore_agent(
 
 
 @router.delete("/agents/{slug}", status_code=204)
-async def delete_agent(
+def delete_agent(
     slug: str,
     db: Session = Depends(get_db),
     user=Depends(require_page_edit("agentes")),
@@ -577,7 +577,7 @@ async def delete_agent(
 
 
 @router.get("/agents/{slug}/access", response_model=list[AgentAccessOut])
-async def get_agent_access(
+def get_agent_access(
     slug: str,
     db: Session = Depends(get_db),
     _user=Depends(require_page_view("agentes")),
@@ -591,7 +591,7 @@ async def get_agent_access(
 
 
 @router.put("/agents/{slug}/access", response_model=list[AgentAccessOut])
-async def put_agent_access(
+def put_agent_access(
     slug: str,
     grants: list[AgentAccessGrant],
     db: Session = Depends(get_db),
@@ -612,7 +612,7 @@ async def put_agent_access(
 
 
 @router.get("/mcp-servers/runtime", response_model=McpRuntimeOut)
-async def mcp_runtime(
+def mcp_runtime(
     db: Session = Depends(get_db),
     _user=Depends(require_page_view("mcps")),
 ):
@@ -633,7 +633,7 @@ async def mcp_runtime(
 
 
 @router.get("/mcp-servers", response_model=list[McpServerOut])
-async def list_mcp_servers(
+def list_mcp_servers(
     db: Session = Depends(get_db),
     _user=Depends(require_page_view("mcps")),
 ):
@@ -641,7 +641,7 @@ async def list_mcp_servers(
 
 
 @router.get("/mcp-servers/{slug}", response_model=McpServerOut)
-async def get_mcp_server(
+def get_mcp_server(
     slug: str,
     db: Session = Depends(get_db),
     _user=Depends(require_page_view("mcps")),
@@ -653,7 +653,7 @@ async def get_mcp_server(
 
 
 @router.post("/mcp-servers", response_model=McpServerOut, status_code=201)
-async def create_mcp_server(
+def create_mcp_server(
     data: McpServerCreate,
     db: Session = Depends(get_db),
     _user=Depends(require_page_edit("mcps")),
@@ -667,7 +667,7 @@ async def create_mcp_server(
 
 
 @router.patch("/mcp-servers/{slug}", response_model=McpServerOut)
-async def update_mcp_server(
+def update_mcp_server(
     slug: str,
     data: McpServerUpdate,
     db: Session = Depends(get_db),
@@ -682,7 +682,7 @@ async def update_mcp_server(
 
 
 @router.post("/mcp-servers/{slug}/toggle", response_model=McpServerOut)
-async def toggle_mcp_server(
+def toggle_mcp_server(
     slug: str,
     body: McpServerToggle,
     db: Session = Depends(get_db),
@@ -697,7 +697,7 @@ async def toggle_mcp_server(
 
 
 @router.delete("/mcp-servers/{slug}", status_code=204)
-async def delete_mcp_server(
+def delete_mcp_server(
     slug: str,
     db: Session = Depends(get_db),
     _user=Depends(require_page_edit("mcps")),
@@ -712,7 +712,7 @@ async def delete_mcp_server(
 
 
 @router.post("/mcp-servers/{slug}/ping")
-async def ping_mcp_server(
+def ping_mcp_server(
     slug: str,
     db: Session = Depends(get_db),
     _user=Depends(require_page_view("mcps")),
@@ -725,7 +725,7 @@ async def ping_mcp_server(
 
 
 @router.patch("/mcp-servers/{slug}/tools", response_model=McpToolsGovernanceBulkOut)
-async def update_mcp_tools_governance(
+def update_mcp_tools_governance(
     slug: str,
     body: McpToolsGovernanceBulkUpdate,
     db: Session = Depends(get_db),
@@ -752,7 +752,7 @@ async def update_mcp_tools_governance(
 
 
 @router.patch("/mcp-servers/{slug}/tools/{tool_slug}", response_model=McpToolOut)
-async def update_mcp_tool_governance(
+def update_mcp_tool_governance(
     slug: str,
     tool_slug: str,
     body: McpToolGovernanceUpdate,
@@ -779,7 +779,7 @@ async def update_mcp_tool_governance(
 
 
 @router.post("/mcp-servers/{slug}/discover", response_model=McpServerOut)
-async def discover_mcp_server_tools(
+def discover_mcp_server_tools(
     slug: str,
     db: Session = Depends(get_db),
     _user=Depends(require_page_edit("mcps")),
@@ -796,7 +796,7 @@ async def discover_mcp_server_tools(
 
 
 @router.get("/skill-areas", response_model=list[SkillAreaOut])
-async def list_skill_areas(
+def list_skill_areas(
     db: Session = Depends(get_db),
     _user=Depends(require_page_view("capacidades")),
 ):
@@ -804,7 +804,7 @@ async def list_skill_areas(
 
 
 @router.post("/skill-areas", response_model=SkillAreaOut)
-async def create_skill_area(
+def create_skill_area(
     body: SkillAreaCreate,
     db: Session = Depends(get_db),
     _user=Depends(require_page_edit("capacidades")),
@@ -814,7 +814,7 @@ async def create_skill_area(
 
 
 @router.get("/skill-areas/tree", response_model=SkillTreeOut)
-async def get_skill_area_tree(
+def get_skill_area_tree(
     path: str = Query(..., min_length=1),
     db: Session = Depends(get_db),
     _user=Depends(require_page_view("capacidades")),
@@ -823,7 +823,7 @@ async def get_skill_area_tree(
 
 
 @router.patch("/skill-areas/{area_id}", response_model=SkillAreaOut)
-async def update_skill_area(
+def update_skill_area(
     area_id: str,
     body: SkillAreaUpdate,
     db: Session = Depends(get_db),
@@ -834,7 +834,7 @@ async def update_skill_area(
 
 
 @router.delete("/skill-areas/{area_id}", status_code=204)
-async def delete_skill_area(
+def delete_skill_area(
     area_id: str,
     db: Session = Depends(get_db),
     _user=Depends(require_page_edit("capacidades")),
@@ -843,7 +843,7 @@ async def delete_skill_area(
 
 
 @router.get("/skills", response_model=list[SkillBriefOut])
-async def list_skills(
+def list_skills(
     area_path: str | None = Query(default=None),
     db: Session = Depends(get_db),
     _user=Depends(require_page_view("capacidades")),
@@ -853,7 +853,7 @@ async def list_skills(
 
 
 @router.post("/skills", response_model=SkillOut)
-async def create_skill(
+def create_skill(
     body: SkillCreate,
     db: Session = Depends(get_db),
     user=Depends(require_page_edit("capacidades")),
@@ -863,7 +863,7 @@ async def create_skill(
 
 
 @router.post("/skills/import", response_model=SkillImportOut)
-async def import_skills(
+def import_skills(
     body: SkillImportIn,
     db: Session = Depends(get_db),
     user=Depends(require_page_edit("capacidades")),
@@ -879,7 +879,7 @@ async def import_skills(
 
 
 @router.get("/skills/{slug}", response_model=SkillOut)
-async def get_skill(
+def get_skill(
     slug: str,
     db: Session = Depends(get_db),
     _user=Depends(require_page_view("capacidades")),
@@ -889,7 +889,7 @@ async def get_skill(
 
 
 @router.patch("/skills/{slug}", response_model=SkillOut)
-async def update_skill(
+def update_skill(
     slug: str,
     body: SkillUpdate,
     db: Session = Depends(get_db),
@@ -903,7 +903,7 @@ async def update_skill(
 
 
 @router.post("/skills/{slug}/publish", response_model=SkillOut)
-async def publish_skill(
+def publish_skill(
     slug: str,
     db: Session = Depends(get_db),
     user=Depends(require_page_edit("capacidades")),
@@ -913,7 +913,7 @@ async def publish_skill(
 
 
 @router.post("/skills/{slug}/archive", response_model=SkillOut)
-async def archive_skill(
+def archive_skill(
     slug: str,
     db: Session = Depends(get_db),
     user=Depends(require_page_edit("capacidades")),
@@ -923,7 +923,7 @@ async def archive_skill(
 
 
 @router.post("/skills/{slug}/rollback", response_model=SkillOut)
-async def rollback_skill(
+def rollback_skill(
     slug: str,
     body: CatalogRollback,
     db: Session = Depends(get_db),
@@ -934,7 +934,7 @@ async def rollback_skill(
 
 
 @router.delete("/skills/{slug}", status_code=204)
-async def delete_skill(
+def delete_skill(
     slug: str,
     db: Session = Depends(get_db),
     user=Depends(require_page_edit("capacidades")),

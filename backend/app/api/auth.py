@@ -533,7 +533,7 @@ async def microsoft_oauth_callback(
     return redirect_response
 
 @router.delete("/delete-account", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_account(
+def delete_account(
     request: Request,
     current_user: User = Depends(verify_csrf),
     db: Session = Depends(get_db)
@@ -752,13 +752,13 @@ async def logout(request: Request):
     return response
 
 @router.get("/me", response_model=UserOut)
-async def get_me(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+def get_me(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Obtener perfil del usuario actual"""
     return build_user_out(current_user, db)
 
 
 @router.get("/me/access")
-async def get_me_access(
+def get_me_access(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -767,7 +767,7 @@ async def get_me_access(
 
 
 @router.put("/me", response_model=UserOut)
-async def update_me(
+def update_me(
     request: UserUpdate,
     current_user: User = Depends(verify_csrf),
     db: Session = Depends(get_db)
@@ -794,7 +794,7 @@ async def update_me(
     return build_user_out(current_user, db)
 
 @router.post("/reset-password", response_model=dict)
-async def reset_password(
+def reset_password(
     request: UserPasswordReset,
     current_user: User = Depends(verify_csrf),
     db: Session = Depends(get_db)
@@ -901,7 +901,7 @@ async def recuperar_password(
 
 
 @router.post("/restablecer-password", response_model=dict)
-async def restablecer_password(
+def restablecer_password(
     body: RestablecerPasswordRequest,
     db: Session = Depends(get_db),
 ):
@@ -946,7 +946,7 @@ async def restablecer_password(
 
 
 @router.post("/change-password", response_model=dict)
-async def change_password(
+def change_password(
     request: UserChangePassword,
     current_user: User = Depends(verify_csrf),
     db: Session = Depends(get_db)
@@ -981,13 +981,13 @@ async def change_password(
     return {"message": "Contraseña actualizada exitosamente"}
 
 @router.get("/needs-first-admin", response_model=dict)
-async def needs_first_admin(db: Session = Depends(get_db)):
+def needs_first_admin(db: Session = Depends(get_db)):
     """Verificar si se necesita crear el primer administrador"""
     has_admin = has_admin_users(db)
     return {"needs": not has_admin}
 
 @router.get("/setup-token", response_model=dict)
-async def get_setup_token_endpoint(db: Session = Depends(get_db)):
+def get_setup_token_endpoint(db: Session = Depends(get_db)):
     """Obtener token de inicialización (solo si no hay administrador)"""
     # Verificar que no haya administradores
     if has_admin_users(db):

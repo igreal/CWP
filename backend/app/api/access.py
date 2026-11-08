@@ -14,7 +14,7 @@ router = APIRouter()
 
 
 @router.get("/me")
-async def get_my_access(
+def get_my_access(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):

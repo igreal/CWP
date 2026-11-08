@@ -111,7 +111,7 @@ def _require_inbox_csrf(
 
 
 @router.get("/summary", response_model=InboxSummaryOut)
-async def inbox_summary(
+def inbox_summary(
     db: Session = Depends(get_db),
     user: User = Depends(_require_inbox_user),
 ):
@@ -123,7 +123,7 @@ async def inbox_summary(
 
 
 @router.get("/agents", response_model=list[ConsultableAgentOut])
-async def consultable_agents(
+def consultable_agents(
     db: Session = Depends(get_db),
     user: User = Depends(_require_inbox_user),
 ):
@@ -152,7 +152,7 @@ async def consultable_agents(
 
 
 @router.post("/sessions", response_model=SessionOut)
-async def create_chat_session(
+def create_chat_session(
     body: CreateSessionIn,
     db: Session = Depends(get_db),
     user: User = Depends(_require_inbox_csrf),
@@ -211,7 +211,7 @@ async def create_chat_session(
 
 
 @router.get("/sessions/{session_id}", response_model=SessionOut)
-async def get_chat_session(
+def get_chat_session(
     session_id: str,
     db: Session = Depends(get_db),
     user: User = Depends(_require_inbox_user),

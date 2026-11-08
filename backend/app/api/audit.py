@@ -15,7 +15,7 @@ def _time_label(dt) -> str:
 
 
 @router.get("/events", response_model=list[AuditEventOut])
-async def list_audit_events(
+def list_audit_events(
     limit: int = Query(100, ge=1, le=500),
     chat_errors_only: bool = Query(
         False,

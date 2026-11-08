@@ -104,7 +104,7 @@ def _audit_user_knowledge_write(db: Session, user: User, action: str, detail: st
 
 
 @router.get("/knowledge/areas", response_model=list[KnowledgeAreaOut])
-async def list_knowledge_areas(
+def list_knowledge_areas(
     db: Session = Depends(get_db),
     user: User = Depends(require_page_view("conocimiento")),
 ):
@@ -115,7 +115,7 @@ async def list_knowledge_areas(
 
 
 @router.post("/knowledge/areas", response_model=KnowledgeAreaOut, status_code=201)
-async def create_knowledge_area(
+def create_knowledge_area(
     body: KnowledgeAreaCreate,
     db: Session = Depends(get_db),
     user: User = Depends(require_page_edit("conocimiento")),
@@ -137,7 +137,7 @@ async def create_knowledge_area(
 
 
 @router.patch("/knowledge/areas/{slug}", response_model=KnowledgeAreaOut)
-async def update_knowledge_area(
+def update_knowledge_area(
     slug: str,
     body: KnowledgeAreaUpdate,
     db: Session = Depends(get_db),
@@ -155,7 +155,7 @@ async def update_knowledge_area(
 
 
 @router.delete("/knowledge/areas/{slug}", status_code=204)
-async def delete_knowledge_area(
+def delete_knowledge_area(
     slug: str,
     db: Session = Depends(get_db),
     user: User = Depends(require_page_edit("conocimiento")),
@@ -177,7 +177,7 @@ async def delete_knowledge_area(
 
 
 @router.get("/knowledge/tree", response_model=KnowledgeTreeOut)
-async def knowledge_tree(
+def knowledge_tree(
     path: str = "",
     db: Session = Depends(get_db),
     user: User = Depends(require_page_view("conocimiento")),
@@ -214,7 +214,7 @@ async def knowledge_tree(
 
 
 @router.get("/knowledge/file", response_model=KnowledgeFileOut)
-async def read_knowledge_file(
+def read_knowledge_file(
     path: str,
     db: Session = Depends(get_db),
     user: User = Depends(require_page_view("conocimiento")),
@@ -243,7 +243,7 @@ async def read_knowledge_file(
 
 
 @router.get("/knowledge/file/download")
-async def download_knowledge_file(
+def download_knowledge_file(
     path: str,
     db: Session = Depends(get_db),
     user: User = Depends(require_page_view("conocimiento")),
@@ -267,7 +267,7 @@ async def download_knowledge_file(
 
 
 @router.put("/knowledge/file", response_model=KnowledgeFileOut)
-async def write_knowledge_file(
+def write_knowledge_file(
     body: KnowledgeFileWrite,
     db: Session = Depends(get_db),
     user: User = Depends(require_page_edit("conocimiento")),
@@ -301,7 +301,7 @@ async def write_knowledge_file(
 
 
 @router.post("/knowledge/upload", response_model=KnowledgeFileOut)
-async def upload_knowledge_file(
+def upload_knowledge_file(
     folder: str = Form(...),
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
@@ -332,7 +332,7 @@ async def upload_knowledge_file(
 
 
 @router.delete("/knowledge/file", status_code=204)
-async def delete_knowledge_file(
+def delete_knowledge_file(
     path: str,
     db: Session = Depends(get_db),
     user: User = Depends(require_page_edit("conocimiento")),

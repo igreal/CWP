@@ -126,7 +126,7 @@ def _build_role_mcp_grants_out(db: Session, role: Role) -> RoleMcpGrantsOut:
 
 
 @router.get("/roles/{role_id}/mcp-grants", response_model=RoleMcpGrantsOut)
-async def get_role_mcp_grants(
+def get_role_mcp_grants(
     role_id: str,
     current_user: User = Depends(require_platform_roles_read),
     db: Session = Depends(get_db),
@@ -139,7 +139,7 @@ async def get_role_mcp_grants(
 
 
 @router.put("/roles/{role_id}/mcp-grants", response_model=RoleMcpGrantsOut)
-async def update_role_mcp_grants(
+def update_role_mcp_grants(
     role_id: str,
     data: RoleMcpGrantsUpdate,
     current_user: User = Depends(require_platform_roles_write),
@@ -200,7 +200,7 @@ def _build_role_knowledge_grants_out(db: Session, role: Role) -> RoleKnowledgeGr
 
 
 @router.get("/roles/{role_id}/knowledge-grants", response_model=RoleKnowledgeGrantsOut)
-async def get_role_knowledge_grants(
+def get_role_knowledge_grants(
     role_id: str,
     current_user: User = Depends(require_platform_roles_read),
     db: Session = Depends(get_db),
@@ -213,7 +213,7 @@ async def get_role_knowledge_grants(
 
 
 @router.put("/roles/{role_id}/knowledge-grants", response_model=RoleKnowledgeGrantsOut)
-async def update_role_knowledge_grants(
+def update_role_knowledge_grants(
     role_id: str,
     data: RoleKnowledgeGrantsUpdate,
     current_user: User = Depends(require_platform_roles_write),
@@ -299,7 +299,7 @@ def _guard_global_change(db: Session, current_user: User, user: User, what: str)
 
 
 @router.get("/users", response_model=dict)
-async def list_users(
+def list_users(
     q: Optional[str] = Query(None, max_length=100),
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
@@ -335,7 +335,7 @@ async def list_users(
 
 
 @router.get("/users/{user_id}", response_model=UserOut)
-async def get_user(
+def get_user(
     user_id: str,
     current_user: User = Depends(require_platform_users_read),
     db: Session = Depends(get_db),
@@ -346,7 +346,7 @@ async def get_user(
 
 
 @router.post("/users", response_model=UserOut, status_code=201)
-async def create_user(
+def create_user(
     data: UserAdminCreate,
     current_user: User = Depends(require_platform_users_write),
     db: Session = Depends(get_db),
@@ -389,7 +389,7 @@ async def create_user(
 
 
 @router.patch("/users/{user_id}", response_model=UserOut)
-async def update_user(
+def update_user(
     user_id: str,
     data: UserAdminUpdate,
     current_user: User = Depends(require_platform_users_write),
@@ -427,7 +427,7 @@ async def update_user(
 
 
 @router.post("/users/{user_id}/deactivate", response_model=UserOut)
-async def deactivate_user(
+def deactivate_user(
     user_id: str,
     data: UserDeactivate,
     current_user: User = Depends(require_platform_users_write),
@@ -448,7 +448,7 @@ async def deactivate_user(
 
 
 @router.post("/users/{user_id}/reset-password", response_model=dict)
-async def reset_user_password(
+def reset_user_password(
     user_id: str,
     data: UserPasswordReset,
     current_user: User = Depends(require_platform_users_write),
@@ -467,7 +467,7 @@ async def reset_user_password(
 
 
 @router.get("/roles", response_model=List[RoleOut])
-async def list_roles(
+def list_roles(
     current_user: User = Depends(require_platform_roles_read),
     db: Session = Depends(get_db),
 ):
@@ -476,7 +476,7 @@ async def list_roles(
 
 
 @router.get("/roles/{role_id}", response_model=RoleOut)
-async def get_role(
+def get_role(
     role_id: str,
     current_user: User = Depends(require_platform_roles_read),
     db: Session = Depends(get_db),
@@ -489,7 +489,7 @@ async def get_role(
 
 
 @router.post("/roles", response_model=RoleOut, status_code=201)
-async def create_role(
+def create_role(
     data: RoleCreate,
     current_user: User = Depends(require_platform_roles_write),
     db: Session = Depends(get_db),
@@ -508,7 +508,7 @@ async def create_role(
 
 
 @router.patch("/roles/{role_id}", response_model=RoleOut)
-async def update_role(
+def update_role(
     role_id: str,
     data: RoleUpdate,
     current_user: User = Depends(require_platform_roles_write),
@@ -540,7 +540,7 @@ async def update_role(
 
 
 @router.delete("/roles/{role_id}", status_code=204)
-async def delete_role(
+def delete_role(
     role_id: str,
     current_user: User = Depends(require_superadmin_with_csrf),
     db: Session = Depends(get_db),
@@ -559,7 +559,7 @@ async def delete_role(
 
 
 @router.get("/permissions", response_model=List[PermissionOut])
-async def list_permissions(
+def list_permissions(
     current_user: User = Depends(require_platform_roles_read),
     db: Session = Depends(get_db),
 ):
