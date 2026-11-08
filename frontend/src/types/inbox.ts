@@ -85,10 +85,24 @@ export interface ChatSession {
   files?: ChatSessionFile[];
 }
 
+export interface ChatUsageBlock {
+  prompt_tokens: number;
+  completion_tokens: number;
+  total_tokens: number;
+  estimated_cost: number;
+}
+
+export interface ChatUsage {
+  turno: ChatUsageBlock;
+  total: ChatUsageBlock;
+  moneda: string;
+}
+
 export interface SendMessageResult {
   user_message: ChatMessage;
   agent_message: ChatMessage;
   session: ChatSession;
+  usage?: ChatUsage;
 }
 
 export type ChatStreamEvent =
