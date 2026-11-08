@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.mcp_access import (
     MCP_ACCESS_ALL,
@@ -62,8 +62,8 @@ def load_agent_tool_access(db: Session, agent_id: str) -> AgentToolAccess:
     agent = (
         db.query(Agent)
         .options(
-            joinedload(Agent.mcp_grants).joinedload(AgentMcpGrant.mcp_server),
-            joinedload(Agent.mcp_tool_grants),
+            selectinload(Agent.mcp_grants).joinedload(AgentMcpGrant.mcp_server),
+            selectinload(Agent.mcp_tool_grants),
         )
         .filter(Agent.id == agent_id)
         .first()

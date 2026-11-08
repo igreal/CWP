@@ -2,7 +2,7 @@ from datetime import datetime
 import json
 from typing import Iterator
 
-from sqlalchemy.orm import Session, joinedload, object_session
+from sqlalchemy.orm import Session, joinedload, object_session, selectinload
 
 from app.models.agent import Agent, AgentMcpGrant
 from app.models.audit_event import AuditEvent
@@ -104,9 +104,9 @@ def get_session_for_user(db: Session, session_id: str, user: User) -> Conversati
         db.query(ConversationSession)
         .options(
             joinedload(ConversationSession.agent)
-            .joinedload(Agent.mcp_grants)
+            .selectinload(Agent.mcp_grants)
             .joinedload(AgentMcpGrant.mcp_server),
-            joinedload(ConversationSession.messages),
+            selectinload(ConversationSession.messages),
         )
         .filter(ConversationSession.id == session_id, ConversationSession.user_id == user.id)
         .first()

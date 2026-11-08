@@ -6,7 +6,7 @@ import unicodedata
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.logger import get_logger
 from app.core.mcp_access import (
@@ -199,13 +199,16 @@ def get_agent(db: Session, slug: str) -> Agent | None:
 
     return (
         db.query(Agent)
+        # selectinload, no joinedload: cuatro colecciones unidas en una sola consulta multiplican
+        # las filas (skills × conocimiento × tools concedidas × tools de cada conector): con 2bajocero
+        # eran segundos por abrir o guardar la ficha de un agente.
         .options(
-            joinedload(Agent.skills),
-            joinedload(Agent.knowledge_grants).joinedload(AgentKnowledgeGrant.area),
-            joinedload(Agent.mcp_tool_grants),
-            joinedload(Agent.mcp_grants)
+            selectinload(Agent.skills),
+            selectinload(Agent.knowledge_grants).joinedload(AgentKnowledgeGrant.area),
+            selectinload(Agent.mcp_tool_grants),
+            selectinload(Agent.mcp_grants)
             .joinedload(AgentMcpGrant.mcp_server)
-            .joinedload(McpServer.tools),
+            .selectinload(McpServer.tools),
         )
         .filter(Agent.slug == slug)
         .first()
