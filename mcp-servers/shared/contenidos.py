@@ -17,6 +17,7 @@ PLATAFORMAS = ("instagram", "facebook", "tiktok", "telegram", "youtube", "wordpr
 ESTADOS_PIEZA = ("idea", "guion", "producida", "qa", "aprobada", "programada", "publicada", "medida", "descartada")
 _LOCK = threading.RLock()
 _DETENIDO = "publicacion_detenida"
+_ESTADOS_CONSUMEN_CUOTA = ("preparada", "publicada", "error")
 
 
 def _json(data: Any) -> str:
@@ -512,12 +513,17 @@ def _cuota_disponible(db: sqlite3.Connection, vertical: str, cuenta: sqlite3.Row
     cuota = int(cuenta["cuota_diaria"] or 0)
     if cuota == 0:
         return True
+    return _usados_hoy(db, vertical, cuenta["id"], fecha) < cuota
+
+
+def _usados_hoy(db: sqlite3.Connection, vertical: str, cuenta_id: str, fecha: str) -> int:
+    estados = ", ".join("?" for _ in _ESTADOS_CONSUMEN_CUOTA)
     usados = db.execute(
         "SELECT COUNT(*) FROM publicaciones WHERE vertical=? AND cuenta_id=? "
-        "AND estado IN ('programada', 'publicada') AND substr(publicar_en, 1, 10)=?",
-        (vertical, cuenta["id"], fecha),
+        f"AND estado IN ({estados}) AND substr(publicar_en, 1, 10)=?",
+        (vertical, cuenta_id, *_ESTADOS_CONSUMEN_CUOTA, fecha),
     ).fetchone()[0]
-    return int(usados) < cuota
+    return int(usados)
 
 
 def listar_destinos(
@@ -537,17 +543,15 @@ def listar_destinos(
         query += " ORDER BY plataforma, handle, id"
         cuentas = db.execute(query, args).fetchall()
         fecha = datetime.now(UTC).date().isoformat()
-        destinos = [
-            {**_fila_cuenta(cuenta), "cuota_restante": (
-                None if int(cuenta["cuota_diaria"] or 0) == 0 else
-                max(0, int(cuenta["cuota_diaria"]) - int(db.execute(
-                    "SELECT COUNT(*) FROM publicaciones WHERE vertical=? AND cuenta_id=? "
-                    "AND estado IN ('programada', 'publicada') AND substr(publicar_en, 1, 10)=?",
-                    (vertical, cuenta["id"], fecha),
-                ).fetchone()[0]))
-            )}
-            for cuenta in cuentas if _cuota_disponible(db, vertical, cuenta, fecha)
-        ]
+        destinos = []
+        for cuenta in cuentas:
+            cuota = int(cuenta["cuota_diaria"] or 0)
+            usados = _usados_hoy(db, vertical, cuenta["id"], fecha)
+            if cuota and usados >= cuota:
+                continue
+            destino = _fila_cuenta(cuenta)
+            destino["cuota_restante"] = None if cuota == 0 else max(0, cuota - usados)
+            destinos.append(destino)
         return {"destinos": destinos, "publicacion_detenida": False}
 
 

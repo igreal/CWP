@@ -226,12 +226,6 @@ def test_preparar_devuelve_bloqueos_de_aprobacion_cuenta_y_cuota():
     assert repetida_misma["ok"] and repetida_misma["existente"] is True
     assert repetida_misma["publicacion"]["id"] == ident
     assert repetida_misma["publicacion"]["variante"] == {"texto": "primera"}
-    _llamar(
-        "publicacion_registrar_resultado",
-        publicacion_id=ident,
-        ok=True,
-        id_plataforma="post-cuota",
-    )
 
     segunda = _crear_pieza(titulo="Segunda")
     _aprobar(segunda["id"])
@@ -239,6 +233,49 @@ def test_preparar_devuelve_bloqueos_de_aprobacion_cuenta_y_cuota():
     assert all(destino["id"] != cuenta["id"] for destino in destinos["destinos"])
     cuota = _preparar(segunda["id"], cuenta["id"], '{"texto":"segunda"}')
     assert not cuota["ok"] and cuota["bloqueo"] == "cuota"
+
+
+def test_publicacion_en_error_consumen_cuota():
+    cuenta = _crear_cuenta(handle="perfil-error", cuota_diaria=1)
+    primera = _crear_pieza(titulo="Falla")
+    _aprobar(primera["id"])
+    preparacion = _preparar(primera["id"], cuenta["id"], '{"texto":"con-error"}')
+    assert preparacion["ok"]
+    fallo = _llamar(
+        "publicacion_registrar_resultado",
+        publicacion_id=preparacion["publicacion"]["id"],
+        ok=False,
+        error="Error temporal",
+    )
+    assert fallo["publicacion"]["estado"] == "error"
+
+    segunda = _crear_pieza(titulo="Debe esperar")
+    _aprobar(segunda["id"])
+    cuota = _preparar(segunda["id"], cuenta["id"], '{"texto":"espera"}')
+    assert not cuota["ok"] and cuota["bloqueo"] == "cuota"
+    destinos = _llamar("listar_destinos", pieza_id=segunda["id"])
+    assert all(destino["id"] != cuenta["id"] for destino in destinos["destinos"])
+
+
+def test_publicacion_bloqueada_no_consumen_cuota():
+    cuenta = _crear_cuenta(handle="perfil-bloqueado", cuota_diaria=1)
+    primera = _crear_pieza(titulo="Identidad incorrecta")
+    _aprobar(primera["id"])
+    preparacion = _preparar(primera["id"], cuenta["id"], '{"texto":"bloqueada"}')
+    assert preparacion["ok"]
+    bloqueada = _llamar(
+        "publicacion_verificar_identidad",
+        publicacion_id=preparacion["publicacion"]["id"],
+        handle_observado="otra-cuenta",
+    )
+    assert not bloqueada["ok"] and bloqueada["bloqueo"] == "identidad"
+
+    segunda = _crear_pieza(titulo="Puede prepararse")
+    _aprobar(segunda["id"])
+    destinos = _llamar("listar_destinos", pieza_id=segunda["id"])
+    assert [destino["id"] for destino in destinos["destinos"]] == [cuenta["id"]]
+    preparacion_siguiente = _preparar(segunda["id"], cuenta["id"], '{"texto":"siguiente"}')
+    assert preparacion_siguiente["ok"] and preparacion_siguiente["existente"] is False
 
 
 def test_variante_repetida_normaliza_mayusculas_y_espacios():
