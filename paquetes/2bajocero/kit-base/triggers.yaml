@@ -19,3 +19,4 @@
 - {id: TRG-DW08-ENLACES,        agent: DW-08, cron: "0 10 * * 2",    task: "Comprobar la salud de todos los enlaces de afiliado y proponer sustitutos (SK-SALUD-ENLACES)."}
 - {id: TRG-DW08-INGRESOS,       agent: DW-08, cron: "0 10 4 * *",    task: "Importar los informes de ingresos del mes y atribuirlos a pieza y canal (SK-INGRESOS-AFILIACION)."}
 - {id: TRG-DW07-MENSUAL,        agent: DW-07, cron: "0 12 4 * *",    task: "Informe mensual de audiencia e ingresos por pieza, canal y programa (SK-INFORME-RENDIMIENTO)."}
+- {id: TRG-DW12-RADAR,          agent: DW-12, cron: "0 8 * * 1",     task: "Radar semanal de cuentas referentes y tendencias (SK-VIGILAR-TENDENCIAS)."}

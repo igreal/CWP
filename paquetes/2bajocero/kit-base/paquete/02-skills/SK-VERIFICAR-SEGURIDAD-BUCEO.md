@@ -1,7 +1,7 @@
 ---
 id: SK-VERIFICAR-SEGURIDAD-BUCEO
 tipo: skill
-nombre: Verificar la seguridad del buceo
+nombre: Verificar hechos, seguridad y cumplimiento
 categoria: Calidad
 version: 2.0.0
 estado: publicado

@@ -31,7 +31,7 @@ seguimiento:
 
 # SOP-01 · Proceso de publicación de Subacuático (de la idea a la analítica)
 
-Circuito completo de una pieza, tal como lo define «01 Proceso de Publicación de Subacuatico». Cada fase la ejecuta un agente y la supervisa una persona; los traspasos van por el bus de mensajería y el estado vive en BacklogSubacuatico.
+Circuito completo de una pieza, tal como lo define «01 Proceso de Publicación de Subacuatico». Cada fase la ejecuta un agente y la supervisa una persona; los traspasos van por el bus de mensajería y el estado vive en el backlog del departamento.
 
 | # | Paso | Quién | Skill | Salida | Plazo |
 |---|---|---|---|---|---|

@@ -189,7 +189,7 @@ def test_paquete_real_2bajocero_compartido_y_marcas_departamentales():
 
         kit = pkg.path(company_plan.departments[0].spec.kit)
         kit_agent_count = len(list((kit / "paquete" / "01-agentes").glob("*.md")))
-        assert kit_agent_count > 0
+        assert kit_agent_count == 13
         assert all(
             len(department.plan.agents) == kit_agent_count
             for department in company_plan.departments
@@ -201,12 +201,21 @@ def test_paquete_real_2bajocero_compartido_y_marcas_departamentales():
             prefijo = f"d/{slug}/"
             assert department.plan.files
             assert all(file["path"].startswith(prefijo) for file in department.plan.files)
+            planned_files = {file["path"]: file["content"] for file in department.plan.files}
+            assert f"{prefijo}organizacion/01-empresa.md" in planned_files
+            assert f"{prefijo}conocimiento/14-referentes.md" in planned_files
 
             marcas = [file for file in department.plan.files if file["path"].endswith("/marca.md")]
             assert [file["path"] for file in marcas] == [
                 f"d/{slug}/organizacion/marca.md"
             ]
             assert f"- Nombre: {nombres[slug]}" in marcas[0]["content"]
+            assert all(
+                "Subacuático" not in agent["mission"] and "subacuatico.com" not in agent["mission"]
+                for agent in department.plan.agents
+            )
+            vigia = next(agent for agent in department.plan.agents if agent["id"] == "DW-12")
+            assert "sk-vigilar-tendencias" in vigia["skills"]
 
             for other in company_plan.departments:
                 if other.spec.slug != slug:
@@ -214,6 +223,26 @@ def test_paquete_real_2bajocero_compartido_y_marcas_departamentales():
                         file["path"] == f"d/{slug}/organizacion/marca.md"
                         for file in other.plan.files
                     )
+
+        seguridad_buceo = company_plan.departments[2].plan.files
+        seguridad_buceo = next(
+            file["content"] for file in seguridad_buceo
+            if file["path"] == "d/buceo/conocimiento/06-seguridad-etica-buceo.md"
+        )
+        assert "contener la respiración con escafandra" in seguridad_buceo
+
+        seguridad_pymes = next(
+            file["content"] for file in company_plan.departments[0].plan.files
+            if file["path"] == "d/pymes/conocimiento/06-seguridad-etica-buceo.md"
+        )
+        assert "gestoría" in seguridad_pymes
+        assert "buceo" not in seguridad_pymes.lower()
+
+        seguridad_bienestar = next(
+            file["content"] for file in company_plan.departments[1].plan.files
+            if file["path"] == "d/bienestar/conocimiento/06-seguridad-etica-buceo.md"
+        )
+        assert "024" in seguridad_bienestar
     finally:
         pkg.cleanup()
 

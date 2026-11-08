@@ -41,7 +41,7 @@ Promoción de nivel: ≥ 95 % de entregas aceptadas sin cambios sustanciales dur
 ## 3. Guardarraíles transversales
 
 ### 3.1 Fuentes de verdad
-- Estado de cada pieza, fechas, canales y responsables: **BacklogSubacuatico** (MCP-SHEETS, hoja `backlog`, ver `KB-BACKLOG`). Si no está en el backlog, no existe.
+- Estado de cada pieza, fechas, canales y responsables: **el backlog del departamento** (MCP-SHEETS, hoja `backlog`, ver `KB-BACKLOG`). Si no está en el backlog, no existe.
 - Ficheros de la pieza: su carpeta `piezas/SUB-AAAA-nnnn/` (MCP-MEDIA) con `metadatos.json` (WordPress, publicaciones, afiliación, IA).
 - Programas y enlaces de afiliación: MCP-AFILIADOS. Solo programas **activos**.
 - Datos técnicos de producto: ficha oficial del fabricante o del comercio (citada). Especies: WoRMS/GBIF y fuentes científicas (DW-11).

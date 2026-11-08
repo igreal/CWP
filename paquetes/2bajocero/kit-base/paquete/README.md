@@ -22,9 +22,9 @@ Sistemas conectados por MCP: Google Sheets (backlog), Gmail (marcas), Google Doc
 | Carpeta | Contenido | Se importa en CWP como |
 |---|---|---|
 | `00-organizacion/` | Empresa, organigrama y RACI, roles humanos, gobierno y guardarraíles, orquestación (eventos y canales del bus), arquitectura | Unidades, puestos, políticas, canales de mensajería |
-| `01-agentes/` | 12 Digital Workers (DW-00 … DW-11) | Agentes |
+| `01-agentes/` | 13 Digital Workers (DW-00 … DW-12) | Agentes |
 | `02-skills/` | Skills `SK-*` | Skills publicadas |
-| `03-mcp/` | 11 conectores `MCP-*` con sus tools y su clasificación de gobierno | Conectores MCP activos |
+| `03-mcp/` | 12 conectores `MCP-*` con sus tools y su clasificación de gobierno | Conectores MCP activos |
 | `04-conocimiento/` | Backlog, tipos de pieza, afiliación (programas y playbook), canales, SEO, guía de estilo y visual, normativa de publicidad e IA, seguridad del buceo, temporadas, KPIs | Base de conocimiento |
 | `05-procedimientos/` | 11 SOP | Procesos con carriles y pasos |
 | `06-plantillas/` | Plantillas de artículo, descripciones, pies de foto, divulgaciones y correos a marcas | Conocimiento |

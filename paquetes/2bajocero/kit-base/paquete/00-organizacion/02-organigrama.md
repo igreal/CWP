@@ -9,7 +9,7 @@ ambito: todos los agentes
 
 # Organigrama
 
-Dos planos: **responsabilidad** (7 puestos humanos que deciden, aprueban, firman y responden ante lectores, marcas y plataformas) y **ejecución** (12 Digital Workers). Cada puesto del proceso de publicación tiene su agente gemelo y un humano que lo supervisa.
+Dos planos: **responsabilidad** (7 puestos humanos que deciden, aprueban, firman y responden ante lectores, marcas y plataformas) y **ejecución** (13 Digital Workers). Cada puesto del proceso de publicación tiene su agente gemelo y un humano que lo supervisa.
 
 ```mermaid
 flowchart TB
@@ -19,6 +19,7 @@ flowchart TB
     HUM02["HUM-02 Dirección Creativa<br/>y Editorial"]
     DW00["DW-00 Coordinador<br/>de Redacción"]
     DW01["DW-01 Director Creativo"]
+    DW12["DW-12 Vigía de tendencias"]
     DW03["DW-03 Redactor"]
     DW04["DW-04 Diseñador de Vídeo"]
   end
@@ -53,7 +54,7 @@ flowchart TB
 
   HUM01 --> HUM02 & HUM03 & HUM04 & HUM05 & HUM06
   HUM01 -.convenio.-> HUM07
-  HUM02 --> DW00 & DW01 & DW03 & DW04
+  HUM02 --> DW00 & DW01 & DW03 & DW04 & DW12
   HUM03 --> DW05 & DW11
   HUM04 --> DW02 & DW06 & DW10
   HUM05 --> DW08 & DW09
@@ -76,6 +77,7 @@ flowchart TB
 | DW-09 | Alianzas y Patrocinios | Afiliación | HUM-05 | N1 / N1 | `01-agentes/DW-09-alianzas-patrocinios.md` |
 | DW-10 | Comunidad | Publicación | HUM-04 | N1 / N2 | `01-agentes/DW-10-comunidad.md` |
 | DW-11 | Verificador de Hechos y Seguridad del Buceo | Calidad | HUM-03 | N2 / N2 | `01-agentes/DW-11-verificador-seguridad.md` |
+| DW-12 | Vigía de tendencias | Ideación | HUM-02 | N1 / N2 | `01-agentes/DW-12-vigia-tendencias.md` |
 
 ## Correspondencia con el proceso de publicación
 
@@ -107,6 +109,7 @@ R = realiza · A = aprueba · C = consultado · I = informado
 | Métricas diarias, histórico y conclusiones | DW-07 | HUM-06 (muestreo) | — | DW-01, DW-08, DW-02 |
 | Compromisos de marca (alta, condiciones) | DW-09 | **HUM-05 aprueba / HUM-01 firma** | HUM-03 | DW-02, DW-08 |
 | Respuestas públicas a la comunidad | DW-10 | HUM-04 | DW-11 | — |
+| Radar semanal de referentes | DW-12 | HUM-02 | DW-01 | — |
 | Alta en un programa de afiliación | HUM-05 | HUM-01 | DW-08 | DW-01 |
 | Retirada o corrección de contenido publicado | DW-06 | HUM-03 + HUM-01 | DW-05 | Todos |
 | Cambio de modo de publicación (privado → público) | HUM-06 | HUM-01 | HUM-04 | Todos |

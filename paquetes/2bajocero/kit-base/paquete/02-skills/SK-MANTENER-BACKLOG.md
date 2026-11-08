@@ -14,7 +14,7 @@ mcp_opcionales: []
 # SK-MANTENER-BACKLOG · Mantener el backlog ≥ 10 días
 
 ## Descripción
-Da de alta ideas completas en BacklogSubacuatico y cuida la reserva.
+Da de alta ideas completas en el backlog del departamento y cuida la reserva.
 
 ## Cuándo usarla
 A diario.

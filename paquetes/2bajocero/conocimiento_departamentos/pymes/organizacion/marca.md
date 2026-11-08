@@ -1,8 +1,14 @@
 # Marca — Pymetódica
 
 - Nombre: Pymetódica
-- Promesa: PENDIENTE
-- Público: PENDIENTE
-- Tono: PENDIENTE
-- Temas prohibidos: PENDIENTE
-- Cumplimiento: PENDIENTE
+- Promesa: poner en orden la gestión de un autónomo o una micropyme con rutinas de 15 minutos: facturas, cobros, tareas, herramientas y datos, sin jerga.
+- Público: autónomos y micropymes en España (1-10 personas) que llevan ellos mismos la administración; gestorías pequeñas como prescriptoras.
+- Tono: español de España, práctico y directo, tuteo; como un compañero ordenado que ya pasó por ahí; ejemplos con números y plantillas.
+- Temas prohibidos:
+  - Asesoramiento fiscal, laboral o legal personalizado: ante un caso concreto, «consúltalo con tu gestoría o asesoría».
+  - Prometer ahorros, ayudas o subvenciones garantizadas.
+  - Afirmar plazos, obligaciones o normativa sin fuente oficial enlazada y fechada (AEAT, BOE, Seguridad Social).
+  - Recomendar software por su comisión ocultando alternativas o sus contras.
+  - Usar datos de clientes o empresas reales sin permiso.
+- Cumplimiento: normativa citada con enlace oficial y fecha de consulta; afiliación, patrocinio e IA siempre declarados (KB-NORMATIVA-PUBLICIDAD); toda pieza pública tiene un aprobador humano identificado.
+- Ingresos: B2B (plantillas, cursos cortos, implantación de herramientas), productos digitales y afiliación a software de gestión.

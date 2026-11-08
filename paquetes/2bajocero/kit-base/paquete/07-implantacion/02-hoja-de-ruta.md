@@ -24,14 +24,14 @@ DW-06 (publicar) y DW-09 (marcas) **no** pasan de aprobación previa: es una dec
 | Fase | Tareas |
 |---|---|
 | 1 | TRG-DW00-PARTE, TRG-DW01-BACKLOG, TRG-DW02-PLANIFICAR, TRG-DW07-METRICAS |
-| 2 | + TRG-DW00-BLOQUEOS, TRG-DW01-RADAR, TRG-DW03-BARRIDO, TRG-DW04-BARRIDO, TRG-DW05-BARRIDO, TRG-DW07-SEMANAL, TRG-DW08-ENLACES, TRG-DW08-INGRESOS, TRG-DW09-CORREO |
+| 2 | + TRG-DW00-BLOQUEOS, TRG-DW01-RADAR, TRG-DW03-BARRIDO, TRG-DW04-BARRIDO, TRG-DW05-BARRIDO, TRG-DW07-SEMANAL, TRG-DW08-ENLACES, TRG-DW08-INGRESOS, TRG-DW09-CORREO, TRG-DW12-RADAR |
 | 3 | + TRG-DW06-PUBLICAR, TRG-DW06-VIGILAR, TRG-DW10-COMUNIDAD-*, TRG-DW07-MENSUAL |
 
 ## Presupuesto orientativo de IA por pieza
 
 | Concepto | Uso | Nota |
 |---|---|---|
-| LLM (Gemini Flash-Lite / Flash) | ≈ 12 agentes × varios turnos | Ver consumo en la consola (por agente y modelo) |
+| LLM (Gemini Flash-Lite / Flash) | ≈ 13 agentes × varios turnos | Ver consumo en la consola (por agente y modelo) |
 | Imágenes Gemini | ≤ 6 | Preferir Pexels si el tema es real |
 | Veo | ≤ 3 clips de 8 s | El concepto más caro: opcional |
 | Voz | 2 locuciones (≈ 4 min) | — |

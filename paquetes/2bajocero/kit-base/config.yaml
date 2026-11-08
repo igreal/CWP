@@ -39,7 +39,7 @@ modelos:
     rigor:          {temperatura: 0.1, agentes: [DW-00, DW-05, DW-07, DW-11]}
     operativo:      {temperatura: 0.2, agentes: [DW-02, DW-06, DW-08]}
     redaccion:      {temperatura: 0.5, agentes: [DW-03, DW-09, DW-10]}
-    creativo:       {temperatura: 0.7, agentes: [DW-01, DW-04]}
+    creativo:       {temperatura: 0.7, agentes: [DW-01, DW-04, DW-12]}
 
 # Endpoints de los MCP (servicios del docker-compose). Con endpoint, el conector queda activo y el
 # cargador descubre sus tools en vivo conservando la clasificación del paquete.
