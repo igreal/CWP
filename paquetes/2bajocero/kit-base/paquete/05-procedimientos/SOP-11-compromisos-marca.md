@@ -1,0 +1,26 @@
+---
+id: SOP-11
+tipo: procedimiento
+nombre: Compromisos con marcas y patrocinios
+version: 2.0.0
+estado: vigente
+propietario: DW-09
+aprobador: HUM-05
+---
+
+# SOP-11 · Compromisos con marcas y patrocinios
+
+Desde el correo de la marca hasta la pieza patrocinada planificada.
+
+| # | Paso | Quién | Skill | Salida | Plazo |
+|---|---|---|---|---|---|
+| 1 | Leer y registrar la propuesta en Compromisos | DW-09 | SK-COMPROMISOS-MARCA | Fila Pendiente aprobación | ≤ 1 día |
+| 2 | Análisis de encaje y riesgos y borrador de respuesta | DW-09 | SK-COMPROMISOS-MARCA, SK-PROPUESTA-COMERCIAL | Análisis + borrador Gmail | — |
+| 3 | Decisión y aprobación del compromiso | HUM-05 | — | Compromiso Aprobado | — |
+| 4 | Firma del acuerdo | HUM-01 | — | Acuerdo firmado | — |
+| 5 | Anunciar en compromisos-marca (aprobación del canal) | DW-09 | SK-COMPROMISOS-MARCA | Mensaje | — |
+| 6 | Planificar la pieza patrocinada | DW-02 | SK-INTEGRAR-COMPROMISOS | Pieza Planificado | — |
+| 7 | Preparar enlaces y condiciones | DW-08 | SK-ENLACES-AFILIADO | Ficha | — |
+| 8 | Seguimiento de entrega y facturación | DW-09 | SK-COMPROMISOS-MARCA | Estado Entregado | — |
+
+La marca no aprueba la valoración editorial; sí puede revisar datos de su producto.

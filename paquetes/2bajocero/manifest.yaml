@@ -1,0 +1,31 @@
+formato: cwpkg/1
+paquete:
+  id: cw.2bajocero
+  nombre: 2bajocero
+  version: 0.1.0
+  tipo: empresa
+  proveedor: Cognition Workers
+empresa:
+  slug: 2bajocero
+  nombre: 2bajocero
+  color: "#0B3C5D"
+departamentos:
+  - slug: pymes
+    nombre: Pymetódica
+    rotulo: PYMES
+    color: "#2E7D32"
+    kit: kit-base
+    conocimiento: conocimiento_departamentos/pymes
+  - slug: bienestar
+    nombre: Pausa Útil
+    rotulo: BIENESTAR
+    color: "#6A1B9A"
+    kit: kit-base
+    conocimiento: conocimiento_departamentos/bienestar
+  - slug: buceo
+    nombre: Subacuático
+    rotulo: BUCEO
+    color: "#04395E"
+    kit: kit-base
+    conocimiento: conocimiento_departamentos/buceo
+conocimiento_general: conocimiento_general

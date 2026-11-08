@@ -175,6 +175,49 @@ def test_dos_departamentos_pueden_compartir_kit(tmp_path):
         pkg.cleanup()
 
 
+def test_paquete_real_2bajocero_compartido_y_marcas_departamentales():
+    from app.services.cwpkg.plan import build_company_plan
+
+    pkg = open_package(build_package(KITS / "2bajocero"))
+    try:
+        company_plan = build_company_plan(pkg)
+        assert [department.spec.slug for department in company_plan.departments] == [
+            "pymes",
+            "bienestar",
+            "buceo",
+        ]
+
+        kit = pkg.path(company_plan.departments[0].spec.kit)
+        kit_agent_count = len(list((kit / "paquete" / "01-agentes").glob("*.md")))
+        assert kit_agent_count > 0
+        assert all(
+            len(department.plan.agents) == kit_agent_count
+            for department in company_plan.departments
+        )
+
+        nombres = {"pymes": "Pymetódica", "bienestar": "Pausa Útil", "buceo": "Subacuático"}
+        for department in company_plan.departments:
+            slug = department.spec.slug
+            prefijo = f"d/{slug}/"
+            assert department.plan.files
+            assert all(file["path"].startswith(prefijo) for file in department.plan.files)
+
+            marcas = [file for file in department.plan.files if file["path"].endswith("/marca.md")]
+            assert [file["path"] for file in marcas] == [
+                f"d/{slug}/organizacion/marca.md"
+            ]
+            assert f"- Nombre: {nombres[slug]}" in marcas[0]["content"]
+
+            for other in company_plan.departments:
+                if other.spec.slug != slug:
+                    assert not any(
+                        file["path"] == f"d/{slug}/organizacion/marca.md"
+                        for file in other.plan.files
+                    )
+    finally:
+        pkg.cleanup()
+
+
 def test_conocimiento_propio_anade_y_sustituye_ficheros(tmp_path):
     from app.services.cwpkg.plan import build_company_plan
 

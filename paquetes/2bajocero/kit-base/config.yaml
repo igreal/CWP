@@ -1,0 +1,58 @@
+# Kit de carga · Subacuático (medio de buceo con afiliación) para CWP 3.2
+# Se usa con:  ./cwp-mac.sh cargar paquetes/subacuatico-afiliados   (Mac)
+#              ./cargar_organizacion.sh apply paquetes/subacuatico-afiliados   (ZGX)
+
+paquete: ./paquete
+
+# Personas que ocupan cada puesto humano: «Nombre <email>», email o nombre; null = vacante.
+# El email debe ser el de un usuario de CWP para que reciba las aprobaciones de sus agentes.
+# Al arrancar, la dirección cubre todos los puestos internos: reasígnalos aquí (y recarga)
+# o desde Organización → Organigrama.
+humanos:
+  HUM-01: Israel <igreal@gmail.com>      # Dirección General y Editor Responsable
+  HUM-02: Israel <igreal@gmail.com>      # Dirección Creativa y Editorial
+  HUM-03: Israel <igreal@gmail.com>      # Calidad, Marca y Cumplimiento
+  HUM-04: Israel <igreal@gmail.com>      # Publicación, Canales y Comunidad
+  HUM-05: Israel <igreal@gmail.com>      # Afiliación y Alianzas Comerciales
+  HUM-06: Israel <igreal@gmail.com>      # Datos, Plataforma IA y Automatización
+  HUM-07: null                           # Asesor Técnico-Científico de Buceo (externo, no es usuario de CWP)
+
+# Si el email de una persona no es usuario de CWP, sus agentes quedan a nombre de este usuario.
+responsable_por_defecto: admin@cognitionworkers.com
+
+autonomia:
+  forzar_nivel: null            # null | N0 | N1 | N2 | N3 (nunca supera el máximo de cada agente)
+
+estado_agentes: activo          # agentes listos en la consola (las tareas programadas siguen desactivadas)
+activar_triggers: false         # activar por fases (paquete/07-implantacion/02-hoja-de-ruta.md)
+
+compilar_prompts: true
+publicar_skills: true
+
+# Sustitución completa de la organización anterior (se conserva el área de conocimiento «general»)
+borrar_conocimiento_anterior: true
+conceder_rol_operador: true
+
+modelos:
+  llm: null                     # null = el modelo por defecto de CWP (en el Mac, LLM_DEFAULT_REF)
+  perfiles:
+    rigor:          {temperatura: 0.1, agentes: [DW-00, DW-05, DW-07, DW-11]}
+    operativo:      {temperatura: 0.2, agentes: [DW-02, DW-06, DW-08]}
+    redaccion:      {temperatura: 0.5, agentes: [DW-03, DW-09, DW-10]}
+    creativo:       {temperatura: 0.7, agentes: [DW-01, DW-04]}
+
+# Endpoints de los MCP (servicios del docker-compose). Con endpoint, el conector queda activo y el
+# cargador descubre sus tools en vivo conservando la clasificación del paquete.
+mcp_endpoints:
+  MCP-SHEETS: http://mcp-sheets:8111/sse
+  MCP-GMAIL: http://mcp-gmail:8110/sse
+  MCP-DOCS: http://mcp-docs:8112/sse
+  MCP-WORDPRESS: http://mcp-wordpress:8120/sse
+  MCP-YOUTUBE: http://mcp-youtube:8121/sse
+  MCP-META: http://mcp-meta:8122/sse
+  MCP-TIKTOK: http://mcp-tiktok:8123/sse
+  MCP-ANALITICA: http://mcp-analitica:8124/sse
+  MCP-AFILIADOS: http://mcp-afiliados:8125/sse
+  MCP-MEDIA: http://mcp-media:8126/sse
+  MCP-INVESTIGACION: http://mcp-investigacion:8127/sse
+  MCP-CONTENIDOS: http://mcp-contenidos:8128/sse
