@@ -65,8 +65,9 @@ Un `.cwpkg` es un zip con la empresa virtual completa:
 manifest.yaml                    formato cwpkg/1, paquete, empresa, departamentos
 SIGNATURE                        firma HMAC-SHA256 de Cognition Workers (opcional)
 marca/logo.svg                   logo de la empresa
-conocimiento/<área>/*.md         conocimiento GENERAL (todos los departamentos)
+conocimiento_general/<área>/*.md conocimiento GENERAL (todos los departamentos)
 departamentos/<slug>/            un kit por departamento («paquete de organización»)
+conocimiento_departamentos/<depto>/<área>/ conocimiento propio opcional del departamento
     config.yaml  triggers.yaml  paquete/00-organizacion … 07-implantacion
 ```
 
@@ -75,10 +76,12 @@ formato: cwpkg/1
 paquete: {id: cw.subacuatico, nombre: Subacuático, version: 1.0.0, tipo: empresa, proveedor: Cognition Workers}
 empresa: {slug: subacuatico, nombre: Subacuático, logo: marca/logo.svg, color: "#04395E"}
 departamentos:
-  - {slug: contenidos, nombre: Contenidos, color: "#0277BD", rotulo: CONTENIDOS, kit: departamentos/contenidos}
+  - {slug: contenidos, nombre: Contenidos, color: "#0277BD", rotulo: CONTENIDOS, kit: departamentos/contenidos, conocimiento: conocimiento_departamentos/contenidos}
   - {slug: afiliacion, nombre: Afiliación, color: "#2E7D32", rotulo: AFILIACIÓN, kit: departamentos/afiliacion}
-conocimiento_general: conocimiento
+conocimiento_general: conocimiento_general
 ```
+
+Varios departamentos pueden compartir la misma carpeta `kit`. `conocimiento` (también `knowledge`) es opcional: contiene subcarpetas por clave de área del kit y sus ficheros de texto se añaden bajo el área propia del departamento, sustituyendo los ficheros del kit con la misma ruta. Si su carpeta está dentro de `conocimiento_general`, esos ficheros se excluyen del conocimiento general.
 
 ### Seguridad
 

@@ -146,6 +146,116 @@ def test_kit_python_se_ignora(tmp_path):
     pkg.cleanup()
 
 
+def test_dos_departamentos_pueden_compartir_kit(tmp_path):
+    from app.services.cwpkg.plan import build_company_plan
+
+    root = _pkg_dir(tmp_path, "1.0.0", "tshared")
+    manifest_path = root / "manifest.yaml"
+    manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    manifest["departamentos"][1]["kit"] = manifest["departamentos"][0]["kit"]
+    manifest_path.write_text(yaml.safe_dump(manifest, allow_unicode=True), encoding="utf-8")
+    pkg = open_package(build_package(root))
+    try:
+        plan = build_company_plan(pkg)
+        assert len(plan.departments) == 2
+        first, second = plan.departments
+        for department in (first, second):
+            assert department.plan.agents
+            assert department.plan.skills
+            assert department.plan.knowledge_areas
+            assert department.plan.files
+            assert all(
+                area["prefix"].startswith(f"d/{department.spec.slug}/")
+                for area in department.plan.knowledge_areas
+            )
+        assert len(first.plan.agents) == len(second.plan.agents)
+        assert len(first.plan.skills) == len(second.plan.skills)
+        assert len(first.plan.knowledge_areas) == len(second.plan.knowledge_areas)
+    finally:
+        pkg.cleanup()
+
+
+def test_conocimiento_propio_anade_y_sustituye_ficheros(tmp_path):
+    from app.services.cwpkg.plan import build_company_plan
+
+    root = _pkg_dir(tmp_path, "1.0.0", "toverlay")
+    initial = open_package(build_package(root))
+    try:
+        initial_plan = build_company_plan(initial)
+        existing = next(
+            file for file in initial_plan.departments[0].plan.files
+            if file["path"].startswith("d/admin/")
+        )
+    finally:
+        initial.cleanup()
+    parts = existing["path"].split("/", 3)
+    area_key, relative = parts[2], parts[3]
+    overlay = root / "conocimiento" / "admin" / area_key
+    (overlay / Path(relative).parent).mkdir(parents=True, exist_ok=True)
+    (overlay / relative).write_text("contenido sustituido\n", encoding="utf-8")
+    (overlay / "solo-departamento.md").write_text("solo A\n", encoding="utf-8")
+    manifest_path = root / "manifest.yaml"
+    manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    manifest["departamentos"][0]["knowledge"] = "conocimiento/admin"
+    manifest_path.write_text(yaml.safe_dump(manifest, allow_unicode=True), encoding="utf-8")
+
+    pkg = open_package(build_package(root))
+    try:
+        plan = build_company_plan(pkg)
+        a_files = {file["path"]: file["content"] for file in plan.departments[0].plan.files}
+        b_files = {file["path"]: file["content"] for file in plan.departments[1].plan.files}
+        replaced_path = f"d/admin/{area_key}/{relative}"
+        added_path = f"d/admin/{area_key}/solo-departamento.md"
+        assert a_files[replaced_path] == "contenido sustituido\n"
+        assert added_path in a_files and added_path not in b_files
+        assert not any(
+            file["content"] == "solo A\n"
+            for area in plan.general_areas
+            for file in area.files
+        )
+    finally:
+        pkg.cleanup()
+
+
+def test_conocimiento_propio_rechaza_area_desconocida(tmp_path):
+    from app.services.cwpkg.plan import build_company_plan
+
+    root = _pkg_dir(tmp_path, "1.0.0", "tunknown")
+    unknown = root / "conocimiento-propio" / "no-existe"
+    unknown.mkdir(parents=True)
+    (unknown / "datos.md").write_text("contenido\n", encoding="utf-8")
+    manifest_path = root / "manifest.yaml"
+    manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    manifest["departamentos"][0]["conocimiento"] = "conocimiento-propio"
+    manifest_path.write_text(yaml.safe_dump(manifest, allow_unicode=True), encoding="utf-8")
+    pkg = open_package(build_package(root))
+    try:
+        with pytest.raises(PackageError, match="Departamento admin: el área «no-existe» del conocimiento propio no existe en el kit"):
+            build_company_plan(pkg)
+    finally:
+        pkg.cleanup()
+
+
+def test_conocimiento_propio_debe_existir_al_abrir(tmp_path):
+    root = _pkg_dir(tmp_path, "1.0.0", "tmissing")
+    manifest_path = root / "manifest.yaml"
+    manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    manifest["departamentos"][0]["conocimiento"] = "no-encontrado"
+    manifest_path.write_text(yaml.safe_dump(manifest, allow_unicode=True), encoding="utf-8")
+    with pytest.raises(PackageError, match="Departamento admin: no encuentro la carpeta de conocimiento propio no-encontrado"):
+        open_package(build_package(root))
+
+
+def test_conocimiento_propio_no_admite_escape_del_paquete(tmp_path):
+    root = _pkg_dir(tmp_path, "1.0.0", "tescape")
+    manifest_path = root / "manifest.yaml"
+    manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    manifest["departamentos"][0]["conocimiento"] = "../fuera"
+    manifest_path.write_text(yaml.safe_dump(manifest, allow_unicode=True), encoding="utf-8")
+    with pytest.raises(PackageError, match="Ruta fuera del paquete"):
+        open_package(build_package(root))
+
+
 # ─────────────────────────── instalación, merge y reversión ───────────────────────────
 
 

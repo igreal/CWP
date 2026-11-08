@@ -77,19 +77,21 @@ def _logo(pkg: OpenedPackage) -> Optional[str]:
         raise PackageError(f"Logo: {exc}") from exc
 
 
-def _dept_namespace(dp: DeptPlan) -> None:
+def _dept_namespace(dp: DeptPlan) -> dict[str, str]:
     """Las áreas de conocimiento del departamento viven bajo d/<depto>/ y su slug lleva el depto
     (no chocan con las de otros departamentos ni con las generales)."""
     plan, dept = dp.plan, dp.spec.slug
     org = plan.org_slug
     remap: dict[str, str] = {}
     prefixes: dict[str, str] = {}
+    area_prefixes: dict[str, str] = {}
     for a in plan.knowledge_areas:
         key = a["slug"][len(org) + 1:] if a["slug"].startswith(org + "-") else a["slug"]
         new_slug = f"{dept}-{key}"[:80]
         new_prefix = f"d/{dept}/{key}/"
         remap[a["slug"]] = new_slug
         prefixes[a["prefix"]] = new_prefix
+        area_prefixes[key] = new_prefix
         a["slug"], a["prefix"] = new_slug, new_prefix
     for f in plan.files:
         for old, new in prefixes.items():
@@ -108,6 +110,36 @@ def _dept_namespace(dp: DeptPlan) -> None:
     for f in plan.files:
         seen[f["path"]] = f
     plan.files = list(seen.values())
+    return area_prefixes
+
+
+def _overlay_department_knowledge(pkg: OpenedPackage, dp: DeptPlan, area_prefixes: dict[str, str]) -> None:
+    if not dp.spec.knowledge:
+        return
+    root = pkg.path(dp.spec.knowledge)
+    if root is None:
+        return
+    for area_dir in sorted(root.iterdir()):
+        if not area_dir.is_dir():
+            continue
+        key = area_dir.name
+        prefix = area_prefixes.get(key)
+        if prefix is None:
+            raise PackageError(f"Departamento {dp.spec.slug}: el área «{key}» del conocimiento propio no existe en el kit")
+        for path in sorted(area_dir.rglob("*")):
+            if not path.is_file() or path.suffix.lower() not in _TEXT:
+                continue
+            checked = pkg.path(path.relative_to(pkg.root).as_posix())
+            if checked is None:
+                continue
+            relative = path.relative_to(area_dir).as_posix()
+            dp.plan.files.append(
+                {"path": f"{prefix}{relative}", "content": checked.read_text(encoding="utf-8")}
+            )
+    seen: dict[str, dict[str, Any]] = {}
+    for file in dp.plan.files:
+        seen[file["path"]] = file
+    dp.plan.files = list(seen.values())
 
 
 def _general_areas(pkg: OpenedPackage) -> list[GeneralArea]:
@@ -117,8 +149,17 @@ def _general_areas(pkg: OpenedPackage) -> list[GeneralArea]:
     root = pkg.path(rel)
     if root is None or not root.is_dir():
         raise PackageError(f"No encuentro la carpeta de conocimiento general {rel}")
+    department_roots = [
+        path.resolve()
+        for department in pkg.manifest.departments
+        if department.knowledge
+        if (path := pkg.path(department.knowledge)) is not None
+    ]
     areas: dict[str, GeneralArea] = {}
     for p in sorted(root.rglob("*")):
+        resolved = p.resolve()
+        if any(path == resolved or path in resolved.parents for path in department_roots):
+            continue
         if not p.is_file() or p.suffix.lower() not in _TEXT:
             continue
         relp = p.relative_to(root).as_posix()
@@ -178,7 +219,8 @@ def build_company_plan(pkg: OpenedPackage, *, owner_email: Optional[str] = None,
             raise PackageError(f"Departamento {spec.slug}: " + "; ".join(errores[:6]))
         plan = build_plan(paq, bundle, cfg)
         dp = DeptPlan(spec=spec, plan=plan, org_name=plan.org_name)
-        _dept_namespace(dp)
+        area_prefixes = _dept_namespace(dp)
+        _overlay_department_knowledge(pkg, dp, area_prefixes)
         cp.departments.append(dp)
         cp.warnings.extend(f"[{spec.slug}] {w}" for w in plan.warnings)
         for m in plan.mcps:

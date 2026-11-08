@@ -58,6 +58,7 @@ class DepartmentSpec:
     label: Optional[str] = None
     description: Optional[str] = None
     kit: Optional[str] = None  # carpeta del kit dentro del paquete
+    knowledge: Optional[str] = None
 
 
 @dataclass
@@ -202,6 +203,7 @@ def parse_manifest(data: Any) -> Manifest:
             label=(_s(d.get("rotulo") or d.get("label")) or "")[:40] or None,
             description=_s(d.get("descripcion") or d.get("description")),
             kit=_s(d.get("kit")),
+            knowledge=_s(d.get("conocimiento") or d.get("knowledge")),
         ))
     if kind == "company" and not depts:
         raise PackageError("Un paquete de empresa necesita al menos un departamento")
@@ -306,10 +308,18 @@ def open_package(data: bytes, *, signing_key: str = "", require_signature: bool 
     pkg = OpenedPackage(root=root, manifest=manifest, sha256=hashlib.sha256(data).hexdigest(), digest=digest,
                         signed=signed, signature_valid=valid, warnings=warnings, size_bytes=len(data))
     for d in manifest.departments:
-        kit = pkg.path(d.kit or f"departamentos/{d.slug}")
+        try:
+            kit = pkg.path(d.kit or f"departamentos/{d.slug}")
+            knowledge = pkg.path(d.knowledge)
+        except PackageError:
+            pkg.cleanup()
+            raise
         if kit is None or not (kit / "paquete").is_dir():
             pkg.cleanup()
             raise PackageError(f"Departamento {d.slug}: falta la carpeta del kit ({d.kit or 'departamentos/' + d.slug}/paquete)")
+        if d.knowledge and (knowledge is None or not knowledge.is_dir()):
+            pkg.cleanup()
+            raise PackageError(f"Departamento {d.slug}: no encuentro la carpeta de conocimiento propio {d.knowledge}")
     if manifest.logo and not (root / manifest.logo).is_file():
         pkg.cleanup()
         raise PackageError(f"No encuentro el logo {manifest.logo}")
