@@ -35,7 +35,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Callable, Optional
 
-from sqlalchemy import DateTime
+from sqlalchemy import DateTime, or_
 from sqlalchemy.orm import Session
 
 from app.core.logger import get_logger
@@ -369,8 +369,11 @@ def _step_mcps(ctx: Ctx, cp: CompanyPlan) -> dict[str, McpServer]:
                     setattr(row, k, m.get(k))
                 row.status = m["status"]
                 have = {t.slug: t for t in db.query(McpTool).filter(McpTool.server_id == row.id).all()}
+                por_nombre = {t.name: t for t in have.values()}
                 for t in m["tools"]:
-                    tool = have.get(t["slug"])
+                    # El descubrimiento en vivo crea slugs con guiones (backlog-resumen); el paquete usa el
+                    # nombre (backlog_resumen). Se casa por slug o por nombre para no duplicar la tool.
+                    tool = have.get(t["slug"]) or por_nombre.get(t["name"])
                     if tool is None:
                         db.add(McpTool(tenant_id=ctx.tenant_id, server_id=row.id, slug=t["slug"], name=t["name"],
                                        description=t["description"], governance=t.get("governance") or ""))
@@ -381,10 +384,38 @@ def _step_mcps(ctx: Ctx, cp: CompanyPlan) -> dict[str, McpServer]:
                 db.flush()
                 ctx.done(key, pkg_h, _h(_mcp_state(db, row)))
             else:
+                if row is not None:
+                    _completar_tools(ctx, row, m["tools"])
                 ctx.keep(key, pkg_h, _h(_mcp_state(db, row)) if row else None)
         if row is not None:
             rows[m["slug"]] = row
     return rows
+
+
+def _completar_tools(ctx: Ctx, row: McpServer, tools_pkg: list[dict[str, Any]]) -> None:
+    """Conector conservado (existente o en conflicto): aun así entran las tools nuevas del paquete con
+    su clasificación, y las que sigan sin clasificar toman la del paquete. Nunca se cambia una
+    clasificación ya puesta. Sin esto, cada actualización en modo fusión dejaba las tools nuevas
+    «sin clasificar» (fail-closed: desactivadas para todos los agentes), porque el descubrimiento en
+    vivo tras instalar cambia las descripciones y el conector queda siempre en conflicto."""
+    db = ctx.db
+    have = {t.slug: t for t in db.query(McpTool).filter(McpTool.server_id == row.id).all()}
+    by_name = {t.name: t for t in have.values()}
+    nuevas = [t for t in tools_pkg if t["slug"] not in have and t["name"] not in by_name]
+    sin_clasificar = [
+        (have.get(t["slug"]) or by_name.get(t["name"]), t) for t in tools_pkg
+        if t.get("governance") and (have.get(t["slug"]) or by_name.get(t["name"])) is not None
+        and not (have.get(t["slug"]) or by_name.get(t["name"])).governance
+    ]
+    if not nuevas and not sin_clasificar:
+        return
+    ctx.updating(row, tools=[snapshot(t) for t in have.values()])
+    for t in nuevas:
+        db.add(McpTool(tenant_id=ctx.tenant_id, server_id=row.id, slug=t["slug"], name=t["name"],
+                       description=t["description"], governance=t.get("governance") or ""))
+    for tool, t in sin_clasificar:
+        tool.governance = t["governance"]
+    db.flush()
 
 
 def _catalog_upsert(db: Session, m: dict[str, Any], package_id: str) -> None:
@@ -861,7 +892,12 @@ def _set_agent_grants(db: Session, ctx: Ctx, row: Agent, a: dict[str, Any], mcp_
             continue
         db.add(AgentMcpGrant(tenant_id=ctx.tenant_id, agent_id=row.id, mcp_server_id=server.id, access_level=g["level"]))
         if g.get("tools"):
-            for t in db.query(McpTool).filter(McpTool.server_id == server.id, McpTool.slug.in_(g["tools"])).all():
+            vistas: set[str] = set()
+            for t in db.query(McpTool).filter(McpTool.server_id == server.id,
+                                              or_(McpTool.slug.in_(g["tools"]), McpTool.name.in_(g["tools"]))).all():
+                if str(t.id) in vistas:
+                    continue
+                vistas.add(str(t.id))
                 db.add(AgentMcpToolGrant(tenant_id=ctx.tenant_id, agent_id=row.id, mcp_tool_id=t.id))
     ids = {area_ids[s] for s in a["knowledge_areas"] if s in area_ids} | set(general_area_ids)
     for aid in sorted(ids):
