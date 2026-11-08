@@ -16,7 +16,7 @@ Consola CWP ──▶ API CWP ──▶ LLM en la nube (Gemini / Qwen)
                        ├─ MCP-SHEETS       (mcp-sheets:8111)       el backlog del departamento (alias «backlog»)
                        ├─ MCP-GMAIL        (mcp-gmail:8110)        correo de marcas y alianzas (solo borradores)
                        ├─ MCP-DOCS         (mcp-docs:8112)         propuestas y media kit
-                       ├─ MCP-WORDPRESS    (mcp-wordpress:8120)    la web del departamento (KB-EMPRESA → Canales)
+                       ├─ MCP-WORDPRESS    (mcp-wordpress:8120)    la web del departamento (KB-ORG-01 → Canales)
                        ├─ MCP-YOUTUBE      (mcp-youtube:8121)      canal, subidas, comentarios, YouTube Analytics
                        ├─ MCP-META         (mcp-meta:8122)         Instagram la cuenta de Instagram del departamento (cuenta_listar de MCP-CONTENIDOS)
                        ├─ MCP-TIKTOK       (mcp-tiktok:8123)       TikTok

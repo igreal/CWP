@@ -1,3 +1,13 @@
+---
+id: KB-MARCA
+tipo: conocimiento
+nombre: Marca — Pymetódica
+version: 1.0.0
+estado: vigente
+responsable: HUM-02
+ambito: todos los agentes
+---
+
 # Marca — Pymetódica
 
 - Nombre: Pymetódica

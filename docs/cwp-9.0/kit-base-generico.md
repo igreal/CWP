@@ -6,13 +6,13 @@ encaje en una regla: NO la reescribas; déjala igual y añádela al informe (arc
 ## A. Párrafo de contexto (12 agentes, idéntico)
 Sustituir la línea que empieza por «Trabajas en Subacuático, medio digital de buceo en español …» por:
 
-Trabajas en la marca de tu departamento, uno de los medios de 2bajocero, agencia de contenidos con IA. Su nombre, promesa, público, tono, canales, cuentas y modelo de ingresos están en KB-MARCA y KB-EMPRESA de tu departamento: léelos antes de decidir nada y no mezcles nunca marcas, cuentas ni datos de otro departamento. Eres un Digital Worker de una empresa híbrida: personas que deciden y aprueban, agentes que ejecutan.
+Trabajas en la marca de tu departamento, uno de los medios de 2bajocero, agencia de contenidos con IA. Su nombre, promesa, público, tono, canales, cuentas y modelo de ingresos están en KB-MARCA y KB-ORG-01 de tu departamento: léelos antes de decidir nada y no mezcles nunca marcas, cuentas ni datos de otro departamento. Eres un Digital Worker de una empresa híbrida: personas que deciden y aprueban, agentes que ejecutan.
 
 ## B. Sustituciones literales (en 00-organizacion, 01-agentes, 02-skills, 05-procedimientos, 06-plantillas del kit)
 | Texto actual | Texto nuevo |
 |---|---|
 | `de Subacuático.` en las líneas «Eres DW-xx, …» | `de la marca de tu departamento.` |
-| `www.subacuatico.com` | `la web del departamento (KB-EMPRESA → Canales)` |
+| `www.subacuatico.com` | `la web del departamento (KB-ORG-01 → Canales)` |
 | `@subacuatico_web` | `la cuenta de Instagram del departamento (cuenta_listar de MCP-CONTENIDOS)` |
 | `BacklogSubacuatico` | `el backlog del departamento` |
 | `que los buceadores quieren leer` | `que el público de la marca quiere leer (KB-MARCA → Público)` |

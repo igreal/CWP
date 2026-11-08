@@ -1,3 +1,13 @@
+---
+id: KB-MARCA
+tipo: conocimiento
+nombre: Marca — Pausa Útil
+version: 1.0.0
+estado: vigente
+responsable: HUM-02
+ambito: todos los agentes
+---
+
 # Marca — Pausa Útil
 
 - Nombre: Pausa Útil

@@ -21,7 +21,7 @@ Cada lunes, y bajo petición de DW-01 o HUM-02.
 
 ## Entradas
 - KB-REFERENTES
-- KB-SEO-PILARES
+- KB-PILARES
 
 ## Procedimiento
 1. yt_buscar de los pilares y yt_canal + yt_videos de los canales referentes (últimas 4 semanas).

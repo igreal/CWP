@@ -181,6 +181,12 @@ def test_paquete_real_2bajocero_compartido_y_marcas_departamentales():
     pkg = open_package(build_package(KITS / "2bajocero"))
     try:
         company_plan = build_company_plan(pkg)
+
+        def frontmatter(text):
+            if not text.startswith("---\n"):
+                return {}
+            return yaml.safe_load(text.split("---", 2)[1]) or {}
+
         assert [department.spec.slug for department in company_plan.departments] == [
             "pymes",
             "bienestar",
@@ -189,6 +195,13 @@ def test_paquete_real_2bajocero_compartido_y_marcas_departamentales():
 
         kit = pkg.path(company_plan.departments[0].spec.kit)
         kit_agent_count = len(list((kit / "paquete" / "01-agentes").glob("*.md")))
+        referencias_kb = set()
+        for path in (kit / "paquete" / "01-agentes").glob("*.md"):
+            referencias_kb.update(
+                identifier
+                for identifier in frontmatter(path.read_text(encoding="utf-8")).get("conocimiento", [])
+                if isinstance(identifier, str) and identifier.startswith("KB-")
+            )
         assert kit_agent_count == 13
         assert all(
             len(department.plan.agents) == kit_agent_count
@@ -202,6 +215,13 @@ def test_paquete_real_2bajocero_compartido_y_marcas_departamentales():
             assert department.plan.files
             assert all(file["path"].startswith(prefijo) for file in department.plan.files)
             planned_files = {file["path"]: file["content"] for file in department.plan.files}
+            planned_kb_ids = {
+                metadata["id"]
+                for metadata in (frontmatter(content) for content in planned_files.values())
+                if isinstance(metadata.get("id"), str) and metadata["id"].startswith("KB-")
+            }
+            faltan_kb = sorted(referencias_kb - planned_kb_ids)
+            assert not faltan_kb, f"IDs KB sin documento planificado para {slug}: {faltan_kb}"
             assert f"{prefijo}organizacion/01-empresa.md" in planned_files
             assert f"{prefijo}conocimiento/14-referentes.md" in planned_files
 

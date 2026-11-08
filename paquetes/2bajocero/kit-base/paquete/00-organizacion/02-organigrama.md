@@ -27,7 +27,7 @@ flowchart TB
   subgraph CAL["Calidad y Cumplimiento"]
     HUM03["HUM-03 Calidad, Marca<br/>y Cumplimiento"]
     DW05["DW-05 Responsable de Calidad<br/>(Revisor)"]
-    DW11["DW-11 Verificador de Hechos<br/>y Seguridad del Buceo"]
+    DW11["DW-11 Verificador de hechos, seguridad y cumplimiento"]
   end
 
   subgraph PUB["Publicación y Canales"]
