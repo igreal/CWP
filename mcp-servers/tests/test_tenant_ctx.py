@@ -19,6 +19,17 @@ def test_decorator_fija_y_limpia_contexto():
     assert tenant_ctx.current() is None
 
 
+def test_department_id_valida_el_contexto():
+    @tenant_tool
+    def departamento() -> str | None:
+        return tenant_ctx.department_id()
+
+    assert departamento(cwp_ctx=json.dumps({"dept": " dept-a "})) == "dept-a"
+    assert departamento(cwp_ctx=json.dumps({"dept": "  "})) is None
+    assert departamento(cwp_ctx=json.dumps({"dept": 42})) is None
+    assert departamento() is None
+
+
 def test_slug_invalido_o_legacy_no_cambia_rutas(tmp_path, monkeypatch):
     monkeypatch.setenv("GOOGLE_AUTH_DIR", str(tmp_path))
 

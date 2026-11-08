@@ -1,9 +1,9 @@
-"""Contexto de empresa en los MCP compartidos (plataforma multiempresa).
+"""Contexto de empresa y departamento en los MCP compartidos (plataforma multiempresa).
 
 CWP añade a cada llamada el argumento oculto ``cwp_ctx`` (JSON) cuando la tool lo
 declara. El modelo nunca lo ve ni lo rellena: lo inyecta el backend.
 
-    {"tenant": "acme", "tenant_id": "…", "legacy": false,
+    {"tenant": "acme", "tenant_id": "…", "dept": "…", "legacy": false,
      "google": {"token": "<access token>", "account": "info@acme.es"} | null}
 
 Sin contexto (instalación de una sola empresa) los conectores funcionan como antes:
@@ -34,6 +34,13 @@ def tenant_slug() -> str | None:
         return None
     slug = str(c.get("tenant") or "")
     return slug if _SLUG_RE.match(slug) else None
+
+
+def department_id() -> str | None:
+    """Id del departamento de la llamada, o None si falta o no es válido."""
+    c = _ctx.get() or {}
+    value = c.get("dept")
+    return value.strip() if isinstance(value, str) and value.strip() else None
 
 
 def google_token() -> str | None:
