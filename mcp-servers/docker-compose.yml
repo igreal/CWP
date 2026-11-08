@@ -17,5 +17,18 @@ services:
       - utils_fs_data:/data/utils-fs
     command: ["python", "servers/utils_server.py"]
 
+  mcp-contenidos:
+    build: .
+    restart: unless-stopped
+    environment:
+      MCP_CONTENIDOS_PORT: 8128
+      CONTENIDOS_DIR: /data/contenidos
+    ports:
+      - "8128:8128"
+    volumes:
+      - contenidos_data:/data/contenidos
+    command: ["python", "servers/contenidos_server.py"]
+
 volumes:
   utils_fs_data:
+  contenidos_data:

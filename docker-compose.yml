@@ -235,6 +235,17 @@ services:
       - ./datos/subacuatico:/data/subacuatico
     command: ["python", "servers/tiktok_server.py"]
 
+  mcp-contenidos:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_CONTENIDOS_PORT: 8128
+      CONTENIDOS_DIR: /data/contenidos
+      TZ: Europe/Madrid
+    volumes:
+      - ./datos/contenidos:/data/contenidos
+    command: ["python", "servers/contenidos_server.py"]
+
   mcp-analitica:
     build: ./mcp-servers
     restart: unless-stopped
