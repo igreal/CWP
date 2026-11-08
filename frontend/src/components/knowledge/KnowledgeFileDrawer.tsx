@@ -64,8 +64,8 @@ export function KnowledgeFileDrawer({
       onClose={onClose}
       PaperProps={{
         sx: {
-          width: { xs: '100vw', sm: 640, md: 760 },
-          maxWidth: '100%',
+          width: { xs: '100vw', sm: '85vw', md: '70vw', lg: 1200 },
+          maxWidth: '96vw',
           display: 'flex',
           flexDirection: 'column',
         },
@@ -157,7 +157,7 @@ export function KnowledgeFileDrawer({
         </Box>
       )}
 
-      <Box sx={{ px: 3, py: 2.5, overflow: 'auto', flex: 1 }}>
+      <Box sx={{ px: 3, py: 2.5, overflow: 'auto', flex: 1, display: 'flex', flexDirection: 'column' }}>
         {loading ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
             <CircularProgress size={28} />
@@ -170,7 +170,18 @@ export function KnowledgeFileDrawer({
               fullWidth
               multiline
               minRows={20}
-              sx={{ '& textarea': { fontFamily: 'monospace', fontSize: typeScale.body } }}
+              sx={{
+                flex: 1,
+                display: 'flex',
+                flexDirection: 'column',
+                '& .MuiInputBase-root': { flex: 1, alignItems: 'flex-start' },
+                '& textarea': {
+                  fontFamily: 'monospace',
+                  fontSize: typeScale.body,
+                  height: '100% !important',
+                  overflow: 'auto',
+                },
+              }}
             />
           ) : (
             <KnowledgeMarkdown source={file.content || ''} />

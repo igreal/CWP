@@ -7,6 +7,8 @@ import hashlib
 import json
 import os
 import sys
+import urllib.parse
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +32,7 @@ from shared.excel_utils import (
     workbook_metadata,
     write_workbook_with_meta,
 )
-from shared.tenant_ctx import field
+from shared.tenant_ctx import field, tenant_tool
 from shared.fs_sandbox import (
     DEPOSITO,
     fs_root,
@@ -729,12 +731,14 @@ def _d() -> str:
 
 
 @mcp.tool(name="db_tablas")
+@tenant_tool
 def db_tablas() -> str:
     """Lista las tablas de la base de datos de la empresa (las del departamento y las generales)."""
     return _json(_db_http("GET", "/tablas", params=f"tenant={_t()}{_d()}"))
 
 
 @mcp.tool(name="db_crear_tabla")
+@tenant_tool
 def db_crear_tabla(nombre: str, columnas: str, descripcion: str = "", ambito: str = "departamento") -> str:
     """Crea una tabla real en la base de datos de la empresa.
 
@@ -750,6 +754,7 @@ def db_crear_tabla(nombre: str, columnas: str, descripcion: str = "", ambito: st
 
 
 @mcp.tool(name="db_leer")
+@tenant_tool
 def db_leer(tabla: str, filtro: str = "", limite: int = 200) -> str:
     """Lee filas de una tabla. filtro: JSON opcional {"columna": "valor"} (igualdad)."""
     params = f"tenant={_t()}{_d()}"
@@ -760,6 +765,7 @@ def db_leer(tabla: str, filtro: str = "", limite: int = 200) -> str:
 
 
 @mcp.tool(name="db_insertar")
+@tenant_tool
 def db_insertar(tabla: str, filas: str) -> str:
     """Inserta filas en una tabla. filas: JSON [{"col": "valor", ...}, ...]"""
     return _json(_db_http("POST", f"/{tabla}/filas", {
@@ -768,6 +774,7 @@ def db_insertar(tabla: str, filas: str) -> str:
 
 
 @mcp.tool(name="db_actualizar")
+@tenant_tool
 def db_actualizar(tabla: str, filtro: str, cambios: str) -> str:
     """Actualiza filas que cumplan el filtro (obligatorio). filtro/cambios: JSON {"col": "valor"}."""
     return _json(_db_http("PUT", f"/{tabla}/filas", {
@@ -776,6 +783,7 @@ def db_actualizar(tabla: str, filtro: str, cambios: str) -> str:
 
 
 @mcp.tool(name="db_borrar")
+@tenant_tool
 def db_borrar(tabla: str, filtro: str) -> str:
     """Borra filas que cumplan el filtro (obligatorio, igualdad). filtro: JSON."""
     dept = field("dept")
@@ -785,6 +793,7 @@ def db_borrar(tabla: str, filtro: str) -> str:
 
 
 @mcp.tool(name="db_eliminar_tabla")
+@tenant_tool
 def db_eliminar_tabla(tabla: str) -> str:
     """Elimina una tabla entera de la base de datos (irreversible)."""
     return _json(_db_http("DELETE", f"/tablas/{tabla}", params=f"tenant={_t()}{_d()}"))
