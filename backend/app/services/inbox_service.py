@@ -310,7 +310,9 @@ def _prepare_user_message(
             agent_id=session.agent_id,
         )
 
-    db.flush()
+    # Se confirma antes de que el agente trabaje: si una tool hace rollback (bus, expedientes…),
+    # el mensaje del usuario no se pierde y _finalize_agent_turn puede refrescarlo.
+    db.commit()
     return user_msg, is_first_user
 
 

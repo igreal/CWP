@@ -184,6 +184,15 @@ def execute_bus_tool(db: Session, name: str, args: dict[str, Any], *, agent: Age
     from app.services import notices as N
 
     current = BUS.current_delivery.get()
+    # Punto de guardado: un error del bus solo deshace lo de esta tool. Un db.rollback() completo
+    # se llevaría lo pendiente del llamador (en el chat, el mensaje del usuario aún sin confirmar →
+    # «Instance <ConversationMessage> is not persistent within this Session»).
+    punto = db.begin_nested()
+
+    def _deshacer() -> None:
+        if punto.is_active:
+            punto.rollback()
+
     try:
         if name == T_ENVIAR:
             if not bus_enabled(agent):
@@ -275,9 +284,15 @@ def execute_bus_tool(db: Session, name: str, args: dict[str, Any], *, agent: Age
                           "siguiente": ("La respuesta te llegará como mensaje nuevo; mientras, sigue con lo que puedas."
                                         if requires else "Aviso entregado.")})
     except BUS.BusError as exc:
-        db.rollback()
+        _deshacer()
         return _json({"ok": False, "error": str(exc)})
     except N.NoticeError as exc:
-        db.rollback()
+        _deshacer()
         return _json({"ok": False, "error": str(exc)})
+    except Exception:
+        _deshacer()
+        raise
+    finally:
+        if punto.is_active:  # salidas sin commit propio: se libera el punto de guardado
+            punto.commit()
     return _json({"ok": False, "error": f"Herramienta desconocida: {name}"})
