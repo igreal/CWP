@@ -217,9 +217,12 @@ def _actor(user: User | None = None, agent: Agent | None = None) -> tuple[str, s
 def _next_code(db: Session) -> str:
     year = datetime.utcnow().year
     prefix = f"EXP-{year}-"
-    last = (
-        db.query(func.max(Case.code)).filter(Case.code.like(f"{prefix}%")).scalar()
-    )
+    from app.core.tenancy import company_scope
+
+    with company_scope():  # código único por empresa (uq_cases_tenant_code), no por departamento
+        last = (
+            db.query(func.max(Case.code)).filter(Case.code.like(f"{prefix}%")).scalar()
+        )
     n = int(last.rsplit("-", 1)[-1]) + 1 if last else 1
     return f"{prefix}{n:04d}"
 

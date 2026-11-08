@@ -109,7 +109,13 @@ def _slugify(text: str) -> str:
 
 
 def _next_code(db: Session) -> str:
-    last = db.query(func.max(BusMessage.code)).filter(BusMessage.code.like("MSG-%")).scalar()
+    # El código es único por empresa (uq_bus_messages_tenant_code): el máximo se busca en toda la
+    # empresa, no solo en el departamento actual (si no, el primer mensaje de cada departamento
+    # volvía a ser MSG-000001 y chocaba).
+    from app.core.tenancy import company_scope
+
+    with company_scope():
+        last = db.query(func.max(BusMessage.code)).filter(BusMessage.code.like("MSG-%")).scalar()
     n = int(last.split("-", 1)[1]) + 1 if last else 1
     return f"MSG-{n:06d}"
 
