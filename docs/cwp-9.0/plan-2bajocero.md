@@ -2,6 +2,7 @@
 
 Base: rama `cwp-8.0` (8.0.4). Fuente de requisitos: nota de Obsidian «2bajocero - Agencia de contenidos IA» (46 requisitos).
 Decisión del usuario: **Subacuático deja de ser una empresa aparte y pasa a ser el vertical V3 (buceo) de 2bajocero**; lo aprendido en Subacuático es la base de los demás verticales.
+V4 empleo (Empleo Público Claro), V5 ahorro (Gasto Bajo Cero) y V6 ia (Cognition Workers), decididos el 8-11-2026; se instalan con el mismo kit-base
 
 ## 1. Principios
 

@@ -2,7 +2,7 @@ formato: cwpkg/1
 paquete:
   id: cw.2bajocero
   nombre: 2bajocero
-  version: 0.1.0
+  version: 0.2.0
   tipo: empresa
   proveedor: Cognition Workers
 empresa:
@@ -28,4 +28,22 @@ departamentos:
     color: "#04395E"
     kit: kit-base
     conocimiento: conocimiento_departamentos/buceo
+  - slug: empleo
+    nombre: Empleo Público Claro
+    rotulo: EMPLEO
+    color: "#1565C0"
+    kit: kit-base
+    conocimiento: conocimiento_departamentos/empleo
+  - slug: ahorro
+    nombre: Gasto Bajo Cero
+    rotulo: AHORRO
+    color: "#00897B"
+    kit: kit-base
+    conocimiento: conocimiento_departamentos/ahorro
+  - slug: ia
+    nombre: Cognition Workers
+    rotulo: IA
+    color: "#37474F"
+    kit: kit-base
+    conocimiento: conocimiento_departamentos/ia
 conocimiento_general: conocimiento_general

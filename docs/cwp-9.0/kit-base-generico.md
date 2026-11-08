@@ -58,3 +58,51 @@ Ficheros del kit que son de buceo: `00-organizacion/01-empresa.md` y, en 04-cono
   - Inventar testimonios o casos.
 - Cumplimiento: aviso fijo «Contenido divulgativo; no sustituye la atención de un profesional de la salud.»; ante señales de crisis en contenido o comentarios: indicar el 024 (línea de atención a la conducta suicida) y el 112, y escalar de inmediato a una persona; fuentes: organismos sanitarios y revisiones científicas; afiliación, patrocinio e IA siempre declarados; aprobador humano identificado en cada pieza.
 - Ingresos: productos digitales (guías, programas de 21 días), afiliación a libros y apps, patrocinios y bienestar laboral B2B.
+
+## E. Contenido de marca autorizado — verticales V4–V6
+
+### V4 · empleo · Empleo Público Claro
+- Nombre: Empleo Público Claro
+- Promesa: explicar el empleo público en España con claridad: qué plazas salen, qué piden y cómo prepararse paso a paso, con test y esquemas diarios.
+- Público: personas de 18-45 años en España que se plantean opositar o ya preparan oposiciones (AGE, comunidades autónomas, entidades locales, Fuerzas y Cuerpos de Seguridad, sanidad y educación) y buscan un empleo estable.
+- Tono: español de España, claro y motivador sin humo, tuteo; datos siempre con fuente y fecha; empatía con el esfuerzo del opositor.
+- Temas prohibidos:
+  - Prometer aprobar, «plaza asegurada» o resultados garantizados.
+  - Dar fechas, número de plazas, requisitos o temarios sin enlace a la convocatoria oficial (BOE, boletín autonómico o provincial, web del organismo).
+  - Presentar como oficial una previsión, estimación o rumor.
+  - Asesoramiento jurídico personalizado sobre recursos, impugnaciones o casos concretos: «consúltalo con el órgano convocante o con un profesional».
+  - Recomendar academias o plataformas por su comisión ocultando alternativas o sus contras.
+  - Ridiculizar a opositores, cuerpos o administraciones.
+- Cumplimiento: toda convocatoria, plazo o cifra de plazas con enlace oficial y fecha de consulta; lo no publicado se etiqueta como «previsión» con su fuente; afiliación, patrocinio e IA siempre declarados (KB-NORMATIVA-PUBLICIDAD); toda pieza pública tiene un aprobador humano identificado.
+- Ingresos: afiliación a academias y plataformas de test, captación de contactos para academias (B2B), productos digitales propios (test, esquemas, planificadores) y afiliación a libros.
+
+### V5 · ahorro · Gasto Bajo Cero
+- Nombre: Gasto Bajo Cero
+- Promesa: bajar los gastos fijos de casa (luz, gas, agua, telefonía, seguros del hogar y compra) con revisiones de 10 minutos y cuentas hechas con números reales.
+- Público: adultos de 25-55 años en España que gestionan las facturas de su casa: familias, personas que viven solas y pisos compartidos.
+- Tono: español de España, práctico y cercano, sin alarmismo, tuteo; cada consejo con un ejemplo calculado y sus supuestos.
+- Temas prohibidos:
+  - Recomendar o comparar productos de inversión, criptoactivos, acciones o fondos (criterios de la CNMV sobre recomendaciones de inversión).
+  - Recomendar préstamos, tarjetas, hipotecas u otros productos bancarios concretos (Circular 4/2020 del Banco de España).
+  - Prometer ahorros garantizados («ahorra 500 €»): solo ejemplos con supuestos explícitos.
+  - Afirmar ayudas, bono social, tarifas reguladas o requisitos sin fuente oficial enlazada y fechada (BOE, CNMC, ministerio).
+  - Rankings de comercializadoras o comparadores sin metodología pública o sin declarar la comisión.
+  - Usar facturas o datos personales reales sin permiso.
+- Cumplimiento: precios y tarifas con fecha y fuente (CNMC, comercializadora, BOE); comisiones de comparadores y comercializadoras declaradas en la propia pieza; afiliación, patrocinio e IA siempre declarados (KB-NORMATIVA-PUBLICIDAD); toda pieza pública tiene un aprobador humano identificado.
+- Ingresos: afiliación a comparadores y comercializadoras (pago por contrato), afiliación de productos de hogar, plantillas de presupuesto doméstico, patrocinios y acuerdos B2B.
+
+### V6 · ia · Cognition Workers
+- Nombre: Cognition Workers
+- Promesa: enseñar a profesionales y equipos a trabajar con IA en tareas reales (correo, documentos, atención al cliente, informes y agentes) con casos paso a paso y el tiempo ahorrado medido.
+- Público: profesionales, mandos y responsables de operaciones de empresas de servicios en España con equipos de 10-50 personas, y consultores. No es el público de Pymetódica (autónomos y micropymes de 1-10 personas centrados en la gestión administrativa).
+- Tono: español de España, técnico pero llano, tuteo; demostraciones reales y honestas con los límites de la IA.
+- Temas prohibidos:
+  - Prometer resultados, ahorros o la sustitución de empleos de forma garantizada.
+  - Animar a introducir datos personales, confidenciales o de clientes en herramientas sin base legal ni acuerdo de tratamiento (RGPD).
+  - Atribuir a una herramienta capacidades, precios o resultados no probados por nosotros.
+  - Mostrar usos de alto riesgo del Reglamento (UE) 2024/1689 de IA (selección de personal, evaluación de solvencia, etc.) sin advertir de sus obligaciones.
+  - Recomendar herramientas por su comisión ocultando alternativas o sus contras.
+  - Sugerir relación con Cognition AI, Devin u otras marcas con nombre parecido: no existe ninguna.
+  - Clonar la voz o la imagen de personas reales sin permiso.
+- Cumplimiento: capacidades y precios de herramientas con fecha de prueba y enlace; referencias al Reglamento de IA y al RGPD con enlace oficial; contenido generado con IA etiquetado; afiliación y patrocinio siempre declarados (KB-NORMATIVA-PUBLICIDAD); toda pieza pública tiene un aprobador humano identificado.
+- Ingresos: B2B (talleres, implantación de agentes con CWP, consultoría), cursos y plantillas de flujos, afiliación a software de IA y patrocinios.

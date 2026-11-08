@@ -191,6 +191,9 @@ def test_paquete_real_2bajocero_compartido_y_marcas_departamentales():
             "pymes",
             "bienestar",
             "buceo",
+            "empleo",
+            "ahorro",
+            "ia",
         ]
 
         kit = pkg.path(company_plan.departments[0].spec.kit)
@@ -208,7 +211,14 @@ def test_paquete_real_2bajocero_compartido_y_marcas_departamentales():
             for department in company_plan.departments
         )
 
-        nombres = {"pymes": "Pymetódica", "bienestar": "Pausa Útil", "buceo": "Subacuático"}
+        nombres = {
+            "pymes": "Pymetódica",
+            "bienestar": "Pausa Útil",
+            "buceo": "Subacuático",
+            "empleo": "Empleo Público Claro",
+            "ahorro": "Gasto Bajo Cero",
+            "ia": "Cognition Workers",
+        }
         for department in company_plan.departments:
             slug = department.spec.slug
             prefijo = f"d/{slug}/"
@@ -244,25 +254,20 @@ def test_paquete_real_2bajocero_compartido_y_marcas_departamentales():
                         for file in other.plan.files
                     )
 
-        seguridad_buceo = company_plan.departments[2].plan.files
-        seguridad_buceo = next(
-            file["content"] for file in seguridad_buceo
-            if file["path"] == "d/buceo/conocimiento/06-seguridad-etica-buceo.md"
-        )
-        assert "contener la respiración con escafandra" in seguridad_buceo
-
-        seguridad_pymes = next(
-            file["content"] for file in company_plan.departments[0].plan.files
-            if file["path"] == "d/pymes/conocimiento/06-seguridad-etica-buceo.md"
-        )
-        assert "gestoría" in seguridad_pymes
-        assert "buceo" not in seguridad_pymes.lower()
-
-        seguridad_bienestar = next(
-            file["content"] for file in company_plan.departments[1].plan.files
-            if file["path"] == "d/bienestar/conocimiento/06-seguridad-etica-buceo.md"
-        )
-        assert "024" in seguridad_bienestar
+        seguridad_por_slug = {}
+        for department in company_plan.departments:
+            slug = department.spec.slug
+            seguridad_por_slug[slug] = next(
+                file["content"] for file in department.plan.files
+                if file["path"] == f"d/{slug}/conocimiento/06-seguridad-etica-buceo.md"
+            )
+        assert "contener la respiración con escafandra" in seguridad_por_slug["buceo"]
+        assert "gestoría" in seguridad_por_slug["pymes"]
+        assert "buceo" not in seguridad_por_slug["pymes"].lower()
+        assert "024" in seguridad_por_slug["bienestar"]
+        for slug, referencia in {"empleo": "BOE", "ahorro": "CNMV", "ia": "RGPD"}.items():
+            assert referencia in seguridad_por_slug[slug]
+            assert "buceo" not in seguridad_por_slug[slug].lower()
     finally:
         pkg.cleanup()
 
