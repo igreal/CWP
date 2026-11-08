@@ -38,7 +38,7 @@ try:
     print("  ✔", C.configurar("2bajocero", os.environ["DEPT"], os.environ["PREF"], "instalacion"))
 except Exception as e:
     print("  ✘", e)
-' | sed "s/^/$slug /"
+' </dev/null | sed "s/^/$slug /"
 done
 echo
 echo "Listo. Pide a DW-01 que cree las piezas: el código ya sale solo (PYM-AAAA-nnnn…)."
