@@ -11,6 +11,7 @@ ambito: todos los agentes
 # Marca — Pausa Útil
 
 - Nombre: Pausa Útil
+- Prefijo de piezas: PAU (códigos PAU-AAAA-nnnn del backlog; lo fija `contenidos_configurar`)
 - Promesa: pausas y hábitos breves, basados en evidencia, para gestionar el estrés, el sueño y el foco en el día a día, sin diagnóstico ni terapia.
 - Público: adultos de 25 a 50 años en España con estrés cotidiano, trabajo intenso o cuidado de otras personas.
 - Tono: cálido, sereno y concreto; tuteo; frases cortas; sin promesas milagro ni culpa.

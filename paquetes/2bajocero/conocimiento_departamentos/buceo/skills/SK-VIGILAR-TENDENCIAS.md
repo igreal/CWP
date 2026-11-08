@@ -7,8 +7,8 @@ version: 2.0.0
 estado: publicado
 riesgo: bajo
 usada_por: [DW-12]
-mcp_requeridos: [MCP-INVESTIGACION, MCP-SHEETS]
-mcp_opcionales: [MCP-YOUTUBE, MCP-CONTENIDOS]
+mcp_requeridos: [MCP-INVESTIGACION, MCP-CONTENIDOS]
+mcp_opcionales: [MCP-YOUTUBE]
 ---
 
 # SK-VIGILAR-TENDENCIAS · Vigilar cuentas referentes y tendencias · Subacuático
@@ -21,7 +21,7 @@ Cada lunes, y bajo petición de DW-01 o HUM-02.
 
 ## Entradas
 - KB-REFERENTES y KB-PILARES del departamento
-- Pestaña Radar de la semana anterior
+- Radar de la semana anterior (registro_listar(tipo="radar"))
 
 ## Procedimiento
 1. inv_fecha y lectura de KB-REFERENTES y KB-PILARES. Si KB-REFERENTES está vacío, propone a HUM-02 (notificar_usuario tipo "duda") 5-10 referentes por plataforma entre canales de buceo en español e inglés, centros de buceo que divulgan y fotógrafos submarinos, y sigue solo con YouTube y web.
@@ -32,12 +32,12 @@ Cada lunes, y bajo petición de DW-01 o HUM-02.
 6. Instagram y TikTok: solo las notas de KB-REFERENTES revisadas por una persona; no navegues ni extraigas datos de esas plataformas.
 7. Para cada atípico, extrae el patrón: tema, formato, duración, gancho de los 3 primeros segundos, estructura y cadencia de la serie.
 8. Convierte el patrón en idea propia de Subacuático: otro título, otro ejemplo y nuestro ángulo (modelo de gancho: «El fallo de flotabilidad que más aire consume», «<Destino>: el mes exacto para ver <especie>», «<Equipo A> o <Equipo B>: veredicto»). Prueba de originalidad: si al quitar el nombre de la fuente la idea sigue pareciendo suya, reescríbela o descártala.
-9. Con MCP-CONTENIDOS, pieza_listar: si ya hay una pieza con esa idea, anótalo en lugar de repetirla.
-10. sheets_anexar_fila en Radar por señal (máximo 10): Fecha "{{ahora}}", Tema, Señal "tendencia", Fuente (cuenta o canal), URL, Patrón, Idea propia, Sensible (sí si toca accidentes, descompresión, apnea profunda, salud del buceador; DW-11 revisa siempre), Decisión vacía.
+9. backlog_listar(texto=<tema>): si ya hay una pieza con esa idea, anótalo en lugar de repetirla.
+10. registro_guardar(tipo="radar", clave=<URL>, fecha=<hoy>) por señal (máximo 10), con datos_json: tema, senal "tendencia", fuente (cuenta o canal), url, patron, idea_propia y sensible (sí si toca accidentes, descompresión, apnea profunda, salud del buceador; DW-11 revisa siempre); sin estado hasta que DW-01 decida.
 11. enviar_mensaje a DW-01 «Radar semanal · <fecha>» con las 3 mejores ideas y su porqué frente a KB-MARCA; propone a HUM-02 altas y bajas de referentes si las ves.
 
 ## Salidas
-- Entre 1 y 10 filas nuevas en Radar con URL y patrón
+- Entre 1 y 10 señales nuevas en el radar con URL y patrón
 - Mensaje «Radar semanal» a DW-01
 
 ## done_when
@@ -52,11 +52,10 @@ Hay entre 1 y 10 filas nuevas en Radar con Señal "tendencia" y URL, y se ha env
 
 ## MCP requeridos
 - `MCP-INVESTIGACION`
-- `MCP-SHEETS`
+- `MCP-CONTENIDOS`
 
 ## MCP opcionales (si el agente los tiene)
 - `MCP-YOUTUBE`
-- `MCP-CONTENIDOS`
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto público.

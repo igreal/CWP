@@ -7,7 +7,7 @@ version: 2.0.0
 estado: publicado
 riesgo: medio
 usada_por: [DW-02]
-mcp_requeridos: [MCP-SHEETS]
+mcp_requeridos: [MCP-CONTENIDOS]
 mcp_opcionales: []
 ---
 
@@ -20,7 +20,7 @@ Convierte un compromiso aprobado en una pieza patrocinada planificada.
 Al recibir un mensaje del canal compromisos-marca.
 
 ## Entradas
-- Fila de Compromisos (Aprobado)
+- Compromiso aprobado (registro_listar(tipo="compromiso", estado="Aprobado"))
 
 ## Procedimiento
 1. Comprobar el estado Aprobado y la fecha límite.
@@ -37,7 +37,7 @@ Al recibir un mensaje del canal compromisos-marca.
 - Respetar siempre KB-ORG-04 (líneas rojas) y KB-SEGURIDAD-ETICA.
 
 ## MCP requeridos
-- `MCP-SHEETS`
+- `MCP-CONTENIDOS`
 
 ## MCP opcionales (si el agente los tiene)
 - (ninguno)

@@ -44,7 +44,6 @@ modelos:
 # Endpoints de los MCP (servicios del docker-compose). Con endpoint, el conector queda activo y el
 # cargador descubre sus tools en vivo conservando la clasificación del paquete.
 mcp_endpoints:
-  MCP-SHEETS: http://mcp-sheets:8111/sse
   MCP-GMAIL: http://mcp-gmail:8110/sse
   MCP-DOCS: http://mcp-docs:8112/sse
   MCP-WORDPRESS: http://mcp-wordpress:8120/sse

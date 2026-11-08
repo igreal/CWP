@@ -2,7 +2,7 @@ formato: cwpkg/1
 paquete:
   id: cw.2bajocero
   nombre: 2bajocero
-  version: 0.3.0
+  version: 0.4.0
   tipo: empresa
   proveedor: Cognition Workers
 empresa:

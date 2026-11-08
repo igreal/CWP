@@ -55,6 +55,19 @@ def _actor() -> str | None:
     return actor.strip() if actor and actor.strip() else None
 
 
+def _id(tenant: str, dept: str, pieza: str) -> str:
+    """Admite el id interno o el código legible de la pieza (p. ej. PYM-2026-0007)."""
+    return C.resolver_pieza_id(tenant, dept, pieza)
+
+
+@mcp.tool(name="contenidos_configurar")
+@tenant_tool
+def contenidos_configurar(prefijo: str) -> str:
+    """Fija el prefijo de los códigos de pieza del departamento (2-5 letras, p. ej. PYM → PYM-2026-0001).
+    Se toma de KB-MARCA («Prefijo de piezas»). No se puede cambiar cuando ya hay piezas con código."""
+    return _ejecutar(lambda tenant, dept: C.configurar(tenant, dept, prefijo, _actor()))
+
+
 @mcp.tool(name="serie_crear")
 @tenant_tool
 def serie_crear(nombre: str, descripcion: str = "", cadencia: str = "") -> str:
@@ -73,11 +86,51 @@ def serie_listar() -> str:
 
 @mcp.tool(name="pieza_crear")
 @tenant_tool
-def pieza_crear(titulo: str, formato: str, serie_id: str = "", datos_json: str = "") -> str:
-    """Crea una pieza en estado idea."""
+def pieza_crear(
+    titulo: str,
+    formato: str,
+    serie_id: str = "",
+    datos_json: str = "",
+    estado: str = "idea",
+    prioridad: str = "",
+    fecha_prevista: str = "",
+    responsable: str = "",
+) -> str:
+    """Da de alta una pieza en el backlog del departamento con código legible <PREFIJO>-AAAA-nnnn.
+    estado: idea (lista para planificar) o borrador (le falta maduración). prioridad: alta|media|baja.
+    fecha_prevista: AAAA-MM-DD. responsable: DW-nn o HUM-nn que la tiene ahora.
+    datos_json: resto de campos editoriales (tema, categoria, palabra_clave, intencion, afiliacion,
+    programas, fuente, notas…)."""
     return _ejecutar(
         lambda tenant, dept: {
-            "pieza": C.crear_pieza(tenant, dept, titulo, formato, serie_id, datos_json)
+            "pieza": C.crear_pieza(
+                tenant, dept, titulo, formato, serie_id, datos_json, estado, prioridad,
+                fecha_prevista, responsable, _actor(),
+            )
+        }
+    )
+
+
+@mcp.tool(name="pieza_actualizar")
+@tenant_tool
+def pieza_actualizar(
+    pieza_id: str,
+    titulo: str = "",
+    formato: str = "",
+    serie_id: str = "",
+    prioridad: str = "",
+    fecha_prevista: str = "",
+    responsable: str = "",
+    datos_json: str = "",
+) -> str:
+    """Cambia campos de una pieza sin tocar su estado (vacío = sin cambio; fecha_prevista «-» la quita).
+    datos_json se fusiona con los datos actuales; una clave con null se borra."""
+    return _ejecutar(
+        lambda tenant, dept: {
+            "pieza": C.actualizar_pieza(
+                tenant, dept, _id(tenant, dept, pieza_id), titulo, formato, serie_id, prioridad,
+                fecha_prevista, responsable, datos_json, _actor(),
+            )
         }
     )
 
@@ -86,27 +139,53 @@ def pieza_crear(titulo: str, formato: str, serie_id: str = "", datos_json: str =
 @tenant_tool
 def pieza_ver(pieza_id: str) -> str:
     """Consulta una pieza, su proveniencia y sus publicaciones."""
-    return _ejecutar(lambda tenant, dept: C.ver_pieza(tenant, dept, pieza_id))
+    return _ejecutar(lambda tenant, dept: C.ver_pieza(tenant, dept, _id(tenant, dept, pieza_id)))
 
 
-@mcp.tool(name="pieza_listar")
+@mcp.tool(name="backlog_listar")
 @tenant_tool
-def pieza_listar(estado: str = "", serie_id: str = "", limite: int = 50) -> str:
-    """Lista las piezas del departamento, opcionalmente filtradas por estado o serie."""
+def backlog_listar(
+    estado: str = "",
+    serie_id: str = "",
+    limite: int = 50,
+    prioridad: str = "",
+    responsable: str = "",
+    fecha_desde: str = "",
+    fecha_hasta: str = "",
+    texto: str = "",
+    orden: str = "reciente",
+) -> str:
+    """Consulta el backlog del departamento. estado admite varios separados por comas
+    (borrador, idea, guion, producida, qa, aprobada, programada, publicada, medida, descartada).
+    Filtros por prioridad, responsable, rango de fecha_prevista y texto (título, código o datos).
+    orden: reciente | prioridad | fecha | actualizacion."""
     return _ejecutar(
         lambda tenant, dept: {
-            "piezas": C.listar_piezas(tenant, dept, estado, serie_id, limite)
+            "piezas": C.listar_piezas(
+                tenant, dept, estado, serie_id, limite, prioridad, responsable, fecha_desde,
+                fecha_hasta, texto, orden,
+            )
         }
     )
 
 
+@mcp.tool(name="backlog_resumen")
+@tenant_tool
+def backlog_resumen(hoy: str = "", horizonte_dias: int = 14) -> str:
+    """Salud del backlog: piezas por estado, ideas listas, días cubiertos con fecha prevista,
+    huecos del calendario en el horizonte y piezas atascadas más de 48 h."""
+    return _ejecutar(lambda tenant, dept: C.resumen_backlog(tenant, dept, hoy, horizonte_dias))
+
+
 @mcp.tool(name="pieza_cambiar_estado")
 @tenant_tool
-def pieza_cambiar_estado(pieza_id: str, estado: str, motivo: str = "") -> str:
-    """Avanza una pieza un estado permitido o la descarta."""
+def pieza_cambiar_estado(pieza_id: str, estado: str, motivo: str = "", responsable: str = "") -> str:
+    """Avanza una pieza un estado permitido o la descarta. Indica el nuevo responsable (DW-nn/HUM-nn)."""
     return _ejecutar(
         lambda tenant, dept: {
-            "pieza": C.cambiar_estado(tenant, dept, pieza_id, estado, motivo, _actor())
+            "pieza": C.cambiar_estado(
+                tenant, dept, _id(tenant, dept, pieza_id), estado, motivo, _actor(), responsable
+            )
         }
     )
 
@@ -117,7 +196,7 @@ def pieza_registrar_qa(pieza_id: str, ok: bool, motivo: str) -> str:
     """Registra el resultado de QA de una pieza en estado qa."""
     return _ejecutar(
         lambda tenant, dept: {
-            "pieza": C.registrar_qa(tenant, dept, pieza_id, ok, motivo, _actor())
+            "pieza": C.registrar_qa(tenant, dept, _id(tenant, dept, pieza_id), ok, motivo, _actor())
         }
     )
 
@@ -128,7 +207,7 @@ def pieza_marcar_etiqueta_ia(pieza_id: str) -> str:
     """Marca que la pieza lleva la etiqueta de contenido generado con IA."""
     return _ejecutar(
         lambda tenant, dept: {
-            "pieza": C.marcar_etiqueta_ia(tenant, dept, pieza_id, _actor())
+            "pieza": C.marcar_etiqueta_ia(tenant, dept, _id(tenant, dept, pieza_id), _actor())
         }
     )
 
@@ -139,7 +218,7 @@ def pieza_aprobar(pieza_id: str, aprobador: str) -> str:
     """Aprueba una pieza que superó QA y tiene la etiqueta de IA."""
     return _ejecutar(
         lambda tenant, dept: {
-            "pieza": C.aprobar_pieza(tenant, dept, pieza_id, aprobador, _actor())
+            "pieza": C.aprobar_pieza(tenant, dept, _id(tenant, dept, pieza_id), aprobador, _actor())
         }
     )
 
@@ -151,7 +230,7 @@ def pieza_registrar_proveniencia(pieza_id: str, tipo: str, detalle_json: str) ->
     return _ejecutar(
         lambda tenant, dept: {
             "proveniencia": C.registrar_proveniencia(
-                tenant, dept, pieza_id, tipo, detalle_json, _actor()
+                tenant, dept, _id(tenant, dept, pieza_id), tipo, detalle_json, _actor()
             )
         }
     )
@@ -223,7 +302,7 @@ def publicacion_reanudar_todo() -> str:
 def listar_destinos(pieza_id: str, plataforma: str = "") -> str:
     """Lista las cuentas activas del departamento que aún tienen cuota disponible."""
     return _ejecutar(
-        lambda tenant, dept: C.listar_destinos(tenant, dept, pieza_id, plataforma)
+        lambda tenant, dept: C.listar_destinos(tenant, dept, _id(tenant, dept, pieza_id), plataforma)
     )
 
 
@@ -235,7 +314,7 @@ def publicacion_preparar(
     """Prepara una publicación sin llamar a la API de la plataforma."""
     return _ejecutar(
         lambda tenant, dept: C.preparar_publicacion(
-            tenant, dept, pieza_id, cuenta_id, variante_json, publicar_en_iso, _actor()
+            tenant, dept, _id(tenant, dept, pieza_id), cuenta_id, variante_json, publicar_en_iso, _actor()
         )
     )
 
@@ -280,6 +359,60 @@ def publicacion_listar(estado: str = "", cuenta_id: str = "", limite: int = 50) 
 def contenidos_estado() -> str:
     """Resume estados de piezas, cuentas y el interruptor global."""
     return _ejecutar(lambda tenant, dept: C.estado_contenidos(tenant, dept))
+
+
+@mcp.tool(name="registro_guardar")
+@tenant_tool
+def registro_guardar(
+    tipo: str,
+    datos_json: str = "",
+    estado: str = "",
+    pieza_id: str = "",
+    clave: str = "",
+    fecha: str = "",
+) -> str:
+    """Guarda un registro editorial del departamento: emision (calendario por canal), compromiso
+    (marcas), metrica (histórico diario), conclusion (analítica) o radar (tendencias).
+    Con clave es idempotente (p. ej. «PYM-2026-0007-yt» o «2026-11-08|PYM-2026-0007|youtube»):
+    si existe, fusiona datos y estado. fecha: AAAA-MM-DD del registro."""
+    return _ejecutar(
+        lambda tenant, dept: C.guardar_registro(
+            tenant, dept, tipo, datos_json, estado, pieza_id, clave, fecha, _actor()
+        )
+    )
+
+
+@mcp.tool(name="registro_actualizar")
+@tenant_tool
+def registro_actualizar(
+    registro_id: str, estado: str = "", datos_json: str = "", fecha: str = "", tipo: str = ""
+) -> str:
+    """Cambia estado, fecha o datos (fusión; null borra) de un registro por id, código o clave."""
+    return _ejecutar(
+        lambda tenant, dept: {
+            "registro": C.actualizar_registro(tenant, dept, registro_id, estado, datos_json, fecha, tipo)
+        }
+    )
+
+
+@mcp.tool(name="registro_listar")
+@tenant_tool
+def registro_listar(
+    tipo: str,
+    estado: str = "",
+    pieza_id: str = "",
+    fecha_desde: str = "",
+    fecha_hasta: str = "",
+    limite: int = 100,
+) -> str:
+    """Lista registros de un tipo del departamento (estado admite varios separados por comas)."""
+    return _ejecutar(
+        lambda tenant, dept: {
+            "registros": C.listar_registros(
+                tenant, dept, tipo, estado, pieza_id, fecha_desde, fecha_hasta, limite
+            )
+        }
+    )
 
 
 if __name__ == "__main__":

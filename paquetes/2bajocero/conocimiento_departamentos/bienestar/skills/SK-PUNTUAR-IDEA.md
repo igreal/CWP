@@ -7,8 +7,8 @@ version: 3.0.0
 estado: publicado
 riesgo: bajo
 usada_por: [DW-01]
-mcp_requeridos: [MCP-SHEETS]
-mcp_opcionales: [MCP-WORDPRESS, MCP-CONTENIDOS]
+mcp_requeridos: [MCP-CONTENIDOS]
+mcp_opcionales: [MCP-WORDPRESS]
 ---
 
 # SK-PUNTUAR-IDEA · Puntuar una idea · Pausa Útil
@@ -21,11 +21,11 @@ Para cada ficha que entregan SK-INVESTIGAR-TEMAS o el Radar de DW-12, y al revis
 
 ## Entradas
 - Ficha de idea con sus señales, KB-MARCA, KB-PILARES y KB-SEGURIDAD-ETICA
-- Pestaña Conclusiones (qué ha funcionado)
+- Conclusiones de analítica (registro_listar(tipo="conclusion"))
 
 ## Procedimiento
 1. Puertas eliminatorias, antes de puntuar: si la idea cae en diagnóstico, tratamiento, medicación o «cura»; sustituir terapia; técnica sin evidencia presentada como eficaz; testimonio inventado; suicidio, autolesión o TCA sin protocolo (024 y 112) y sin aprobación expresa de HUM-02, se descarta (o se reformula y se vuelve a puntuar) y se anota el motivo en el Radar.
-2. Duplicados: wp_buscar_entradas y sheets_consultar del backlog (y pieza_listar si tienes MCP-CONTENIDOS). Si ya existe una pieza que responde a la misma búsqueda, la idea se convierte en «Actualización: <título>» o se descarta para evitar canibalización.
+2. Duplicados: wp_buscar_entradas y backlog_listar(texto=<palabra clave o tema>). Si ya existe una pieza que responde a la misma búsqueda, la idea se convierte en «Actualización: <título>» o se descarta para evitar canibalización.
 3. Puntúa de 0 a 3 cada criterio (0 nada, 1 débil, 2 claro, 3 excepcional), con este peso: Demanda ×3 (volumen e intensidad de las señales); Encaje con la promesa y el público de Pausa Útil ×2; Evidencia (respaldo de fuente sanitaria o científica de calidad) ×3; Diferenciación (lo hacemos claramente mejor que lo publicado) ×2; Oportunidad temporal ×2 (momento del calendario en las próximas 4 semanas o pico de búsqueda estacional); Potencial de ingreso ×2 (productos digitales propios (programas, audios), afiliación a libros y apps con evidencia, bienestar laboral B2B); Coste de producción ×1 (inverso: 3 = barato).
 4. Calcula la nota sobre 100: suma ponderada dividida por 45 y multiplicada por 100, redondeada.
 5. Decide: 70 o más → Pendiente; 50-69 → Borrador, con lo que falta para subir (dato, fuente, ángulo); menos de 50 → Radar con decisión «Vigilar» (si la señal puede crecer) o «Descartar».
@@ -42,16 +42,15 @@ Cada ficha recibida tiene nota, desglose y decisión escritas en el backlog o en
 ## Validaciones y guardarraíles
 - No se sube la nota de Demanda sin señal con URL; la intención comercial no compensa la falta de demanda.
 - La puerta eliminatoria no se puntúa ni se negocia: o se reformula o se descarta.
-- Calibración mensual: compara las notas con los resultados de la pestaña Métricas y propone a HUM-02 ajustar los pesos si la rúbrica no predice lo que funciona.
+- Calibración mensual: compara las notas con las métricas (registro_listar(tipo="metrica")) y propone a HUM-02 ajustar los pesos si la rúbrica no predice lo que funciona.
 - Nada se inventa: todo dato procede del backlog, de una herramienta o de una fuente citada.
 - Respetar siempre KB-ORG-04 (líneas rojas) y KB-SEGURIDAD-ETICA.
 
 ## MCP requeridos
-- `MCP-SHEETS`
+- `MCP-CONTENIDOS`
 
 ## MCP opcionales (si el agente los tiene)
 - `MCP-WORDPRESS`
-- `MCP-CONTENIDOS`
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto público.

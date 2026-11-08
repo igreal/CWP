@@ -17,10 +17,10 @@ mcp_opcionales: [MCP-WORDPRESS, MCP-INVESTIGACION]
 Selecciona productos o servicios adecuados al lector y deja enlaces y divulgaciones listos para la redacción.
 
 ## Cuándo usarla
-Cada pieza Planificado con Afiliación = Sí.
+Cada pieza Planificado con datos.afiliacion = true.
 
 ## Entradas
-- Fila del backlog
+- Pieza del backlog (pieza_ver)
 - Programas activos
 - Catálogo
 

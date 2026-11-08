@@ -35,8 +35,13 @@ def _llamar(
     return json.loads(resultado)
 
 
-def _crear_pieza(*, dept: str = "dept-a", titulo: str = "Pieza", serie_id: str = "") -> dict[str, Any]:
-    resultado = _llamar("pieza_crear", dept=dept, titulo=titulo, formato="texto", serie_id=serie_id)
+def _prefijo(dept: str) -> str:
+    return "".join(c for c in dept.upper() if c.isalpha())[:5]
+
+
+def _crear_pieza(*, dept: str = "dept-a", titulo: str = "Pieza", serie_id: str = "", tenant: str = "acme") -> dict[str, Any]:
+    _llamar("contenidos_configurar", tenant=tenant, dept=dept, prefijo=_prefijo(dept))
+    resultado = _llamar("pieza_crear", tenant=tenant, dept=dept, titulo=titulo, formato="texto", serie_id=serie_id)
     assert resultado["ok"], resultado
     return resultado["pieza"]
 
@@ -104,7 +109,7 @@ def test_dos_departamentos_no_comparten_piezas_cuentas_ni_series():
     assert _llamar("pieza_ver", dept="dept-b", pieza_id=pieza["id"])["ok"] is False
     cambio = _llamar("pieza_cambiar_estado", dept="dept-b", pieza_id=pieza["id"], estado="guion")
     assert not cambio["ok"] and "No existe" in cambio["error"]
-    assert _llamar("pieza_listar", dept="dept-b")["piezas"] == []
+    assert _llamar("backlog_listar", dept="dept-b")["piezas"] == []
     assert _llamar("serie_listar", dept="dept-b")["series"] == []
     assert _llamar("cuenta_listar", dept="dept-b")["cuentas"] == []
     pausa = _llamar("cuenta_pausar", dept="dept-b", cuenta_id=cuenta["id"], motivo="prueba")

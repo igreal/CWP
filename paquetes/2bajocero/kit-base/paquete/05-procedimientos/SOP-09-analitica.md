@@ -15,7 +15,7 @@ Medición, histórico y conclusiones para el Director Creativo.
 | # | Paso | Quién | Skill | Salida | Plazo |
 |---|---|---|---|---|---|
 | 1 | Recoger métricas de blog, YouTube, Instagram, TikTok y afiliación | DW-07 | SK-METRICAS-DIARIAS | Datos | Diario 07:00 |
-| 2 | Guardar histórico por pieza y canal | DW-07 | SK-METRICAS-DIARIAS | Pestaña Métricas | — |
+| 2 | Guardar histórico por pieza y canal | DW-07 | SK-METRICAS-DIARIAS | Registros «metrica» | — |
 | 3 | Comparar con KPIs y detectar anomalías | DW-07 | SK-CONCLUSIONES | Avisos | — |
 | 4 | Escribir conclusiones y enviarlas al canal aprendizajes | DW-07 | SK-CONCLUSIONES | Conclusiones | — |
 | 5 | Incorporar las conclusiones al backlog | DW-01 | SK-MANTENER-BACKLOG | Conclusiones Aplicadas | ≤ 7 días |

@@ -9,7 +9,7 @@ ambito: todos los agentes
 
 # Tipos de pieza
 
-Cada fila del backlog tiene un tipo. El tipo fija la estructura del artículo, la cadena de agentes, quién aprueba y qué divulgación lleva.
+Cada pieza del backlog tiene un tipo. El tipo fija la estructura del artículo, la cadena de agentes, quién aprueba y qué divulgación lleva.
 
 | Código | Línea | Cadena | Aprobación | Autonomía máx. | Regla de divulgación |
 |---|---|---|---|---|---|

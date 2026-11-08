@@ -41,7 +41,7 @@ Carpeta de cada pieza y producción visual: generación con IA (imagen, clips de
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.
 
 ## Seguridad
-- Solo escribe dentro de `datos/subacuatico/piezas/<ID>/`; los nombres de fichero se validan.
+- Solo escribe dentro de `datos/subacuatico/piezas/<código>/`; los nombres de fichero se validan.
 - Toda generación con IA se registra en `ia.json` y marca la pieza como contenido con IA.
 - Los prompts visuales llevan reglas de buceo responsable (flotabilidad, no tocar fauna, equipo completo) y sin marcas ni textos.
 - Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.

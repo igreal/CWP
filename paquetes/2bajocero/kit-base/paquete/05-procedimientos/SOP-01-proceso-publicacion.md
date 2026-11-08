@@ -7,26 +7,29 @@ estado: vigente
 propietario: DW-00
 aprobador: HUM-04
 seguimiento:
-  fuente: {mcp: mcp-sheets, tool: sheets_consultar, args: {hoja: backlog, pestana: Backlog, max_filas: 500}, registros: registros}
-  id: ID
-  titulo: Título propuesto
-  estado: Estado
-  responsable: Responsable actual
-  actualizado: Última actualización
-  fecha: Fecha publicación
+  fuente: {mcp: mcp-contenidos, tool: backlog_listar, args: {orden: actualizacion, limite: 200}, registros: piezas}
+  id: codigo
+  titulo: titulo
+  estado: estado_editorial
+  responsable: responsable
+  actualizado: updated_at
+  fecha: fecha_prevista
   zona: Europe/Madrid
   estados:
     Borrador: [p01]
     Pendiente: [p02]
     Planificado: [p03, p04, p05]
     Pendiente de Revisión: [p06, p07]
+    En revisión: [p06, p07]
     Devuelto: [p04, p05]
     Revisado: [p09, p08]
+    Aprobado: [p09]
+    Programado: [p09]
     Publicado: [p10]
   terminales: {Publicado: hecho, Descartado: descartado}
   retrabajo: [Devuelto]
   bloqueo_horas: 48
-  ref_regex: 'SUB-\d{4}-\d{4}'
+  ref_regex: '[A-Z]{2,5}-\d{4}-\d{4}'
 ---
 
 # SOP-01 · Proceso de publicación de Subacuático (de la idea a la analítica)
@@ -36,7 +39,7 @@ Circuito completo de una pieza, tal como lo define «01 Proceso de Publicación 
 | # | Paso | Quién | Skill | Salida | Plazo |
 |---|---|---|---|---|---|
 | 1 | Mantener ≥ 10 días de ideas analizando otras webs, búsquedas y el feedback de Analítica; marcar Pendiente o Borrador | DW-01 | SK-INVESTIGAR-TEMAS, SK-PUNTUAR-IDEA, SK-MANTENER-BACKLOG | Filas Pendiente / Borrador | Diario 07:30 |
-| 2 | Recoger Pendiente y compromisos de marca; fijar fecha, hora y canal; marcar Planificado | DW-02 | SK-PLANIFICAR-EMISIONES, SK-INTEGRAR-COMPROMISOS | Backlog Planificado + Calendario | Diario 09:00 |
+| 2 | Recoger Pendiente y compromisos de marca; fijar fecha, hora y canal; marcar Planificado | DW-02 | SK-PLANIFICAR-EMISIONES, SK-INTEGRAR-COMPROMISOS | Pieza en Planificado + emisiones | Diario 09:00 |
 | 3 | Ficha de afiliación de la pieza (productos, enlaces, divulgación) | DW-08 | SK-FICHA-AFILIACION, SK-ENLACES-AFILIADO | ficha-afiliacion.md | ≤ 12 h |
 | 4 | Artículo largo en WordPress (borrador) + HTML en la carpeta; guion y textos de redes | DW-03 | SK-REDACTAR-ARTICULO-LARGO, SK-SEO-ONPAGE, SK-GUION-VIDEO, SK-TEXTOS-REDES | Entrada + articulo.html + guion.md | ≤ 24 h |
 | 5 | Portada, imagen central, miniaturas de YouTube y Shorts, vídeo de 3 min y short de 30 s; marcar Pendiente de Revisión | DW-04 | SK-IMAGENES-PIEZA, SK-MINIATURAS, SK-VIDEO-YOUTUBE, SK-SHORT-VERTICAL | Ficheros visuales + estado | ≤ 24 h |

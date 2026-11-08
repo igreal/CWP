@@ -11,6 +11,7 @@ ambito: todos los agentes
 # Marca — Cognition Workers
 
 - Nombre: Cognition Workers
+- Prefijo de piezas: CGW (códigos CGW-AAAA-nnnn del backlog; lo fija `contenidos_configurar`)
 - Promesa: enseñar a profesionales y equipos a trabajar con IA en tareas reales (correo, documentos, atención al cliente, informes y agentes) con casos paso a paso y el tiempo ahorrado medido.
 - Público: profesionales, mandos y responsables de operaciones de empresas de servicios en España con equipos de 10-50 personas, y consultores. No es el público de Pymetódica (autónomos y micropymes de 1-10 personas centrados en la gestión administrativa).
 - Tono: español de España, técnico pero llano, tuteo; demostraciones reales y honestas con los límites de la IA.

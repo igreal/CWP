@@ -7,7 +7,7 @@ version: 2.0.0
 estado: publicado
 riesgo: medio
 usada_por: [DW-05]
-mcp_requeridos: [MCP-SHEETS, MCP-MEDIA, MCP-WORDPRESS]
+mcp_requeridos: [MCP-CONTENIDOS, MCP-MEDIA, MCP-WORDPRESS]
 mcp_opcionales: [MCP-AFILIADOS]
 ---
 
@@ -38,7 +38,7 @@ Cada pieza Pendiente de Revisión.
 - Respetar siempre KB-ORG-04 (líneas rojas) y KB-SEGURIDAD-ETICA.
 
 ## MCP requeridos
-- `MCP-SHEETS`
+- `MCP-CONTENIDOS`
 - `MCP-MEDIA`
 - `MCP-WORDPRESS`
 

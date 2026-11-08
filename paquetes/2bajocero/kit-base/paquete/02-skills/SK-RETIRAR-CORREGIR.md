@@ -27,7 +27,7 @@ Solo con aprobación de HUM-03 y HUM-01.
 1. Cancelar lo pendiente en colas (ig_cancelar, tt_cancelar).
 2. WordPress: corrección con nota de fe de errores o paso a borrador (wp_actualizar_entrada permitir_publicada).
 3. YouTube: yt_actualizar_video o pedir a HUM-04 la retirada manual.
-4. Registrar en Backlog y revision.md.
+4. Registrar en la pieza (pieza_actualizar / pieza_registrar_proveniencia) y en revision.md.
 
 ## Salidas
 - Corrección aplicada y registrada

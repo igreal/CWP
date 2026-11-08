@@ -11,6 +11,7 @@ ambito: todos los agentes
 # Marca — Empleo Público Claro
 
 - Nombre: Empleo Público Claro
+- Prefijo de piezas: EPC (códigos EPC-AAAA-nnnn del backlog; lo fija `contenidos_configurar`)
 - Promesa: explicar el empleo público en España con claridad: qué plazas salen, qué piden y cómo prepararse paso a paso, con test y esquemas diarios.
 - Público: personas de 18-45 años en España que se plantean opositar o ya preparan oposiciones (AGE, comunidades autónomas, entidades locales, Fuerzas y Cuerpos de Seguridad, sanidad y educación) y buscan un empleo estable.
 - Tono: español de España, claro y motivador sin humo, tuteo; datos siempre con fuente y fecha; empatía con el esfuerzo del opositor.

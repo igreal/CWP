@@ -14,7 +14,7 @@ ambito: todos los agentes
 
 | KPI | Objetivo |
 |---|---|
-| Días planificados por delante (filas Planificado con fecha) | ≥ 10 |
+| Días planificados por delante (backlog_resumen → dias_cubiertos) | ≥ 10 |
 | Ideas en reserva (Pendiente) | ≥ 10 |
 | Piezas publicadas a tiempo (fecha del backlog) | ≥ 90 % |
 | Tiempo Planificado → Pendiente de Revisión | ≤ 48 h |
@@ -42,7 +42,7 @@ ambito: todos los agentes
 | RPM | Comisión por cada 1.000 vistas |
 | Comisión por pieza, canal y programa | `af_informe` |
 | Enlaces rotos en piezas activas | 0 |
-| Ingresos por patrocinio | Pestaña Compromisos (Facturado) |
+| Ingresos por patrocinio | Registros «compromiso» (Facturado) |
 
 ## Agentes y coste (HUM-06)
 

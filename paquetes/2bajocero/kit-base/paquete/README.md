@@ -15,7 +15,7 @@ Kit común que instala cada departamento-vertical de 2bajocero: un medio digital
 
 El proceso que se automatiza: **Vigía de tendencias y Director Creativo → Planificación → Redacción y Vídeo → Calidad → Publicación → Analítica → Director Creativo**, con el backlog del departamento (KB-BACKLOG) y el MCP de contenidos como columna vertebral (estados Borrador → Pendiente → Planificado → Pendiente de Revisión → Revisado → Publicado).
 
-Sistemas conectados por MCP: contenidos (piezas, cuentas y publicaciones por departamento), Google Sheets (backlog), Gmail (marcas), Google Docs, WordPress, YouTube, Instagram, TikTok, Google Analytics 4 + Search Console, afiliados (catálogo, enlaces e ingresos), estudio de medios e investigación (RSS por departamento, Reddit, autocompletado, web).
+Sistemas conectados por MCP: contenidos (piezas, cuentas y publicaciones por departamento), Gmail (marcas), Google Docs, WordPress, YouTube, Instagram, TikTok, Google Analytics 4 + Search Console, afiliados (catálogo, enlaces e ingresos), estudio de medios e investigación (RSS por departamento, Reddit, autocompletado, web).
 
 ## Estructura
 

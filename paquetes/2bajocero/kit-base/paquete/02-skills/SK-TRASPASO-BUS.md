@@ -25,9 +25,9 @@ Al terminar una fase o al devolver una pieza.
 - Destinatario (agente o canal) según KB-ORG-05
 
 ## Procedimiento
-1. Actualizar la fila del backlog: Estado, Responsable actual, Última actualización.
+1. Actualizar la pieza: pieza_cambiar_estado(…, responsable=<destinatario>) o, si no cambia de estado, pieza_actualizar(responsable=…).
 2. Elegir directo (traspaso 1-a-1) o canal (revision, publicacion, publicado, aprendizajes, compromisos-marca, alertas-afiliacion, incidencias).
-3. enviar_mensaje con asunto «SUB-… · fase · título», tipo instruccion/pregunta/evento y datos JSON {pieza, estado_backlog, ficheros, fecha_publicacion, canales, pendiente}.
+3. enviar_mensaje con asunto «<código> · fase · título», tipo instruccion/pregunta/evento y datos JSON {pieza, estado_backlog, ficheros, fecha_publicacion, canales, pendiente}.
 4. En el mensaje: qué se ha hecho, qué se espera y la fecha límite.
 5. Si en 24 h no hay avance, DW-00 lo reclama.
 

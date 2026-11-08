@@ -7,7 +7,7 @@ version: 2.0.0
 estado: publicado
 riesgo: bajo
 usada_por: [DW-07]
-mcp_requeridos: [MCP-ANALITICA, MCP-SHEETS]
+mcp_requeridos: [MCP-ANALITICA, MCP-CONTENIDOS]
 mcp_opcionales: [MCP-YOUTUBE, MCP-META, MCP-TIKTOK, MCP-AFILIADOS]
 ---
 
@@ -27,7 +27,7 @@ Cada día (07:00).
 2. YouTube Analytics.
 3. Instagram y TikTok.
 4. Clics e ingresos de afiliación.
-5. Una fila por pieza y canal en Métricas.
+5. Una métrica por pieza y canal (registro_guardar(tipo="metrica", clave="<día>|<código>|<canal>")).
 
 ## Salidas
 - Histórico diario
@@ -39,7 +39,7 @@ Cada día (07:00).
 
 ## MCP requeridos
 - `MCP-ANALITICA`
-- `MCP-SHEETS`
+- `MCP-CONTENIDOS`
 
 ## MCP opcionales (si el agente los tiene)
 - `MCP-YOUTUBE`

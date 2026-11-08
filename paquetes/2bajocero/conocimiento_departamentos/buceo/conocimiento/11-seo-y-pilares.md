@@ -30,7 +30,7 @@ Cada pilar tiene una **pieza pilar** (guía extensa) y piezas satélite que enla
 1. **Demanda**: `inv_autocompletar` (lo que la gente busca), `gsc_consultas` / `gsc_oportunidades` (lo que ya nos busca y casi posicionamos).
 2. **Competencia**: `inv_competencia_rss` (qué publican webs de referencia) y `yt_buscar` (qué vídeos funcionan en el último trimestre). Detectar huecos: temas con demanda sin buena respuesta en español.
 3. **Conversación**: `inv_reddit` (dudas reales, objeciones, comparativas que se piden).
-4. **Datos propios**: pestaña Conclusiones (DW-07), `af_oportunidades` (DW-08).
+4. **Datos propios**: registros «conclusion» (DW-07), `af_oportunidades` (DW-08).
 5. **Temporada**: `KB-TEMPORADAS` (publicar 6-10 semanas antes).
 
 Puntuación de una idea (0-3 cada criterio; Pendiente si ≥ 9): demanda, intención comercial, encaje con pilar/cluster, capacidad de diferenciarnos, temporada, coste de producción (inverso).

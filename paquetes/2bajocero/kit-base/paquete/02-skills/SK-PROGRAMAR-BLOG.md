@@ -26,7 +26,7 @@ Tras la aprobación de HUM-04.
 ## Procedimiento
 1. wp_estado (modo de publicación).
 2. wp_programar(id, pieza, fecha_hora).
-3. Actualizar Calendario y Backlog.
+3. Actualizar emisiones (registro_guardar(tipo="emision")) y la pieza (pieza_actualizar, pieza_cambiar_estado).
 
 ## Salidas
 - Entrada programada (o borrador en modo privado)

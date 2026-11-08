@@ -8,7 +8,7 @@ estado: publicado
 riesgo: bajo
 usada_por: [DW-07]
 mcp_requeridos: [MCP-ANALITICA, MCP-AFILIADOS]
-mcp_opcionales: [MCP-YOUTUBE, MCP-META, MCP-TIKTOK, MCP-SHEETS]
+mcp_opcionales: [MCP-YOUTUBE, MCP-META, MCP-TIKTOK, MCP-CONTENIDOS]
 ---
 
 # SK-INFORME-RENDIMIENTO · Informe semanal y mensual
@@ -46,7 +46,7 @@ Lunes (semanal) y día 4 (mensual).
 - `MCP-YOUTUBE`
 - `MCP-META`
 - `MCP-TIKTOK`
-- `MCP-SHEETS`
+- `MCP-CONTENIDOS`
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto público.

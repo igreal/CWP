@@ -8,7 +8,7 @@ estado: publicado
 riesgo: alto
 usada_por: [DW-10]
 mcp_requeridos: [MCP-YOUTUBE]
-mcp_opcionales: [MCP-META, MCP-WORDPRESS, MCP-SHEETS]
+mcp_opcionales: [MCP-META, MCP-WORDPRESS, MCP-CONTENIDOS]
 ---
 
 # SK-MODERAR-RESPONDER · Responder a la comunidad
@@ -43,7 +43,7 @@ Prepara y publica, con aprobación, respuestas a comentarios.
 ## MCP opcionales (si el agente los tiene)
 - `MCP-META`
 - `MCP-WORDPRESS`
-- `MCP-SHEETS`
+- `MCP-CONTENIDOS`
 
 ## Nivel de riesgo
 Alto: efecto público, legal o económico inmediato; requiere aprobación humana.

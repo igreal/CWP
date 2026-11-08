@@ -20,7 +20,7 @@ Escribe el artículo de la pieza según su tipo y lo deja en borrador en WordPre
 Cada pieza Planificado asignada a DW-03.
 
 ## Entradas
-- Fila del backlog
+- Pieza del backlog (pieza_ver)
 - Ficha de afiliación
 - KB-TIPOS-PIEZA
 - KB-GUIA-ESTILO
@@ -30,7 +30,7 @@ Cada pieza Planificado asignada a DW-03.
 2. Pedir verificación a DW-11 de lo dudoso.
 3. Escribir el HTML con la estructura del tipo, aviso de afiliación y marcador <!-- IMAGEN_CENTRAL -->.
 4. wp_crear_borrador y corregir los avisos.
-5. Actualizar el backlog (ID WordPress, URL borrador).
+5. Actualizar la pieza (pieza_actualizar: datos.wp_id, datos.url_borrador).
 
 ## Salidas
 - Entrada en borrador y articulo.html

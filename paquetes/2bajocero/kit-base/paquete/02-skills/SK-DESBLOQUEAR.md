@@ -7,7 +7,7 @@ version: 2.0.0
 estado: publicado
 riesgo: bajo
 usada_por: [DW-00]
-mcp_requeridos: [MCP-SHEETS]
+mcp_requeridos: [MCP-CONTENIDOS]
 mcp_opcionales: [MCP-MEDIA]
 ---
 
@@ -38,7 +38,7 @@ En el barrido de las 17:00 o al recibir una incidencia.
 - Respetar siempre KB-ORG-04 (líneas rojas) y KB-SEGURIDAD-ETICA.
 
 ## MCP requeridos
-- `MCP-SHEETS`
+- `MCP-CONTENIDOS`
 
 ## MCP opcionales (si el agente los tiene)
 - `MCP-MEDIA`

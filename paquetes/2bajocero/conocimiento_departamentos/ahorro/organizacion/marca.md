@@ -11,6 +11,7 @@ ambito: todos los agentes
 # Marca — Gasto Bajo Cero
 
 - Nombre: Gasto Bajo Cero
+- Prefijo de piezas: GBC (códigos GBC-AAAA-nnnn del backlog; lo fija `contenidos_configurar`)
 - Promesa: bajar los gastos fijos de casa (luz, gas, agua, telefonía, seguros del hogar y compra) con revisiones de 10 minutos y cuentas hechas con números reales.
 - Público: adultos de 25-55 años en España que gestionan las facturas de su casa: familias, personas que viven solas y pisos compartidos.
 - Tono: español de España, práctico y cercano, sin alarmismo, tuteo; cada consejo con un ejemplo calculado y sus supuestos.

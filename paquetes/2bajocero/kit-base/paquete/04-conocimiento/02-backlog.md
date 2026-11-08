@@ -1,82 +1,110 @@
 ---
 id: KB-BACKLOG
 tipo: conocimiento-global
-nombre: BacklogSubacuatico — estructura, estados y reglas
-version: 2.0.0
+nombre: Backlog del departamento — estructura, estados y reglas
+version: 3.0.0
 estado: vigente
 ambito: todos los agentes
 ---
 
-# BacklogSubacuatico
+# Backlog del departamento
 
-Hoja de Google Sheets **BacklogSubacuatico** (alias `backlog` en MCP-SHEETS: `hoja="backlog"`). Es la única fuente de verdad del estado de cada pieza. La crea o completa `./cwp-mac.sh subacuatico-preparar` (no borra columnas existentes; añade las que falten).
+El backlog vive en la **base de datos de MCP-CONTENIDOS**. No hay hojas de cálculo: no uses Google Sheets para piezas, calendario, compromisos, métricas, conclusiones ni radar. Es la única fuente de verdad del estado de cada pieza; si no está en el backlog, no existe.
 
-## Pestaña «Backlog» (una fila por pieza)
+El departamento lo pone CWP en cada llamada: no se pasa como argumento y nunca se ven ni se tocan piezas de otro departamento.
 
-| Columna | Quién la rellena | Contenido |
+## Código de pieza
+
+Cada pieza tiene un código legible `<PREFIJO>-AAAA-nnnn` (p. ej. `PYM-2026-0007`) que asigna `pieza_crear`: no lo calcules tú. El prefijo es el «Prefijo de piezas» de KB-MARCA. Si `pieza_crear` responde que falta el prefijo, llama una vez a `contenidos_configurar(prefijo=<Prefijo de piezas>)` y repite. Todas las tools de pieza aceptan el código o el id interno; usa siempre el código en mensajes, asuntos y carpetas (`piezas/<código>`).
+
+## Tools
+
+| Para | Tool |
+|---|---|
+| Ver una pieza (campos, historial y publicaciones) | `pieza_ver(pieza_id=<código>)` |
+| Consultar el backlog | `backlog_listar(estado, prioridad, responsable, fecha_desde, fecha_hasta, texto, orden, limite)`; `estado` admite varios separados por comas; `orden`: reciente, prioridad, fecha, actualizacion |
+| Salud del backlog | `backlog_resumen(horizonte_dias=14)`: piezas por estado, ideas listas, días cubiertos, huecos del calendario y piezas atascadas > 48 h |
+| Dar de alta una idea | `pieza_crear(titulo, formato, estado="idea"|"borrador", prioridad, fecha_prevista, responsable, serie_id, datos_json)` |
+| Cambiar campos (sin cambiar estado) | `pieza_actualizar(pieza_id, …, datos_json)`; `datos_json` se fusiona; una clave con `null` se borra |
+| Cambiar de estado | `pieza_cambiar_estado(pieza_id, estado, motivo, responsable=<quien la recoge>)` |
+| Resultado de la revisión | `pieza_registrar_qa(pieza_id, ok, motivo)` |
+| Calendario, compromisos, métricas, conclusiones, radar | `registro_guardar`, `registro_actualizar`, `registro_listar` (ver §Registros) |
+
+«Última actualización» y «Fecha alta» las pone la base de datos; el historial de cambios (quién, cuándo, de qué a qué) queda en la proveniencia de la pieza (`pieza_ver`).
+
+## Campos de la pieza
+
+| Campo editorial | En la base de datos | Quién lo rellena |
 |---|---|---|
-| ID | DW-01 | `SUB-AAAA-nnnn`, correlativo por año: consulta la pestaña, toma el mayor número del año y suma 1 |
-| Fecha alta | DW-01 | AAAA-MM-DD |
-| Estado | cada fase | Ver §Estados (lista validada) |
-| Prioridad | DW-01 / DW-02 | Alta, Media, Baja |
-| Tema | DW-01 | Tema en una línea |
-| Título propuesto | DW-01 (DW-03 lo afina) | Título SEO (≤ 60 caracteres) |
-| Tipo de pieza | DW-01 | Código de `KB-TIPOS-PIEZA` (comparativa, guia_compra, guia_destino…) |
-| Categoría | DW-01 | Pilar de `KB-PILARES` (Equipo, Destinos, Cruceros, Vida marina, Formación, Técnica y seguridad, Fotografía, Conservación) |
-| Palabra clave principal | DW-01 | Búsqueda objetivo |
-| Intención de búsqueda | DW-01 | informacional, comercial, transaccional, navegacional |
-| Afiliación | DW-01 | Sí / No |
-| Programas y productos | DW-01 (idea) → DW-08 (definitivo) | p. ej. «amazon_es, awin_tradeinn · ordenadores de iniciación» |
-| Compromiso de marca | DW-02 | ID de la pestaña Compromisos (`MAR-AAAA-nnn`) o vacío |
-| Fuente / insight | DW-01 | De dónde sale la idea: Search Console, competencia, Reddit, analítica (con URL o dato) |
-| Notas del Director Creativo | DW-01 | Enfoque, ángulo diferencial, qué debe responder la pieza, qué evitar |
-| Fecha publicación | DW-02 | AAAA-MM-DD del artículo (las demás emisiones en la pestaña Calendario) |
-| Hora | DW-02 | HH:MM (hora de Madrid) |
-| Canales | DW-02 | blog, youtube, short, instagram, tiktok (separados por comas) |
-| Responsable actual | cada fase | DW-nn o HUM-nn que tiene la pieza ahora |
-| Carpeta | DW-03 | `piezas/SUB-AAAA-nnnn` |
-| ID WordPress / URL borrador | DW-03 | Id de la entrada y enlace de vista previa |
-| ID YouTube / ID Short / ID Instagram / ID TikTok | DW-06 | Id del vídeo o id de la cola |
-| Observaciones de revisión | DW-05 | Resumen de la última revisión (detalle en `revision.md`) |
-| Nº devoluciones | DW-05 | Contador |
-| URL publicada | DW-06 | URL final del artículo |
-| Última actualización | todos | Fecha y hora (`{{ahora}}`) |
+| ID | `codigo` (automático) | `pieza_crear` |
+| Fecha alta / Última actualización | `created_at` / `updated_at` (automáticos) | — |
+| Estado | `estado` (y `estado_editorial`, solo lectura) | cada fase, ver §Estados |
+| Prioridad | `prioridad`: alta, media, baja | DW-01 / DW-02 |
+| Título propuesto | `titulo` (≤ 60 caracteres) | DW-01 (DW-03 lo afina) |
+| Tipo de pieza | `formato`: código de KB-TIPOS-PIEZA | DW-01 |
+| Serie | `serie_id` (`serie_listar`) | DW-01 |
+| Fecha publicación | `fecha_prevista` (AAAA-MM-DD) | DW-02 |
+| Responsable actual | `responsable`: DW-nn o HUM-nn | cada fase, siempre al cambiar de estado |
+| Tema | `datos.tema` | DW-01 |
+| Categoría (pilar de KB-PILARES) | `datos.categoria` | DW-01 |
+| Palabra clave principal | `datos.palabra_clave` | DW-01 |
+| Intención de búsqueda | `datos.intencion`: informacional, comercial, transaccional, navegacional | DW-01 |
+| Afiliación | `datos.afiliacion`: true / false | DW-01 |
+| Programas y productos | `datos.programas` (candidatos → definitivo) | DW-01 → DW-08 |
+| Fuente / insight | `datos.fuente` (dato y URL) | DW-01 |
+| Notas del Director Creativo | `datos.notas` (ángulo, preguntas, qué evitar, caducidad, derivadas) | DW-01 |
+| Compromiso de marca | `datos.compromiso` (código `MAR-…`) | DW-02 |
+| Hora | `datos.hora` (HH:MM, Madrid) | DW-02 |
+| Canales | `datos.canales`: lista de blog, youtube, short, instagram, tiktok, telegram | DW-02 |
+| Carpeta | `datos.carpeta`: `piezas/<código>` | DW-03 |
+| ID WordPress / URL borrador | `datos.wp_id`, `datos.url_borrador` | DW-03 |
+| IDs en plataformas | `datos.ids`: {"youtube", "short", "instagram", "tiktok"} | DW-06 |
+| URL publicada | `datos.url_publicada` | DW-06 |
+| Observaciones de revisión | `datos.observaciones_revision` (lo guarda `pieza_registrar_qa`) | DW-05 |
+| Nº devoluciones | `datos.devoluciones` (suma 1 cada QA KO) | automático |
+
+Ejemplo de alta:
+
+```text
+pieza_crear(titulo="Cierra el trimestre en 15 minutos", formato="guia_practica", estado="idea", prioridad="alta",
+  responsable="DW-02", datos_json='{"tema": "cierre trimestral", "categoria": "Rutinas", "palabra_clave": "cierre trimestre autonomo",
+  "intencion": "informacional", "afiliacion": false, "fuente": "GSC: 1.900 impresiones/mes https://…", "notas": "…"}')
+```
 
 ## Estados
 
-| Estado | Significado | Lo pone | Lo recoge |
+| Estado editorial | Estado en la BD | Lo pone | Lo recoge |
 |---|---|---|---|
-| **Borrador** | Idea que necesita más información o maduración | DW-01 | DW-01 |
-| **Pendiente** | Idea lista para planificar | DW-01 | DW-02 |
-| **Planificado** | Con fecha, hora y canales; en producción | DW-02 | DW-08 / DW-03 / DW-04 |
-| **Pendiente de Revisión** | Artículo, imágenes, vídeo y short terminados | DW-04 (último de la cadena de redacción) | DW-05 |
-| **Devuelto** | La revisión pide cambios (ver Observaciones y `revision.md`) | DW-05 | DW-03 / DW-04 |
-| **Revisado** | Aprobado en calidad, listo para programar | DW-05 | DW-06 |
-| **Publicado** | Programado o publicado en todas sus plataformas | DW-06 | DW-07 / DW-10 |
-| **Descartado** | No se hará (motivo en Notas) | DW-01 / HUM-02 | — |
+| **Borrador** | `borrador` (`pieza_crear(estado="borrador")`) | DW-01 | DW-01 |
+| **Pendiente** | `idea` | DW-01 | DW-02 |
+| **Planificado** | `guion`: con `fecha_prevista`, hora y canales; en producción | DW-02 | DW-08 / DW-03 / DW-04 |
+| **Pendiente de Revisión** | `producida`: artículo, imágenes, vídeo y short terminados | DW-04 (último de la cadena) | DW-05 |
+| **En revisión** | `qa` sin resultado | DW-05 al empezar | DW-05 |
+| **Devuelto** | `qa` con QA KO (`pieza_registrar_qa(ok=false)`) | DW-05 | DW-03 / DW-04: al corregir, `pieza_cambiar_estado("producida")` |
+| **Revisado** | `qa` con QA OK y etiqueta IA (`pieza_marcar_etiqueta_ia`) | DW-05 | DW-06 |
+| **Aprobado** | `aprobada` (`pieza_aprobar`, con aprobación de HUM-04) | DW-06 | DW-06 |
+| **Programado** | `programada` | DW-06 | DW-06 |
+| **Publicado** | `publicada` (y `medida` cuando analítica la cierra) | DW-06 | DW-07 / DW-10 |
+| **Descartado** | `descartada` (motivo obligatorio) | DW-01 / HUM-02 | — |
 
 Reglas:
-- El estado solo avanza en el orden del circuito; nadie salta fases. Una pieza «Devuelto» vuelve a «Pendiente de Revisión» cuando se corrige.
-- Al cambiar de estado se actualizan siempre «Responsable actual» y «Última actualización».
-- Debe haber planificación para **al menos los próximos 10 días** (filas Planificado con fecha) y una reserva de ≥ 10 ideas Pendiente.
-- No se borran filas: lo que no se hace pasa a Descartado.
+- El estado solo avanza en el orden del circuito: `pieza_cambiar_estado` rechaza los saltos y dice qué estados se permiten. Desde cualquier estado previo a publicada se puede descartar.
+- Al cambiar de estado indica siempre `responsable` (quien la recoge ahora).
+- Debe haber planificación para **al menos los próximos 10 días** (`backlog_resumen` → `dias_cubiertos`) y una reserva de ≥ 10 ideas Pendiente (`ideas_listas`).
+- No se borra nada: lo que no se hace pasa a Descartado con motivo.
 
-## Pestaña «Calendario» (una fila por emisión)
+## Registros
 
-`ID emisión` (`<ID pieza>-<canal>`, p. ej. `SUB-2026-0007-yt`), `ID pieza`, `Canal` (blog, youtube, short, instagram, tiktok), `Formato` (artículo, vídeo, short, reel, carrusel, historia), `Fecha`, `Hora`, `Estado` (Planificada, Programada, Retenida modo privado, Publicada, Fallida, Cancelada), `ID externo / cola`, `URL`, `Notas`. La crea DW-02 al planificar y la actualiza DW-06 al programar.
+Lo que en el antiguo backlog eran pestañas son registros del departamento, con `registro_guardar(tipo, datos_json, estado, pieza_id, clave, fecha)`. Con `clave` la llamada es idempotente: si el registro ya existe, se fusionan datos y estado (repetir no duplica). `registro_actualizar(registro_id, estado, datos_json, fecha)` acepta id, código o clave; `registro_listar(tipo, estado, pieza_id, fecha_desde, fecha_hasta)` filtra.
 
-## Pestaña «Compromisos»
+| Tipo | Una entrada por | clave | fecha | estado | datos |
+|---|---|---|---|---|---|
+| `emision` (calendario) | pieza y canal | `<código>-web|yt|ys|ig|tt|tg` | día de emisión | Planificada, Programada, Retenida modo privado, Publicada, Fallida, Cancelada | canal, formato (artículo, vídeo, short, reel, carrusel, historia), hora, id_externo, url, notas |
+| `compromiso` (marcas) | propuesta de marca | — (código `MAR-AAAA-nnnn` automático) | fecha límite | Propuesta, Pendiente aprobación, Aprobado, Rechazado, Entregado, Facturado | fecha_entrada, marca, tipo, descripcion, entregables, canales, importe_eur, divulgacion, aprobado_por, hilo_gmail, piezas |
+| `metrica` (histórico diario) | día, pieza y canal | `<AAAA-MM-DD>|<código>|<canal>` | día medido | — | canal, id_externo, url, vistas, usuarios, tiempo_medio_s, ctr_pct, me_gusta, comentarios, compartidos, guardados, seguidores, clics_afiliado, comision_eur, fuente |
+| `conclusion` (analítica) | hallazgo | — | día | Nueva, Aplicada, Descartada | hallazgo, evidencia, recomendacion, para |
+| `radar` (señales) | señal | URL de la señal | día | Al backlog, Vigilar, Descartar (vacío hasta decidir) | tema, senal (volumen, tendencia, comentarios, hilo viral, novedad de producto, temporada), fuente, url, patron, idea_propia, sensible, potencial_afiliado |
 
-`ID` (`MAR-AAAA-nnn`), `Fecha entrada`, `Marca`, `Tipo` (contenido patrocinado, colaboración, mención, afiliación premium, cesión de producto), `Descripción`, `Entregables`, `Canales`, `Fecha límite`, `Importe (€)`, `Divulgación exigida`, `Estado` (Propuesta, Pendiente aprobación, Aprobado, Rechazado, Entregado, Facturado), `Aprobado por`, `Hilo Gmail`, `Piezas`. Solo DW-09 añade filas; solo una persona (HUM-05) pone «Aprobado».
-
-## Pestaña «Métricas» (histórico diario)
-
-`Fecha`, `ID pieza`, `Canal`, `ID externo`, `URL`, `Vistas`, `Usuarios`, `Tiempo medio (s)`, `CTR %`, `Me gusta`, `Comentarios`, `Compartidos`, `Guardados`, `Seguidores`, `Clics afiliado`, `Comisión (€)`, `Fuente`. DW-07 añade una fila por pieza y canal con datos del día (acumulados a fecha), para las piezas publicadas en los últimos 90 días y las 20 que más ingresan.
-
-## Pestaña «Conclusiones»
-
-`Fecha`, `Hallazgo`, `Evidencia`, `Recomendación`, `Para` (DW-01, DW-02, DW-08, HUM-xx), `Estado` (Nueva, Aplicada, Descartada). DW-07 las escribe; DW-01 marca Aplicada cuando las incorpora.
-
-## Pestaña «Radar»
-
-`Fecha`, `Tema`, `Señal` (volumen, tendencia, hilo viral, novedad de producto, temporada), `Fuente`, `URL`, `Potencial afiliado`, `Decisión` (Al backlog, Vigilar, Descartar). Bloc de notas de DW-01.
+- Solo DW-09 crea compromisos; solo una persona (HUM-05) los aprueba: DW-09 pone «Aprobado» después de su respuesta explícita.
+- DW-07 guarda métricas de las piezas publicadas en los últimos 90 días y de las 20 que más ingresan.
+- DW-01 marca las conclusiones «Aplicada» cuando las incorpora y decide las señales del radar.

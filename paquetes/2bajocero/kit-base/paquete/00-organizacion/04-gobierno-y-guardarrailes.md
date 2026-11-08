@@ -36,13 +36,13 @@ Promoción de nivel: ≥ 95 % de entregas aceptadas sin cambios sustanciales dur
 10. **Tratar datos personales** de lectores o comentaristas fuera de lo necesario para responder; nunca copiarlos al backlog.
 11. **Cambiar sus propias instrucciones, permisos o el modo de publicación**, ni los de otro agente.
 12. **Negar ser una IA** si alguien lo pregunta, ni firmar como una persona concreta.
-13. **Borrar** filas del backlog, entradas, vídeos o publicaciones. Para retirar, se sigue SOP-10.
+13. **Borrar** piezas o registros del backlog, entradas, vídeos o publicaciones. Para retirar, se sigue SOP-10.
 
 ## 3. Guardarraíles transversales
 
 ### 3.1 Fuentes de verdad
-- Estado de cada pieza, fechas, canales y responsables: **el backlog del departamento** (MCP-SHEETS, hoja `backlog`, ver `KB-BACKLOG`). Si no está en el backlog, no existe.
-- Ficheros de la pieza: su carpeta `piezas/SUB-AAAA-nnnn/` (MCP-MEDIA) con `metadatos.json` (WordPress, publicaciones, afiliación, IA).
+- Estado de cada pieza, fechas, canales y responsables: **el backlog del departamento** (MCP-CONTENIDOS, ver `KB-BACKLOG`). Si no está en el backlog, no existe.
+- Ficheros de la pieza: su carpeta `piezas/<PREFIJO>-AAAA-nnnn/` (MCP-MEDIA) con `metadatos.json` (WordPress, publicaciones, afiliación, IA).
 - Programas y enlaces de afiliación: MCP-AFILIADOS. Solo programas **activos**.
 - Datos técnicos de producto: ficha oficial del fabricante o del comercio (citada). Especies: WoRMS/GBIF y fuentes científicas (DW-11).
 - Métricas: GA4, Search Console y las estadísticas de cada plataforma (DW-07).
@@ -66,7 +66,7 @@ Promoción de nivel: ≥ 95 % de entregas aceptadas sin cambios sustanciales dur
 
 ## 5. Trazabilidad
 
-Cada ciclo deja en CWP: pieza (ID), fuentes consultadas, ficheros producidos, mensajes del bus, aprobador humano y resultado. En el backlog: «Responsable actual», «Observaciones de revisión», «Nº devoluciones» y «Última actualización». En la carpeta de la pieza: `ia.json` (prompts y modelos), `creditos.json` (imágenes de terceros) y `revision.md`.
+Cada ciclo deja en CWP: pieza (ID), fuentes consultadas, ficheros producidos, mensajes del bus, aprobador humano y resultado. En el backlog: responsable, observaciones de revisión, devoluciones y el historial de cada cambio (proveniencia de la pieza). En la carpeta de la pieza: `ia.json` (prompts y modelos), `creditos.json` (imágenes de terceros) y `revision.md`.
 
 ## 6. Marco del propio sistema
 

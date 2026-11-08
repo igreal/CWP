@@ -14,7 +14,7 @@ Artículo largo, guiones y textos para redes de una pieza planificada.
 
 | # | Paso | Quién | Skill | Salida | Plazo |
 |---|---|---|---|---|---|
-| 1 | Leer la fila del backlog y la ficha de afiliación | DW-03 | SK-REDACTAR-ARTICULO-LARGO | Contexto | — |
+| 1 | Leer la pieza del backlog (pieza_ver) y la ficha de afiliación | DW-03 | SK-REDACTAR-ARTICULO-LARGO | Contexto | — |
 | 2 | Documentarse y pedir verificación a DW-11 si hace falta | DW-03 | SK-REDACTAR-ARTICULO-LARGO | Fuentes | — |
 | 3 | Escribir el artículo y crear el borrador en WordPress | DW-03 | SK-REDACTAR-ARTICULO-LARGO, SK-SEO-ONPAGE | Entrada + articulo.html | ≤ 24 h |
 | 4 | Guion, escenas y locuciones del vídeo y del short | DW-03 | SK-GUION-VIDEO | guion.md, escenas-*.json, locucion-*.txt | — |

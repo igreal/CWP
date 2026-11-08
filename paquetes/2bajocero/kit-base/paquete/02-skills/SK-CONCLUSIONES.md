@@ -7,7 +7,7 @@ version: 2.0.0
 estado: publicado
 riesgo: bajo
 usada_por: [DW-07]
-mcp_requeridos: [MCP-SHEETS]
+mcp_requeridos: [MCP-CONTENIDOS]
 mcp_opcionales: []
 ---
 
@@ -26,7 +26,7 @@ Cuando hay datos suficientes (≥ 7 días).
 ## Procedimiento
 1. Comparar con la media del tipo y canal.
 2. Formular hallazgo, evidencia y recomendación.
-3. Fila en Conclusiones y mensaje al canal aprendizajes.
+3. Conclusión registrada (registro_guardar(tipo="conclusion", estado="Nueva")) y mensaje al canal aprendizajes.
 
 ## Salidas
 - Conclusiones
@@ -37,7 +37,7 @@ Cuando hay datos suficientes (≥ 7 días).
 - Respetar siempre KB-ORG-04 (líneas rojas) y KB-SEGURIDAD-ETICA.
 
 ## MCP requeridos
-- `MCP-SHEETS`
+- `MCP-CONTENIDOS`
 
 ## MCP opcionales (si el agente los tiene)
 - (ninguno)

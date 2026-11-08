@@ -37,7 +37,7 @@ ambito: todos los agentes
 |---|---|
 | **Programa de afiliación** | Acuerdo por el que un comercio paga comisión por ventas o reservas que llegan desde nuestros enlaces |
 | **Red de afiliación** | Plataforma que agrupa programas (Awin…) |
-| **Subid / clickref / label / cmp** | Parámetro de seguimiento que identifica la pieza y el canal del clic (`sub-2026-0007-yt`) |
+| **Subid / clickref / label / cmp** | Parámetro de seguimiento que identifica la pieza y el canal del clic (`<código>-yt` en minúsculas, p. ej. `pym-2026-0007-yt`) |
 | **Tracking ID** | En Amazon, identificador de seguimiento; usamos uno por canal |
 | **Cookie** | Ventana de tiempo en la que una venta se atribuye al clic |
 | **EPC / RPM** | Ingreso por clic / ingreso por cada 1.000 vistas |
@@ -49,9 +49,9 @@ ambito: todos los agentes
 
 | Término | Significado |
 |---|---|
-| **Pieza** | Tema convertido en artículo + vídeo + short + publicaciones; ID `SUB-AAAA-nnnn` |
-| **Backlog** | Hoja BacklogSubacuatico con todas las piezas y su estado |
-| **Carpeta de la pieza** | `datos/subacuatico/piezas/<ID>/` con todos sus ficheros |
+| **Pieza** | Tema convertido en artículo + vídeo + short + publicaciones; ID `<PREFIJO>-AAAA-nnnn` |
+| **Backlog** | Base de datos de MCP-CONTENIDOS con todas las piezas del departamento y su estado (KB-BACKLOG) |
+| **Carpeta de la pieza** | `datos/subacuatico/piezas/<código>/` con todos sus ficheros |
 | **Short** | Vídeo vertical de 30 s para YouTube Shorts, Instagram Reels y TikTok |
 | **Modo privado / público** | Interruptor técnico que impide o permite publicar de verdad |
 | **Bus / canal** | Mensajería entre agentes de CWP; un canal es un tema al que escuchan varios agentes |

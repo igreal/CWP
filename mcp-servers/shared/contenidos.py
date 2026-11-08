@@ -4,20 +4,30 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import threading
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 PLATAFORMAS = ("instagram", "facebook", "tiktok", "telegram", "youtube", "wordpress")
-ESTADOS_PIEZA = ("idea", "guion", "producida", "qa", "aprobada", "programada", "publicada", "medida", "descartada")
+ESTADOS_PIEZA = ("borrador", "idea", "guion", "producida", "qa", "aprobada", "programada", "publicada", "medida", "descartada")
 _LOCK = threading.RLock()
 _DETENIDO = "publicacion_detenida"
 _ESTADOS_CONSUMEN_CUOTA = ("preparada", "publicada", "error")
+PRIORIDADES = ("alta", "media", "baja")
+# Estados con fecha prevista que cuentan como «día cubierto» del calendario.
+ESTADOS_PLANIFICADOS = ("guion", "producida", "qa", "aprobada", "programada", "publicada")
+ESTADOS_TERMINALES = ("publicada", "medida", "descartada")
+_PREFIJO_RE = re.compile(r"^[A-Z]{2,5}$")
+_TIPO_RE = re.compile(r"^[a-z][a-z_]{2,29}$")
+# Prefijo del código legible de cada tipo de registro (el resto usa las 3 primeras letras).
+PREFIJOS_REGISTRO = {"compromiso": "MAR", "conclusion": "CON", "radar": "RAD", "emision": "EMI", "metrica": "MET"}
+_PIEZA_COLS_NUEVAS = ("codigo", "prioridad", "fecha_prevista", "responsable")
 
 
 def _json(data: Any) -> str:
@@ -78,7 +88,27 @@ def _crear_esquema(db: sqlite3.Connection) -> None:
         CREATE TABLE IF NOT EXISTS control (
             clave TEXT PRIMARY KEY, valor TEXT NOT NULL, updated_at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS registros (
+            id TEXT PRIMARY KEY, vertical TEXT NOT NULL, tipo TEXT NOT NULL, codigo TEXT NOT NULL,
+            clave TEXT, estado TEXT NOT NULL DEFAULT '', fecha TEXT, pieza_id TEXT,
+            datos TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+            UNIQUE(vertical, tipo, codigo)
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS registros_clave ON registros(vertical, tipo, clave)
+            WHERE clave IS NOT NULL;
+        CREATE INDEX IF NOT EXISTS registros_tipo ON registros(vertical, tipo, estado, fecha);
     """)
+    _migrar(db)
+
+
+def _migrar(db: sqlite3.Connection) -> None:
+    """Añade a ``piezas`` las columnas del backlog editorial (BD creadas antes de 9.0)."""
+    columnas = {row[1] for row in db.execute("PRAGMA table_info(piezas)").fetchall()}
+    for columna in _PIEZA_COLS_NUEVAS:
+        if columna not in columnas:
+            db.execute(f"ALTER TABLE piezas ADD COLUMN {columna} TEXT")
+    db.execute("CREATE UNIQUE INDEX IF NOT EXISTS piezas_codigo ON piezas(vertical, codigo)")
+    db.execute("CREATE INDEX IF NOT EXISTS piezas_vertical_fecha ON piezas(vertical, fecha_prevista)")
 
 
 @contextmanager
@@ -100,11 +130,32 @@ def _conexion(tenant: str) -> Iterator[sqlite3.Connection]:
             db.close()
 
 
+# Nombre editorial (el que leen las personas y el seguimiento de procesos) de cada estado de la BD.
+ESTADOS_EDITORIALES = {
+    "borrador": "Borrador",
+    "idea": "Pendiente",
+    "guion": "Planificado",
+    "producida": "Pendiente de Revisión",
+    "aprobada": "Aprobado",
+    "programada": "Programado",
+    "publicada": "Publicado",
+    "medida": "Publicado",
+    "descartada": "Descartado",
+}
+
+
+def estado_editorial(estado: str, qa_ok: bool | None) -> str:
+    if estado == "qa":
+        return {None: "En revisión", False: "Devuelto", True: "Revisado"}[qa_ok]
+    return ESTADOS_EDITORIALES.get(estado, estado)
+
+
 def _fila_pieza(row: sqlite3.Row) -> dict[str, Any]:
     data = dict(row)
     data["datos"] = json.loads(data["datos"])
     data["qa_ok"] = None if data["qa_ok"] is None else bool(data["qa_ok"])
     data["etiqueta_ia"] = bool(data["etiqueta_ia"])
+    data["estado_editorial"] = estado_editorial(data["estado"], data["qa_ok"])
     return data
 
 
@@ -141,9 +192,19 @@ def _registrar_proveniencia(
 
 
 def _obtener_pieza(db: sqlite3.Connection, vertical: str, pieza_id: str) -> sqlite3.Row | None:
+    ref = (pieza_id or "").strip()
     return db.execute(
-        "SELECT * FROM piezas WHERE id=? AND vertical=?", (pieza_id, vertical)
+        "SELECT * FROM piezas WHERE vertical=? AND (id=? OR codigo=?)", (vertical, ref, ref.upper())
     ).fetchone()
+
+
+def resolver_pieza_id(tenant: str, vertical: str, ref: str) -> str:
+    """Id interno de una pieza a partir de su id o de su código legible (p. ej. PYM-2026-0007)."""
+    with _conexion(tenant) as db:
+        pieza = _obtener_pieza(db, vertical, ref)
+        if pieza is None:
+            raise _no_existe_recurso()
+        return pieza["id"]
 
 
 def _obtener_cuenta(db: sqlite3.Connection, vertical: str, cuenta_id: str) -> sqlite3.Row | None:
@@ -177,7 +238,7 @@ def _proximo_estado(pieza: sqlite3.Row) -> list[str]:
     index = ESTADOS_PIEZA.index(estado) if estado in ESTADOS_PIEZA else -1
     permitidos = (
         [ESTADOS_PIEZA[index + 1]]
-        if 0 <= index < 7 and estado != "qa"
+        if 0 <= index < ESTADOS_PIEZA.index("medida") and estado != "qa"
         else []
     )
     if estado == "qa" and pieza["qa_ok"] == 0:
@@ -214,20 +275,115 @@ def listar_series(tenant: str, vertical: str) -> list[dict[str, Any]]:
         return [_fila_serie(row) for row in rows]
 
 
+# ─────────────────────────── prefijo y códigos legibles ───────────────────────────
+
+
+def _clave_prefijo(vertical: str) -> str:
+    return f"prefijo:{vertical}"
+
+
+def _prefijo(db: sqlite3.Connection, vertical: str) -> str | None:
+    row = db.execute("SELECT valor FROM control WHERE clave=?", (_clave_prefijo(vertical),)).fetchone()
+    return json.loads(row["valor"]).get("prefijo") if row else None
+
+
+def configurar(tenant: str, vertical: str, prefijo: str, actor: str | None = None) -> dict[str, Any]:
+    """Fija el prefijo de los códigos de pieza del departamento (p. ej. PYM → PYM-2026-0001)."""
+    prefijo = (prefijo or "").strip().upper()
+    if not _PREFIJO_RE.match(prefijo):
+        raise ValueError("El prefijo debe tener de 2 a 5 letras mayúsculas sin acentos (p. ej. PYM).")
+    with _conexion(tenant) as db:
+        for row in db.execute("SELECT clave, valor FROM control WHERE clave LIKE 'prefijo:%'").fetchall():
+            if row["clave"] != _clave_prefijo(vertical) and json.loads(row["valor"]).get("prefijo") == prefijo:
+                raise ValueError(f"El prefijo {prefijo} ya lo usa otro departamento de la empresa.")
+        actual = _prefijo(db, vertical)
+        if actual and actual != prefijo and db.execute(
+            "SELECT 1 FROM piezas WHERE vertical=? AND codigo IS NOT NULL LIMIT 1", (vertical,)
+        ).fetchone():
+            raise ValueError(f"El departamento ya tiene piezas con el prefijo {actual}: no se puede cambiar.")
+        db.execute(
+            "INSERT INTO control(clave, valor, updated_at) VALUES (?, ?, ?) "
+            "ON CONFLICT(clave) DO UPDATE SET valor=excluded.valor, updated_at=excluded.updated_at",
+            (_clave_prefijo(vertical), _json({"prefijo": prefijo, "actor": actor}), _ahora()),
+        )
+        return {"prefijo": prefijo}
+
+
+def _siguiente_codigo(db: sqlite3.Connection, tabla: str, vertical: str, prefijo: str,
+                      digitos: int = 4, tipo: str | None = None) -> str:
+    anio = datetime.now(UTC).year
+    base = f"{prefijo}-{anio}-"
+    query = f"SELECT codigo FROM {tabla} WHERE vertical=? AND codigo LIKE ?"
+    args: list[Any] = [vertical, f"{base}%"]
+    if tipo:
+        query += " AND tipo=?"
+        args.append(tipo)
+    mayor = 0
+    for (codigo,) in db.execute(query, args).fetchall():
+        sufijo = (codigo or "")[len(base):]
+        if sufijo.isdigit():
+            mayor = max(mayor, int(sufijo))
+    return f"{base}{mayor + 1:0{digitos}d}"
+
+
+def _fecha(valor: str, campo: str) -> str | None:
+    valor = (valor or "").strip()
+    if not valor:
+        return None
+    try:
+        return date.fromisoformat(valor[:10]).isoformat()
+    except ValueError as exc:
+        raise ValueError(f"{campo} debe ser una fecha AAAA-MM-DD.") from exc
+
+
+def _prioridad(valor: str) -> str | None:
+    valor = (valor or "").strip().lower()
+    if not valor:
+        return None
+    if valor not in PRIORIDADES:
+        raise ValueError("La prioridad debe ser alta, media o baja.")
+    return valor
+
+
+def _objeto_json(texto: str, campo: str) -> dict[str, Any]:
+    try:
+        datos = json.loads(texto) if texto else {}
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{campo} debe contener JSON válido.") from exc
+    if not isinstance(datos, dict):
+        raise ValueError(f"{campo} debe contener un objeto JSON.")
+    return datos
+
+
+def _fusionar(actual: dict[str, Any], cambios: dict[str, Any]) -> dict[str, Any]:
+    """Fusiona claves; un valor null borra la clave."""
+    nuevo = dict(actual)
+    for clave, valor in cambios.items():
+        if valor is None:
+            nuevo.pop(clave, None)
+        else:
+            nuevo[clave] = valor
+    return nuevo
+
+
+# ─────────────────────────── piezas (backlog editorial) ───────────────────────────
+
+
 def crear_pieza(
-    tenant: str, vertical: str, titulo: str, formato: str, serie_id: str = "", datos_json: str = ""
+    tenant: str, vertical: str, titulo: str, formato: str, serie_id: str = "", datos_json: str = "",
+    estado: str = "idea", prioridad: str = "", fecha_prevista: str = "", responsable: str = "",
+    actor: str | None = None,
 ) -> dict[str, Any]:
     titulo, formato = (titulo or "").strip(), (formato or "").strip()
     if not titulo:
         raise ValueError("El título de la pieza es obligatorio.")
     if not formato:
         raise ValueError("El formato de la pieza es obligatorio.")
-    try:
-        datos = json.loads(datos_json) if datos_json else {}
-    except json.JSONDecodeError as exc:
-        raise ValueError("datos_json debe contener JSON válido.") from exc
-    if not isinstance(datos, dict):
-        raise ValueError("datos_json debe contener un objeto JSON.")
+    estado = (estado or "idea").strip().lower()
+    if estado not in ("idea", "borrador"):
+        raise ValueError("Una pieza nueva nace en estado idea o borrador.")
+    datos = _objeto_json(datos_json, "datos_json")
+    prioridad_n, fecha_n = _prioridad(prioridad), _fecha(fecha_prevista, "fecha_prevista")
     serie_id = (serie_id or "").strip() or None
     now, ident = _ahora(), uuid.uuid4().hex
     with _conexion(tenant) as db:
@@ -235,31 +391,274 @@ def crear_pieza(
             "SELECT 1 FROM series WHERE id=? AND vertical=?", (serie_id, vertical)
         ).fetchone() is None:
             raise ValueError("La serie no existe en este departamento.")
+        prefijo = _prefijo(db, vertical)
+        if not prefijo:
+            raise ValueError(
+                "El departamento no tiene prefijo de piezas. Llama a contenidos_configurar(prefijo=…) "
+                "con el «Prefijo de piezas» de KB-MARCA y repite."
+            )
+        codigo = _siguiente_codigo(db, "piezas", vertical, prefijo)
         db.execute(
             "INSERT INTO piezas(id, vertical, serie_id, titulo, formato, estado, qa_ok, etiqueta_ia, "
-            "aprobada_por, aprobada_en, datos, created_at, updated_at) "
-            "VALUES (?, ?, ?, ?, ?, 'idea', NULL, 0, NULL, NULL, ?, ?, ?)",
-            (ident, vertical, serie_id, titulo, formato, _json(datos), now, now),
+            "aprobada_por, aprobada_en, datos, created_at, updated_at, codigo, prioridad, fecha_prevista, responsable) "
+            "VALUES (?, ?, ?, ?, ?, ?, NULL, 0, NULL, NULL, ?, ?, ?, ?, ?, ?, ?)",
+            (ident, vertical, serie_id, titulo, formato, estado, _json(datos), now, now,
+             codigo, prioridad_n, fecha_n, (responsable or "").strip() or None),
         )
+        _registrar_proveniencia(db, ident, "alta", {"codigo": codigo, "estado": estado}, actor)
         return _fila_pieza(_obtener_pieza(db, vertical, ident))
 
 
+def actualizar_pieza(
+    tenant: str, vertical: str, pieza_id: str, titulo: str = "", formato: str = "", serie_id: str = "",
+    prioridad: str = "", fecha_prevista: str = "", responsable: str = "", datos_json: str = "",
+    actor: str | None = None,
+) -> dict[str, Any]:
+    """Cambia campos del backlog sin tocar el estado. Valores vacíos = sin cambio; en datos_json, null borra."""
+    cambios: dict[str, Any] = {}
+    if (titulo or "").strip():
+        cambios["titulo"] = titulo.strip()
+    if (formato or "").strip():
+        cambios["formato"] = formato.strip()
+    if (prioridad or "").strip():
+        cambios["prioridad"] = _prioridad(prioridad)
+    if (fecha_prevista or "").strip():
+        cambios["fecha_prevista"] = None if fecha_prevista.strip() == "-" else _fecha(fecha_prevista, "fecha_prevista")
+    if (responsable or "").strip():
+        cambios["responsable"] = responsable.strip()
+    datos_cambio = _objeto_json(datos_json, "datos_json")
+    with _conexion(tenant) as db:
+        pieza = _obtener_pieza(db, vertical, pieza_id)
+        if pieza is None:
+            raise _no_existe_recurso()
+        if (serie_id or "").strip():
+            if db.execute("SELECT 1 FROM series WHERE id=? AND vertical=?", (serie_id.strip(), vertical)).fetchone() is None:
+                raise ValueError("La serie no existe en este departamento.")
+            cambios["serie_id"] = serie_id.strip()
+        if datos_cambio:
+            cambios["datos"] = _json(_fusionar(json.loads(pieza["datos"]), datos_cambio))
+        if not cambios:
+            raise ValueError("No hay nada que cambiar.")
+        cambios["updated_at"] = _ahora()
+        columnas = ", ".join(f"{c}=?" for c in cambios)
+        db.execute(f"UPDATE piezas SET {columnas} WHERE id=? AND vertical=?", (*cambios.values(), pieza["id"], vertical))
+        detalle = {k: v for k, v in cambios.items() if k not in ("datos", "updated_at")}
+        if datos_cambio:
+            detalle["datos"] = sorted(datos_cambio)
+        _registrar_proveniencia(db, pieza["id"], "actualizacion", detalle, actor)
+        return _fila_pieza(_obtener_pieza(db, vertical, pieza["id"]))
+
+
+_ORDENES = {
+    "reciente": "created_at DESC, id",
+    "prioridad": "CASE prioridad WHEN 'alta' THEN 0 WHEN 'media' THEN 1 WHEN 'baja' THEN 2 ELSE 3 END, created_at, id",
+    "fecha": "fecha_prevista IS NULL, fecha_prevista, CASE prioridad WHEN 'alta' THEN 0 WHEN 'media' THEN 1 WHEN 'baja' THEN 2 ELSE 3 END, id",
+    "actualizacion": "updated_at DESC, id",
+}
+
+
 def listar_piezas(
-    tenant: str, vertical: str, estado: str = "", serie_id: str = "", limite: int = 50
+    tenant: str, vertical: str, estado: str = "", serie_id: str = "", limite: int = 50,
+    prioridad: str = "", responsable: str = "", fecha_desde: str = "", fecha_hasta: str = "",
+    texto: str = "", orden: str = "reciente",
 ) -> list[dict[str, Any]]:
+    """Filtra piezas. ``estado`` admite varios separados por comas (p. ej. «idea,borrador»)."""
     query = "SELECT * FROM piezas WHERE vertical=?"
     args: list[Any] = [vertical]
-    if estado:
-        query += " AND estado=?"
-        args.append(estado)
+    estados = [e.strip().lower() for e in (estado or "").split(",") if e.strip()]
+    if estados:
+        query += f" AND estado IN ({','.join('?' * len(estados))})"
+        args.extend(estados)
     if serie_id:
         query += " AND serie_id=?"
         args.append(serie_id)
-    query += " ORDER BY created_at DESC, id LIMIT ?"
+    if (prioridad or "").strip():
+        query += " AND prioridad=?"
+        args.append(_prioridad(prioridad))
+    if (responsable or "").strip():
+        query += " AND responsable=?"
+        args.append(responsable.strip())
+    if (fecha_desde or "").strip():
+        query += " AND fecha_prevista>=?"
+        args.append(_fecha(fecha_desde, "fecha_desde"))
+    if (fecha_hasta or "").strip():
+        query += " AND fecha_prevista<=?"
+        args.append(_fecha(fecha_hasta, "fecha_hasta"))
+    if (texto or "").strip():
+        patron = f"%{texto.strip().lower()}%"
+        query += " AND (lower(titulo) LIKE ? OR lower(codigo) LIKE ? OR lower(datos) LIKE ?)"
+        args.extend([patron, patron, patron])
+    orden = (orden or "reciente").strip().lower()
+    if orden not in _ORDENES:
+        raise ValueError(f"orden debe ser uno de: {', '.join(_ORDENES)}.")
+    query += f" ORDER BY {_ORDENES[orden]} LIMIT ?"
     args.append(max(1, min(int(limite or 50), 200)))
     with _conexion(tenant) as db:
         rows = db.execute(query, args).fetchall()
         return [_fila_pieza(row) for row in rows]
+
+
+def resumen_backlog(tenant: str, vertical: str, hoy: str = "", horizonte_dias: int = 14,
+                    bloqueo_horas: int = 48) -> dict[str, Any]:
+    """Salud del backlog: conteos, días cubiertos, huecos del calendario y piezas atascadas."""
+    dia = date.fromisoformat(_fecha(hoy, "hoy")) if (hoy or "").strip() else datetime.now(UTC).date()
+    horizonte_dias = max(1, min(int(horizonte_dias or 14), 90))
+    limite = dia + timedelta(days=horizonte_dias - 1)
+    with _conexion(tenant) as db:
+        conteos = {e: 0 for e in ESTADOS_PIEZA}
+        for row in db.execute("SELECT estado, COUNT(*) AS n FROM piezas WHERE vertical=? GROUP BY estado", (vertical,)):
+            conteos[row["estado"]] = int(row["n"])
+        marcas = ",".join("?" * len(ESTADOS_PLANIFICADOS))
+        fechas = [r[0] for r in db.execute(
+            f"SELECT DISTINCT fecha_prevista FROM piezas WHERE vertical=? AND estado IN ({marcas}) "
+            "AND fecha_prevista>=? ORDER BY fecha_prevista",
+            (vertical, *ESTADOS_PLANIFICADOS, dia.isoformat()),
+        ).fetchall()]
+        cubiertas = set(fechas)
+        huecos = [
+            (dia + timedelta(days=i)).isoformat()
+            for i in range(horizonte_dias)
+            if (dia + timedelta(days=i)).isoformat() not in cubiertas
+        ]
+        corte = (datetime.now(UTC) - timedelta(hours=bloqueo_horas)).isoformat()
+        terminales = ("borrador", "idea", *ESTADOS_TERMINALES)
+        atascadas = [
+            {"codigo": r["codigo"], "titulo": r["titulo"], "estado": r["estado"],
+             "responsable": r["responsable"], "updated_at": r["updated_at"]}
+            for r in db.execute(
+                f"SELECT * FROM piezas WHERE vertical=? AND estado NOT IN ({','.join('?' * len(terminales))}) "
+                "AND updated_at<? ORDER BY updated_at",
+                (vertical, *terminales, corte),
+            ).fetchall()
+        ]
+        return {
+            "hoy": dia.isoformat(),
+            "prefijo": _prefijo(db, vertical),
+            "conteos": conteos,
+            "ideas_listas": conteos["idea"],
+            "dias_cubiertos": len(fechas),
+            "fechas_cubiertas": fechas,
+            "huecos": [h for h in huecos if h <= limite.isoformat()],
+            "atascadas": atascadas,
+        }
+
+
+# ─────────────────────────── registros (calendario, compromisos, métricas…) ───────────────────────────
+
+
+def _fila_registro(row: sqlite3.Row) -> dict[str, Any]:
+    data = dict(row)
+    data["datos"] = json.loads(data["datos"])
+    return data
+
+
+def _obtener_registro(db: sqlite3.Connection, vertical: str, ref: str, tipo: str = "") -> sqlite3.Row | None:
+    ref = (ref or "").strip()
+    query = "SELECT * FROM registros WHERE vertical=? AND (id=? OR codigo=? OR clave=?)"
+    args: list[Any] = [vertical, ref, ref.upper(), ref]
+    if tipo:
+        query += " AND tipo=?"
+        args.append(tipo)
+    return db.execute(query + " ORDER BY created_at LIMIT 1", args).fetchone()
+
+
+def _tipo(tipo: str) -> str:
+    tipo = (tipo or "").strip().lower()
+    if not _TIPO_RE.match(tipo):
+        raise ValueError("tipo debe ser una palabra en minúsculas (p. ej. emision, compromiso, metrica, conclusion, radar).")
+    return tipo
+
+
+def guardar_registro(
+    tenant: str, vertical: str, tipo: str, datos_json: str = "", estado: str = "", pieza_id: str = "",
+    clave: str = "", fecha: str = "", actor: str | None = None,
+) -> dict[str, Any]:
+    """Crea un registro; con ``clave`` es idempotente: si ya existe, fusiona datos y estado."""
+    tipo = _tipo(tipo)
+    datos = _objeto_json(datos_json, "datos_json")
+    fecha_n = _fecha(fecha, "fecha")
+    clave = (clave or "").strip() or None
+    with _conexion(tenant) as db:
+        pieza_ref = None
+        if (pieza_id or "").strip():
+            pieza = _obtener_pieza(db, vertical, pieza_id)
+            if pieza is None:
+                raise ValueError("La pieza no existe en este departamento.")
+            pieza_ref = pieza["id"]
+        now = _ahora()
+        if clave:
+            existente = db.execute(
+                "SELECT * FROM registros WHERE vertical=? AND tipo=? AND clave=?", (vertical, tipo, clave)
+            ).fetchone()
+            if existente:
+                nuevos = _fusionar(json.loads(existente["datos"]), datos)
+                db.execute(
+                    "UPDATE registros SET datos=?, estado=?, fecha=?, pieza_id=?, updated_at=? WHERE id=?",
+                    (_json(nuevos), (estado or "").strip() or existente["estado"], fecha_n or existente["fecha"],
+                     pieza_ref or existente["pieza_id"], now, existente["id"]),
+                )
+                row = db.execute("SELECT * FROM registros WHERE id=?", (existente["id"],)).fetchone()
+                return {"existente": True, "registro": _fila_registro(row)}
+        prefijo = PREFIJOS_REGISTRO.get(tipo, tipo[:3].upper())
+        codigo = _siguiente_codigo(db, "registros", vertical, prefijo, digitos=4, tipo=tipo)
+        ident = uuid.uuid4().hex
+        if actor:
+            datos.setdefault("registrado_por", actor)
+        db.execute(
+            "INSERT INTO registros(id, vertical, tipo, codigo, clave, estado, fecha, pieza_id, datos, created_at, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (ident, vertical, tipo, codigo, clave, (estado or "").strip(), fecha_n, pieza_ref, _json(datos), now, now),
+        )
+        row = db.execute("SELECT * FROM registros WHERE id=?", (ident,)).fetchone()
+        return {"existente": False, "registro": _fila_registro(row)}
+
+
+def actualizar_registro(
+    tenant: str, vertical: str, registro_id: str, estado: str = "", datos_json: str = "", fecha: str = "",
+    tipo: str = "",
+) -> dict[str, Any]:
+    datos = _objeto_json(datos_json, "datos_json")
+    with _conexion(tenant) as db:
+        row = _obtener_registro(db, vertical, registro_id, _tipo(tipo) if tipo else "")
+        if row is None:
+            raise _no_existe_recurso()
+        if not datos and not (estado or "").strip() and not (fecha or "").strip():
+            raise ValueError("No hay nada que cambiar.")
+        db.execute(
+            "UPDATE registros SET datos=?, estado=?, fecha=?, updated_at=? WHERE id=?",
+            (_json(_fusionar(json.loads(row["datos"]), datos)), (estado or "").strip() or row["estado"],
+             _fecha(fecha, "fecha") or row["fecha"], _ahora(), row["id"]),
+        )
+        return _fila_registro(db.execute("SELECT * FROM registros WHERE id=?", (row["id"],)).fetchone())
+
+
+def listar_registros(
+    tenant: str, vertical: str, tipo: str, estado: str = "", pieza_id: str = "", fecha_desde: str = "",
+    fecha_hasta: str = "", limite: int = 100,
+) -> list[dict[str, Any]]:
+    tipo = _tipo(tipo)
+    query = "SELECT * FROM registros WHERE vertical=? AND tipo=?"
+    args: list[Any] = [vertical, tipo]
+    estados = [e.strip() for e in (estado or "").split(",") if e.strip()]
+    if estados:
+        query += f" AND estado IN ({','.join('?' * len(estados))})"
+        args.extend(estados)
+    with _conexion(tenant) as db:
+        if (pieza_id or "").strip():
+            pieza = _obtener_pieza(db, vertical, pieza_id)
+            if pieza is None:
+                return []
+            query += " AND pieza_id=?"
+            args.append(pieza["id"])
+        if (fecha_desde or "").strip():
+            query += " AND fecha>=?"
+            args.append(_fecha(fecha_desde, "fecha_desde"))
+        if (fecha_hasta or "").strip():
+            query += " AND fecha<=?"
+            args.append(_fecha(fecha_hasta, "fecha_hasta"))
+        query += " ORDER BY fecha IS NULL, fecha DESC, created_at DESC LIMIT ?"
+        args.append(max(1, min(int(limite or 100), 500)))
+        return [_fila_registro(r) for r in db.execute(query, args).fetchall()]
 
 
 def ver_pieza(tenant: str, vertical: str, pieza_id: str) -> dict[str, Any]:
@@ -288,7 +687,8 @@ def ver_pieza(tenant: str, vertical: str, pieza_id: str) -> dict[str, Any]:
 
 
 def cambiar_estado(
-    tenant: str, vertical: str, pieza_id: str, estado: str, motivo: str = "", actor: str | None = None
+    tenant: str, vertical: str, pieza_id: str, estado: str, motivo: str = "", actor: str | None = None,
+    responsable: str = "",
 ) -> dict[str, Any]:
     estado = (estado or "").strip().lower()
     with _conexion(tenant) as db:
@@ -300,7 +700,13 @@ def cambiar_estado(
             opciones = ", ".join(permitidos) if permitidos else "ninguno"
             raise ValueError(f"Transición no válida desde «{pieza['estado']}». Estados siguientes permitidos: {opciones}.")
         _cambiar_estado(db, pieza, estado, actor, (motivo or "").strip())
-        return _fila_pieza(_obtener_pieza(db, vertical, pieza_id))
+        responsable = (responsable or "").strip()
+        if responsable:
+            db.execute("UPDATE piezas SET responsable=? WHERE id=?", (responsable, pieza["id"]))
+        if estado == "producida" and pieza["estado"] == "qa":
+            # Vuelve de una revisión rechazada: se reabre la QA.
+            db.execute("UPDATE piezas SET qa_ok=NULL WHERE id=?", (pieza["id"],))
+        return _fila_pieza(_obtener_pieza(db, vertical, pieza["id"]))
 
 
 def registrar_qa(
@@ -313,10 +719,14 @@ def registrar_qa(
         if pieza["estado"] != "qa":
             raise ValueError("La pieza debe estar en estado qa para registrar su revisión.")
         now = _ahora()
-        db.execute("UPDATE piezas SET qa_ok=?, updated_at=? WHERE id=? AND vertical=?",
-                   (int(bool(ok)), now, pieza_id, vertical))
-        _registrar_proveniencia(db, pieza_id, "qa", {"ok": bool(ok), "motivo": (motivo or "").strip()}, actor)
-        return _fila_pieza(_obtener_pieza(db, vertical, pieza_id))
+        datos = json.loads(pieza["datos"])
+        if not ok:
+            datos["devoluciones"] = int(datos.get("devoluciones") or 0) + 1
+        datos["observaciones_revision"] = (motivo or "").strip()
+        db.execute("UPDATE piezas SET qa_ok=?, datos=?, updated_at=? WHERE id=? AND vertical=?",
+                   (int(bool(ok)), _json(datos), now, pieza["id"], vertical))
+        _registrar_proveniencia(db, pieza["id"], "qa", {"ok": bool(ok), "motivo": (motivo or "").strip()}, actor)
+        return _fila_pieza(_obtener_pieza(db, vertical, pieza["id"]))
 
 
 def marcar_etiqueta_ia(
@@ -755,6 +1165,7 @@ def estado_contenidos(tenant: str, vertical: str) -> dict[str, Any]:
         cuentas = int(db.execute("SELECT COUNT(*) FROM cuentas WHERE vertical=?", (vertical,)).fetchone()[0])
         detenido = _control_detencion(db)
         return {
+            "prefijo": _prefijo(db, vertical),
             "conteos": conteos,
             "cuentas": cuentas,
             "publicacion_detenida": bool(detenido),

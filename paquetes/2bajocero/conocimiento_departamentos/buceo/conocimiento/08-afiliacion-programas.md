@@ -46,4 +46,4 @@ Para todos los programas salvo Amazon, el texto enlaza a `https://www.subacuatic
 
 ## Ingresos
 
-HUM-05 descarga cada mes (día 3) los informes CSV de cada red a `afiliados/informes/` con el nombre `<programa>-<AAAA-MM>.csv`. DW-08 los importa (`af_importar_ingresos`) y DW-07 incorpora la comisión por pieza a la pestaña Métricas y al informe mensual.
+HUM-05 descarga cada mes (día 3) los informes CSV de cada red a `afiliados/informes/` con el nombre `<programa>-<AAAA-MM>.csv`. DW-08 los importa (`af_importar_ingresos`) y DW-07 incorpora la comisión por pieza a los registros «metrica» y al informe mensual.

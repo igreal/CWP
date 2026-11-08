@@ -10,7 +10,7 @@ ambito: DW-02, DW-03, DW-04, DW-06, DW-07, DW-10
 
 # Canales
 
-Horarios iniciales en hora de Madrid, pensados para España + LATAM. **Son hipótesis de partida**: DW-07 las ajusta cada mes con los datos reales de cada cuenta (pestaña Conclusiones) y DW-02 aplica siempre la versión más reciente.
+Horarios iniciales en hora de Madrid, pensados para España + LATAM. **Son hipótesis de partida**: DW-07 las ajusta cada mes con los datos reales de cada cuenta (registros «conclusion») y DW-02 aplica siempre la versión más reciente.
 
 | Canal | Cuenta | Frecuencia objetivo | Mejores franjas (inicio) | Formato |
 |---|---|---|---|---|

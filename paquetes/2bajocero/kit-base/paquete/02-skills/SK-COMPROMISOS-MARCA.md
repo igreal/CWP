@@ -7,7 +7,7 @@ version: 2.0.0
 estado: publicado
 riesgo: alto
 usada_por: [DW-09]
-mcp_requeridos: [MCP-GMAIL, MCP-SHEETS]
+mcp_requeridos: [MCP-GMAIL, MCP-CONTENIDOS]
 mcp_opcionales: []
 ---
 
@@ -24,7 +24,7 @@ A diario con el correo.
 
 ## Procedimiento
 1. Leer y clasificar el hilo.
-2. Fila en Compromisos (Pendiente aprobación).
+2. Compromiso registrado (registro_guardar(tipo="compromiso", estado="Pendiente aprobación")).
 3. Análisis de encaje y riesgos.
 4. Borrador de respuesta sin compromiso.
 5. Aviso a HUM-05; tras su aprobación, mensaje al canal compromisos-marca.
@@ -39,7 +39,7 @@ A diario con el correo.
 
 ## MCP requeridos
 - `MCP-GMAIL`
-- `MCP-SHEETS`
+- `MCP-CONTENIDOS`
 
 ## MCP opcionales (si el agente los tiene)
 - (ninguno)

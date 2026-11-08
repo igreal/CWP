@@ -11,6 +11,7 @@ ambito: todos los agentes
 # Marca — Subacuático
 
 - Nombre: Subacuático
+- Prefijo de piezas: SUB (códigos SUB-AAAA-nnnn del backlog; lo fija `contenidos_configurar`)
 - Promesa: Ayudar a cada buceador, desde quien sueña con su bautizo hasta quien prepara un crucero técnico, a **elegir bien dónde bucear y con qué equipo**, con información rigurosa, útil y bonita, y vivir de ello de forma honesta: cobramos cuando nuestras recomendaciones le sirven al lector, nunca a costa de su seguridad ni de su confianza.
 - Público:
   - Aspirante / curioso: Bautizo, primer curso, snorkel, ¿es seguro?

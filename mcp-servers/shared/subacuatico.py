@@ -33,7 +33,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-PIEZA_RE = re.compile(r"^SUB-\d{4}-\d{4}$")
+# Código de pieza del backlog: <PREFIJO>-AAAA-nnnn. El prefijo es el del departamento en MCP-CONTENIDOS
+# (SUB en buceo, PYM en pymes…) y es único por empresa, así que las carpetas no chocan.
+PIEZA_RE = re.compile(r"^[A-Z]{2,5}-\d{4}-\d{4}$")
 _NOMBRE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")
 
 
@@ -79,7 +81,7 @@ def parse_fecha(valor: str) -> datetime:
 def validar_pieza(pieza: str) -> str:
     p = (pieza or "").strip().upper()
     if not PIEZA_RE.match(p):
-        raise ValueError(f"Identificador de pieza no válido «{pieza}»: formato SUB-AAAA-nnnn (columna ID del backlog).")
+        raise ValueError(f"Identificador de pieza no válido «{pieza}»: formato <PREFIJO>-AAAA-nnnn (código de la pieza en el backlog).")
     return p
 
 

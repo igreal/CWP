@@ -13,7 +13,7 @@ ambito: todos los agentes; HUM-06
 Consola CWP ──▶ API CWP ──▶ LLM en la nube (Gemini / Qwen)
    Mi inbox            │  bus de mensajes (PostgreSQL + Redis Streams)
    Mensajería          │
-                       ├─ MCP-SHEETS       (mcp-sheets:8111)       el backlog del departamento (alias «backlog»)
+                       ├─ MCP-CONTENIDOS  (mcp-contenidos:8128)   backlog, calendario, compromisos, métricas, conclusiones y radar (BD por empresa, aislada por departamento)
                        ├─ MCP-GMAIL        (mcp-gmail:8110)        correo de marcas y alianzas (solo borradores)
                        ├─ MCP-DOCS         (mcp-docs:8112)         propuestas y media kit
                        ├─ MCP-WORDPRESS    (mcp-wordpress:8120)    la web del departamento (KB-ORG-01 → Canales)
@@ -30,7 +30,7 @@ Todos los conectores de Subacuático comparten `datos/subacuatico` (en el conten
 
 | Carpeta | Contenido |
 |---|---|
-| `piezas/SUB-AAAA-nnnn/` | Todo lo de una pieza (ver `KB-ORG-05` §2) |
+| `piezas/<PREFIJO>-AAAA-nnnn/` | Todo lo de una pieza (ver `KB-ORG-05` §2) |
 | `afiliados/` | `programas.yaml` (HUM-05), `afiliados.db`, `informes/` (CSV de las redes) |
 | `credenciales/` | Tokens de Instagram y TikTok (no se versionan) |
 | `marca/` | `logo.png` y fuentes opcionales `fuente.ttf`, `fuente-negrita.ttf` |
@@ -41,7 +41,7 @@ Todos los conectores de Subacuático comparten `datos/subacuatico` (en el conten
 
 | Sistema | Uso por los agentes | Límites |
 |---|---|---|
-| **Google Sheets** | Backlog y calendario: consultar por filtros, añadir y actualizar filas por ID | Sin borrado |
+| **Contenidos (BD de MCP-CONTENIDOS)** | Backlog, calendario y registros: consultar por filtros, alta y cambios por código | Sin borrado; los estados no se saltan |
 | **Gmail** | Leer correos de marcas y redes, etiquetar `CWP/…`, borradores de respuesta | Nunca enviar |
 | **WordPress** | Borradores, medios, programación (`status=future`), redirecciones `/ir/` (plugin Redirection), comentarios | Publicar solo programando tras aprobación; modo privado = borrador |
 | **YouTube** | Subida privada con `publishAt`, miniaturas, descripción, comentarios, Analytics | Cuota diaria de la API (subida ≈ 1.600 unidades) |

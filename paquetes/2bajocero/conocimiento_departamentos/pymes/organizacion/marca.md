@@ -11,6 +11,7 @@ ambito: todos los agentes
 # Marca — Pymetódica
 
 - Nombre: Pymetódica
+- Prefijo de piezas: PYM (códigos PYM-AAAA-nnnn del backlog; lo fija `contenidos_configurar`)
 - Promesa: poner en orden la gestión de un autónomo o una micropyme con rutinas de 15 minutos: facturas, cobros, tareas, herramientas y datos, sin jerga.
 - Público: autónomos y micropymes en España (1-10 personas) que llevan ellos mismos la administración; gestorías pequeñas como prescriptoras.
 - Tono: español de España, práctico y directo, tuteo; como un compañero ordenado que ya pasó por ahí; ejemplos con números y plantillas.

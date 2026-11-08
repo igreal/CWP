@@ -18,7 +18,7 @@ ambito: todos los agentes
 
 ## 2. Objeto de trabajo: la pieza
 
-Una **pieza** es un tema convertido en un paquete multicanal, identificado por el ID del backlog `SUB-AAAA-nnnn`:
+Una **pieza** es un tema convertido en un paquete multicanal, identificado por el código del backlog `<PREFIJO>-AAAA-nnnn`:
 
 | Entregable | Fichero en la carpeta de la pieza | Quién |
 |---|---|---|
@@ -74,12 +74,12 @@ flowchart LR
 ## 5. Protocolo de traspaso (mensajes del bus)
 
 Todo mensaje de traspaso usa `enviar_mensaje` con:
-- **asunto**: `SUB-AAAA-nnnn · <fase> · <título corto>`
+- **asunto**: `<PREFIJO>-AAAA-nnnn · <fase> · <título corto>`
 - **tipo**: `instruccion` (le toca trabajar), `pregunta` (necesita respuesta), `aviso` o `evento`.
-- **datos** (JSON): `{"pieza": "SUB-…", "estado_backlog": "…", "ficheros": [...], "fecha_publicacion": "…", "canales": [...], "pendiente": "…"}`
+- **datos** (JSON): `{"pieza": "<código>", "estado_backlog": "…", "ficheros": [...], "fecha_publicacion": "…", "canales": [...], "pendiente": "…"}`
 - **mensaje**: qué se ha hecho, qué se espera del destinatario y la fecha límite.
 
-Antes de enviar, el agente actualiza el backlog (estado, «Responsable actual», «Última actualización»). Sin respuesta ni avance en 24 h, DW-00 reclama y, si sigue parado, escala a la persona supervisora.
+Antes de enviar, el agente actualiza el backlog (estado y responsable, con pieza_cambiar_estado o pieza_actualizar). Sin respuesta ni avance en 24 h, DW-00 reclama y, si sigue parado, escala a la persona supervisora.
 
 ## 6. Canales de mensajería
 
