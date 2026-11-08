@@ -149,6 +149,7 @@ class DepartmentPatch(BaseModel):
     sort_order: Optional[int] = None
     active: Optional[bool] = None
     is_default: Optional[bool] = None
+    presupuesto_diario_cents: Optional[int] = Field(default=None, ge=0)
 
 
 def _dept_or_404(db: Session, ref: str) -> Department:

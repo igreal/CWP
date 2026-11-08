@@ -138,6 +138,72 @@ def spend_today_cents(db: Session, tenant_id: str) -> int:
         return 0
 
 
+def department_spend_today_cents(db: Session, tenant_id: str, department_id: str) -> int:
+    from app.models.llm_usage import LlmUsageEvent
+
+    start = datetime.utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
+    with system_scope():
+        total = (
+            db.query(func.coalesce(func.sum(LlmUsageEvent.estimated_cost), 0))
+            .filter(
+                LlmUsageEvent.tenant_id == str(tenant_id),
+                LlmUsageEvent.department_id == str(department_id),
+                LlmUsageEvent.created_at >= start,
+            )
+            .scalar()
+        )
+    try:
+        return int(round(float(total or 0) * 100))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _department_budget(db: Session, tenant_id: str, department_id: str) -> int:
+    from app.models.department import Department
+
+    with system_scope():
+        department = (
+            db.query(Department)
+            .filter(Department.tenant_id == str(tenant_id), Department.id == str(department_id))
+            .first()
+        )
+    try:
+        return max(0, int((department.settings or {}).get("presupuesto_diario_cents") or 0)) if department else 0
+    except (TypeError, ValueError):
+        return 0
+
+
+def department_over_budget(db: Session, tenant_id: str, department_id: str) -> Optional[str]:
+    budget = _department_budget(db, tenant_id, department_id)
+    if not budget:
+        return None
+    spent = department_spend_today_cents(db, tenant_id, department_id)
+    if spent < budget:
+        return None
+    reason = (
+        f"Gasto de IA de hoy ({spent / 100:.2f}) por encima del presupuesto diario "
+        f"del departamento ({budget / 100:.2f})"
+    )
+    today = datetime.utcnow().date().isoformat()
+    _notify_admins(
+        str(tenant_id),
+        reason,
+        title="Agentes del departamento en pausa por cuota diaria",
+        dedupe_key=f"quota:{department_id}:{today}",
+    )
+    return reason
+
+
+def department_status(db: Session, tenant_id: str, department_id: str) -> dict[str, Any]:
+    budget = _department_budget(db, tenant_id, department_id)
+    spent = department_spend_today_cents(db, tenant_id, department_id)
+    return {
+        "presupuesto_diario_cents": budget,
+        "gasto_hoy_cents": spent,
+        "en_pausa": bool(budget and spent >= budget),
+    }
+
+
 def enforce_budget(db: Session, tenant_id: str) -> Optional[str]:
     """Pausa (o reanuda) los agentes de la empresa según el gasto de hoy. Devuelve el motivo si pausa."""
     from app.models.tenant import Tenant
@@ -170,7 +236,13 @@ def enforce_budget(db: Session, tenant_id: str) -> Optional[str]:
     return reason
 
 
-def _notify_admins(tenant_id: str, reason: str) -> None:
+def _notify_admins(
+    tenant_id: str,
+    reason: str,
+    *,
+    title: str = "Agentes en pausa por cuota diaria",
+    dedupe_key: Optional[str] = None,
+) -> None:
     try:
         from app.core.database import SessionLocal
         from app.core.tenancy import tenant_scope
@@ -179,9 +251,9 @@ def _notify_admins(tenant_id: str, reason: str) -> None:
         with tenant_scope(tenant_id):
             db = SessionLocal()
             try:
-                N.safe_notify(db, kind="problema", title="Agentes en pausa por cuota diaria", body=reason,
+                N.safe_notify(db, kind="problema", title=title, body=reason,
                               agent=None, user_ids=[], routing=["admin"], source="sistema",
-                              dedupe_key=f"quota:{datetime.utcnow().date().isoformat()}")
+                              dedupe_key=dedupe_key or f"quota:{datetime.utcnow().date().isoformat()}")
                 db.commit()
             finally:
                 db.close()

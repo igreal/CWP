@@ -144,6 +144,7 @@ def department_out(d: Department, *, counts: dict[str, int] | None = None) -> di
         "is_default": bool(d.is_default),
         "active": bool(d.active),
         "sort_order": d.sort_order or 0,
+        "presupuesto_diario_cents": int((d.settings or {}).get("presupuesto_diario_cents") or 0),
     }
     if counts is not None:
         out["counts"] = counts
@@ -189,6 +190,11 @@ def create_department(db: Session, *, slug: str, name: str, color: str | None = 
 
 
 def update_department(db: Session, d: Department, **changes: Any) -> Department:
+    if "presupuesto_diario_cents" in changes and changes["presupuesto_diario_cents"] is not None:
+        budget = int(changes["presupuesto_diario_cents"])
+        if budget < 0:
+            raise DepartmentError("El presupuesto diario debe ser mayor o igual a cero")
+        d.settings = {**(d.settings or {}), "presupuesto_diario_cents": budget}
     if "name" in changes and changes["name"] is not None:
         name = str(changes["name"]).strip()[:200]
         if not name:

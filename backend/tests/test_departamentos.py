@@ -2,6 +2,7 @@
 mensajería entre departamentos, cuotas del runtime 24/7 y tipos de tarea."""
 from __future__ import annotations
 
+import json
 import uuid
 from datetime import datetime, timedelta
 
@@ -12,6 +13,7 @@ from app.core.database import SessionLocal
 from app.core.tenancy import (
     TenantContextError,
     current_tenant_id,
+    current_department_id,
     department_scope,
     mark_general,
     system_scope,
@@ -126,6 +128,64 @@ def test_conocimiento_general_solo_lectura_para_no_admins(db, dos_deptos):
         assert _grant_from_area(gen, "write", can_edit_general=True).level == "write"
         assert _grant_from_area(own, "write").level == "write"
     db.rollback()
+
+
+def test_conocimiento_y_tools_no_cruzan_departamentos(db, dos_deptos):
+    from app.services.knowledge_access import load_agent_knowledge_access
+    from app.services.knowledge_area_service import create_area, ensure_agent_area_grant
+    from app.services.knowledge_tools import KNOWLEDGE_LEER, KNOWLEDGE_LISTAR, execute_knowledge_tool
+
+    tag = f"aislamiento-{_u()}"
+    general_slug = f"general-{tag}"
+    with department_scope(dos_deptos["a"]):
+        area_a = create_area(db, {"slug": f"area-a-{tag}", "name": "Área A"})
+        general = create_area(db, {"slug": general_slug, "name": "Área general", "general": True})
+        agent = db.query(Agent).filter(Agent.slug == f"dw-{dos_deptos['tag']}").one()
+        ensure_agent_area_grant(db, agent, area_a, access_level="read")
+        ensure_agent_area_grant(db, agent, general, access_level="read")
+        db.commit()
+    with department_scope(dos_deptos["b"]):
+        area_b = create_area(db, {"slug": f"area-b-{tag}", "name": "Área B"})
+        area_b_path = area_b.path_prefix
+        area_b_slug = area_b.slug
+        db.commit()
+    with system_scope():
+        area_b_for_grant = db.query(KnowledgeArea).filter(KnowledgeArea.id == area_b.id).one()
+
+    try:
+        with department_scope(dos_deptos["a"]):
+            agent = db.query(Agent).filter(Agent.slug == f"dw-{dos_deptos['tag']}").one()
+            access = load_agent_knowledge_access(db, str(agent.id))
+            assert set(access.areas) == {area_a.slug, general.slug}
+            assert access.can_read(f"{area_a.path_prefix}documento.md")
+            assert access.can_read(f"{general.path_prefix}documento.md")
+            assert not access.can_read(f"{area_b_path}documento.md")
+
+            listing = json.loads(execute_knowledge_tool(KNOWLEDGE_LISTAR, {"ruta": ""}, access))
+            assert listing["ok"]
+            assert area_b_slug not in {area["area"] for area in listing["areas"]}
+            read = json.loads(
+                execute_knowledge_tool(
+                    KNOWLEDGE_LEER, {"ruta": f"{area_b_path}documento.md"}, access
+                )
+            )
+            assert not read["ok"] and "No tienes acceso" in read["error"]
+            listing_other = json.loads(
+                execute_knowledge_tool(KNOWLEDGE_LISTAR, {"ruta": area_b_path}, access)
+            )
+            assert not listing_other["ok"] and "No tienes acceso" in listing_other["error"]
+
+            ensure_agent_area_grant(db, agent, area_b_for_grant, access_level="read")
+            db.commit()
+            after_grant = load_agent_knowledge_access(db, str(agent.id))
+            assert not after_grant.can_read(f"{area_b_path}documento.md")
+    finally:
+        db.rollback()
+        with system_scope():
+            general_area = db.query(KnowledgeArea).filter(KnowledgeArea.slug == general_slug).first()
+            if general_area is not None:
+                db.delete(general_area)
+            db.commit()
 
 
 # ─────────────────────────── mensajería entre departamentos ───────────────────────────
@@ -298,6 +358,42 @@ def test_marca_de_empresa_y_color_de_departamento(db, dos_deptos):
         db.commit()
 
 
+def test_presupuesto_diario_de_departamento_en_api(db, dos_deptos):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    from app.models.tenant import TenantMembership
+    from app.models.user import User
+
+    client = TestClient(app)
+    headers = _login_superadmin(client)
+    ref = dos_deptos["a"]
+    response = client.patch(
+        f"/api/departamentos/{ref}", json={"presupuesto_diario_cents": 125}, headers=headers
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["presupuesto_diario_cents"] == 125
+    listed = client.get("/api/departamentos", headers=headers)
+    assert next(d for d in listed.json() if d["id"] == ref)["presupuesto_diario_cents"] == 125
+    assert client.patch(
+        f"/api/departamentos/{ref}", json={"presupuesto_diario_cents": -1}, headers=headers
+    ).status_code == 422
+
+    user, email = _member(db, ref)
+    try:
+        user_client = TestClient(app)
+        user_headers = _login(user_client, email, SUPER_PWD)
+        forbidden = user_client.patch(
+            f"/api/departamentos/{ref}", json={"presupuesto_diario_cents": 200}, headers=user_headers
+        )
+        assert forbidden.status_code == 403
+    finally:
+        db.rollback()
+        db.query(TenantMembership).filter(TenantMembership.user_id == user.id).delete()
+        db.query(User).filter(User.id == user.id).delete()
+        db.commit()
+
+
 # ─────────────────────────── runtime 24/7 ───────────────────────────
 
 
@@ -340,6 +436,160 @@ def test_cuotas_concurrencia_y_presupuesto(db):
             tt.paused_reason = tt.paused_until = None
             db.commit()
         Q.invalidate(tid)
+
+
+def _add_department_usage(db, department_id: str, cost: float, request_id: str) -> None:
+    from app.models.llm_usage import LlmUsageEvent
+
+    with department_scope(department_id):
+        db.add(
+            LlmUsageEvent(
+                surface="chat",
+                prompt_tokens=1,
+                completion_tokens=1,
+                total_tokens=2,
+                latency_ms=1,
+                estimated_cost=cost,
+                currency="USD",
+                request_id=request_id,
+            )
+        )
+        db.flush()
+
+
+def _set_department_budget(db, department_id: str, budget: int | None) -> None:
+    from app.models.department import Department
+
+    with system_scope():
+        department = db.get(Department, department_id)
+        department.settings = (
+            {**(department.settings or {}), "presupuesto_diario_cents": budget}
+            if budget is not None
+            else {}
+        )
+        db.commit()
+
+
+def _delete_department_usage(db, prefix: str) -> None:
+    from app.models.llm_usage import LlmUsageEvent
+
+    with system_scope():
+        db.query(LlmUsageEvent).filter(LlmUsageEvent.request_id.like(f"{prefix}%")).delete(
+            synchronize_session=False
+        )
+        db.commit()
+
+
+def test_cuota_diaria_se_aplica_por_departamento(db, dos_deptos, monkeypatch):
+    from app.services import runtime_quota as Q
+
+    tag = f"dept-quota-{_u()}"
+    _set_department_budget(db, dos_deptos["a"], 50)
+    _set_department_budget(db, dos_deptos["b"], 50)
+    _add_department_usage(db, dos_deptos["a"], 0.60, f"{tag}-a")
+    db.commit()
+    monkeypatch.setattr(Q, "_notify_admins", lambda *args, **kwargs: None)
+    try:
+        assert Q.department_spend_today_cents(db, dos_deptos["tid"], dos_deptos["a"]) == 60
+        assert Q.department_over_budget(db, dos_deptos["tid"], dos_deptos["a"])
+        assert Q.department_over_budget(db, dos_deptos["tid"], dos_deptos["b"]) is None
+    finally:
+        _delete_department_usage(db, tag)
+
+
+def test_gasto_de_otro_departamento_no_cuenta_para_la_cuota(db, dos_deptos):
+    from app.services import runtime_quota as Q
+
+    tag = f"dept-quota-{_u()}"
+    _set_department_budget(db, dos_deptos["a"], 50)
+    _add_department_usage(db, dos_deptos["b"], 0.60, f"{tag}-b")
+    db.commit()
+    try:
+        assert Q.department_spend_today_cents(db, dos_deptos["tid"], dos_deptos["a"]) == 0
+        assert Q.department_over_budget(db, dos_deptos["tid"], dos_deptos["a"]) is None
+    finally:
+        _delete_department_usage(db, tag)
+
+
+def test_presupuesto_cero_o_ausente_no_pausa(db, dos_deptos):
+    from app.services import runtime_quota as Q
+
+    _set_department_budget(db, dos_deptos["a"], 0)
+    _set_department_budget(db, dos_deptos["b"], None)
+    assert Q.department_over_budget(db, dos_deptos["tid"], dos_deptos["a"]) is None
+    assert Q.department_over_budget(db, dos_deptos["tid"], dos_deptos["b"]) is None
+    assert Q.department_status(db, dos_deptos["tid"], dos_deptos["b"]) == {
+        "presupuesto_diario_cents": 0,
+        "gasto_hoy_cents": 0,
+        "en_pausa": False,
+    }
+
+
+def test_aviso_de_cuota_departamental_se_deduplica_en_el_dia(db, dos_deptos):
+    from app.models.agent_bus import AgentNotice
+    from app.services import runtime_quota as Q
+
+    tag = f"dept-quota-{_u()}"
+    dedupe_key = f"quota:{dos_deptos['a']}:{datetime.utcnow().date().isoformat()}"
+    _set_department_budget(db, dos_deptos["a"], 50)
+    _add_department_usage(db, dos_deptos["a"], 0.60, f"{tag}-a")
+    db.commit()
+    try:
+        assert Q.department_over_budget(db, dos_deptos["tid"], dos_deptos["a"])
+        assert Q.department_over_budget(db, dos_deptos["tid"], dos_deptos["a"])
+        with system_scope():
+            assert (
+                db.query(AgentNotice)
+                .filter(AgentNotice.dedupe_key == dedupe_key)
+                .count()
+                == 1
+            )
+    finally:
+        with system_scope():
+            db.query(AgentNotice).filter(AgentNotice.dedupe_key == dedupe_key).delete(
+                synchronize_session=False
+            )
+            db.commit()
+        _delete_department_usage(db, tag)
+
+
+def test_ticker_omite_departamento_sobre_cuota(db, dos_deptos, monkeypatch):
+    import time
+
+    from app.services import run_ticker as ticker
+    from app.services import runtime_quota as Q
+
+    tag = f"dept-quota-{_u()}"
+    _set_department_budget(db, dos_deptos["a"], 50)
+    _add_department_usage(db, dos_deptos["a"], 0.60, f"{tag}-a")
+    db.commit()
+    despertados: list[str] = []
+    programadas: list[str] = []
+
+    def cada_departamento(fn, **kwargs):
+        for department_id in (dos_deptos["a"], dos_deptos["b"]):
+            with department_scope(department_id):
+                fn(db, dos_deptos["tid"], department_id)
+
+    monkeypatch.setattr("app.services.department_service.run_for_each_department", cada_departamento)
+    monkeypatch.setattr("app.services.tenant_service.run_for_each_tenant", lambda fn: None)
+    monkeypatch.setattr(Q, "limits", lambda tenant_id: (3, 0, False))
+    monkeypatch.setattr(Q, "_notify_admins", lambda *args, **kwargs: None)
+    monkeypatch.setattr("app.services.agent_run_service.wake_due_runs",
+                        lambda _db: despertados.append(current_department_id()) or 0)
+    monkeypatch.setattr("app.services.scheduled_tasks.fire_due_tasks",
+                        lambda _db: programadas.append(current_department_id()))
+    monkeypatch.setattr("app.services.case_service.dispatch_pending", lambda _db: None)
+    monkeypatch.setattr("app.services.agent_bus.dispatch_pending", lambda _db: None)
+    monkeypatch.setattr("app.services.discovery.pipeline.tick", lambda _db: None)
+    monkeypatch.setattr(ticker, "_last_purge_at", time.monotonic())
+    monkeypatch.setattr(ticker, "_heartbeat", lambda: None)
+    try:
+        ticker._tick_once()
+        assert despertados == [dos_deptos["b"]]
+        assert programadas == [dos_deptos["b"]]
+    finally:
+        _delete_department_usage(db, tag)
 
 
 def test_tipos_de_tarea_cola_y_evento():

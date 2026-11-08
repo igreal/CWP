@@ -46,10 +46,12 @@ def _tick_once() -> int:
 
     run_for_each_tenant(_budget)
 
-    def _one(db, tid, _did) -> None:
+    def _one(db, tid, did) -> None:
         _, _, paused = Q.limits(tid)
         if paused:
             return  # empresa en pausa (cuota o superadmin): no se lanza trabajo nuevo
+        if Q.department_over_budget(db, tid, did):
+            return
         total["woken"] += wake_due_runs(db) or 0
         try:
             from app.services.scheduled_tasks import fire_due_tasks
