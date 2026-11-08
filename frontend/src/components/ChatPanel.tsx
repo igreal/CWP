@@ -14,7 +14,7 @@ import OpenInFullIcon from '@mui/icons-material/OpenInFull';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { apiService } from '../services/api';
-import { ChatMessage, ChatSession } from '../types/inbox';
+import { ChatMessage, ChatSession, ChatUsage } from '../types/inbox';
 import { cwpTokens } from '../constants/nav';
 import { colors, typeScale } from '../theme/designTokens';
 import { CorporateConfirmDialog } from './ui/dialog';
@@ -241,6 +241,7 @@ export function ChatPanel({
   const [activitySteps, setActivitySteps] = useState<ActivityStep[]>([]);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  const [lastUsage, setLastUsage] = useState<ChatUsage | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isPage = variant === 'page';
@@ -297,6 +298,7 @@ export function ChatPanel({
         else if (event.type === 'llm_start') sonny.dispatch({ type: 'enviado' });
       }, files);
       onSessionUpdate(result.session);
+      setLastUsage(result.usage ?? null);
       onActivityChange?.();
       const words = (result.agent_message?.content_html || '').replace(/<[^>]+>/g, ' ').split(/\s+/).length;
       sonny.dispatch({ type: 'token' });
@@ -491,6 +493,20 @@ export function ChatPanel({
         </Box>
       )}
 
+      {lastUsage && !sending && (
+        <Typography
+          sx={{
+            px: isPage ? 2.5 : 2,
+            pb: 0.5,
+            fontSize: typeScale.caption,
+            color: colors.text.secondary,
+          }}
+        >
+          ⚡ {lastUsage.turno.total_tokens.toLocaleString()} tokens · ~{lastUsage.turno.estimated_cost.toFixed(4)} {lastUsage.moneda}
+          {' · total conversación: '}
+          {lastUsage.total.total_tokens.toLocaleString()} tokens · ~{lastUsage.total.estimated_cost.toFixed(4)} {lastUsage.moneda}
+        </Typography>
+      )}
       {sendError && (
         <Box sx={{ px: isPage ? 2.5 : 2, py: 1, bgcolor: colors.warning.light, borderTop: `1px solid ${cwpTokens.gray}` }}>
           <Typography sx={{ fontSize: typeScale.caption, color: colors.warning.main }}>{sendError}</Typography>

@@ -396,6 +396,86 @@ def delete_email(db: Session = Depends(get_db), user=Depends(require_page_edit("
     return {"ok": True}
 
 
+HIGGS_PROVIDER = "higgsfield"
+_HIGGS_META = ("api_key_id", "base_url")
+
+
+def _higgs_out(integ) -> dict:
+    meta = (integ.meta or {}) if integ else {}
+    out = {"configurado": bool(integ and integ.data_enc), "estado": integ.status if integ else "sin_configurar"}
+    out.update({k: meta.get(k) for k in _HIGGS_META})
+    return out
+
+
+@router.get("/higgsfield")
+def get_higgsfield(db: Session = Depends(get_db), user=Depends(require_page_view("config"))):
+    from app.models.tenant import TenantIntegration
+
+    require_tenant_id()
+    integ = db.query(TenantIntegration).filter(TenantIntegration.provider == HIGGS_PROVIDER).first()
+    return _higgs_out(integ)
+
+
+class HiggsfieldIn(BaseModel):
+    api_key_id: str
+    api_key_secret: str
+    base_url: str = "https://api.higgsfield.ai"
+
+
+@router.put("/higgsfield")
+def put_higgsfield(data: HiggsfieldIn, db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    from app.core.crypto import encrypt_json
+    from app.models.tenant import TenantIntegration
+
+    require_tenant_id()
+    integ = db.query(TenantIntegration).filter(TenantIntegration.provider == HIGGS_PROVIDER).first()
+    if integ is None:
+        integ = TenantIntegration(provider=HIGGS_PROVIDER)
+        db.add(integ)
+    payload = {"api_key_id": data.api_key_id, "api_key_secret": data.api_key_secret,
+               "base_url": (data.base_url or "https://api.higgsfield.ai").rstrip("/")}
+    integ.data_enc = encrypt_json(payload)
+    integ.meta = {"api_key_id": payload["api_key_id"], "base_url": payload["base_url"]}
+    integ.status = "conectado"
+    db.commit()
+    return _higgs_out(integ)
+
+
+@router.delete("/higgsfield")
+def delete_higgsfield(db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    from app.models.tenant import TenantIntegration
+
+    require_tenant_id()
+    integ = db.query(TenantIntegration).filter(TenantIntegration.provider == HIGGS_PROVIDER).first()
+    if integ:
+        db.delete(integ)
+        db.commit()
+    return {"ok": True}
+
+
+@router.post("/higgsfield/probar")
+def test_higgsfield(data: HiggsfieldIn, db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    import json as _json
+    import urllib.error
+    import urllib.request
+
+    base = (data.base_url or "https://api.higgsfield.ai").rstrip("/")
+    req = urllib.request.Request(
+        f"{base}/requests/00000000-0000-0000-0000-000000000000/status",
+        headers={"Authorization": f"Key {data.api_key_id}:{data.api_key_secret}"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            r.read()
+            return {"ok": True, "auth": "ok"}
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return {"ok": True, "auth": "ok"}
+        return {"ok": False, "auth": f"HTTP {e.code}"}
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "auth": str(exc)[:200]}
+
+
 @router.post("/email/probar")
 def test_email(data: EmailIn, db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
     import imaplib

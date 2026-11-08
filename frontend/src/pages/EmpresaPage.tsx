@@ -468,6 +468,7 @@ function IntegracionesSection({
       <OdooCard canEdit={canEdit} onError={onError} onNotice={onNotice} />
       <DevinCard canEdit={canEdit} onError={onError} onNotice={onNotice} />
       <EmailCard canEdit={canEdit} onError={onError} onNotice={onNotice} />
+      <HiggsfieldCard canEdit={canEdit} onError={onError} onNotice={onNotice} />
       <ContaPlusCard canEdit={canEdit} onError={onError} />
     </>
   );
@@ -1164,6 +1165,84 @@ function EmailCard({ canEdit, onError, onNotice }: { canEdit: boolean; onError: 
           <Box sx={{ display: 'flex', gap: 1 }}>
             <Button variant="contained" size="small" disabled={busy || !form.imap_host || !form.smtp_host || !form.usuario || !form.password} onClick={() => void guardar()}>Guardar</Button>
             <Button variant="outlined" size="small" disabled={busy} onClick={() => void probar()}>Probar</Button>
+            <Button size="small" onClick={() => setOpen(false)}>Cancelar</Button>
+          </Box>
+        </Box>
+      )}
+    </Card>
+  );
+}
+
+
+function HiggsfieldCard({ canEdit, onError, onNotice }: { canEdit: boolean; onError: (m: string) => void; onNotice: (m: string) => void }) {
+  const [cfg, setCfg] = useState<Record<string, unknown> & { configurado: boolean; estado: string } | null>(null);
+  const [form, setForm] = useState({ api_key_id: '', api_key_secret: '', base_url: 'https://api.higgsfield.ai' });
+  const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  const load = useCallback(() => {
+    platformApi.higgsfieldIntegration().then((c) => {
+      setCfg(c);
+      setForm((f) => ({ ...f, api_key_id: String(c.api_key_id || ''),
+        base_url: String(c.base_url || 'https://api.higgsfield.ai') }));
+    }).catch((e: unknown) => onError(errorMessage(e)));
+  }, [onError]);
+  useEffect(() => { load(); }, [load]);
+  const guardar = async () => {
+    setBusy(true);
+    try {
+      await platformApi.setHiggsfieldIntegration({ api_key_id: form.api_key_id,
+        api_key_secret: form.api_key_secret, base_url: form.base_url });
+      onNotice('Credenciales Higgsfield guardadas');
+      load();
+      setOpen(false);
+    } catch (e) { onError(errorMessage(e)); }
+    setBusy(false);
+  };
+  const probar = async () => {
+    setBusy(true);
+    const r = await platformApi.testHiggsfieldIntegration({ api_key_id: form.api_key_id,
+      api_key_secret: form.api_key_secret, base_url: form.base_url })
+      .catch((e: unknown) => ({ ok: false, auth: errorMessage(e) }));
+    onNotice(r && (r as Record<string, unknown>).ok
+      ? 'Credenciales válidas'
+      : `Fallo — ${String((r as Record<string, unknown>)?.auth || '?')}`);
+    setBusy(false);
+  };
+  const borrar = async () => {
+    if (!window.confirm('¿Quitar la configuración de Higgsfield?')) return;
+    setBusy(true);
+    try { await platformApi.deleteHiggsfieldIntegration(); load(); } catch (e) { onError(errorMessage(e)); }
+    setBusy(false);
+  };
+
+  return (
+    <Card title="Higgsfield (vídeo/imagen con IA)"
+      actions={<Chip size="small" label={cfg?.configurado ? `Conectado · ${String(cfg.api_key_id || '')}` : 'Sin configurar'}
+                     color={cfg?.configurado ? 'success' : 'default'} />}>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        Cuenta API de Higgsfield por empresa: los agentes generan vídeo e imagen con
+        las tools `hf_*` (hf_modelos, hf_generar, hf_estado_peticion, hf_cancelar).
+        Credenciales «Key ID» y «Key Secret» desde Higgsfield Console.
+      </Typography>
+      {canEdit && (
+        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+          <Button variant="contained" size="small" onClick={() => setOpen((o) => !o)}>
+            {cfg?.configurado ? 'Editar' : 'Configurar'}
+          </Button>
+          {cfg?.configurado && <Button color="error" size="small" onClick={() => void borrar()} disabled={busy}>Quitar</Button>}
+        </Box>
+      )}
+      {open && canEdit && (
+        <Box sx={{ mt: 2, p: 2, border: '1px dashed', borderColor: 'divider', borderRadius: 1,
+                   display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+            <TextField label="Key ID" size="small" value={form.api_key_id} onChange={(e) => setForm({ ...form, api_key_id: e.target.value })} />
+            <TextField label="Key Secret" size="small" type="password" value={form.api_key_secret} onChange={(e) => setForm({ ...form, api_key_secret: e.target.value })} />
+            <TextField label="Base URL" size="small" value={form.base_url} onChange={(e) => setForm({ ...form, base_url: e.target.value })} sx={{ minWidth: 260 }} />
+          </Box>
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            <Button variant="contained" size="small" disabled={busy || !form.api_key_id || !form.api_key_secret} onClick={() => void guardar()}>Guardar</Button>
+            <Button variant="outlined" size="small" disabled={busy || !form.api_key_id || !form.api_key_secret} onClick={() => void probar()}>Probar</Button>
             <Button size="small" onClick={() => setOpen(false)}>Cancelar</Button>
           </Box>
         </Box>

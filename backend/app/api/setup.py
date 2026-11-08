@@ -58,6 +58,7 @@ def _register_mcps(db: Session, tenant_id: str) -> int:
         ("mcp-email", "Email (IMAP/SMTP)", "comms", "email", "mcp-email", 8127),
         ("mcp-odoo", "Odoo (ERP · CRM · Facturación · Compras · Marketing)", "erp", "odoo", "mcp-odoo", 8125),
         ("mcp-devin", "Devin (agente SWE)", "coding", "devin", "mcp-devin", 8126),
+        ("mcp-higgsfield", "Higgsfield (vídeo/imagen IA)", "media", "higgsfield", "mcp-higgsfield", 8130),
     ]
     n = 0
     for slug, name, domain, accent, host, port in builtin:

@@ -96,6 +96,8 @@ def build_mcp_ctx(db: Session, tool_name: str, server_slug: str = "", agente: st
         ctx["email"] = _provider_ctx(db, "email", ("imap_host", "imap_port", "smtp_host", "smtp_port",
                                                  "usuario", "password", "remitente",
                                                  "nombre_remitente", "carpeta"))
+    if name.startswith("hf_") or "higgsfield" in (server_slug or "").lower():
+        ctx["higgsfield"] = _provider_ctx(db, "higgsfield", ("api_key_id", "api_key_secret", "base_url"))
     return json.dumps(ctx, ensure_ascii=False)
 
 
