@@ -150,3 +150,36 @@ def test_migra_bd_anterior(tmp_path):
     piezas = _ok("backlog_listar")["piezas"]
     assert piezas[0]["id"] == "old" and piezas[0]["codigo"] is None
     assert _alta("Nueva")["codigo"].endswith("-0001")
+
+
+def test_migra_esquema_heredado_de_2bajocero(tmp_path):
+    """Esquema real encontrado en PRE (datos_json, sin qa_ok ni UNIQUE(id, vertical) en cuentas)."""
+    ruta = tmp_path / "2bajocero" / "contenidos.db"
+    ruta.parent.mkdir(parents=True)
+    db = sqlite3.connect(ruta)
+    db.executescript("""
+        CREATE TABLE series( id TEXT PRIMARY KEY, vertical TEXT NOT NULL, nombre TEXT NOT NULL, descripcion TEXT DEFAULT '',
+            cadencia TEXT DEFAULT '', activa INTEGER DEFAULT 1, created_at TEXT, updated_at TEXT, UNIQUE(id, vertical));
+        CREATE TABLE piezas( id TEXT PRIMARY KEY, vertical TEXT NOT NULL, titulo TEXT, formato TEXT, estado TEXT DEFAULT 'idea',
+            serie_id TEXT, datos_json TEXT DEFAULT '{}', created_at TEXT, updated_at TEXT, UNIQUE(id, vertical));
+        CREATE TABLE cuentas( id TEXT PRIMARY KEY, vertical TEXT NOT NULL, plataforma TEXT NOT NULL, handle TEXT NOT NULL,
+            estado TEXT DEFAULT 'activa', proveedor TEXT DEFAULT '', cuota_diaria INTEGER DEFAULT 0, ventana_horaria TEXT DEFAULT '',
+            secreto_ref TEXT DEFAULT '', errores_consecutivos INTEGER DEFAULT 0, motivo_pausa TEXT, created_at TEXT, updated_at TEXT,
+            UNIQUE(plataforma, handle));
+        INSERT INTO series VALUES ('s1', 'pymes', 'Lunes en orden', '', 'semanal', 1, 'x', 'x');
+        INSERT INTO piezas VALUES ('p0', 'pymes', 'Vieja', 'texto', 'idea', NULL, '{"tema": "iva"}', 'x', 'x');
+        INSERT INTO cuentas VALUES ('c1', 'pymes', 'instagram', 'pymetodica', 'activa', '', 0, '', '', 0, NULL, 'x', 'x');
+    """)
+    db.commit(); db.close()
+    _ok("contenidos_configurar", prefijo="PYM")
+    assert _ok("pieza_ver", pieza_id="p0")["pieza"]["datos"] == {"tema": "iva"}
+    p = _alta("Nueva", serie_id="s1", prioridad="alta")
+    assert p["codigo"].startswith("PYM-") and p["serie_id"] == "s1"
+    for e in ("guion", "producida", "qa"):
+        _ok("pieza_cambiar_estado", pieza_id=p["codigo"], estado=e)
+    _ok("pieza_registrar_qa", pieza_id=p["codigo"], ok=True, motivo="OK")
+    _ok("pieza_marcar_etiqueta_ia", pieza_id=p["codigo"])
+    _ok("pieza_aprobar", pieza_id=p["codigo"], aprobador="Israel")
+    pub = _ok("publicacion_preparar", pieza_id=p["codigo"], cuenta_id="c1", variante_json='{"texto": "hola"}',
+              publicar_en_iso="2026-12-01T10:00:00+01:00")
+    assert pub["publicacion"]["cuenta_id"] == "c1"

@@ -101,12 +101,41 @@ def _crear_esquema(db: sqlite3.Connection) -> None:
     _migrar(db)
 
 
+# Columnas que el código espera, por tabla. Las BD creadas con esquemas anteriores (o a mano) se
+# completan con ALTER TABLE al abrirlas; nunca se borra ni se renombra nada.
+_COLUMNAS = {
+    "series": {
+        "descripcion": "TEXT NOT NULL DEFAULT ''", "cadencia": "TEXT NOT NULL DEFAULT ''",
+        "activa": "INTEGER NOT NULL DEFAULT 1", "created_at": "TEXT", "updated_at": "TEXT",
+    },
+    "piezas": {
+        "serie_id": "TEXT", "qa_ok": "INTEGER", "etiqueta_ia": "INTEGER NOT NULL DEFAULT 0",
+        "aprobada_por": "TEXT", "aprobada_en": "TEXT", "datos": "TEXT NOT NULL DEFAULT '{}'",
+        "created_at": "TEXT", "updated_at": "TEXT",
+        **{c: "TEXT" for c in _PIEZA_COLS_NUEVAS},
+    },
+    "cuentas": {
+        "proveedor": "TEXT NOT NULL DEFAULT ''", "cuota_diaria": "INTEGER NOT NULL DEFAULT 0",
+        "ventana_horaria": "TEXT NOT NULL DEFAULT ''", "secreto_ref": "TEXT NOT NULL DEFAULT ''",
+        "errores_consecutivos": "INTEGER NOT NULL DEFAULT 0", "motivo_pausa": "TEXT",
+        "created_at": "TEXT", "updated_at": "TEXT",
+    },
+}
+
+
 def _migrar(db: sqlite3.Connection) -> None:
-    """Añade a ``piezas`` las columnas del backlog editorial (BD creadas antes de 9.0)."""
-    columnas = {row[1] for row in db.execute("PRAGMA table_info(piezas)").fetchall()}
-    for columna in _PIEZA_COLS_NUEVAS:
-        if columna not in columnas:
-            db.execute(f"ALTER TABLE piezas ADD COLUMN {columna} TEXT")
+    """Completa BD de esquemas anteriores: columnas que falten, datos_json → datos e índices."""
+    for tabla, esperadas in _COLUMNAS.items():
+        columnas = {row[1] for row in db.execute(f"PRAGMA table_info({tabla})").fetchall()}
+        for columna, tipo in esperadas.items():
+            if columna not in columnas:
+                db.execute(f"ALTER TABLE {tabla} ADD COLUMN {columna} {tipo}")
+                if tabla == "piezas" and columna == "datos" and "datos_json" in columnas:
+                    db.execute("UPDATE piezas SET datos=COALESCE(NULLIF(datos_json, ''), '{}')")
+    # Claves padre de las FK compuestas (en BD antiguas faltaba UNIQUE(id, vertical)).
+    db.execute("CREATE UNIQUE INDEX IF NOT EXISTS series_id_vertical ON series(id, vertical)")
+    db.execute("CREATE UNIQUE INDEX IF NOT EXISTS piezas_id_vertical ON piezas(id, vertical)")
+    db.execute("CREATE UNIQUE INDEX IF NOT EXISTS cuentas_id_vertical ON cuentas(id, vertical)")
     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS piezas_codigo ON piezas(vertical, codigo)")
     db.execute("CREATE INDEX IF NOT EXISTS piezas_vertical_fecha ON piezas(vertical, fecha_prevista)")
 
