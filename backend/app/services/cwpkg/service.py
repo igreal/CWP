@@ -205,15 +205,42 @@ def install(db: Session, release_id: str, *, tenant_slug: Optional[str] = None, 
         invalidate_tenant_cache(tenant.slug)
         with tenant_scope(str(tenant.id)):
             written = M.write_files(ctx)
+            conectores = _discover_tool_schemas(db, cp)
         logger.info("Paquete instalado", extra_data={"paquete": r.package_id, "version": r.version,
                                                     "empresa": tenant.slug, "documentos": written})
         return {"instalacion": install_out(inst, tenant), "elementos": ctx.items, "avisos": cp.warnings,
-                "documentos_escritos": written}
+                "documentos_escritos": written, "conectores": conectores}
     except Exception:
         db.rollback()
         raise
     finally:
         pkg.cleanup()
+
+
+def _discover_tool_schemas(db: Session, cp: Any) -> list[str]:
+    """Descubre en vivo las tools de los MCP con endpoint para guardar sus esquemas de entrada. Sin
+    esquema, el modelo recibiría parámetros genéricos que no son los de la tool. Si un servicio no
+    responde, la instalación sigue y se descubre más tarde desde Conectores."""
+    from app.models.mcp_server import McpServer
+    from app.services.mcp_catalog_service import discover_mcp_tools
+
+    lines = []
+    for m in cp.mcps:
+        if not m.get("host"):
+            continue
+        server = db.query(McpServer).filter(McpServer.slug == m["slug"]).first()
+        if server is None:
+            continue
+        try:
+            res = discover_mcp_tools(db, server)
+        except Exception as exc:  # noqa: BLE001
+            db.rollback()
+            res = {"ok": False, "error": str(exc)}
+        if res.get("ok"):
+            lines.append(f"{m['slug']}: {len(res.get('tools') or [])} tools con esquema")
+        else:
+            lines.append(f"{m['slug']}: no responde ({str(res.get('error'))[:160]}); descúbrelo desde Conectores")
+    return lines
 
 
 def rollback(db: Session, install_id: str) -> dict[str, Any]:

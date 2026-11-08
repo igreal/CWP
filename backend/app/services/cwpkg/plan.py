@@ -16,6 +16,7 @@ from app.services.cwpkg.archive import DepartmentSpec, OpenedPackage, PackageErr
 from app.services.org_package_loader import Plan, build_plan, slugify
 
 _TEXT = {".md", ".txt", ".csv", ".json", ".yaml", ".yml"}
+_SKILLS_DIR = "skills"
 
 
 @dataclass
@@ -105,12 +106,59 @@ def _dept_namespace(dp: DeptPlan) -> dict[str, str]:
     for a in plan.knowledge_areas:
         label = a["name"].split(" · ", 1)[1] if a["name"].startswith(short + " · ") else a["name"]
         a["name"] = f"{dp.spec.name} · {label}"[:200]
+    # Las skills cuelgan de la marca del departamento, no de la organización del kit
+    root = slugify(dp.spec.name) or dept
+    skill_paths: dict[str, str] = {}
+    for a in plan.skill_areas:
+        old_path = a["path"]
+        if a["parent"] is None:
+            a["slug"], a["name"], a["path"] = root, dp.spec.name, f"{root}/"
+        else:
+            a["path"] = f"{root}/{old_path.split('/', 1)[1]}"
+            a["parent"] = f"{root}/"
+        skill_paths[old_path] = a["path"]
+    for s in plan.skills:
+        s["area_path"] = skill_paths.get(s["area_path"], s["area_path"])
     # Un mismo documento puede venir dos veces (README del kit y el índice generado): gana el último
     seen: dict[str, dict] = {}
     for f in plan.files:
         seen[f["path"]] = f
     plan.files = list(seen.values())
     return area_prefixes
+
+
+def _department_skills(pkg: OpenedPackage, spec: DepartmentSpec, paq: Any) -> dict[str, tuple[str, str]]:
+    """Skills propias del departamento (<conocimiento>/skills/SK-*.md): sustituyen a la skill del kit
+    con el mismo id, que debe existir (los agentes la siguen citando por id). Devuelve {id: (fichero del
+    kit, texto)} y deja la versión propia en el kit abierto para que el plan la use."""
+    if not spec.knowledge:
+        return {}
+    root = pkg.path(spec.knowledge)
+    folder = root / _SKILLS_DIR if root is not None else None
+    if folder is None or not folder.is_dir():
+        return {}
+    own: dict[str, tuple[str, str]] = {}
+    for path in sorted(folder.glob("*.md")):
+        checked = pkg.path(path.relative_to(pkg.root).as_posix())
+        if checked is None:
+            continue
+        text = checked.read_text(encoding="utf-8")
+        fm, body = K.frontmatter(text)
+        sid = fm.get("id")
+        base = paq.docs.get(sid) if sid else None
+        if base is None or base[0].get("tipo") != "skill" or fm.get("tipo") != "skill":
+            raise PackageError(f"Departamento {spec.slug}: la skill propia {path.name} no sustituye a ninguna skill del kit")
+        paq.docs[sid] = (fm, body, base[2])
+        own[sid] = (base[2].name, text)
+    return own
+
+
+def _overlay_department_skill_files(dp: DeptPlan, own: dict[str, tuple[str, str]]) -> None:
+    by_name = {name: text for name, text in own.values()}
+    for f in dp.plan.files:
+        name = f["path"].rsplit("/", 1)[-1]
+        if name in by_name:
+            f["content"] = by_name[name]
 
 
 def _overlay_department_knowledge(pkg: OpenedPackage, dp: DeptPlan, area_prefixes: dict[str, str]) -> None:
@@ -120,7 +168,7 @@ def _overlay_department_knowledge(pkg: OpenedPackage, dp: DeptPlan, area_prefixe
     if root is None:
         return
     for area_dir in sorted(root.iterdir()):
-        if not area_dir.is_dir():
+        if not area_dir.is_dir() or area_dir.name == _SKILLS_DIR:
             continue
         key = area_dir.name
         prefix = area_prefixes.get(key)
@@ -207,6 +255,7 @@ def build_company_plan(pkg: OpenedPackage, *, owner_email: Optional[str] = None,
             paq = K.Paquete((kit / cfg.get("paquete", "paquete")).resolve(), cfg, kit)
             if pkg.root.resolve() not in paq.raiz.parents:
                 raise PackageError(f"Departamento {spec.slug}: ruta del paquete fuera del .cwpkg")
+            own_skills = _department_skills(pkg, spec, paq)
             bundle = paq.bundle()
         except PackageError:
             raise
@@ -221,6 +270,7 @@ def build_company_plan(pkg: OpenedPackage, *, owner_email: Optional[str] = None,
         dp = DeptPlan(spec=spec, plan=plan, org_name=plan.org_name)
         area_prefixes = _dept_namespace(dp)
         _overlay_department_knowledge(pkg, dp, area_prefixes)
+        _overlay_department_skill_files(dp, own_skills)
         cp.departments.append(dp)
         cp.warnings.extend(f"[{spec.slug}] {w}" for w in plan.warnings)
         for m in plan.mcps:

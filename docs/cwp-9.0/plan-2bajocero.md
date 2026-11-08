@@ -138,3 +138,5 @@ Requisitos 4, 9, 12, 13, 18, 22, 23, 25, 26, 28 (informe), 29, 31, 39, 44, 45 y 
 5. **Mascotas frente a buceo:** queda resuelto en favor de buceo al integrar Subacuático.
 6. **Datos B2B confidenciales** sin enviarse a APIs externas: requieren un modelo local (Ollama) y, con ello, el requisito 13 pasa a MVP.
 7. Las cifras de la nota (precios, límites de plataforma, regulación) están **sin verificar** y hay que comprobarlas antes de tomar decisiones comerciales.
+
+**Skills de ideación por vertical (8-11-2026, paquete 0.3.0):** cada departamento trae en `conocimiento_departamentos/<vertical>/skills/` sus propias SK-INVESTIGAR-TEMAS, SK-PUNTUAR-IDEA, SK-MANTENER-BACKLOG y SK-VIGILAR-TENDENCIAS (fuentes RSS y oficiales verificadas, calendario, mezcla, formatos, rúbrica ponderada sobre 100 con puertas eliminatorias y caducidad); sustituyen a la versión genérica del kit con el mismo id. Las áreas de skills cuelgan de la marca de cada departamento (`pymetodica/`, `pausa-util/`, `subacuatico/`, `empleo-publico-claro/`, `gasto-bajo-cero/`, `cognition-workers/`). La instalación de un `.cwpkg` descubre en vivo los esquemas de las tools MCP.

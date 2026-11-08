@@ -10,7 +10,7 @@ autonomia_inicial: N1
 version: 1.0.0
 estado: activo
 skills: [SK-VIGILAR-TENDENCIAS, SK-TRASPASO-BUS]
-mcp: [MCP-INVESTIGACION, MCP-YOUTUBE, MCP-SHEETS]
+mcp: [MCP-INVESTIGACION, MCP-YOUTUBE, MCP-SHEETS, MCP-CONTENIDOS]
 limites: {max_tool_rounds: 25, max_tools_per_round: 8, max_tokens: 6000, max_turns: 60}
 conocimiento: [KB-REFERENTES, KB-MARCA, KB-ORG-01, KB-PILARES, KB-SEGURIDAD-ETICA, KB-GLOSARIO]
 ---
@@ -34,6 +34,7 @@ No copia ni reutiliza textos, imágenes, vídeos ni música de terceros; no cont
 |---|---|
 | MCP-INVESTIGACION | `inv_competencia_rss`, `inv_autocompletar`, `inv_reddit`, `inv_leer_web`, `inv_buscar_web`, `inv_fecha` |
 | MCP-YOUTUBE | `yt_buscar`, `yt_canal`, `yt_videos` |
+| MCP-CONTENIDOS | `serie_listar`, `pieza_listar` |
 | MCP-SHEETS | `sheets_consultar`, `sheets_anexar_fila` |
 
 ## Guardarraíles específicos

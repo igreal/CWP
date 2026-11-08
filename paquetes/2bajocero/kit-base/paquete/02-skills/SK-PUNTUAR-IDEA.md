@@ -3,36 +3,49 @@ id: SK-PUNTUAR-IDEA
 tipo: skill
 nombre: Puntuar una idea
 categoria: Ideación
-version: 2.0.0
+version: 3.0.0
 estado: publicado
 riesgo: bajo
 usada_por: [DW-01]
 mcp_requeridos: [MCP-SHEETS]
-mcp_opcionales: [MCP-WORDPRESS]
+mcp_opcionales: [MCP-WORDPRESS, MCP-CONTENIDOS]
 ---
 
-# SK-PUNTUAR-IDEA · Puntuar una idea
+# SK-PUNTUAR-IDEA · Puntuar una idea · la marca de tu departamento (KB-MARCA)
+
+> Versión genérica del kit. Cada departamento la sustituye por la suya en `conocimiento_departamentos/<vertical>/skills/`; si la estás usando, tu departamento aún no tiene la propia: trabaja solo con su KB-MARCA, KB-PILARES y KB-REFERENTES y avisa a HUM-02.
 
 ## Descripción
-Decide si una idea pasa a Pendiente, se queda en Borrador o se descarta.
+Decide con una rúbrica fija si una ficha de idea de la marca de tu departamento (KB-MARCA) pasa a Pendiente, se queda en Borrador o va al Radar, y deja escrito el porqué para poder calibrar la rúbrica con los resultados.
 
 ## Cuándo usarla
-Para cada idea candidata.
+Para cada ficha que entregan SK-INVESTIGAR-TEMAS o el Radar de DW-12, y al revisar los Borrador.
 
 ## Entradas
-- Tema, señal, KB-PILARES §Investigación
+- Ficha de idea con sus señales, KB-MARCA, KB-PILARES y KB-SEGURIDAD-ETICA
+- Pestaña Conclusiones (qué ha funcionado)
 
 ## Procedimiento
-1. Comprobar duplicados con wp_buscar_entradas y en el Backlog.
-2. Puntuar 0-3: demanda, intención comercial, encaje con pilar, diferenciación, temporada, coste (inverso).
-3. ≥ 9 → Pendiente; 6-8 → Borrador con lo que falta; < 6 → Radar «Vigilar» o «Descartar».
+1. Puertas eliminatorias, antes de puntuar: si la idea cae en las líneas rojas de KB-ORG-04 y KB-SEGURIDAD-ETICA, se descarta (o se reformula y se vuelve a puntuar) y se anota el motivo en el Radar.
+2. Duplicados: wp_buscar_entradas y sheets_consultar del backlog (y pieza_listar si tienes MCP-CONTENIDOS). Si ya existe una pieza que responde a la misma búsqueda, la idea se convierte en «Actualización: <título>» o se descarta para evitar canibalización.
+3. Puntúa de 0 a 3 cada criterio (0 nada, 1 débil, 2 claro, 3 excepcional), con este peso: Demanda ×3 (volumen e intensidad de las señales); Encaje con la promesa y el público de la marca de tu departamento (KB-MARCA) ×2; Encaje con la promesa de KB-MARCA ×3; Diferenciación (lo hacemos claramente mejor que lo publicado) ×2; Oportunidad temporal ×2 (momento de KB-TEMPORADAS en la ventana de publicación); Potencial de ingreso ×2 (las fuentes de ingresos de KB-ORG-01); Coste de producción ×1 (inverso: 3 = barato).
+4. Calcula la nota sobre 100: suma ponderada dividida por 45 y multiplicada por 100, redondeada.
+5. Decide: 70 o más → Pendiente; 50-69 → Borrador, con lo que falta para subir (dato, fuente, ángulo); menos de 50 → Radar con decisión «Vigilar» (si la señal puede crecer) o «Descartar».
+6. Desempate entre ideas con la misma nota: gana la de menor coste de producción.
+7. Temas sensibles (los que marque KB-SEGURIDAD-ETICA): como mucho Borrador, y notificar_usuario a HUM-02 con la ficha; solo pasan a Pendiente con su visto bueno.
+8. Anota en «Notas del Director Creativo»: nota, desglose por criterio, criterio más débil, ángulo, ganchos y fecha de caducidad.
 
 ## Salidas
-- Puntuación y decisión
+- Nota sobre 100 con desglose y decisión (Pendiente, Borrador, Vigilar o Descartar) con motivo
+
+## done_when
+Cada ficha recibida tiene nota, desglose y decisión escritas en el backlog o en el Radar.
 
 ## Validaciones y guardarraíles
-- Temas sensibles siempre a Borrador y consulta a HUM-02.
-- Nada se inventa: todo dato procede del backlog, de la carpeta de la pieza, de una herramienta o de una fuente citada.
+- No se sube la nota de Demanda sin señal con URL; la intención comercial no compensa la falta de demanda.
+- La puerta eliminatoria no se puntúa ni se negocia: o se reformula o se descarta.
+- Calibración mensual: compara las notas con los resultados de la pestaña Métricas y propone a HUM-02 ajustar los pesos si la rúbrica no predice lo que funciona.
+- Nada se inventa: todo dato procede del backlog, de una herramienta o de una fuente citada.
 - Respetar siempre KB-ORG-04 (líneas rojas) y KB-SEGURIDAD-ETICA.
 
 ## MCP requeridos
@@ -40,6 +53,7 @@ Para cada idea candidata.
 
 ## MCP opcionales (si el agente los tiene)
 - `MCP-WORDPRESS`
+- `MCP-CONTENIDOS`
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto público.

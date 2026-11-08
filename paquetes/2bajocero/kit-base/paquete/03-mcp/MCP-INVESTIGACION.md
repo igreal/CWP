@@ -22,7 +22,7 @@ Radar de temas y verificación: novedades de la competencia (RSS), dudas reales 
 
 | Tool | Descripción | Aprobación humana previa | Gobierno |
 |---|---|---|---|
-| `inv_competencia_rss` | Últimos artículos de webs y medios de buceo de referencia (INV_FUENTES_RSS) | No | read |
+| `inv_competencia_rss` | Últimos artículos de los feeds RSS/Atom indicados en `fuentes_rss` (los de tu departamento; si se omite, los de INV_FUENTES_RSS) | No | read |
 | `inv_autocompletar` | Búsquedas que sugiere Google en español para una consulta («mejor ordenador de buceo», «bucear en …») | No | read |
 | `inv_reddit` | Hilos más votados de Reddit (scuba, scubadiving, underwaterphotography, freediving, buceo) | No | read |
 | `inv_leer_web` | Texto limpio de una página web para documentarse (fuentes oficiales, fichas técnicas de fabricantes, normativa, estudios) | No | read |

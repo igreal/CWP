@@ -87,11 +87,15 @@ def parse_feed(xml: str, fuente: str) -> list[dict[str, Any]]:
 
 @mcp.tool(name="inv_competencia_rss")
 @tenant_tool
-def inv_competencia_rss(max_por_fuente: int = 10, filtro: str = "") -> str:
-    """Últimos artículos de webs y medios de buceo de referencia (INV_FUENTES_RSS). filtro: palabra a
-    buscar en el título. Sirve para detectar temas en tendencia, no para copiar."""
+def inv_competencia_rss(max_por_fuente: int = 10, filtro: str = "", fuentes_rss: str = "") -> str:
+    """Últimos artículos de webs y medios de referencia. fuentes_rss: URLs de feeds RSS/Atom separadas
+    por comas (máximo 10; las de la skill o KB-REFERENTES de tu departamento); si se omite, las de
+    INV_FUENTES_RSS. filtro: palabra a buscar en el título. Sirve para detectar temas, no para copiar."""
     resultados, errores = [], []
-    for u in fuentes():
+    propias = [u.strip() for u in (fuentes_rss or "").split(",") if u.strip()]
+    if any(not u.startswith(("http://", "https://")) for u in propias):
+        return _json({"ok": False, "error": "fuentes_rss: solo URLs http(s) separadas por comas"})
+    for u in propias[:10] or fuentes():
         try:
             items = parse_feed(_get(u).text, urlparse(u).hostname or u)[: max(1, min(int(max_por_fuente or 10), 30))]
             if filtro:

@@ -13,6 +13,7 @@ import yaml
 from app.core.database import SessionLocal
 from app.core.tenancy import system_scope, tenant_scope
 from app.services.cwpkg.archive import PackageError, build_package, open_package
+from app.services.org_package_loader import slugify
 
 KITS = Path(__file__).resolve().parents[2] / "paquetes"
 KIT = KITS / "fincas"
@@ -247,6 +248,21 @@ def test_paquete_real_2bajocero_compartido_y_marcas_departamentales():
             vigia = next(agent for agent in department.plan.agents if agent["id"] == "DW-12")
             assert "sk-vigilar-tendencias" in vigia["skills"]
 
+            raiz = slugify(nombres[slug])
+            assert {area["path"].split("/", 1)[0] for area in department.plan.skill_areas} == {raiz}
+            assert all(skill["area_path"].startswith(f"{raiz}/") for skill in department.plan.skills)
+            ideacion = {skill["id"]: skill for skill in department.plan.skills
+                        if skill["id"] in {"SK-INVESTIGAR-TEMAS", "SK-PUNTUAR-IDEA", "SK-MANTENER-BACKLOG",
+                                           "SK-VIGILAR-TENDENCIAS"}}
+            assert len(ideacion) == 4
+            assert all(nombres[slug] in skill["summary"] for skill in ideacion.values())
+            catalogo = [file["content"] for file in department.plan.files
+                        if file["path"].endswith("/SK-INVESTIGAR-TEMAS.md")]
+            assert catalogo and all(f"· {nombres[slug]}" in content for content in catalogo)
+            if slug != "buceo":
+                textos = " ".join(" ".join(s["flujo"]) + " ".join(s["reglas"]) for s in ideacion.values()).lower()
+                assert "scuba" not in textos and "buceo" not in textos
+
             for other in company_plan.departments:
                 if other.spec.slug != slug:
                     assert not any(
@@ -261,6 +277,8 @@ def test_paquete_real_2bajocero_compartido_y_marcas_departamentales():
                 file["content"] for file in department.plan.files
                 if file["path"] == f"d/{slug}/conocimiento/06-seguridad-etica-buceo.md"
             )
+        flujo_empleo = next(s for s in company_plan.departments[3].plan.skills if s["id"] == "SK-INVESTIGAR-TEMAS")
+        assert any("boe.es/rss" in paso for paso in flujo_empleo["flujo"])
         assert "contener la respiración con escafandra" in seguridad_por_slug["buceo"]
         assert "gestoría" in seguridad_por_slug["pymes"]
         assert "buceo" not in seguridad_por_slug["pymes"].lower()
@@ -268,6 +286,21 @@ def test_paquete_real_2bajocero_compartido_y_marcas_departamentales():
         for slug, referencia in {"empleo": "BOE", "ahorro": "CNMV", "ia": "RGPD"}.items():
             assert referencia in seguridad_por_slug[slug]
             assert "buceo" not in seguridad_por_slug[slug].lower()
+    finally:
+        pkg.cleanup()
+
+
+def test_skill_propia_debe_sustituir_una_skill_del_kit(tmp_path):
+    from app.services.cwpkg.plan import build_company_plan
+
+    root = tmp_path / "2bajocero"
+    shutil.copytree(KITS / "2bajocero", root)
+    (root / "conocimiento_departamentos" / "pymes" / "skills" / "SK-NO-EXISTE.md").write_text(
+        "---\nid: SK-NO-EXISTE\ntipo: skill\nnombre: Inventada\n---\n\n# Inventada\n", encoding="utf-8")
+    pkg = open_package(build_package(root))
+    try:
+        with pytest.raises(PackageError, match="no sustituye a ninguna skill del kit"):
+            build_company_plan(pkg)
     finally:
         pkg.cleanup()
 

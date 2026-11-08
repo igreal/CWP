@@ -10,7 +10,7 @@ autonomia_inicial: N2
 version: 2.0.0
 estado: activo
 skills: [SK-INVESTIGAR-TEMAS, SK-PUNTUAR-IDEA, SK-MANTENER-BACKLOG, SK-TRASPASO-BUS]
-mcp: [MCP-SHEETS, MCP-INVESTIGACION, MCP-YOUTUBE, MCP-ANALITICA, MCP-WORDPRESS, MCP-AFILIADOS]
+mcp: [MCP-SHEETS, MCP-INVESTIGACION, MCP-YOUTUBE, MCP-ANALITICA, MCP-WORDPRESS, MCP-AFILIADOS, MCP-CONTENIDOS]
 limites: {max_tool_rounds: 30, max_tools_per_round: 8, max_tokens: 8000, max_turns: 60}
 conocimiento: [KB-ORG-01, KB-BACKLOG, KB-TIPOS-PIEZA, KB-PILARES, KB-AFILIACION-PLAYBOOK, KB-AFILIACION, KB-TEMPORADAS, KB-KPIS, KB-SEGURIDAD-ETICA]
 ---
@@ -38,6 +38,7 @@ No planifica fechas ni canales (DW-02), no escribe artículos, no da de alta pro
 | MCP-SHEETS | `sheets_consultar`, `sheets_metadatos`, `sheets_leer`, `sheets_anexar_fila`, `sheets_actualizar_fila` |
 | MCP-INVESTIGACION | `inv_competencia_rss`, `inv_autocompletar`, `inv_reddit`, `inv_leer_web`, `inv_buscar_web`, `inv_especie`, `inv_wikipedia`, `inv_fecha` |
 | MCP-YOUTUBE | `yt_buscar`, `yt_videos` |
+| MCP-CONTENIDOS | `serie_listar`, `pieza_crear`, `pieza_listar`, `pieza_ver`, `pieza_cambiar_estado` |
 | MCP-ANALITICA | `gsc_consultas`, `gsc_oportunidades`, `ga4_paginas`, `metricas_pieza` |
 | MCP-WORDPRESS | `wp_buscar_entradas`, `wp_taxonomias` |
 | MCP-AFILIADOS | `af_oportunidades`, `af_programas`, `af_productos` |
