@@ -1,6 +1,7 @@
 """Integraciones de la empresa: Google (OAuth web) y ficheros de ContaPlus."""
 from __future__ import annotations
 
+from datetime import datetime, timedelta
 from typing import Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
@@ -504,3 +505,125 @@ def test_email(data: EmailIn, db: Session = Depends(get_db), user=Depends(requir
     except Exception as exc:  # noqa: BLE001
         out["smtp"] = str(exc)[:200]
     return {"ok": out["imap"] == "ok" and out["smtp"] == "ok", **out}
+
+
+# ─────────────────────────── Redes sociales (Instagram, TikTok, YouTube) ──
+#
+# Una cuenta por departamento (provider «red:slug-depto») o una cuenta de empresa
+# compartida (provider «red»). Los MCP las reciben vía cwp_ctx.redes.
+
+
+def _dept_or_400(db: Session, slug: Optional[str]) -> Optional[str]:
+    if not slug or not slug.strip():
+        return None
+    from app.models.department import Department
+
+    d = db.query(Department).filter(Department.slug == slug.strip().lower()).first()
+    if d is None:
+        raise HTTPException(status_code=404, detail="Departamento desconocido")
+    return d.slug
+
+
+@router.get("/redes")
+def get_redes(db: Session = Depends(get_db), user=Depends(require_page_view("config"))):
+    require_tenant_id()
+    return IS.redes_summary(db)
+
+
+class InstagramIn(BaseModel):
+    token: str
+    app_secret: str = ""
+    departamento: Optional[str] = None
+
+
+@router.put("/redes/instagram")
+def put_instagram(data: InstagramIn, db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    """Valida el token de Instagram (lo canjea si es de corta duración) y lo guarda."""
+    import httpx
+
+    require_tenant_id()
+    dept = _dept_or_400(db, data.departamento)
+    token, expira = data.token.strip(), 60 * 86400
+    if not token:
+        raise HTTPException(status_code=400, detail="Falta el token de Instagram.")
+    if data.app_secret:
+        r = httpx.get("https://graph.instagram.com/access_token",
+                      params={"grant_type": "ig_exchange_token", "client_secret": data.app_secret,
+                              "access_token": token}, timeout=30)
+        if r.status_code >= 400:
+            raise HTTPException(status_code=400, detail=f"Instagram no canjeó el token: {r.text[:200]}")
+        d = r.json()
+        token, expira = d["access_token"], int(d.get("expires_in", expira))
+    r = httpx.get("https://graph.instagram.com/me",
+                  params={"fields": "user_id,username,account_type", "access_token": token}, timeout=30)
+    if r.status_code >= 400:
+        raise HTTPException(status_code=400, detail=f"Instagram rechazó el token: {r.text[:200]}")
+    me = r.json()
+    cred = {"access_token": token, "ig_user_id": me.get("user_id"),
+            "expira": (datetime.utcnow() + timedelta(seconds=expira)).isoformat()}
+    integ = IS.save_red(db, "instagram", dept, cred, cuenta=str(me.get("username") or ""))
+    return {"ok": True, "cuenta": me.get("username"), "ambito": dept or "empresa", "estado": integ.status}
+
+
+class RedDeptIn(BaseModel):
+    departamento: Optional[str] = None
+
+
+@router.post("/redes/tiktok/iniciar")
+def tiktok_iniciar(data: RedDeptIn, db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    require_tenant_id()
+    dept = _dept_or_400(db, data.departamento)
+    try:
+        url = IS.tiktok_authorize_url(require_tenant_id(), str(user.id), dept or "")
+    except IS.IntegrationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"url": url, "departamento": dept}
+
+
+class TikTokCompletarIn(BaseModel):
+    url: str
+    departamento: Optional[str] = None
+
+
+@router.post("/redes/tiktok/completar")
+def tiktok_completar(data: TikTokCompletarIn, db: Session = Depends(get_db),
+                     user=Depends(require_page_edit("config"))):
+    require_tenant_id()
+    try:
+        integ = IS.tiktok_exchange(db, require_tenant_id(), data.url)
+    except IS.IntegrationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"ok": True, "ambito": integ.provider.split(":", 1)[-1] if ":" in integ.provider else "empresa"}
+
+
+@router.post("/redes/youtube/conectar")
+def youtube_conectar(data: RedDeptIn, db: Session = Depends(get_db), user=Depends(require_page_edit("config"))):
+    """OAuth web de Google con los scopes «medios» (YouTube, Analytics, Search Console)."""
+    import secrets
+
+    from fastapi.responses import JSONResponse
+
+    require_tenant_id()
+    dept = _dept_or_400(db, data.departamento)
+    nonce = secrets.token_urlsafe(24)
+    try:
+        url = IS.google_authorize_url(require_tenant_id(), str(user.id), login_hint=user.email or "",
+                                      browser_nonce=nonce, provider="youtube",
+                                      scopes=IS.GOOGLE_MEDIOS_SCOPES, dept_slug=dept or "")
+    except IS.IntegrationError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    resp = JSONResponse({"url": url, "departamento": dept})
+    resp.set_cookie("cwp_google_nonce", nonce, max_age=600, httponly=True,
+                    samesite="lax", secure=True)
+    return resp
+
+
+@router.delete("/redes/{red}")
+def delete_red(red: str, departamento: Optional[str] = None, db: Session = Depends(get_db),
+               user=Depends(require_page_edit("config"))):
+    require_tenant_id()
+    if red not in IS.REDES:
+        raise HTTPException(status_code=404, detail="Red desconocida")
+    dept = _dept_or_400(db, departamento)
+    ok = IS.disconnect(db, IS.red_provider(red, dept))
+    return {"ok": ok}

@@ -1,4 +1,4 @@
-# Tareas programadas de los agentes de Subacuático (cron, zona Europe/Madrid).
+# Tareas programadas de los agentes del departamento (cron, zona Europe/Madrid).
 # Se guardan en la ficha del agente; se activan por fases (paquete/07-implantacion/02-hoja-de-ruta.md)
 # desde la consola o con `activar_triggers: true` en config.yaml.
 - {id: TRG-DW07-METRICAS,       agent: DW-07, cron: "0 7 * * *",     task: "Métricas diarias de todas las plataformas, histórico en los registros «metrica» y conclusiones (SK-METRICAS-DIARIAS, SK-CONCLUSIONES)."}

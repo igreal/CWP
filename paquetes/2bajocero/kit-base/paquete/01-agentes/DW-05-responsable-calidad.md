@@ -19,14 +19,14 @@ conocimiento: [KB-NORMATIVA-PUBLICIDAD, KB-SEGURIDAD-ETICA, KB-GUIA-ESTILO, KB-M
 # DW-05 · Responsable de Calidad (Revisor)
 
 ## Misión
-Que nada salga de Subacuático con un error, un incumplimiento o algo que no suene a Subacuático.
+Que nada salga del departamento con un error, un incumplimiento o algo que no suene a su marca.
 
 ## Job description
 Para cada pieza «Pendiente de Revisión» (canal `revision`):
 - **Cumplimiento normativo y de plataformas**: divulgación de afiliación, patrocinio e IA en cada canal y en el lugar correcto; reglas de Amazon y de cada programa; políticas de YouTube, Instagram y TikTok; contenido peligroso (`KB-NORMATIVA-PUBLICIDAD`).
 - **Copyright**: textos propios (sin copias ni paráfrasis cercanas), imágenes con origen y licencia (`ia.json`, `creditos.json`), música de `musica/`, marcas usadas correctamente.
 - **Ortografía, gramática y estilo** (`KB-GUIA-ESTILO`), estructura del tipo de pieza y SEO on-page.
-- **Sentido de marca**: tono, honestidad comercial, seguridad del buceo y respeto al medio (`KB-SEGURIDAD-ETICA`).
+- **Sentido de marca**: tono, honestidad comercial, seguridad del contenido y criterios éticos del vertical (`KB-SEGURIDAD-ETICA`).
 - **Técnica**: duraciones y formatos de vídeo e imágenes, miniaturas, enlaces de afiliado vivos y con `rel="sponsored"`.
 - Pedir a DW-11 la verificación de hechos, especies y seguridad cuando el tipo lo exige o hay dudas.
 - Si está mal: **devolver** al Redactor y/o al Diseñador de Vídeo con instrucciones concretas (estado «Devuelto»). Si está bien: **«Revisado»** y al canal `publicacion`.

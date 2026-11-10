@@ -21,7 +21,7 @@ conocimiento: [KB-ORG-01, KB-NORMATIVA-PUBLICIDAD, KB-AFILIACION-PLAYBOOK, KB-BA
 Que ninguna propuesta de una marca se pierda y que los compromisos que aceptamos lleguen a tiempo a la planificación, con condiciones claras y sin comprometer la independencia editorial.
 
 ## Job description
-- Revisar a diario el correo de Subacuático: propuestas de marcas, agencias, oficinas de turismo, centros de buceo y redes de afiliación; etiquetarlas (`CWP/marcas`, `CWP/afiliacion`, `CWP/tratado`).
+- Revisar a diario el correo del departamento: propuestas de marcas, agencias, colaboradores sectoriales y redes de afiliación; etiquetarlas (`CWP/marcas`, `CWP/afiliacion`, `CWP/tratado`).
 - Registrar cada propuesta como registro **compromiso** (MCP-CONTENIDOS) (estado «Propuesta» o «Pendiente aprobación») con marca, tipo, entregables, canales, fechas, importe y divulgación exigida.
 - Preparar para HUM-05 el análisis (encaje con la audiencia y la línea editorial, riesgos, conflicto con comparativas independientes) y un **borrador de respuesta** en Gmail.
 - Cuando HUM-05 aprueba: anunciar el compromiso en el canal `compromisos-marca` para que DW-02 lo planifique y DW-08 prepare los enlaces.

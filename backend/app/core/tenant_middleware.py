@@ -50,20 +50,35 @@ class TenantMiddleware:
         slug, platform_host = slug_from_host(host)
         # CWP 5.0: el superadmin cambia de empresa con la cabecera o la cookie cwp_tenant
         # (la pertenencia se comprueba después: quien no sea miembro ni superadmin recibe 403).
-        chosen = headers.get("x-cwp-tenant") or _cookie(headers.get("cookie", ""), "cwp_tenant")
-        if slug is None and settings.CWP_ALLOW_TENANT_HEADER and chosen:
-            slug = chosen.strip().lower()
+        chosen_header = headers.get("x-cwp-tenant")
+        chosen_cookie = _cookie(headers.get("cookie", ""), "cwp_tenant")
+        source = "host" if slug is not None else None
+        if slug is None and settings.CWP_ALLOW_TENANT_HEADER and (chosen_header or chosen_cookie):
+            slug = (chosen_header or chosen_cookie).strip().lower()
+            source = "header" if chosen_header else "cookie"
         elif slug is None and not platform_host:
             slug = (settings.CWP_DEFAULT_TENANT or "").strip().lower() or None
+            source = "default" if slug else None
 
-        ref = None
-        if slug:
+        def _lookup(tenant_slug: str):
             with system_scope():
                 db = SessionLocal()
                 try:
-                    ref = get_tenant_ref(db, slug)
+                    return get_tenant_ref(db, tenant_slug)
                 finally:
                     db.close()
+
+        ref = None
+        if slug:
+            ref = _lookup(slug)
+            if source == "cookie" and (ref is None or not ref.usable):
+                # Cookie obsoleta (empresa borrada/cancelada): caer a la empresa por
+                # defecto en vez de dejar la UI bloqueada con un 404/402 permanente.
+                default_slug = (settings.CWP_DEFAULT_TENANT or "").strip().lower()
+                if default_slug and default_slug != slug:
+                    fallback = _lookup(default_slug)
+                    if fallback is not None and fallback.usable:
+                        slug, ref, source = default_slug, fallback, "default"
             if ref is None:
                 resp = JSONResponse({"detail": "Empresa no encontrada", "code": "tenant_not_found"}, status_code=404)
                 await resp(scope, receive, send)

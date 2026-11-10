@@ -97,6 +97,14 @@ def load_credentials():
     from shared import tenant_ctx
 
     if perfil():
+        try:
+            redes = tenant_ctx.section("redes") or {}
+            yt = redes.get("youtube") or {}
+            tok = yt.get("access_token") or yt.get("token")
+        except Exception:  # noqa: BLE001
+            tok = None
+        if tok:
+            return Credentials(token=tok)
         return _credenciales_de_fichero(f"Google ({perfil()}) no está autorizado en CWP. Ejecuta "
                                         f"«./cwp-mac.sh google-autorizar-{perfil()}» y repite.")
     ctx = tenant_ctx.current()

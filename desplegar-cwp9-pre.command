@@ -19,5 +19,5 @@ echo; echo "== 4/4 Estado"
 ./cwp-mac.sh status
 echo
 echo "Copia previa en backups/ (la más reciente)."
-echo "Siguiente: Consola → Plataforma → Paquetes .cwpkg → instalar paquetes-cwpkg/dist/2bajocero-0.4.0.cwpkg"
+echo "Siguiente: Consola → Plataforma → Paquetes .cwpkg → instalar paquetes-cwpkg/dist/2bajocero-0.4.1.cwpkg"
 echo "Luego recarga el navegador con Cmd+Mayús+R. Puedes cerrar esta ventana."

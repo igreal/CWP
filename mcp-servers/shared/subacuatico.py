@@ -186,7 +186,26 @@ def cred_path(nombre: str) -> Path:
     return base_dir() / "credenciales" / f"{nombre}.json"
 
 
+def _cred_ctx(nombre: str) -> dict[str, Any]:
+    """Credencial inyectada por CWP (cwp_ctx.redes.<nombre>): cuenta del departamento o de empresa."""
+    try:
+        from shared import tenant_ctx
+
+        redes = tenant_ctx.section("redes") or {}
+        cred = redes.get(nombre)
+        if isinstance(cred, dict) and cred.get("access_token"):
+            out = dict(cred)
+            out["_desde_ctx"] = True
+            return out
+    except Exception:  # noqa: BLE001
+        pass
+    return {}
+
+
 def cargar_cred(nombre: str) -> dict[str, Any]:
+    cred = _cred_ctx(nombre)
+    if cred:
+        return cred
     p = cred_path(nombre)
     if not p.exists():
         return {}
@@ -197,6 +216,8 @@ def cargar_cred(nombre: str) -> dict[str, Any]:
 
 
 def guardar_cred(nombre: str, datos: dict[str, Any]) -> None:
+    if datos.pop("_desde_ctx", None):
+        return  # la credencial vive en la consola (BD cifrada); CWP la renueva y la reinyecta
     p = cred_path(nombre)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(datos, ensure_ascii=False, indent=2), encoding="utf-8")

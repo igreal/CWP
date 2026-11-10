@@ -15,7 +15,7 @@ Las personas **deciden, aprueban, firman y responden** ante lectores, marcas, re
 
 ## HUM-01 · Dirección General y Editor Responsable
 
-- Responsable legal y editorial de Subacuático (prestador del servicio de la sociedad de la información) y titular de las cuentas de afiliación y de las plataformas.
+- Responsable legal y editorial del departamento (prestador del servicio de la sociedad de la información) y titular de las cuentas de afiliación y de las plataformas.
 - Fija la estrategia, los objetivos de audiencia e ingresos y el presupuesto de IA y herramientas.
 - Firma los acuerdos con marcas y redes de afiliación; aprueba tarifas y la política de contenido patrocinado.
 - Segunda instancia en retiradas de contenido, reclamaciones, crisis de reputación y vetos de calidad.
@@ -26,12 +26,12 @@ Las personas **deciden, aprueban, firman y responden** ante lectores, marcas, re
 
 - Dueña de la línea editorial, la voz de marca (`KB-GUIA-ESTILO`) y la estética (`KB-GUIA-VISUAL`).
 - Supervisa DW-00, DW-01, DW-03 y DW-04. Revisa cada semana una muestra del backlog y de las piezas, corrige el rumbo de los temas y aprueba cambios en guías y plantillas.
-- Decide los temas sensibles (accidentes, medicina del buceo, conservación polémica) y las piezas de opinión.
+- Decide los temas sensibles del vertical (salud, seguridad, legalidad, finanzas, empleo u otros marcados en `KB-SEGURIDAD-ETICA`) y las piezas de opinión.
 - KPIs: piezas publicadas/mes, tasa de devolución en revisión, tiempo medio de producción, calidad percibida.
 
 ## HUM-03 · Calidad, Marca y Cumplimiento
 
-- Responsable de que nada publicado incumpla la ley (publicidad, consumo, propiedad intelectual, protección de datos, IA), las normas de cada plataforma ni los principios de seguridad y ética del buceo.
+- Responsable de que nada publicado incumpla la ley (publicidad, consumo, propiedad intelectual, protección de datos, IA), las normas de cada plataforma ni los principios de seguridad y ética del departamento.
 - Supervisa DW-05 y DW-11. Resuelve las dudas que escalan y los **vetos**; revisa por muestreo las piezas aprobadas por DW-05.
 - Mantiene `KB-NORMATIVA-PUBLICIDAD`, `KB-SEGURIDAD-ETICA` y la lista de comprobación de calidad; coordina con HUM-07 las consultas técnicas.
 - Gestiona las reclamaciones de derechos y las retiradas (SOP-10).
@@ -47,7 +47,7 @@ Las personas **deciden, aprueban, firman y responden** ante lectores, marcas, re
 
 ## HUM-05 · Afiliación y Alianzas Comerciales
 
-- Da de alta Subacuático en los programas de afiliación (equipo y viajes), negocia condiciones y mantiene `datos/subacuatico/afiliados/programas.yaml` (identificadores, activo/inactivo).
+- Da de alta el departamento en los programas de afiliación del vertical, negocia condiciones y mantiene `datos/<departamento>/afiliados/programas.yaml` (identificadores, activo/inactivo).
 - Supervisa DW-08 y DW-09. Aprueba los compromisos con marcas antes de que entren en planificación (canal `compromisos-marca` con aprobación) y las propuestas comerciales que salen en borrador.
 - Descarga mensualmente los informes de las redes a `afiliados/informes/` para que DW-08 los importe.
 - KPIs: ingresos de afiliación, EPC (ingreso por clic), ingresos por patrocinio, enlaces rotos (objetivo 0).
@@ -56,19 +56,19 @@ Las personas **deciden, aprueban, firman y responden** ante lectores, marcas, re
 
 - Administra CWP, los modelos de IA y su gasto, los conectores MCP y sus credenciales (Google, WordPress, Instagram, TikTok, Pexels).
 - Supervisa DW-07. Aprueba cambios de prompts, skills, permisos, niveles de autonomía y tareas programadas.
-- Controla el **modo de publicación** (`SUBACUATICO_MODO_PUBLICACION`) y los guardarraíles de la mensajería entre agentes.
+- Controla el **modo de publicación** del departamento (`MODO_PUBLICACION`) y los guardarraíles de la mensajería entre agentes.
 - Punto de contacto de protección de datos (comentarios, correos de marcas, analítica).
 - KPIs: disponibilidad de los conectores, coste de IA por pieza, incidencias de agentes.
 
-## HUM-07 · Asesor Técnico-Científico de Buceo (externo)
+## HUM-07 · Asesor técnico del vertical (externo)
 
-- Instructor de buceo en activo y/o biólogo marino colaborador, bajo convenio. No es usuario de CWP: recibe consultas por correo que prepara DW-11 y responde a HUM-03.
-- Valida las piezas de técnica, seguridad, medicina del buceo, fauna y conservación cuando DW-11 o DW-05 lo piden.
+- Experto del sector colaborador, bajo convenio. No es usuario de CWP: recibe consultas por correo que prepara DW-11 y responde a HUM-03.
+- Valida las piezas de técnica, seguridad o cumplimiento especializado cuando DW-11 o DW-05 lo piden.
 - Tiene derecho a vetar una pieza por seguridad; el veto solo lo levanta HUM-01 con justificación registrada.
 
 ## Terceros (no son usuarios de CWP)
 
-Lectores y seguidores, marcas y agencias, redes y programas de afiliación (Amazon, Awin, Booking, GetYourGuide, Civitatis, LiveAboard…), centros de buceo y operadores, plataformas (Google, Meta, TikTok), fotógrafos y bancos de imágenes. Los agentes solo preparan borradores dirigidos a ellos.
+Lectores y seguidores, marcas y agencias, redes y programas de afiliación autorizados por el departamento, plataformas (Google, Meta, TikTok), creadores y bancos de recursos. Los agentes solo preparan borradores dirigidos a ellos.
 
 ## Sustituciones
 

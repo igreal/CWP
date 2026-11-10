@@ -1,7 +1,7 @@
 ---
 id: KB-GLOSARIO
 tipo: conocimiento-global
-nombre: Glosario de buceo, afiliación y producción
+nombre: Glosario del vertical, afiliación y producción
 version: 2.0.0
 estado: vigente
 ambito: todos los agentes
@@ -9,27 +9,15 @@ ambito: todos los agentes
 
 # Glosario
 
-## Buceo
+## Vocabulario del vertical
 
 | Término | Significado |
 |---|---|
-| **Open Water / Aguas abiertas** | Primer nivel de certificación autónoma (≈ 18 m) |
-| **Advanced / Avanzado** | Segundo nivel (≈ 30 m) |
-| **Bautizo** | Primera experiencia de buceo con instructor, sin certificación |
-| **Flotabilidad neutra** | Ni flotar ni hundirse; base del buceo responsable |
-| **Trim** | Posición horizontal del cuerpo en el agua |
-| **Parada de seguridad** | 3 min a 5 m al final de cada inmersión |
-| **NDL / límite sin descompresión** | Tiempo máximo a una profundidad sin paradas obligatorias |
-| **EDC** | Enfermedad descompresiva |
-| **Nitrox** | Aire enriquecido en oxígeno; requiere certificación |
-| **Jacket (BCD)** | Chaleco hidrostático para controlar la flotabilidad |
-| **Regulador** | Primera y segunda etapa que suministran aire a presión ambiente |
-| **Ordenador de buceo** | Calcula profundidad, tiempo, NDL y velocidad de ascenso |
-| **DSMB** | Boya de señalización de superficie que se lanza desde el fondo |
-| **Crucero de buceo (liveaboard)** | Barco en el que se vive varios días buceando en ruta |
-| **Pecio** | Barco hundido |
-| **Apnea** | Buceo a pulmón, sin escafandra |
-| **Green Fins** | Estándar internacional de buceo y snorkel responsables |
+| **Término clave del vertical** | Definición mantenida en el conocimiento específico del departamento |
+| **Persona experta** | Fuente humana acreditada que valida afirmaciones técnicas o reguladas |
+| **Producto o servicio principal** | Oferta propia, de afiliados o de interés editorial que se compara y recomienda |
+| **Temporada alta / baja** | Periodos definidos en `KB-TEMPORADAS` para cada mercado |
+| **Riesgo regulado** | Recomendación que requiere validación de DW-11 y, si procede, HUM-07 |
 
 ## Afiliación y negocio
 
@@ -51,7 +39,7 @@ ambito: todos los agentes
 |---|---|
 | **Pieza** | Tema convertido en artículo + vídeo + short + publicaciones; ID `<PREFIJO>-AAAA-nnnn` |
 | **Backlog** | Base de datos de MCP-CONTENIDOS con todas las piezas del departamento y su estado (KB-BACKLOG) |
-| **Carpeta de la pieza** | `datos/subacuatico/piezas/<código>/` con todos sus ficheros |
+| **Carpeta de la pieza** | `datos/<departamento>/piezas/<código>/` con todos sus ficheros |
 | **Short** | Vídeo vertical de 30 s para YouTube Shorts, Instagram Reels y TikTok |
 | **Modo privado / público** | Interruptor técnico que impide o permite publicar de verdad |
 | **Bus / canal** | Mensajería entre agentes de CWP; un canal es un tema al que escuchan varios agentes |

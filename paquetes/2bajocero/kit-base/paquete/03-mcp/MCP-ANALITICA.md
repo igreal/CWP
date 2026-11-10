@@ -12,7 +12,7 @@ requiere_aprobacion: no
 # MCP-ANALITICA · Analítica web (GA4 y Search Console)
 
 ## Propósito
-Métricas de www.subacuatico.com: páginas, fuentes de tráfico, clics en enlaces de afiliado, búsquedas de Google y oportunidades SEO.
+Métricas de la web del departamento: páginas, fuentes de tráfico, clics en enlaces de afiliado, búsquedas de Google y oportunidades SEO.
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/analitica_server.py` (Google Analytics Data API v1beta y Search Console API) con el perfil OAuth «medios». Variables `GA4_PROPERTY_ID` y `GSC_SITE`.
@@ -31,7 +31,7 @@ Métricas de www.subacuatico.com: páginas, fuentes de tráfico, clics en enlace
 | `gsc_oportunidades` | Búsquedas y páginas con potencial (posición 5-20 o CTR bajo): ideas para el backlog y actualizaciones | No | read |
 | `metricas_pieza` | Resumen de una pieza del blog: GA4 (vistas, usuarios, interacción, clics de afiliado) y Search Console (clics, impresiones, posición) para su URL | No | read |
 
-`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
+`read` = lectura · `write` = produce ficheros o registros internos del departamento · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.

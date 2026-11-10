@@ -58,7 +58,7 @@ Equipo y enlaces mencionados: {{URL_ARTICULO}}
 Créditos: {{CREDITOS}}
 Música: {{PISTA}} ({{LICENCIA}})
 
-#buceo #submarinismo {{HASHTAGS_TEMA}}
+{{HASHTAGS_DEPARTAMENTO}} {{HASHTAGS_TEMA}}
 ```
 
 ## TPL-YOUTUBE-COMENTARIO · Comentario del canal (se fija a mano)
@@ -79,13 +79,13 @@ Música: {{PISTA}} ({{LICENCIA}})
 👉 Guía completa en el enlace de la bio.
 {{ROTULO_IA_SI_PROCEDE}}
 
-#buceo #submarinismo #scubadiving {{3_A_5_HASHTAGS_TEMA}}
+{{HASHTAGS_DEPARTAMENTO}} {{3_A_5_HASHTAGS_TEMA}}
 ```
 
 ## TPL-TIKTOK-TEXTO
 
 ```
-{{GANCHO_CORTO}} {{DIVULGACION_TIKTOK}} #buceo #scubadiving {{2_A_3_HASHTAGS}}
+{{GANCHO_CORTO}} {{DIVULGACION_TIKTOK}} {{HASHTAGS_DEPARTAMENTO}} {{2_A_3_HASHTAGS}}
 ```
 
 ## TPL-SHORT-TITULO
@@ -100,18 +100,18 @@ Asunto: `Re: {{ASUNTO}}`
 
 > Hola, {{NOMBRE}}:
 >
-> Gracias por escribir a Subacuático. Hemos recibido vuestra propuesta sobre {{RESUMEN}} y la estamos valorando.
+> Gracias por escribir a {{MARCA}}. Hemos recibido vuestra propuesta sobre {{RESUMEN}} y la estamos valorando.
 >
 > Para estudiarla bien, ¿nos podéis indicar {{PREGUNTAS: fechas, entregables, canales, presupuesto, condiciones de uso}}?
 >
-> En Subacuático todo el contenido patrocinado se identifica como publicidad y la valoración editorial es siempre independiente.
+> En {{MARCA}} todo el contenido patrocinado se identifica como publicidad y la valoración editorial es siempre independiente.
 >
 > Un saludo,
-> Equipo de Subacuático
+> Equipo de {{MARCA}}
 
 ## TPL-CORREO-ASESOR · Consulta al asesor técnico-científico (DW-11)
 
-Asunto: `[Subacuático] Consulta técnica · {{PIEZA}} · {{TEMA}}`
+Asunto: `[{{MARCA}}] Consulta técnica · {{PIEZA}} · {{TEMA}}`
 
 > Hola, {{NOMBRE}}:
 >
@@ -120,7 +120,7 @@ Asunto: `[Subacuático] Consulta técnica · {{PIEZA}} · {{TEMA}}`
 > 2. …
 >
 > Fecha prevista de publicación: {{FECHA}}. ¡Gracias!
-> Equipo de Subacuático
+> Equipo de {{MARCA}}
 
 ## TPL-RESPUESTA-COMUNIDAD-SEGURIDAD
 

@@ -141,6 +141,9 @@ class Settings(BaseSettings):
     # Google OAuth de la plataforma (Gmail, Sheets, Docs, Drive por empresa)
     GOOGLE_OAUTH_CLIENT_ID: str = ""
     GOOGLE_OAUTH_CLIENT_SECRET: str = ""
+    TIKTOK_CLIENT_KEY: str = ""
+    TIKTOK_CLIENT_SECRET: str = ""
+    TIKTOK_REDIRECT_URI: str = ""
     # Datos de ContaPlus por empresa (volumen compartido con mcp-contaplus)
     CONTAPLUS_DATA_ROOT: str = "/data/contaplus"
 

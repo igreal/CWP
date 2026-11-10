@@ -15,7 +15,7 @@ requiere_aprobacion: no
 Programas de afiliación de equipo y viajes, catálogo de productos y destinos afiliables, enlaces con seguimiento por pieza y canal, comprobación de enlaces e ingresos por pieza.
 
 ## Origen e implementación
-- **Implementación**: Servidor propio `mcp-servers/servers/afiliados_server.py` con SQLite (`datos/subacuatico/afiliados/afiliados.db`) y `programas.yaml` que mantiene HUM-05. Importa los CSV de las redes desde `afiliados/informes/`.
+- **Implementación**: Servidor propio `mcp-servers/servers/afiliados_server.py` con SQLite (`datos/<departamento>/afiliados/afiliados.db`) y `programas.yaml` que mantiene HUM-05. Importa los CSV de las redes desde `afiliados/informes/`.
 - **Endpoint en CWP**: `http://mcp-afiliados:8125/sse` (servicio `mcp-afiliados` del docker-compose).
 
 ## Tools
@@ -28,12 +28,12 @@ Programas de afiliación de equipo y viajes, catálogo de productos y destinos a
 | `af_generar_enlace` | Enlace de afiliado con seguimiento <pieza>-<canal> | No | write |
 | `af_enlaces` | Enlaces generados (por pieza, programa o estado: activo, roto, revisar) | No | read |
 | `af_verificar_enlaces` | Comprueba que los productos y enlaces responden (404, agotado/no disponible) | No | write |
-| `af_importar_ingresos` | Importa un informe CSV exportado de la red (déjalo en datos/subacuatico/afiliados/informes/) y atribuye cada comisión a pieza y canal por el subid | No | write |
+| `af_importar_ingresos` | Importa un informe CSV exportado de la red (déjalo en datos/<departamento>/afiliados/informes/) y atribuye cada comisión a pieza y canal por el subid | No | write |
 | `af_informe` | Ingresos de afiliación agrupados por pieza, canal, programa o mes | No | read |
 | `af_divulgacion` | Textos de divulgación obligatorios para un canal: afiliación, frases exigidas por cada programa (p. ej. Amazon), patrocinio («Publicidad · colaboración pagada con <marca>») y contenido generado con IA | No | read |
 | `af_oportunidades` | Pistas comerciales para el Director Creativo: categorías y programas con más comisión, productos del catálogo sin pieza que los enlace y enlaces rotos que restan ingresos | No | read |
 
-`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
+`read` = lectura · `write` = produce ficheros o registros internos del departamento · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.

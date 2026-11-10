@@ -28,7 +28,7 @@ Cada pieza del backlog tiene un tipo. El tipo fija la estructura del artículo, 
 
 ## Estructura por tipo
 
-### `comparativa` / `mejores` («Los 7 mejores ordenadores de buceo para principiantes en 2026»)
+### `comparativa` / `mejores` («Los 7 mejores <productos del vertical> para principiantes en 2026»)
 1. Entradilla: para quién es y respuesta rápida (los 3 ganadores por perfil) — en las primeras 100 palabras.
 2. Aviso de afiliación.
 3. Tabla comparativa (modelo, para quién, características clave, pros/contras; **sin precios** de Amazon).
@@ -37,14 +37,14 @@ Cada pieza del backlog tiene un tipo. El tipo fija la estructura del artículo, 
 6. Preguntas frecuentes (3-6, con respuestas cortas).
 7. Metodología: cómo hemos seleccionado (especificaciones oficiales, opiniones de instructores, reseñas verificables) y fecha de actualización.
 
-### `guia_compra` («Cómo elegir máscara de buceo»)
+### `guia_compra` («Cómo elegir <producto o servicio del vertical>»)
 Problema → criterios (con explicación técnica sencilla) → errores típicos → recomendaciones por perfil con enlaces → FAQ.
 
 ### `analisis_producto`
 Solo con fuentes verificables (manual, ficha técnica, opiniones de profesionales). Si **no** hay prueba propia, se dice explícitamente: «Análisis basado en especificaciones y opiniones contrastadas; no lo hemos probado en inmersión». Nunca se simula una prueba.
 
-### `guia_destino` / `crucero` («Bucear en el Mar Rojo en crucero: rutas, temporada y qué ver»)
-Resumen (nivel requerido, mejor época, temperatura del agua, visibilidad típica) → puntos de inmersión destacados con nivel → vida marina por temporada (verificada por DW-11) → cómo llegar y dónde dormir (enlaces de alojamiento) → cruceros y centros (enlaces) → seguro de viaje y buceo → seguridad y normas locales (parques marinos, tasas) → FAQ.
+### `guia_destino` / `crucero` («<Experiencia o destino del vertical>: temporada, precio y cómo elegir»)
+Resumen (para quién es, mejor época, requisitos y presupuesto orientativo) → opciones destacadas verificadas por DW-11 → cómo contratar o participar → alojamiento/logística si aplica → proveedores y condiciones → seguridad, requisitos y normas aplicables → FAQ.
 
 ### `especie` / `tecnica` / `seguridad` / `actualidad`
 Información útil y verificada; enlazado interno a piezas comerciales relacionadas (p. ej. de «tiburón ballena» a la guía de destinos donde verlo). Las de seguridad y técnica siguen `KB-SEGURIDAD-ETICA` y pueden requerir validación de HUM-07.

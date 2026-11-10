@@ -1,7 +1,7 @@
 ---
 id: MCP-META
 tipo: mcp
-nombre: Instagram @subacuatico_web
+nombre: Instagram del departamento
 version: 2.0.0
 estado: activo
 origen: "Propio (mcp-servers)"
@@ -9,13 +9,13 @@ endpoint: http://mcp-meta:8122/sse
 requiere_aprobacion: no
 ---
 
-# MCP-META · Instagram @subacuatico_web
+# MCP-META · Instagram del departamento
 
 ## Propósito
 Cuenta profesional de Instagram: programación de reels, carruseles, imágenes e historias (cola local), estadísticas y comentarios.
 
 ## Origen e implementación
-- **Implementación**: Servidor propio `mcp-servers/servers/meta_server.py` (API de Instagram con inicio de sesión de Instagram, graph.instagram.com). Token en `datos/subacuatico/credenciales/instagram.json` (`./cwp-mac.sh instagram-autorizar`), renovado automáticamente. Los medios se suben a WordPress para tener URL pública.
+- **Implementación**: Servidor propio `mcp-servers/servers/meta_server.py` (API de Instagram con inicio de sesión de Instagram, graph.instagram.com). Token en `datos/<departamento>/credenciales/instagram.json` (`./cwp-mac.sh instagram-autorizar`), renovado automáticamente. Los medios se suben a WordPress para tener URL pública.
 - **Endpoint en CWP**: `http://mcp-meta:8122/sse` (servicio `mcp-meta` del docker-compose).
 
 ## Tools
@@ -34,7 +34,7 @@ Cuenta profesional de Instagram: programación de reels, carruseles, imágenes e
 | `ig_comentarios` | Comentarios de una publicación con sus respuestas | No | read |
 | `ig_responder_comentario` | Responde a un comentario como la cuenta | Sí | external |
 
-`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
+`read` = lectura · `write` = produce ficheros o registros internos del departamento · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.

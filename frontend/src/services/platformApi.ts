@@ -106,6 +106,19 @@ export interface Integration {
   conectado_en: string | null;
 }
 
+export interface RedEstado {
+  configurado: boolean;
+  estado: string;
+  cuenta?: string | null;
+  expira?: string | null;
+  conectado_en?: string | null;
+}
+
+export interface RedesSummary {
+  departamentos: { slug: string; nombre: string }[];
+  redes: Record<string, Record<string, RedEstado>>;
+}
+
 export interface ContaPlusCompany {
   codigo: string;
   nombre: string;
@@ -258,6 +271,19 @@ export const platformApi = {
   },
   googlePrepare: async (nombre: string, demo: boolean): Promise<{ ok: boolean; alias: Record<string, string> }> =>
     (await h().post('/tenant/integraciones/google/preparar', { nombre, demo }, { timeout: 300000 })).data,
+  // ── redes sociales (cuenta por departamento o de empresa) ──
+  redes: async (): Promise<RedesSummary> => (await h().get('/tenant/integraciones/redes')).data,
+  saveInstagram: async (p: { token: string; app_secret?: string; departamento?: string | null }) =>
+    (await h().put('/tenant/integraciones/redes/instagram', p)).data,
+  tiktokIniciar: async (departamento?: string | null): Promise<{ url: string; departamento: string | null }> =>
+    (await h().post('/tenant/integraciones/redes/tiktok/iniciar', { departamento: departamento || null })).data,
+  tiktokCompletar: async (p: { url: string; departamento?: string | null }) =>
+    (await h().post('/tenant/integraciones/redes/tiktok/completar', p)).data,
+  youtubeConectar: async (departamento?: string | null): Promise<{ url: string; departamento: string | null }> =>
+    (await h().post('/tenant/integraciones/redes/youtube/conectar', { departamento: departamento || null })).data,
+  deleteRed: async (red: string, departamento?: string | null): Promise<void> => {
+    await h().delete(`/tenant/integraciones/redes/${red}`, { params: departamento ? { departamento } : {} });
+  },
   contaplusCompanies: async (): Promise<ContaPlusCompany[]> =>
     (await h().get('/tenant/integraciones/contaplus/empresas')).data.empresas,
   contaplusUpload: async (codigo: string, nombre: string, comunidad: string, files: File[]) => {

@@ -3,8 +3,8 @@
  * Fondo tintado por intent (alpha sobre badge.main), texto badge.dark y borde visible.
  */
 
-import { alpha, type SxProps, type Theme } from '@mui/material/styles';
-import { chip as chipTokens, colors, typography } from './designTokens';
+import { type SxProps, type Theme } from '@mui/material/styles';
+import { alphaColor, chip as chipTokens, colors, typography } from './designTokens';
 
 export type TableChipDensity = 'default' | 'small';
 
@@ -105,9 +105,9 @@ export function getTableChipAppearance(
   const badge = colors.badge[key];
 
   return {
-    backgroundColor: alpha(badge.main, outlined ? 0.16 : 0.28),
+    backgroundColor: alphaColor(badge.main, outlined ? 0.16 : 0.28),
     color: badge.dark,
-    border: `1px solid ${alpha(badge.main, outlined ? 0.55 : 0.45)}`,
+    border: `1px solid ${alphaColor(badge.main, outlined ? 0.55 : 0.45)}`,
   };
 }
 

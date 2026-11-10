@@ -28,7 +28,7 @@ Cada pieza Pendiente de Revisión.
 ## Procedimiento
 1. Divulgación en cada canal y en su lugar.
 2. Reglas de Amazon y de los programas usados.
-3. Seguridad del buceo y respeto al medio en textos y prompts.
+3. Seguridad, cumplimiento y criterios éticos del vertical en textos y prompts.
 4. Derechos: créditos, licencias, música, marcas.
 5. Veredicto de DW-11 en los tipos que lo exigen.
 

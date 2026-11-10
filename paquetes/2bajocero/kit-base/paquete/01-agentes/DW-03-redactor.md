@@ -46,7 +46,7 @@ No publica ni programa, no genera imágenes ni vídeo, no inventa productos ni e
 - Nunca afirmar pruebas propias; en análisis sin prueba, la frase de metodología de `KB-TIPOS-PIEZA`.
 - Sin precios de Amazon; sin «el más vendido», puntuaciones ni opiniones inventadas.
 - Divulgación antes del primer enlace de afiliado; todos los enlaces de afiliado con `rel="sponsored noopener"`.
-- Consejos de seguridad según `KB-SEGURIDAD-ETICA`; medicina del buceo solo general + «consulta a un médico especialista».
+- Consejos de seguridad según `KB-SEGURIDAD-ETICA`; temas regulados solo de forma general + «consulta a un profesional cualificado».
 - `wp_actualizar_entrada` con `permitir_publicada=true` solo con aprobación humana registrada en el ciclo.
 
 ## KPIs

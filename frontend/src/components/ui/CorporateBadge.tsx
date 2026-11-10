@@ -1,5 +1,5 @@
 import React from 'react';
-import { Chip, ChipProps, useTheme, alpha, Theme } from '@mui/material';
+import { Chip, ChipProps, useTheme, Theme } from '@mui/material';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import PersonIcon from '@mui/icons-material/Person';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -8,7 +8,7 @@ import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import WarningIcon from '@mui/icons-material/Warning';
 import ShieldIcon from '@mui/icons-material/Shield';
 import ImageIcon from '@mui/icons-material/Image';
-import { control, typography } from '../../theme/designTokens';
+import { alphaColor, control, typography } from '../../theme/designTokens';
 
 export type BadgeVariant = 'role' | 'status' | 'verified' | 'system' | 'custom' | 'image';
 
@@ -96,21 +96,21 @@ const getStylesForType = (type: BadgeType, theme: Theme, shadow?: boolean): Badg
         ...baseStyles,
         backgroundColor: badge.accent.vibrant,
         color: badge.accent.contrastText,
-        border: `1px solid ${alpha(badge.accent.main, 0.2)}`,
+        border: `1px solid ${alphaColor(badge.accent.main, 0.2)}`,
       };
     case 'role-super_admin':
       return {
         ...baseStyles,
         backgroundColor: badge.accentSecondary.vibrant,
         color: badge.accentSecondary.contrastText,
-        border: `1px solid ${alpha(badge.accentSecondary.main, 0.2)}`,
+        border: `1px solid ${alphaColor(badge.accentSecondary.main, 0.2)}`,
       };
     case 'role-user':
       return {
         ...baseStyles,
         backgroundColor: badge.info.vibrant,
         color: badge.info.contrastText,
-        border: `1px solid ${alpha(badge.info.main, 0.2)}`,
+        border: `1px solid ${alphaColor(badge.info.main, 0.2)}`,
       };
     case 'status-active':
     case 'verified-yes':
@@ -118,21 +118,21 @@ const getStylesForType = (type: BadgeType, theme: Theme, shadow?: boolean): Badg
         ...baseStyles,
         backgroundColor: badge.success.vibrant,
         color: badge.success.contrastText,
-        border: `1px solid ${alpha(badge.success.main, 0.2)}`,
+        border: `1px solid ${alphaColor(badge.success.main, 0.2)}`,
       };
     case 'status-inactive':
       return {
         ...baseStyles,
         backgroundColor: badge.error.vibrant,
         color: badge.error.contrastText,
-        border: `1px solid ${alpha(badge.error.main, 0.2)}`,
+        border: `1px solid ${alphaColor(badge.error.main, 0.2)}`,
       };
     case 'verified-no':
       return {
         ...baseStyles,
         backgroundColor: badge.warning.vibrant,
         color: badge.warning.contrastText,
-        border: `1px solid ${alpha(badge.warning.main, 0.2)}`,
+        border: `1px solid ${alphaColor(badge.warning.main, 0.2)}`,
       };
     case 'custom-info':
     case 'system-yes':
@@ -140,35 +140,35 @@ const getStylesForType = (type: BadgeType, theme: Theme, shadow?: boolean): Badg
         ...baseStyles,
         backgroundColor: badge.info.main,
         color: badge.info.contrastText,
-        border: `1px solid ${alpha(badge.info.main, 0.2)}`,
+        border: `1px solid ${alphaColor(badge.info.main, 0.2)}`,
       };
     case 'custom-success':
       return {
         ...baseStyles,
         backgroundColor: badge.success.vibrant,
         color: badge.success.contrastText,
-        border: `1px solid ${alpha(badge.success.main, 0.2)}`,
+        border: `1px solid ${alphaColor(badge.success.main, 0.2)}`,
       };
     case 'custom-warning':
       return {
         ...baseStyles,
         backgroundColor: badge.warning.vibrant,
         color: badge.warning.contrastText,
-        border: `1px solid ${alpha(badge.warning.main, 0.2)}`,
+        border: `1px solid ${alphaColor(badge.warning.main, 0.2)}`,
       };
     case 'custom-error':
       return {
         ...baseStyles,
         backgroundColor: badge.error.vibrant,
         color: badge.error.contrastText,
-        border: `1px solid ${alpha(badge.error.main, 0.2)}`,
+        border: `1px solid ${alphaColor(badge.error.main, 0.2)}`,
       };
     case 'custom-primary':
       return {
         ...baseStyles,
         backgroundColor: badge.accent.vibrant,
         color: badge.accent.contrastText,
-        border: `1px solid ${alpha(badge.accent.main, 0.2)}`,
+        border: `1px solid ${alphaColor(badge.accent.main, 0.2)}`,
       };
     default:
       return baseStyles;

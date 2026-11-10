@@ -1,7 +1,7 @@
 ---
 id: SOP-01
 tipo: procedimiento
-nombre: Proceso de publicación de Subacuático (de la idea a la analítica)
+nombre: Proceso de publicación del departamento (de la idea a la analítica)
 version: 2.0.0
 estado: vigente
 propietario: DW-00
@@ -32,9 +32,9 @@ seguimiento:
   ref_regex: '[A-Z]{2,5}-\d{4}-\d{4}'
 ---
 
-# SOP-01 · Proceso de publicación de Subacuático (de la idea a la analítica)
+# SOP-01 · Proceso de publicación del departamento (de la idea a la analítica)
 
-Circuito completo de una pieza, tal como lo define «01 Proceso de Publicación de Subacuatico». Cada fase la ejecuta un agente y la supervisa una persona; los traspasos van por el bus de mensajería y el estado vive en el backlog del departamento.
+Circuito completo de una pieza, tal como lo define el procedimiento editorial del departamento. Cada fase la ejecuta un agente y la supervisa una persona; los traspasos van por el bus de mensajería y el estado vive en el backlog del departamento.
 
 | # | Paso | Quién | Skill | Salida | Plazo |
 |---|---|---|---|---|---|
@@ -44,7 +44,7 @@ Circuito completo de una pieza, tal como lo define «01 Proceso de Publicación 
 | 4 | Artículo largo en WordPress (borrador) + HTML en la carpeta; guion y textos de redes | DW-03 | SK-REDACTAR-ARTICULO-LARGO, SK-SEO-ONPAGE, SK-GUION-VIDEO, SK-TEXTOS-REDES | Entrada + articulo.html + guion.md | ≤ 24 h |
 | 5 | Portada, imagen central, miniaturas de YouTube y Shorts, vídeo de 3 min y short de 30 s; marcar Pendiente de Revisión | DW-04 | SK-IMAGENES-PIEZA, SK-MINIATURAS, SK-VIDEO-YOUTUBE, SK-SHORT-VERTICAL | Ficheros visuales + estado | ≤ 24 h |
 | 6 | Revisar cumplimiento normativo y de plataformas, copyright, ortografía y sentido de marca; devolver o marcar Revisado | DW-05 | SK-REVISION-CALIDAD, SK-REVISION-CUMPLIMIENTO, SK-DEVOLVER-PIEZA | revision.md + estado | ≤ 24 h |
-| 7 | Verificar especies, datos y seguridad cuando el tipo lo exige | DW-11 | SK-VERIFICAR-HECHOS, SK-VERIFICAR-SEGURIDAD-BUCEO | verificacion.md | ≤ 4 h |
+| 7 | Verificar datos, afirmaciones y seguridad cuando el tipo lo exige | DW-11 | SK-VERIFICAR-HECHOS, SK-VERIFICAR-SEGURIDAD-CONTENIDO | verificacion.md | ≤ 4 h |
 | 8 | Aprobación de la publicación de la pieza | HUM-04 | — | Aprobación en Mi inbox | Antes de la fecha |
 | 9 | Programar cada pieza en cada plataforma; marcar Publicado | DW-06 | SK-PROGRAMAR-BLOG, SK-PROGRAMAR-YOUTUBE, SK-PROGRAMAR-INSTAGRAM, SK-PROGRAMAR-TIKTOK | IDs y URLs en el backlog | Tras la aprobación |
 | 10 | Revisar métricas, guardar el histórico y pasar conclusiones al Director Creativo | DW-07 | SK-METRICAS-DIARIAS, SK-CONCLUSIONES | Métricas + Conclusiones | Diario 07:00 |

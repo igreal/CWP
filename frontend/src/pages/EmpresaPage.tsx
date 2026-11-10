@@ -28,6 +28,7 @@ import {
   ContaPlusCompany,
   Integration,
   PlanInfo,
+  RedesSummary,
   TENANT_STATUS_LABEL,
   TenantInfo,
   TenantLlm,
@@ -465,11 +466,256 @@ function IntegracionesSection({
           </Box>
         )}
       </Card>
+      <RedesSocialesCard canEdit={canEdit} onError={onError} onNotice={onNotice} />
       <OdooCard canEdit={canEdit} onError={onError} onNotice={onNotice} />
       <DevinCard canEdit={canEdit} onError={onError} onNotice={onNotice} />
       <EmailCard canEdit={canEdit} onError={onError} onNotice={onNotice} />
       <HiggsfieldCard canEdit={canEdit} onError={onError} onNotice={onNotice} />
       <ContaPlusCard canEdit={canEdit} onError={onError} />
+    </>
+  );
+}
+
+// ─────────────────────────── Redes sociales ───────────────────────────
+//
+// Una cuenta por departamento o una cuenta de empresa compartida. Los MCP las
+// reciben por contexto (cwp_ctx.redes) según el departamento del agente.
+
+const REDES_INFO: { id: string; nombre: string; ayuda: string }[] = [
+  {
+    id: 'instagram',
+    nombre: 'Instagram',
+    ayuda:
+      'Token de la API de Instagram de una cuenta profesional (developers.facebook.com → app de Empresa → Instagram → «Generate access tokens»). Si es de corta duración, pega también el App secret para canjearlo por uno de 60 días.',
+  },
+  {
+    id: 'tiktok',
+    nombre: 'TikTok',
+    ayuda:
+      'Autorización OAuth de TikTok (Content Posting API). Se abre la página de TikTok, autorizas con la cuenta del departamento y pegas la URL a la que vuelve el navegador.',
+  },
+  {
+    id: 'youtube',
+    nombre: 'YouTube',
+    ayuda:
+      'Cuenta de Google del canal (YouTube, YouTube Analytics, GA4 y Search Console). Usa el mismo consentimiento web de Google que «Conectar Google», pero con los permisos de medios.',
+  },
+];
+
+function RedesSocialesCard({
+  canEdit,
+  onError,
+  onNotice,
+}: {
+  canEdit: boolean;
+  onError: (m: string) => void;
+  onNotice: (m: string) => void;
+}) {
+  const [data, setData] = useState<RedesSummary | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [dlg, setDlg] = useState<string | null>(null);
+  const [scope, setScope] = useState('');
+  const [token, setToken] = useState('');
+  const [secret, setSecret] = useState('');
+  const [retUrl, setRetUrl] = useState('');
+
+  const reload = useCallback(() => {
+    platformApi.redes().then(setData).catch((e) => onError(errorMessage(e)));
+  }, [onError]);
+  useEffect(reload, [reload]);
+
+  const depts = data?.departamentos ?? [];
+  const scopeName = (s: string) =>
+    s === 'empresa' ? 'empresa' : depts.find((d) => d.slug === s)?.nombre || s;
+
+  const openDlg = (red: string) => {
+    setDlg(red);
+    setScope('');
+    setToken('');
+    setSecret('');
+    setRetUrl('');
+  };
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    try {
+      await fn();
+      reload();
+    } catch (e) {
+      onError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveIg = () =>
+    run(async () => {
+      const r = await platformApi.saveInstagram({
+        token,
+        app_secret: secret || undefined,
+        departamento: scope || null,
+      });
+      onNotice(`Instagram conectado${r.cuenta ? ` como @${r.cuenta}` : ''} · ámbito: ${r.ambito}.`);
+      setDlg(null);
+    });
+
+  const startTiktok = () =>
+    run(async () => {
+      const r = await platformApi.tiktokIniciar(scope || null);
+      window.open(r.url, '_blank', 'noopener');
+    });
+
+  const finishTiktok = () =>
+    run(async () => {
+      await platformApi.tiktokCompletar({ url: retUrl, departamento: scope || null });
+      onNotice('TikTok conectado.');
+      setDlg(null);
+    });
+
+  const connectYoutube = async () => {
+    setBusy(true);
+    try {
+      const { url } = await platformApi.youtubeConectar(scope || null);
+      window.location.href = url;
+    } catch (e) {
+      onError(errorMessage(e));
+      setBusy(false);
+    }
+  };
+
+  const remove = (red: string, slug: string) =>
+    run(async () => {
+      await platformApi.deleteRed(red, slug === 'empresa' ? null : slug);
+      onNotice(`${scopeName(slug)} desconectado de ${red}.`);
+    });
+
+  if (!data) return <CircularProgress />;
+
+  const dlgInfo = REDES_INFO.find((r) => r.id === dlg);
+
+  return (
+    <>
+      <Card title="Redes sociales">
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+          Conecta las cuentas de Instagram, TikTok y YouTube. Cada departamento puede tener su propia cuenta; si solo
+          conectas la de «empresa», esa cuenta sirve para todos los departamentos. Los agentes usan siempre la cuenta
+          de su departamento cuando existe.
+        </Typography>
+        {REDES_INFO.map((r) => {
+          const estados = data.redes[r.id] || {};
+          const configurados = Object.entries(estados).filter(([, s]) => s.configurado);
+          return (
+            <Box
+              key={r.id}
+              sx={{ display: 'flex', alignItems: 'center', gap: 2, py: 1.5, borderTop: '1px solid', borderColor: 'divider', flexWrap: 'wrap' }}
+            >
+              <Typography variant="body2" sx={{ minWidth: 90, fontWeight: 500 }}>
+                {r.nombre}
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', flex: 1 }}>
+                {configurados.length === 0 && (
+                  <Typography variant="body2" color="text.disabled">
+                    Sin conectar
+                  </Typography>
+                )}
+                {configurados.map(([slug, s]) => (
+                  <Chip
+                    key={slug}
+                    size="small"
+                    color={s.estado === 'error' ? 'error' : 'success'}
+                    variant="outlined"
+                    label={`${scopeName(slug)}${s.cuenta ? ` · ${s.cuenta}` : ''}`}
+                    onDelete={canEdit ? () => remove(r.id, slug) : undefined}
+                  />
+                ))}
+              </Box>
+              {canEdit && (
+                <Button size="small" variant="outlined" onClick={() => openDlg(r.id)} disabled={busy}>
+                  Conectar
+                </Button>
+              )}
+            </Box>
+          );
+        })}
+      </Card>
+
+      <Dialog open={dlg !== null} onClose={() => setDlg(null)} maxWidth="sm" fullWidth>
+        <DialogTitle>Conectar {dlgInfo?.nombre}</DialogTitle>
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 2 }}>
+          <Alert severity="info">{dlgInfo?.ayuda}</Alert>
+          <TextField
+            select
+            size="small"
+            label="Ámbito de la cuenta"
+            value={scope}
+            onChange={(e) => setScope(e.target.value)}
+            helperText="«Empresa» comparte la cuenta con todos los departamentos sin cuenta propia."
+          >
+            <MenuItem value="">Empresa (compartida)</MenuItem>
+            {depts.map((d) => (
+              <MenuItem key={d.slug} value={d.slug}>
+                {d.nombre}
+              </MenuItem>
+            ))}
+          </TextField>
+
+          {dlg === 'instagram' && (
+            <>
+              <TextField
+                size="small"
+                label="Token de acceso de Instagram"
+                type="password"
+                value={token}
+                onChange={(e) => setToken(e.target.value)}
+                fullWidth
+              />
+              <TextField
+                size="small"
+                label="App secret (opcional, para canjear un token de corta duración)"
+                type="password"
+                value={secret}
+                onChange={(e) => setSecret(e.target.value)}
+                fullWidth
+              />
+            </>
+          )}
+
+          {dlg === 'tiktok' && (
+            <>
+              <Button variant="outlined" onClick={startTiktok} disabled={busy}>
+                1 · Abrir autorización de TikTok
+              </Button>
+              <TextField
+                size="small"
+                label="2 · Pega la URL de retorno (la del navegador tras autorizar)"
+                value={retUrl}
+                onChange={(e) => setRetUrl(e.target.value)}
+                fullWidth
+                placeholder="https://…?code=…&state=…"
+              />
+            </>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDlg(null)}>Cancelar</Button>
+          {dlg === 'instagram' && (
+            <Button variant="contained" onClick={saveIg} disabled={busy || !token.trim()}>
+              Guardar cuenta
+            </Button>
+          )}
+          {dlg === 'tiktok' && (
+            <Button variant="contained" onClick={finishTiktok} disabled={busy || !retUrl.trim()}>
+              Completar conexión
+            </Button>
+          )}
+          {dlg === 'youtube' && (
+            <Button variant="contained" onClick={connectYoutube} disabled={busy}>
+              Conectar con Google
+            </Button>
+          )}
+          {busy && <CircularProgress size={20} />}
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

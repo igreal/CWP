@@ -12,7 +12,7 @@ requiere_aprobacion: no
 # MCP-DOCS · Google Docs (propuestas y media kit)
 
 ## Propósito
-Documentos comerciales de Subacuático en Google Docs: propuestas a marcas, media kit, briefs de contenido patrocinado e informes mensuales.
+Documentos comerciales del departamento en Google Docs: propuestas a marcas, media kit, briefs de contenido patrocinado e informes mensuales.
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/docs_server.py` sobre las APIs de Docs y Drive.
@@ -30,11 +30,11 @@ Documentos comerciales de Subacuático en Google Docs: propuestas a marcas, medi
 | `docs_anexar` | Añade contenido al final de un documento existente (mismo formato que docs_crear) | No | external |
 | `google_preparar_espacio` | Crea (si no existen) la carpeta raíz del despacho en Google Drive, sus subcarpetas, el registro maestro (Sheets) y las plantillas (Docs), y guarda los alias («registro», «plantilla:acta»…) para los agentes | No | external |
 
-`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
+`read` = lectura · `write` = produce ficheros o registros internos del departamento · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.
 
 ## Seguridad
-- Sin borrado ni compartición: los documentos quedan en Drive de Subacuático y los comparte una persona.
+- Sin borrado ni compartición: los documentos quedan en Drive del departamento y los comparte una persona.
 - Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.

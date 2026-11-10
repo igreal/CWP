@@ -1,7 +1,7 @@
 ---
 id: KB-AFILIACION-PLAYBOOK
 tipo: conocimiento-global
-nombre: Playbook de afiliación para un medio de buceo (buenas prácticas)
+nombre: Playbook de afiliación del vertical (buenas prácticas)
 version: 2.0.0
 estado: vigente
 responsable: HUM-05 + HUM-02
@@ -22,14 +22,14 @@ Objetivo: maximizar el **ingreso por visita** sin perder la confianza del lector
 
 Cada pieza de autoridad enlaza al menos a 2 piezas comerciales relacionadas (y viceversa).
 
-## 2. Qué temas convierten en buceo
+## 2. Qué temas convierten en el vertical
 
-- **Primer equipo propio** (tras el curso): máscara, tubo, aletas, escarpines, ordenador de iniciación, traje. «Qué comprar primero» y «mejores X para principiantes» son las búsquedas más rentables.
-- **Mejoras** (buceador con 20-50 inmersiones): regulador, jackets de viaje, ordenador con aire integrado, linternas, boyas de descompresión (DSMB) y carretes.
-- **Foto y vídeo submarino**: carcasas, cámaras de acción, focos; alto ticket y comunidad fiel.
-- **Viajes**: «mejor época para bucear en X», «crucero de buceo en X», «dónde bucear en Y en Z mes», «bautizo de buceo en <destino turístico>». La estacionalidad manda (`KB-TEMPORADAS`): publicar 6-10 semanas antes de la temporada de reserva.
-- **Comparativas «X vs Y»** entre modelos populares (alta intención, poca competencia).
-- **Regalos**: Navidad, Día del Padre/Madre, cumpleaños («regalos para buceadores»).
+- **Primeras compras o decisiones**: «qué elegir primero» y «mejores opciones para principiantes» suelen tener intención alta.
+- **Mejoras o alternativas**: productos, servicios o métodos para quienes ya tienen experiencia y quieren optimizar.
+- **Soluciones de ticket alto**: categorías con comisión o valor estratégico relevante, definidas en el conocimiento del departamento.
+- **Ofertas estacionales**: búsquedas ligadas a temporada, campañas o fechas clave (`KB-TEMPORADAS`): publicar 6-10 semanas antes de la demanda.
+- **Comparativas «X vs Y»** entre alternativas populares (alta intención, poca competencia).
+- **Regalos y ocasiones**: Navidad, Día del Padre/Madre, cumpleaños o hitos del vertical.
 
 ## 3. Cómo se escribe una pieza que convierte (y es honesta)
 

@@ -11,7 +11,7 @@ ambito: HUM-01, HUM-06
 
 | Fase | Duración | Qué se activa | Puerta para pasar a la siguiente |
 |---|---|---|---|
-| **0. Conexión** | 1-3 días | Credenciales, backlog, programas de afiliación (al menos Amazon y uno de viajes) | `subacuatico-estado` todo en verde; 1 pieza de prueba completa en modo privado |
+| **0. Conexión** | 1-3 días | Credenciales, backlog, programas de afiliación (al menos Amazon y uno de viajes) | estado de conectores del departamento todo en verde; 1 pieza de prueba completa en modo privado |
 | **1. Sombra editorial** | 1 semana | Tareas de DW-00, DW-01, DW-02, DW-07; producción manual pieza a pieza (consultas a DW-03/DW-04) | ≥ 5 piezas completas; HUM-02 acepta ≥ 80 % del backlog propuesto |
 | **2. Producción continua (privado)** | 2 semanas | Todas las tareas programadas salvo DW-06, DW-10; mensajería entre agentes | Flujo sin atascos > 24 h; ≤ 20 % devoluciones; coste de IA por pieza dentro de presupuesto |
 | **3. Publicación con aprobación (público)** | 4 semanas | Modo público; DW-06 y DW-10 con aprobación de HUM-04 en cada pieza/respuesta | 0 incidencias de cumplimiento; ≥ 90 % publicado a tiempo |

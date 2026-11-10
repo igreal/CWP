@@ -1,5 +1,5 @@
 ---
-id: SK-VERIFICAR-SEGURIDAD-BUCEO
+id: SK-VERIFICAR-SEGURIDAD-CONTENIDO
 tipo: skill
 nombre: Verificar hechos, seguridad y cumplimiento
 categoria: Calidad
@@ -11,13 +11,13 @@ mcp_requeridos: [MCP-INVESTIGACION]
 mcp_opcionales: [MCP-MEDIA]
 ---
 
-# SK-VERIFICAR-SEGURIDAD-BUCEO · Verificar la seguridad del buceo
+# SK-VERIFICAR-SEGURIDAD-CONTENIDO · Verificar la seguridad del contenido
 
 ## Descripción
 Comprueba que textos, guiones e imágenes no muestran ni recomiendan prácticas inseguras.
 
 ## Cuándo usarla
-Tipos seguridad, tecnica, guia_destino, crucero y cualquier duda.
+Piezas con riesgo legal, sanitario, financiero, laboral o de seguridad, y cualquier duda.
 
 ## Entradas
 - KB-SEGURIDAD-ETICA
@@ -25,7 +25,7 @@ Tipos seguridad, tecnica, guia_destino, crucero y cualquier duda.
 - guion.md
 
 ## Procedimiento
-1. Contrastar cada recomendación con KB-SEGURIDAD-ETICA y fuentes (DAN, certificadoras).
+1. Contrastar cada recomendación con KB-SEGURIDAD-ETICA y fuentes oficiales o expertas del sector.
 2. Revisar prompts de imagen y escenas.
 3. Veto si hay riesgo; consulta a HUM-07 si hace falta criterio experto.
 

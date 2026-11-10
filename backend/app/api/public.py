@@ -208,12 +208,17 @@ def google_callback(
         slug = tenant.slug if tenant else None
     if not allowed:
         return RedirectResponse(platform_url("/?google=error"), status_code=302)
+    prov = str(data.get("prov") or "google")
+    if prov not in ("google", "youtube"):
+        prov = "google"
+    dpt = str(data.get("dpt") or "")
+    provider = f"{prov}:{dpt}" if dpt else prov
     dest = "/app/empresa?seccion=integraciones&google="
     if error or not code:
         return RedirectResponse(tenant_url(slug, dest + "cancelado"), status_code=302)
     with tenant_scope(tid):
         try:
-            IS.exchange_code(db, code)
+            IS.exchange_code(db, code, provider)
         except IS.IntegrationError as exc:
             db.rollback()
             logger.warning("Fallo conectando Google", extra_data={"tenant": slug, "error": str(exc)})

@@ -24,8 +24,8 @@ Revisada a 13/10/2026. No es asesoramiento jurídico: lo marcado `⚠ verificar`
 
 ## 2. Afiliación
 
-- La relación de afiliación se declara siempre (aunque no haya pago por adelantado): «Este artículo contiene enlaces de afiliado: si compras a través de ellos, Subacuático recibe una comisión sin coste adicional para ti».
-- **Amazon Afiliados** (acuerdo operativo, ⚠ verificar versión vigente): incluir la frase «En calidad de Afiliado de Amazon, Subacuático obtiene ingresos por las compras adscritas que cumplen los requisitos aplicables»; no mostrar precios ni valoraciones de Amazon salvo vía su API con fecha y hora; no usar enlaces de Amazon en correos, PDF ni dispositivos fuera de línea; no ocultar el destino del enlace (sin redirecciones propias que lo disfracen); no comprar a través de los propios enlaces.
+- La relación de afiliación se declara siempre (aunque no haya pago por adelantado): «Este artículo contiene enlaces de afiliado: si compras a través de ellos, el departamento recibe una comisión sin coste adicional para ti».
+- **Amazon Afiliados** (acuerdo operativo, ⚠ verificar versión vigente): incluir la frase «En calidad de Afiliado de Amazon, el departamento obtiene ingresos por las compras adscritas que cumplen los requisitos aplicables»; no mostrar precios ni valoraciones de Amazon salvo vía su API con fecha y hora; no usar enlaces de Amazon en correos, PDF ni dispositivos fuera de línea; no ocultar el destino del enlace (sin redirecciones propias que lo disfracen); no comprar a través de los propios enlaces.
 - **Redes (Awin…) y programas de viajes**: cumplir las condiciones de cada programa (prohibición de pujar por la marca en buscadores, de cupones no autorizados, de usar el logotipo sin permiso). HUM-05 resume las condiciones en `programas.yaml → reglas`.
 - **Google Search**: los enlaces de afiliado llevan `rel="sponsored"` (y `noopener`); las reseñas deben aportar valor propio y evidencia de evaluación (sistema de reseñas de Google): sin prueba propia, se dice cómo se ha evaluado.
 
@@ -41,16 +41,16 @@ Revisada a 13/10/2026. No es asesoramiento jurídico: lo marcado `⚠ verificar`
 ## 4. Propiedad intelectual e imagen
 
 - **Texto**: nunca copiar ni parafrasear de cerca; la cita (art. 32 TRLPI) solo para análisis o crítica, breve, entrecomillada y con fuente.
-- **Imágenes y vídeo**: solo propias, generadas por Subacuático, de bancos con licencia (Pexels: uso gratuito, se acredita igualmente) o cedidas por escrito por el autor/marca. Las fotos de producto de las tiendas solo si el programa de afiliación lo permite.
-- **Música**: solo pistas con licencia guardadas en `datos/subacuatico/musica/` (p. ej. Biblioteca de audio de YouTube, comprobando la licencia de cada pista) — nunca música comercial.
+- **Imágenes y vídeo**: solo propias, generadas por el departamento, de bancos con licencia (Pexels: uso gratuito, se acredita igualmente) o cedidas por escrito por el autor/marca. Las fotos de producto de las tiendas solo si el programa de afiliación lo permite.
+- **Música**: solo pistas con licencia guardadas en `datos/<departamento>/musica/` (p. ej. Biblioteca de audio de YouTube, comprobando la licencia de cada pista) — nunca música comercial.
 - **Marcas registradas**: se pueden nombrar para describir productos; no usar logotipos de forma que sugiera patrocinio; no en miniaturas salvo producto real fotografiado con licencia.
 - **Derecho a la propia imagen** (LO 1/1982): no publicar personas identificables sin consentimiento; con IA no se generan personas reales.
 
 ## 5. Normas de las plataformas (resumen operativo)
 
-| Plataforma | Puntos que más afectan a Subacuático |
+| Plataforma | Puntos que más afectan al departamento |
 |---|---|
-| YouTube | Spam y metadatos engañosos (títulos, etiquetas y miniaturas acordes al contenido); contenido peligroso (no mostrar prácticas de buceo arriesgadas); derechos de autor (Content ID) |
+| YouTube | Spam y metadatos engañosos (títulos, etiquetas y miniaturas acordes al contenido); contenido peligroso (no mostrar prácticas contrarias a `KB-SEGURIDAD-ETICA`); derechos de autor (Content ID) |
 | Instagram | Directrices de la comunidad; contenido de marca; los enlaces no son clicables en pies de foto (enlace en la bio) |
 | TikTok | Normas de la comunidad (actividades peligrosas), contenido de marca, etiquetado de IA; sin auditoría de la app solo publicación privada |
 | WordPress / Google | Políticas de spam de Google: nada de contenido masivo de poco valor, *cloaking* ni texto oculto |

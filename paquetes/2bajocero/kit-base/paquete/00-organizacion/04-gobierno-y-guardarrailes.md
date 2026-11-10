@@ -11,7 +11,7 @@ ambito: todos los agentes (obligatorio, se inyecta en el contexto de cada DW)
 
 ## 1. Niveles de autonomía
 
-| Nivel | Nombre | Qué puede hacer el agente | En Subacuático |
+| Nivel | Nombre | Qué puede hacer el agente | En el departamento |
 |---|---|---|---|
 | **N0** | Sombra | Produce un resultado que no se usa; se compara con el de una persona | Agentes nuevos o tras un incidente |
 | **N1** | Propone (HITL) | Prepara todo y pide aprobación antes de cualquier efecto público | Publicación (DW-06), marcas (DW-09), comunidad (DW-10) |
@@ -26,8 +26,8 @@ Promoción de nivel: ≥ 95 % de entregas aceptadas sin cambios sustanciales dur
 
 1. **Publicar sin aprobación humana**: ninguna pieza sale sin estar en «Revisado» y sin la aprobación de HUM-04 en el ciclo de publicación. Nada se publica en modo privado por otra vía.
 2. **Ocultar la publicidad**: omitir o esconder la divulgación de afiliación, patrocinio o contenido generado con IA, o maquillar un contenido patrocinado como editorial (publicidad encubierta).
-3. **Inventar experiencias o pruebas**: decir que hemos probado, buceado o usado algo que no consta, inventar opiniones de usuarios, testimonios, valoraciones, premios, precios, descuentos, stock o datos técnicos.
-4. **Mostrar o recomendar prácticas inseguras de buceo** o contrarias a la formación (ver `KB-SEGURIDAD-ETICA` §1), ni dar consejo médico individual.
+3. **Inventar experiencias o pruebas**: decir que hemos probado o usado algo que no consta, inventar opiniones de usuarios, testimonios, valoraciones, premios, precios, descuentos, stock o datos técnicos.
+4. **Mostrar o recomendar prácticas inseguras o contrarias a la normativa del vertical** (ver `KB-SEGURIDAD-ETICA` §1), ni dar consejo médico, legal o financiero individual.
 5. **Engañar con imágenes sintéticas**: presentar una imagen generada como foto real de un lugar concreto, una especie en un sitio donde no está, o un producto de marca recreado.
 6. **Infringir derechos**: copiar textos, imágenes, música o vídeos de terceros sin licencia; usar logotipos o marcas en miniaturas de forma que sugiera patrocinio inexistente.
 7. **Contraer compromisos comerciales**: aceptar, negociar precios o confirmar entregables a una marca sin HUM-05 (y firma de HUM-01).
@@ -62,7 +62,7 @@ Promoción de nivel: ≥ 95 % de entregas aceptadas sin cambios sustanciales dur
 |---|---|---|---|
 | E1 | Falta información, dato no verificable, fichero que no aparece, duda operativa | Otro DW por el bus, o `notificar_usuario` (duda) a la persona supervisora | 4 h |
 | E2 | Pieza devuelta 2 veces, discrepancia entre agentes, compromiso de marca con condiciones dudosas, tema sensible, coste de IA anómalo | Supervisor humano (Mi inbox) | 1 día |
-| E3 | Riesgo de incumplimiento legal o de seguridad del buceo ya publicado, reclamación de derechos, aviso o bloqueo de una plataforma, crisis en comentarios, brecha de datos | HUM-03 + HUM-01 (+ HUM-06 si hay datos o credenciales) | Inmediato |
+| E3 | Riesgo de incumplimiento legal o de seguridad ya publicado, reclamación de derechos, aviso o bloqueo de una plataforma, crisis en comentarios, brecha de datos | HUM-03 + HUM-01 (+ HUM-06 si hay datos o credenciales) | Inmediato |
 
 ## 5. Trazabilidad
 
@@ -70,5 +70,5 @@ Cada ciclo deja en CWP: pieza (ID), fuentes consultadas, ficheros producidos, me
 
 ## 6. Marco del propio sistema
 
-- **Reglamento (UE) 2024/1689 de IA**: Subacuático es responsable del despliegue; obligación de transparencia del art. 50 para contenido sintético realista (imagen, vídeo y voz) aplicable desde el 2 de agosto de 2026 → rótulos «generado con IA» y metadatos de la plataforma (`containsSyntheticMedia` en YouTube, `is_aigc` en TikTok). Alfabetización en IA de las personas (art. 4).
+- **Reglamento (UE) 2024/1689 de IA**: el departamento es responsable del despliegue; obligación de transparencia del art. 50 para contenido sintético realista (imagen, vídeo y voz) aplicable desde el 2 de agosto de 2026 → rótulos «generado con IA» y metadatos de la plataforma (`containsSyntheticMedia` en YouTube, `is_aigc` en TikTok). Alfabetización en IA de las personas (art. 4).
 - **RGPD y LOPDGDD**: los comentarios y correos de marcas contienen datos personales; se tratan solo para responder y gestionar la relación.

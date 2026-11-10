@@ -1,6 +1,6 @@
 # Kit de carga · 2bajocero · kit base de medio de contenidos (por departamento)
-# Se usa con:  ./cwp-mac.sh cargar paquetes/subacuatico-afiliados   (Mac)
-#              ./cargar_organizacion.sh apply paquetes/subacuatico-afiliados   (ZGX)
+# Se usa con:  ./cwp-mac.sh cargar paquetes/2bajocero   (Mac)
+#              ./cargar_organizacion.sh apply paquetes/2bajocero   (ZGX)
 
 paquete: ./paquete
 
@@ -15,7 +15,7 @@ humanos:
   HUM-04: Israel <igreal@gmail.com>      # Publicación, Canales y Comunidad
   HUM-05: Israel <igreal@gmail.com>      # Afiliación y Alianzas Comerciales
   HUM-06: Israel <igreal@gmail.com>      # Datos, Plataforma IA y Automatización
-  HUM-07: null                           # Asesor Técnico-Científico de Buceo (externo, no es usuario de CWP)
+  HUM-07: null                           # Asesor técnico del vertical (externo, no es usuario de CWP)
 
 # Si el email de una persona no es usuario de CWP, sus agentes quedan a nombre de este usuario.
 responsable_por_defecto: admin@cognitionworkers.com

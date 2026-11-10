@@ -1,7 +1,7 @@
 ---
 id: MCP-WORDPRESS
 tipo: mcp
-nombre: WordPress www.subacuatico.com
+nombre: WordPress del departamento
 version: 2.0.0
 estado: activo
 origen: "Propio (mcp-servers)"
@@ -9,10 +9,10 @@ endpoint: http://mcp-wordpress:8120/sse
 requiere_aprobacion: no
 ---
 
-# MCP-WORDPRESS · WordPress www.subacuatico.com
+# MCP-WORDPRESS · WordPress del departamento
 
 ## Propósito
-Blog de Subacuático: borradores de artículos, biblioteca de medios, programación de publicaciones, enlaces cortos de afiliado /ir/ y comentarios.
+Blog del departamento: borradores de artículos, biblioteca de medios, programación de publicaciones, enlaces cortos de afiliado /ir/ y comentarios.
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/wordpress_server.py` sobre la API REST de WordPress con contraseña de aplicación (`WP_URL`, `WP_USER`, `WP_APP_PASSWORD`). Enlaces cortos con el plugin Redirection. Guarda `articulo.html` en la carpeta de la pieza.
@@ -33,9 +33,9 @@ Blog de Subacuático: borradores de artículos, biblioteca de medios, programaci
 | `wp_insertar_imagen` | Sustituye en un borrador el marcador (por defecto <!-- IMAGEN_CENTRAL -->) por la imagen ya subida con wp_subir_medio (figure + img con alt + figcaption con el crédito o «Imagen generada con IA») | No | external |
 | `wp_programar` | Programa la publicación de una entrada en fecha_hora (ISO 8601, hora de Madrid si no lleva zona) | Sí | external |
 | `wp_crear_redireccion` | Enlace corto de afiliado /ir/<slug> → URL de afiliado (plugin Redirection, 307, sin indexar) | No | external |
-| `wp_responder_comentario` | Responde a un comentario del blog como la cuenta de Subacuático (aprobado por una persona) | Sí | external |
+| `wp_responder_comentario` | Responde a un comentario del blog como la cuenta autorizada del departamento (aprobado por una persona) | Sí | external |
 
-`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
+`read` = lectura · `write` = produce ficheros o registros internos del departamento · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.

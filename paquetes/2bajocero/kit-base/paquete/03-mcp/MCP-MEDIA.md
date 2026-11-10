@@ -30,18 +30,18 @@ Carpeta de cada pieza y producción visual: generación con IA (imagen, clips de
 | `media_generar_imagen` | Genera una imagen con IA y la guarda como <nombre> (.png o .jpg) en la carpeta de la pieza | No | write |
 | `media_generar_clip` | Genera un clip de vídeo con Veo (4, 6 u 8 s; 16:9 o 9:16) y lo guarda como <nombre>.mp4 | No | write |
 | `media_locucion` | Locución sintética (WAV) del texto | No | write |
-| `media_buscar_stock` | Busca fotos o vídeos REALES con licencia libre en Pexels (consulta en inglés: «manta ray», «coral reef red sea», «scuba diver descending») | No | read |
+| `media_buscar_stock` | Busca fotos o vídeos REALES con licencia libre en Pexels (consulta en inglés definida por el conocimiento del departamento) | No | read |
 | `media_descargar_stock` | Descarga a la pieza una foto o vídeo de Pexels (url_descarga de media_buscar_stock) y anota el crédito (autor y URL) en creditos.json para citarlo en el artículo y la descripción | No | write |
 | `media_componer_imagen` | Compone una imagen final a partir de una base de la pieza: formato youtube (miniatura 1280×720), short (portada 1080×1920), blog (destacada 1200×675), central (1600×900), instagram (1080×1350) o cuadrado | No | write |
 | `media_montar_video` | Monta un vídeo | No | write |
 
-`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
+`read` = lectura · `write` = produce ficheros o registros internos del departamento · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.
 
 ## Seguridad
-- Solo escribe dentro de `datos/subacuatico/piezas/<código>/`; los nombres de fichero se validan.
+- Solo escribe dentro de `datos/<departamento>/piezas/<código>/`; los nombres de fichero se validan.
 - Toda generación con IA se registra en `ia.json` y marca la pieza como contenido con IA.
-- Los prompts visuales llevan reglas de buceo responsable (flotabilidad, no tocar fauna, equipo completo) y sin marcas ni textos.
+- Los prompts visuales llevan las reglas de seguridad y estilo del departamento, sin marcas ni textos salvo autorización.
 - Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.

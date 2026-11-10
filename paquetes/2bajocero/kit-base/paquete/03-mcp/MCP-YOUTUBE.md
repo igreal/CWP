@@ -1,7 +1,7 @@
 ---
 id: MCP-YOUTUBE
 tipo: mcp
-nombre: YouTube (canal Subacuático)
+nombre: YouTube del departamento
 version: 2.0.0
 estado: activo
 origen: "Propio (mcp-servers)"
@@ -9,10 +9,10 @@ endpoint: http://mcp-youtube:8121/sse
 requiere_aprobacion: no
 ---
 
-# MCP-YOUTUBE · YouTube (canal Subacuático)
+# MCP-YOUTUBE · YouTube del departamento
 
 ## Propósito
-Canal de YouTube de Subacuático: subida de vídeos y Shorts (privados y programados), miniaturas, metadatos, comentarios, investigación de vídeos y YouTube Analytics.
+Canal de YouTube del departamento: subida de vídeos y Shorts (privados y programados), miniaturas, metadatos, comentarios, investigación de vídeos y YouTube Analytics.
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/youtube_server.py` (YouTube Data API v3 y YouTube Analytics API v2) con el perfil OAuth «medios» (`./cwp-mac.sh google-autorizar-medios`). Las subidas son trabajos en segundo plano.
@@ -34,7 +34,7 @@ Canal de YouTube de Subacuático: subida de vídeos y Shorts (privados y program
 | `yt_responder_comentario` | Responde a un comentario como el canal | Sí | external |
 | `yt_comentar` | Comentario del canal en un vídeo propio (p. ej. enlaces y divulgación) | Sí | external |
 
-`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
+`read` = lectura · `write` = produce ficheros o registros internos del departamento · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.

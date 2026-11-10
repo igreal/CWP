@@ -49,7 +49,7 @@ flowchart TB
   end
 
   subgraph ASE["Asesoría técnica"]
-    HUM07["HUM-07 Asesor Técnico-Científico<br/>de Buceo (externo)"]
+    HUM07["HUM-07 Asesor técnico<br/>del vertical (externo)"]
   end
 
   HUM01 --> HUM02 & HUM03 & HUM04 & HUM05 & HUM06
@@ -76,7 +76,7 @@ flowchart TB
 | DW-08 | Gestor de Afiliación | Afiliación | HUM-05 | N2 / N2 | `01-agentes/DW-08-gestor-afiliacion.md` |
 | DW-09 | Alianzas y Patrocinios | Afiliación | HUM-05 | N1 / N1 | `01-agentes/DW-09-alianzas-patrocinios.md` |
 | DW-10 | Comunidad | Publicación | HUM-04 | N1 / N2 | `01-agentes/DW-10-comunidad.md` |
-| DW-11 | Verificador de Hechos y Seguridad del Buceo | Calidad | HUM-03 | N2 / N2 | `01-agentes/DW-11-verificador-seguridad.md` |
+| DW-11 | Verificador de hechos, seguridad y cumplimiento | Calidad | HUM-03 | N2 / N2 | `01-agentes/DW-11-verificador-seguridad.md` |
 | DW-12 | Vigía de tendencias | Ideación | HUM-02 | N1 / N2 | `01-agentes/DW-12-vigia-tendencias.md` |
 
 ## Correspondencia con el proceso de publicación

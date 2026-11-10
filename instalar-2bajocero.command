@@ -3,7 +3,7 @@
 # Plataforma → Paquetes .cwpkg: sube la versión, enseña la vista previa y pide confirmación.
 cd "$(dirname "$0")"
 set -euo pipefail
-PKG=paquetes-cwpkg/dist/2bajocero-0.4.0.cwpkg
+PKG=paquetes-cwpkg/dist/2bajocero-0.4.1.cwpkg
 INSTALADOR=igreal@gmail.com
 dc() { docker compose --env-file .env.mac -f docker-compose.yml -f docker-compose.mac.yml "$@"; }
 [ -f "$PKG" ] || { echo "✘ No existe $PKG"; exit 1; }
@@ -20,7 +20,7 @@ db = SessionLocal()
 sobre = os.environ["SOBRE"] == "1"
 try:
     if os.environ["MODO"] == "previa":
-        r, avisos, nuevo = P.upload_release(db, open("/tmp/paquete.cwpkg", "rb").read(), filename="2bajocero-0.4.0.cwpkg")
+        r, avisos, nuevo = P.upload_release(db, open("/tmp/paquete.cwpkg", "rb").read(), filename="2bajocero-0.4.1.cwpkg")
         db.commit()
         print(f"RELEASE={r.id}")
         v = P.preview(db, str(r.id), overwrite=sobre)

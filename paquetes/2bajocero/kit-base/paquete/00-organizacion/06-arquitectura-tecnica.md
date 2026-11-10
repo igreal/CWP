@@ -26,7 +26,7 @@ Consola CWP ──▶ API CWP ──▶ LLM en la nube (Gemini / Qwen)
                        └─ MCP-INVESTIGACION(mcp-investigacion:8127) RSS, Reddit, autocompletado, web, WoRMS/GBIF
 ```
 
-Todos los conectores de Subacuático comparten `datos/subacuatico` (en el contenedor `/data/subacuatico`):
+Todos los conectores del departamento comparten `datos/<departamento>` (en el contenedor `/data/<departamento>`):
 
 | Carpeta | Contenido |
 |---|---|
@@ -54,7 +54,7 @@ Todos los conectores de Subacuático comparten `datos/subacuatico` (en el conten
 
 ## Modo de publicación
 
-`SUBACUATICO_MODO_PUBLICACION` en `.env.mac`: `privado` (por defecto) o `publico`. En privado: WordPress queda en borrador, YouTube privado sin fecha, Instagram retenido en la cola y TikTok SELF_ONLY. Lo cambia HUM-06 con autorización de HUM-01 (reinicio de los conectores). Las publicaciones retenidas no se liberan solas: DW-06 las reprograma tras el cambio.
+`MODO_PUBLICACION` del departamento en `.env.mac`: `privado` (por defecto) o `publico`. En privado: WordPress queda en borrador, YouTube privado sin fecha, Instagram retenido en la cola y TikTok SELF_ONLY. Lo cambia HUM-06 con autorización de HUM-01 (reinicio de los conectores). Las publicaciones retenidas no se liberan solas: DW-06 las reprograma tras el cambio.
 
 ## Modelos de IA por agente
 

@@ -1,7 +1,7 @@
 ---
 id: MCP-GMAIL
 tipo: mcp
-nombre: Gmail de Subacuático (marcas y alianzas)
+nombre: Gmail del departamento (marcas y alianzas)
 version: 2.0.0
 estado: activo
 origen: "Propio (mcp-servers)"
@@ -9,10 +9,10 @@ endpoint: http://mcp-gmail:8110/sse
 requiere_aprobacion: no
 ---
 
-# MCP-GMAIL · Gmail de Subacuático (marcas y alianzas)
+# MCP-GMAIL · Gmail del departamento (marcas y alianzas)
 
 ## Propósito
-Buzón de Subacuático para propuestas de marcas, agencias y redes de afiliación: leer, buscar, etiquetar bajo CWP/… y dejar borradores de respuesta para revisión humana.
+Buzón del departamento para propuestas de marcas, agencias y redes de afiliación: leer, buscar, etiquetar bajo CWP/… y dejar borradores de respuesta para revisión humana.
 
 ## Origen e implementación
 - **Implementación**: Servidor propio `mcp-servers/servers/gmail_server.py` (OAuth de usuario, `google-autorizar`).
@@ -32,7 +32,7 @@ Buzón de Subacuático para propuestas de marcas, agencias y redes de afiliació
 | `gmail_enviar` | ENVÍA un correo desde el buzón del despacho | Sí | external |
 | `gmail_estado` | Comprueba la conexión: cuenta autorizada, total de mensajes y alias de recursos configurados | No | read |
 
-`read` = lectura · `write` = produce ficheros o registros internos de Subacuático · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
+`read` = lectura · `write` = produce ficheros o registros internos del departamento · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 
 ## Agentes autorizados
 Los permisos concretos de cada agente (qué tools) están en su ficha, sección *MCP y permisos*.

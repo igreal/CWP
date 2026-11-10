@@ -4,6 +4,7 @@
  * Doto para momentos hero), color solo para estado y el rojo como única interrupción.
  */
 
+import { alpha } from '@mui/material/styles';
 import {
   typeLineHeight,
   typeScale,
@@ -238,6 +239,15 @@ export const isLightTheme = ACTIVE_THEME_MODE === 'light';
 /** Superposición translúcida sobre el fondo (hover, filas cambiadas, retícula). */
 export const overlay = (opacity: number) =>
   isLightTheme ? `rgba(0, 0, 0, ${opacity})` : `rgba(255, 255, 255, ${opacity})`;
+
+/**
+ * alpha() que admite variables CSS: MUI `alpha()` solo acepta colores literales y
+ * rompe con `var(--cwp-accent, …)` (color de marca dinámico). Con var() usa color-mix.
+ */
+export const alphaColor = (color: string, opacity: number): string =>
+  color.includes('var(')
+    ? `color-mix(in srgb, ${color} ${Math.round(opacity * 100)}%, transparent)`
+    : alpha(color, opacity);
 
 export const typography = {
   /** Space Grotesk — cuerpo e interfaz */
