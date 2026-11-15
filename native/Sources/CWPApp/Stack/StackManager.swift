@@ -45,9 +45,9 @@ struct StackError: LocalizedError {
 @MainActor
 final class StackManager {
     private var procs: [ManagedProcess] = []
-    private(set) var apiBase = URL(string: "http://127.0.0.1:8003")!
+    private(set) var apiBase = URL(string: "http://127.0.0.1:8004")!
 
-    let pgPort = 5433
+    let pgPort = 5434
     let redisPort = 6390
 
     private func proc(_ name: String) -> ManagedProcess {
@@ -125,7 +125,7 @@ final class StackManager {
         var env2 = env
         env2["PYTHONPATH"] = backendDir.appendingPathComponent("backend").path
         env2["ENVIRONMENT"] = env2["ENVIRONMENT"] ?? "development"
-        try proc("backend").run(python, ["-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8003"], env: env2, workdir: backendDir)
+        try proc("backend").run(python, ["-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8004"], env: env2, workdir: backendDir)
         try await waitHTTP(apiBase.appendingPathComponent("health"), timeout: 60)
     }
 

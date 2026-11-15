@@ -3,7 +3,7 @@ import Foundation
 /// Cliente REST de la API de CWP (backend embebido o NAS remoto).
 /// Auth: JWT en Authorization: Bearer, guardado en Keychain como "cwp.jwt".
 actor APIClient {
-    var base = URL(string: "http://127.0.0.1:8003")!
+    var base = URL(string: "http://127.0.0.1:8004")!
     /// Perfil remoto opcional (NAS): cambia base a https://cwp.nostromo2122.synology.me
     var remoteProfile: String?
 
