@@ -4,7 +4,7 @@ import { noticeHref, sinceLabel } from './busApi';
 describe('busApi · utilidades de la bandeja', () => {
   it('enlaza cada aviso con su pantalla', () => {
     expect(noticeHref({ tipo: 'ciclo', id: 'r1' })).toBe('/app/inbox/runs/r1');
-    expect(noticeHref({ tipo: 'consulta', id: 's1' })).toBe('/app/inbox/chats/s1');
+    expect(noticeHref({ tipo: 'consulta', id: 's1' })).toBe('/app/chats/s1');
     expect(noticeHref({ tipo: 'expediente', id: 'c1' })).toBe('/app/expedientes/c1');
     expect(noticeHref({ tipo: 'mensaje', id: 'm1' })).toBe('/app/mensajeria?m=m1');
     expect(noticeHref(null)).toBeNull();

@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     PASSWORD_RESET_TOKEN_EXPIRE_SECONDS: int = 3600
+    MAGIC_LINK_TOKEN_EXPIRE_SECONDS: int = 900
 
     ENVIRONMENT: str = "development"
     APP_SECURITY_MODE: str = "development"
@@ -149,6 +150,9 @@ class Settings(BaseSettings):
 
     RUNS_TICKER_ENABLED: bool = True
     RUNS_TICKER_INTERVAL_S: int = 60
+    # Tareas programadas: escalonado global para no saturar el LLM local
+    SCHEDULED_MAX_INFLIGHT: int = 2
+    SCHEDULED_MIN_GAP_S: int = 90
     # CWP 5.0 · runtime 24/7: en Docker el ticker vive en el servicio «worker»
     # (python -m app.worker) y el backend web arranca con RUNS_TICKER_ENABLED=false.
     CWP_DEFAULT_MAX_CONCURRENT_AGENTS: int = 3

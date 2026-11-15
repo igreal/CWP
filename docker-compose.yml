@@ -190,6 +190,9 @@ services:
       MCP_AFILIADOS_PORT: 8125
       MCP_MEDIA_PORT: 8126
       MCP_INVESTIGACION_PORT: 8127
+      MCP_IMAGENES_PORT: 8128
+      COMFYUI_URL: http://comfyui:8188
+      IMAGEN_DIR: /data/imagenes
       SUBACUATICO_DIR: /data/subacuatico
       SUBACUATICO_MODO_PUBLICACION: ${SUBACUATICO_MODO_PUBLICACION:-privado}
       WP_URL: ${WP_URL:-}
@@ -283,11 +286,57 @@ services:
       - ./datos/subacuatico:/data/subacuatico
     command: ["python", "servers/media_server.py"]
 
+  # Aliseda · departamento PBC (paquetes/aliseda-pbc): scoring EBR, cribado de listas,
+  # registro de operaciones y checklists de diligencia debida. Datos en ./datos/pbc
+  mcp-pbc:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_PBC_PORT: 8116
+      PBC_DATA_DIR: /data/pbc
+      TZ: Europe/Madrid
+    volumes:
+      - ./datos/pbc:/data/pbc
+    command: ["python", "servers/pbc_server.py"]
+
   mcp-investigacion:
     build: ./mcp-servers
     restart: unless-stopped
     environment: *mcp_sub_env
     command: ["python", "servers/investigacion_server.py"]
+
+  # Motor local de imagen: ComfyUI + FLUX.1-schnell sobre la GPU del host (CDI).
+  # Checkpoint en volumen `comfyui_models` (se descarga una vez); PNGs en ./datos/imagenes.
+  # UI local opcional en http://localhost:8188 · API interna para mcp-imagenes.
+  comfyui:
+    build:
+      context: ./mcp-servers
+      dockerfile: Dockerfile.comfyui
+    restart: unless-stopped
+    devices:
+      - "nvidia.com/gpu=all"
+    environment:
+      COMFYUI_PORT: 8188
+      IMAGEN_CKPT_FILE: ${IMAGEN_CKPT_FILE:-flux1-schnell-fp8.safetensors}
+      IMAGEN_CKPT_URL: ${IMAGEN_CKPT_URL:-https://huggingface.co/Comfy-Org/flux1-schnell/resolve/main/flux1-schnell-fp8.safetensors}
+      IMAGEN_OUTPUT_DIR: /data/imagenes
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - comfyui_models:/app/ComfyUI/models
+      - ./datos/imagenes:/data/imagenes
+    ports:
+      - "127.0.0.1:${COMFYUI_UI_PORT:-8188}:8188"
+
+  # MCP que expone ComfyUI a los agentes de CWP: generar, listar, estado.
+  mcp-imagenes:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: *mcp_sub_env
+    volumes:
+      - ./datos/imagenes:/data/imagenes
+    depends_on:
+      - comfyui
+    command: ["python", "servers/imagenes_server.py"]
 
   backend:
     build:
@@ -492,3 +541,4 @@ volumes:
   redis_data:
   cwp_files:
   mcp_utils_data:
+  comfyui_models:

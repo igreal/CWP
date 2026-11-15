@@ -36,6 +36,7 @@ import {
   SkillTree,
 } from '../types/platform';
 import {
+  ChatUsage,
   AuditEvent,
   ChatSession,
   ChatStreamEvent,
@@ -331,6 +332,16 @@ class ApiService {
     await this.api.post('/auth/recuperar-password', { email });
   }
 
+  async requestMagicLink(email: string): Promise<{ message: string; dev_link?: string }> {
+    const { data } = await this.api.post('/auth/magic-link', { email });
+    return data;
+  }
+
+  async resendMagicLink(userId: string): Promise<{ status: string; sent: boolean; dev_link?: string }> {
+    const { data } = await this.api.post(`/admin/users/${userId}/magic-link`);
+    return data;
+  }
+
   async needsFirstAdmin(): Promise<boolean> {
     const { data } = await this.api.get('/auth/needs-first-admin');
     return Boolean(data?.needs);
@@ -421,7 +432,7 @@ class ApiService {
 
   async createUser(payload: {
     email: string;
-    password: string;
+    password?: string;
     role_id: string;
     first_name?: string;
     last_name?: string;
@@ -1152,6 +1163,11 @@ class ApiService {
       agent_slug: agentSlug,
       inbox_item_slug: inboxItemSlug ?? null,
     }, { timeout: 120_000 });
+    return data;
+  }
+
+  async getChatUsage(sessionId: string): Promise<ChatUsage> {
+    const { data } = await this.api.get(`/inbox/sessions/${sessionId}/usage`, { timeout: 30_000 });
     return data;
   }
 

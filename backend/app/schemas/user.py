@@ -75,13 +75,16 @@ class UserUpdate(BaseModel):
         return v
 
 class UserAdminCreate(UserBase):
-    password: str = Field(..., min_length=8)
+    # Sin contraseña → el usuario entra por magic link (se le envía invitación).
+    password: Optional[str] = Field(None, min_length=8)
     role_id: str
     avatar_url: Optional[str] = None
     background_image: Optional[str] = None
-    
+
     @validator('password')
     def validate_password(cls, v):
+        if v in (None, ''):
+            return None
         is_valid, errors = validate_password_strength(v)
         if not is_valid:
             raise ValueError('; '.join(errors))

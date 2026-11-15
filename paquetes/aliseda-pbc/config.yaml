@@ -1,0 +1,58 @@
+# Kit de carga · Aliseda — Departamento PBC (gestión subcontratada de PBC/FT)
+# Se usa con:  ./cargar_organizacion.sh apply paquetes/aliseda-pbc   (ZGX)
+#              ./cwp-mac.sh cargar paquetes/aliseda-pbc              (Mac)
+# Destino multiempresa: empresa «aliseda», departamento «PBC» (ver README del kit).
+
+paquete: ./paquete
+
+# Personas que ocupan cada rol humano del organigrama UPBC real (Descargas/PBC).
+# «Nombre» sin email = puesto con titular pero sin usuario de CWP (las aprobaciones
+# de sus agentes van al responsable_por_defecto hasta que se den de alta).
+humanos:
+  HUM-01: Francisco Martín Casares      # Director Área PBC/FT Corporativo · Representante ante SEPBLAC
+  HUM-02: Elena Guillén del Real        # Responsable PBC/FT Aliseda · Autorizada ante SEPBLAC
+  HUM-03: Analista Senior Propuestas    # Analista Senior · gestión de propuestas
+  HUM-04: Analista Senior Exámenes      # Analista Senior · exámenes especiales y soporte control interno
+  HUM-05: Analista Senior Controles     # Analista Senior · controles e informes
+  HUM-06: null                          # Analistas de propuestas (2)
+  HUM-07: null                          # Analistas ADVANT de propuestas (4)
+  HUM-08: null                          # BPO · administración, screening, homologaciones e incentivos
+  HUM-09: null                          # OCI Aliseda (órgano de control interno; no es plantilla del área)
+
+# Si el email de una persona no es usuario de CWP, sus agentes quedan a nombre de este usuario.
+responsable_por_defecto: admin@cognitionworkers.com
+
+autonomia:
+  # PBC es materia regulada: toda decisión sustantiva la toma una persona (HITL).
+  forzar_nivel: N1              # null | N0 | N1 | N2 | N3 (nunca supera el máximo de cada agente)
+
+# Agentes listos para usar desde la consola (activo) o desactivados (detenido)
+estado_agentes: activo
+# Tareas programadas (triggers.yaml): se guardan en la ficha del agente; true = marcadas como activas
+activar_triggers: false
+
+compilar_prompts: true
+publicar_skills: true
+
+# Al cargar se sustituye la organización de la empresa destino, incluidas sus áreas de conocimiento
+# (se conserva el área «general»), y se da acceso de lectura al rol operador a los MCP del paquete.
+borrar_conocimiento_anterior: true
+conceder_rol_operador: true
+
+modelos:
+  ollama_url: http://host.docker.internal:11434
+  llm: null                     # null = el LLM_MODEL de CWP
+  perfiles:
+    rigor:          {temperatura: 0.05, agentes: [DW-02, DW-03, DW-04, DW-05]}
+    redaccion:      {temperatura: 0.3, agentes: [DW-01, DW-07, DW-08]}
+    operativo:      {temperatura: 0.15, agentes: [DW-00, DW-06]}
+
+# Endpoints de los MCP (servicios del docker-compose). Con endpoint, el conector queda activo
+# y el cargador descubre sus tools en vivo conservando la clasificación del .md.
+mcp_endpoints:
+  MCP-UTILS: http://mcp-utils:8105/sse
+  MCP-GMAIL: http://mcp-gmail:8110/sse
+  MCP-SHEETS: http://mcp-sheets:8111/sse
+  MCP-DOCS: http://mcp-docs:8112/sse
+  MCP-M365: http://mcp-m365:8114/sse
+  MCP-PBC: http://mcp-pbc:8116/sse

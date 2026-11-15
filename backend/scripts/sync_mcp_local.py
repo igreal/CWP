@@ -125,6 +125,24 @@ LOCAL_MCP = [
              "governance": "external"},
         ],
     },
+    {
+        "slug": "imagenes",
+        "name": "Imágenes",
+        "domain": "Generación local de imagen con ComfyUI + FLUX (GPU del host, sin APIs externas)",
+        "accent": "violet",
+        "host": "mcp-imagenes",
+        "port": 8128,
+        "path": "/sse",
+        "tools": [
+            {"slug": "imagen_estado", "name": "imagen_estado",
+             "desc": "Estado del motor local de imagen (ComfyUI, GPU, cola).", "governance": "read"},
+            {"slug": "imagen_listar", "name": "imagen_listar",
+             "desc": "Lista las imágenes generadas con su metadato.", "governance": "read"},
+            {"slug": "imagen_generar", "name": "imagen_generar",
+             "desc": "Genera una imagen con FLUX.1-schnell y la guarda en /data/imagenes.",
+             "governance": "write"},
+        ],
+    },
 ]
 
 

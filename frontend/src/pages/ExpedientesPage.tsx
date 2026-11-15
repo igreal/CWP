@@ -562,7 +562,7 @@ function StepCard({
           </>
         )}
         {s.consulta && (
-          <Button size="small" component={RouterLink} to={`/app/inbox/chats/${s.consulta}`}>
+          <Button size="small" component={RouterLink} to={`/app/chats/${s.consulta}`}>
             Ver trabajo del agente
           </Button>
         )}

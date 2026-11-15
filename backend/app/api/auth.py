@@ -40,6 +40,7 @@ from app.schemas.auth import (
     LoginResponse,
     RefreshTokenRequest,
     LogoutRequest,
+    MagicLinkRequest,
     RecuperarPasswordRequest,
     RestablecerPasswordRequest,
 )
@@ -531,6 +532,154 @@ async def microsoft_oauth_callback(
         (parsed.scheme, parsed.netloc, parsed.path, parsed.params, parsed.query, fragment)
     )
     return redirect_response
+
+
+# ─────────────────────────────── Magic link ─────────────────────────────────
+# Acceso sin contraseña: POST /magic-link envía un correo con un enlace de un
+# solo uso (15 min) que apunta a GET /magic-link/verify del backend. Tras
+# validar, se redirige a la consola de la empresa con los tokens en el fragmento
+# (mismo mecanismo que el callback de Microsoft).
+
+@router.post("/magic-link", response_model=dict)
+async def request_magic_link(
+    request: Request,
+    body: MagicLinkRequest,
+    db: Session = Depends(get_db),
+):
+    """Pide un enlace de acceso. Respuesta genérica siempre: no revela si el
+    email existe, está activo o pertenece a esta empresa."""
+    ip = get_remote_address(request)
+    try:
+        await apply_rate_limit(
+            request,
+            "30/hour" if settings.ENVIRONMENT != "production" else "5/hour",
+            lambda: f"magic_link:{ip}",
+            "Demasiados intentos. Intenta más tarde.",
+            fail_open=False,
+        )
+    except HTTPException as e:
+        if e.status_code == status.HTTP_429_TOO_MANY_REQUESTS:
+            logger.log_security_event(
+                "rate_limit_exceeded_magic_link",
+                {"ip": ip, "endpoint": "/auth/magic-link"},
+                "warning",
+            )
+        raise
+
+    from app.core.tenancy import current_tenant_id
+    from app.services import magic_link as ml
+    from app.services.mailer import send_magic_link
+    from app.services.tenant_service import membership
+
+    email_lower = body.email.lower().strip()
+    tid = current_tenant_id()
+    user = (
+        db.query(User)
+        .filter(User.email == email_lower, User.is_active == True, User.deleted_at.is_(None))  # noqa: E712
+        .first()
+    )
+    allowed = user is not None and (
+        user.is_superadmin
+        or (tid and membership(db, user.id, tid) is not None
+            and membership(db, user.id, tid).is_active)
+    )
+    url = None
+    sent = False
+    if allowed:
+        try:
+            token = ml.create_token(str(user.id), tid)
+            url = ml.verify_url(token)
+            sent = send_magic_link(db, user.email, url)
+            logger.log_security_event(
+                "magic_link_requested",
+                {"user_id": str(user.id), "email_anon": anonymize_email(user.email), "sent": sent},
+                "info",
+            )
+            if not sent and settings.ENVIRONMENT == "production":
+                logger.error(
+                    "Magic link no enviado: sin SMTP configurado",
+                    ErrorCodes.INTERNAL_ERROR,
+                    extra_data={"user_id": str(user.id)},
+                )
+        except Exception as exc:  # noqa: BLE001
+            logger.error("Error emitiendo magic link", ErrorCodes.INTERNAL_ERROR, exc_info=exc)
+            url = None
+
+    resp = {"message": "Si el correo está registrado, recibirás un enlace de acceso."}
+    if url and not sent and settings.ENVIRONMENT != "production":
+        # PRE/desarrollo sin SMTP: el enlace viaja en la respuesta para poder probar.
+        resp["dev_link"] = url
+    return resp
+
+
+@router.get("/magic-link/verify")
+def verify_magic_link(
+    request: Request,
+    token: Optional[str] = None,
+    db: Session = Depends(get_db),
+):
+    """Canjea el enlace del correo: sesión + redirección a la consola de la empresa."""
+    from app.core.tenancy import system_scope
+    from app.services import magic_link as ml
+    from app.services.tenant_service import tenant_url
+
+    def _fail(reason: str) -> RedirectResponse:
+        logger.log_security_event("magic_link_failed", {"reason": reason}, "warning")
+        return _build_oauth_error_redirect(f"magic_{reason}")
+
+    if not token:
+        return _fail("invalid")
+    consumed = ml.consume_token(token)
+    if not consumed:
+        return _fail("expired")
+    user_id, tenant_id = consumed
+
+    # El tenant del token es el que manda: todas las consultas van en system_scope
+    # porque el host por el que entra el clic puede no resolver empresa.
+    from app.models.tenant import Tenant
+
+    with system_scope():
+        if tenant_id and not ml.user_in_tenant(db, user_id, tenant_id):
+            return _fail("not_member")
+        user = db.query(User).filter(User.id == user_id).first()
+        if not user or not user.is_active or user.deleted_at is not None:
+            return _fail("inactive")
+        t = db.query(Tenant).filter(Tenant.id == tenant_id).first() if tenant_id else None
+        slug = t.slug if t else None
+    success_url = tenant_url(slug, "/app") if slug else _build_frontend_url("/app")
+
+    # La sesión se emite con el tenant del token en contexto: el JWT lleva su tid.
+    from app.core.tenancy import reset_current_tenant, set_current_tenant
+
+    ctx_token = set_current_tenant(tenant_id) if tenant_id else None
+    try:
+        user.last_login_at = datetime.now(timezone.utc)
+        if not user.is_verified:
+            user.is_verified = True
+        if user.auth_provider == "local":
+            user.auth_provider = "magic_link"
+        db.commit()
+        logger.log_security_event(
+            "magic_link_login_success",
+            {"user_id": str(user.id), "email_anon": anonymize_email(user.email)},
+            "info",
+        )
+
+        redirect_response = RedirectResponse(url=success_url, status_code=status.HTTP_302_FOUND)
+        tokens = _apply_session_cookies(redirect_response, request, user)
+    finally:
+        if ctx_token is not None:
+            reset_current_tenant(ctx_token)
+    parsed = urlparse(success_url)
+    fragment = urlencode({
+        "oauth_token": tokens["access_token"],
+        "oauth_refresh": tokens["refresh_token"],
+    })
+    redirect_response.headers["Location"] = urlunparse(
+        (parsed.scheme, parsed.netloc, parsed.path, parsed.params, parsed.query, fragment)
+    )
+    return redirect_response
+
 
 @router.delete("/delete-account", status_code=status.HTTP_204_NO_CONTENT)
 def delete_account(

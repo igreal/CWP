@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { WorkspaceProvider } from './contexts/WorkspaceContext';
 import { AuthGuard } from './components/AuthGuard';
@@ -13,7 +13,7 @@ import { CapacidadesPage } from './pages/CapacidadesPage';
 import { ConocimientoPage } from './pages/ConocimientoPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { InboxPage } from './pages/InboxPage';
-import { ChatPage } from './pages/ChatPage';
+import { ChatsPage } from './pages/ChatsPage';
 import { RunPage } from './pages/RunPage';
 import { McpsPage } from './pages/McpsPage';
 import { UsuariosPage } from './pages/UsuariosPage';
@@ -68,6 +68,12 @@ function RootRedirect() {
   return <Navigate to={target} replace />;
 }
 
+/** Compat: los enlaces antiguos /app/inbox/chats/:id apuntan ahora a /app/chats/:id. */
+function ChatRedirect() {
+  const { chatId } = useParams<{ chatId: string }>();
+  return <Navigate to={`/app/chats/${chatId ?? ''}`} replace />;
+}
+
 function TabGuard({ tab, children }: { tab: string; children: React.ReactNode }) {
   const { canViewTab, isLoading } = useAuth();
   if (isLoading) return null;
@@ -102,7 +108,9 @@ export default function App() {
             <Route path="constelacion" element={<TabGuard tab="constelacion"><ConstelacionPage /></TabGuard>} />
             <Route path="documentos" element={<TabGuard tab="documentos"><MisDocumentosPage /></TabGuard>} />
             <Route path="inbox/runs/:runId" element={<TabGuard tab="inbox"><RunPage /></TabGuard>} />
-            <Route path="inbox/chats/:chatId" element={<TabGuard tab="inbox"><ChatPage /></TabGuard>} />
+            <Route path="inbox/chats/:chatId" element={<ChatRedirect />} />
+            <Route path="chats" element={<TabGuard tab="inbox"><ChatsPage /></TabGuard>} />
+            <Route path="chats/:chatId" element={<TabGuard tab="inbox"><ChatsPage /></TabGuard>} />
             <Route path="expedientes" element={<TabGuard tab="inbox"><ExpedientesPage /></TabGuard>} />
             <Route path="expedientes/:caseId" element={<TabGuard tab="inbox"><ExpedientesPage /></TabGuard>} />
             <Route path="organigrama" element={<TabGuard tab="organigrama"><OrganigramaPage /></TabGuard>} />

@@ -222,6 +222,21 @@ def get_chat_session(
     return SessionOut(**_session_out(session))
 
 
+@router.get("/sessions/{session_id}/usage")
+def get_chat_session_usage(
+    session_id: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(_require_inbox_user),
+):
+    """Tokens consumidos: en esta sesión y en total por el agente."""
+    from app.services.inbox_service import chat_usage
+
+    session = get_session_for_user(db, session_id, user)
+    if not session:
+        raise HTTPException(status_code=404, detail="Sesión no encontrada")
+    return chat_usage(db, session)
+
+
 @router.post("/sessions/{session_id}/messages", response_model=SendMessageOut)
 async def post_chat_message(
     session_id: str,

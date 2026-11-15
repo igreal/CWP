@@ -497,7 +497,28 @@ export const transitions = {
     easeOut: 'cubic-bezier(0.0, 0, 0.2, 1)',
     easeIn: 'cubic-bezier(0.4, 0, 1, 1)',
     sharp: 'cubic-bezier(0.4, 0, 0.6, 1)',
+    /** Salida generosa estilo opencode: rápida al inicio, asentamiento largo. */
+    expo: 'cubic-bezier(0.16, 1, 0.3, 1)',
   },
+};
+
+/**
+ * Capa «fx» del rediseño: texturas de retícula, halos y presets de movimiento.
+ * Todas las animaciones respetan prefers-reduced-motion (ver index.css).
+ */
+export const fx = {
+  ease: transitions.easing.expo,
+  easeInOut: transitions.easing.easeInOut,
+  duration: { fast: 140, base: 220, slow: 340, chart: 700 },
+  /** Retícula de puntos del fondo de consola (casi imperceptible). */
+  dotGrid: isLightTheme ? 'rgba(0,0,0,0.055)' : 'rgba(255,255,255,0.05)',
+  dotGridSize: 22,
+  dotGridImage: `radial-gradient(circle at 1px 1px, ${isLightTheme ? 'rgba(0,0,0,0.055)' : 'rgba(255,255,255,0.05)'} 1px, transparent 0)`,
+  /** Halo sutil del acento para focos y elementos activos. */
+  glowAccent: `0 0 0 1px ${alphaColor(colors.accent.main, 0.45)}, 0 0 18px ${alphaColor(colors.accent.main, 0.18)}`,
+  glowSoft: `0 0 0 1px ${colors.border.strong}, 0 0 24px ${overlay(0.05)}`,
+  /** Transición estándar de paneles que se muestran/ocultan. */
+  panelTransition: `transform ${340}ms cubic-bezier(0.16, 1, 0.3, 1), opacity ${220}ms ease-out, width ${340}ms cubic-bezier(0.16, 1, 0.3, 1)`,
 };
 
 export const logoPaths = {

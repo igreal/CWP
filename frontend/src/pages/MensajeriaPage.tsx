@@ -732,7 +732,7 @@ function MessageDrawer({
                   />
                   {d.intentos ? <Mono sx={{ color: 'text.secondary' }}>{d.intentos} intento(s)</Mono> : null}
                   {d.sesion && (
-                    <Button size="small" component={RouterLink} to={`/app/inbox/chats/${d.sesion}`} sx={{ ml: 'auto' }}>
+                    <Button size="small" component={RouterLink} to={`/app/chats/${d.sesion}`} sx={{ ml: 'auto' }}>
                       Ver trabajo del agente
                     </Button>
                   )}

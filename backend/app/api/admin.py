@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from typing import Optional, List
+import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy import or_
@@ -28,7 +29,7 @@ from app.core.page_permissions import with_implied_view_permissions
 from app.core.security import get_password_hash, sanitize_text
 from app.core.sql_compat import ci_like
 from app.core.password_validator import validate_password_strength
-from app.core.config import get_error_message
+from app.core.config import get_error_message, settings
 from app.models.user import User
 from app.models.role import Role
 from app.models.permission import Permission
@@ -372,20 +373,59 @@ def create_user(
         db.refresh(existing)
         return build_user_out(existing, db)
 
+    password = (data.password or "").strip()
     user = User(
         email=email,
-        hashed_password=get_password_hash(data.password),
+        hashed_password=get_password_hash(password or str(uuid.uuid4())),
         first_name=data.first_name,
         last_name=data.last_name,
         role_id=data.role_id,
         locale=data.locale or "es",
         is_active=True,
-        is_verified=True,
+        is_verified=not password,  # sin contraseña: se verifica al entrar por el enlace
     )
     db.add(user)
     db.commit()
     db.refresh(user)
+    if not password:
+        _send_magic_invite(db, user)
     return build_user_out(user, db)
+
+
+def _send_magic_invite(db: Session, user: User) -> bool:
+    """Emite el magic link de invitación de un usuario de esta empresa. Devuelve si se envió."""
+    from app.core.tenancy import current_tenant_id
+    from app.services import magic_link as ml
+    from app.services.mailer import send_magic_link
+    from app.core.logger import get_logger
+
+    log = get_logger(__name__)
+    try:
+        token = ml.create_token(str(user.id), current_tenant_id())
+        return send_magic_link(db, user.email, ml.verify_url(token))
+    except Exception as exc:  # noqa: BLE001
+        log.warning("No se pudo enviar la invitación magic link", extra_data={"error": str(exc)[:200]})
+        return False
+
+
+@router.post("/users/{user_id}/magic-link", response_model=dict)
+def resend_magic_link(
+    user_id: str,
+    current_user: User = Depends(require_platform_users_write),
+    db: Session = Depends(get_db),
+):
+    """Reenvía el enlace de acceso (magic link) a un usuario de la empresa."""
+    validate_uuid(user_id)
+    user = _tenant_user_or_404(db, user_id)
+    sent = _send_magic_invite(db, user)
+    resp = {"status": "ok", "sent": sent}
+    if not sent and settings.ENVIRONMENT != "production":
+        from app.core.tenancy import current_tenant_id
+        from app.services import magic_link as ml
+
+        token = ml.create_token(str(user.id), current_tenant_id())
+        resp["dev_link"] = ml.verify_url(token)
+    return resp
 
 
 @router.patch("/users/{user_id}", response_model=UserOut)

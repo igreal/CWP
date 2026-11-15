@@ -9,6 +9,7 @@ import {
 } from '@mui/material';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import EditIcon from '@mui/icons-material/Edit';
+import LinkIcon from '@mui/icons-material/Link';
 import LockResetIcon from '@mui/icons-material/LockReset';
 import PersonOffIcon from '@mui/icons-material/PersonOff';
 import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
@@ -94,6 +95,7 @@ export function UsersTabPanel({ canEdit }: UsersTabPanelProps) {
   const [resetError, setResetError] = useState('');
   const [deactivateOpen, setDeactivateOpen] = useState(false);
   const [deactivateTarget, setDeactivateTarget] = useState<User | null>(null);
+  const [notice, setNotice] = useState('');
 
   const loadData = useCallback(async () => {
     try {
@@ -196,7 +198,7 @@ export function UsersTabPanel({ canEdit }: UsersTabPanelProps) {
       setFormError('Selecciona un rol.');
       return;
     }
-    if (dialogMode === 'create') {
+    if (dialogMode === 'create' && form.password) {
       const pwdCheck = validatePassword(form.password);
       if (!pwdCheck.isValid) {
         setFormError(pwdCheck.errors[0]);
@@ -209,11 +211,12 @@ export function UsersTabPanel({ canEdit }: UsersTabPanelProps) {
       if (dialogMode === 'create') {
         await apiService.createUser({
           email: form.email.trim(),
-          password: form.password,
+          password: form.password || undefined,
           role_id: form.role_id,
           first_name: form.first_name.trim() || undefined,
           last_name: form.last_name.trim() || undefined,
         });
+        if (!form.password) setNotice('Usuario creado. Se le ha enviado un enlace de acceso por correo.');
       } else if (selectedUser) {
         await apiService.updateUser(selectedUser.id, {
           email: form.email.trim(),
@@ -253,6 +256,23 @@ export function UsersTabPanel({ canEdit }: UsersTabPanelProps) {
       setResetError('No se pudo restablecer la contraseña.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleResendMagicLink = async (user: User) => {
+    setNotice('');
+    setError('');
+    try {
+      const res = await apiService.resendMagicLink(user.id);
+      setNotice(
+        res.sent
+          ? `Enlace de acceso enviado a ${user.email}.`
+          : res.dev_link
+            ? `Sin SMTP: enlace de ${user.email} → ${res.dev_link}`
+            : `No se pudo enviar el correo a ${user.email} (revisa el SMTP de Integraciones).`,
+      );
+    } catch {
+      setError('No se pudo generar el enlace de acceso.');
     }
   };
 
@@ -312,6 +332,7 @@ export function UsersTabPanel({ canEdit }: UsersTabPanelProps) {
       </PageToolbar>
 
       {error && <Alert severity="error" sx={{ mb: 2, flexShrink: 0 }}>{error}</Alert>}
+      {notice && <Alert severity="success" sx={{ mb: 2, flexShrink: 0 }} onClose={() => setNotice('')}>{notice}</Alert>}
 
       {loading ? (
         <SkeletonLoader variant="table" count={6} columns={canEdit ? 4 : 3} />
@@ -376,6 +397,12 @@ export function UsersTabPanel({ canEdit }: UsersTabPanelProps) {
                             label: 'Editar',
                             icon: <EditIcon fontSize="small" />,
                             onClick: () => openEdit(u),
+                          },
+                          {
+                            id: 'magic-link',
+                            label: 'Reenviar enlace de acceso',
+                            icon: <LinkIcon fontSize="small" />,
+                            onClick: () => handleResendMagicLink(u),
                           },
                           {
                             id: 'reset',
@@ -471,7 +498,7 @@ export function UsersTabPanel({ canEdit }: UsersTabPanelProps) {
             fullWidth
             value={form.password}
             onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-            helperText="Mín. 8 caracteres, mayúscula, minúscula, número y símbolo"
+            helperText="Vacío = sin contraseña: el usuario entra con un enlace de acceso enviado a su correo"
           />
         ) : (
           <CorporateTextField

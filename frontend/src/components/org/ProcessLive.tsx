@@ -48,7 +48,7 @@ export function linkFor(l: LiveLink | null): string | null {
     case 'ciclo':
       return `/app/inbox/runs/${l.id}`;
     case 'consulta':
-      return `/app/inbox/chats/${l.id}`;
+      return `/app/chats/${l.id}`;
     case 'mensaje':
       return `/app/mensajeria?m=${l.id}`;
     case 'expediente':

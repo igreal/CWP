@@ -19,6 +19,10 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   account_disabled: 'La cuenta está desactivada. Contacta con un administrador.',
   user_not_provisioned: 'Tu cuenta aún no está dada de alta en CWP.',
   role_missing: 'No hay un rol por defecto para cuentas nuevas. Contacta con un administrador.',
+  magic_invalid: 'El enlace de acceso no es válido. Solicita uno nuevo.',
+  magic_expired: 'El enlace de acceso ha caducado o ya se usó. Solicita uno nuevo.',
+  magic_inactive: 'La cuenta está desactivada. Contacta con un administrador.',
+  magic_not_member: 'Tu cuenta no pertenece a esta empresa.',
 };
 
 const MicrosoftGlyph: React.FC = () => (
@@ -49,6 +53,9 @@ export function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [focus, setFocus] = useState<'email' | 'password' | null>(null);
   const [appVersion, setAppVersion] = useState('');
+  const [magicMode, setMagicMode] = useState(false);
+  const [magicSent, setMagicSent] = useState<{ devLink?: string } | null>(null);
+  const [magicLoading, setMagicLoading] = useState(false);
 
   useEffect(() => {
     fetch('/health')
@@ -128,6 +135,20 @@ export function LoginPage() {
     }
   };
 
+  const handleMagicLink = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setMagicLoading(true);
+    try {
+      const res = await apiService.requestMagicLink(email.trim());
+      setMagicSent({ devLink: res.dev_link });
+    } catch {
+      setError('No se pudo enviar el enlace. Intenta más tarde.');
+    } finally {
+      setMagicLoading(false);
+    }
+  };
+
   return (
     <AuthSplitLayout
       sonnyMood={
@@ -199,6 +220,78 @@ export function LoginPage() {
       </>
       )}
 
+      {magicSent ? (
+        <Box>
+          <Alert severity="success" sx={{ mb: 2 }}>
+            Revisa tu correo: si el email está registrado te llega un enlace de acceso (caduca en 15 min).
+          </Alert>
+          {magicSent.devLink && (
+            <Alert severity="info" sx={{ mb: 2 }}>
+              <Typography variant="body2" sx={{ mb: 1 }}>Entorno sin SMTP — enlace de desarrollo:</Typography>
+              <Box component="a" href={magicSent.devLink} sx={{ wordBreak: 'break-all', color: 'inherit', fontWeight: 600 }}>
+                {magicSent.devLink}
+              </Box>
+            </Alert>
+          )}
+          <Button
+            fullWidth
+            variant="text"
+            onClick={() => { setMagicSent(null); setMagicMode(false); }}
+            sx={{ mt: 1 }}
+          >
+            Volver al acceso
+          </Button>
+        </Box>
+      ) : magicMode ? (
+        <Box component="form" onSubmit={handleMagicLink} sx={{ ...authFormStackSx() }}>
+          <Typography variant="body2" color="text.secondary">
+            Te enviamos un enlace de un solo uso para entrar sin contraseña.
+          </Typography>
+          <CorporateTextField
+            fullWidth
+            label="Email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onFocus={() => setFocus('email')}
+            onBlur={() => setFocus(null)}
+            autoComplete="username"
+          />
+          <Button
+            fullWidth
+            type="submit"
+            variant="contained"
+            disabled={magicLoading || !email.trim()}
+            sx={{
+              height: 48,
+              mt: 2,
+              borderRadius: '999px',
+              boxShadow: 'none',
+              '&:hover': { boxShadow: 'none', bgcolor: colors.primary.dark },
+            }}
+          >
+            {magicLoading ? 'Enviando…' : 'Enviarme enlace'}
+          </Button>
+          <Typography variant="body2" sx={{ textAlign: 'center' }}>
+            <Box
+              component="button"
+              type="button"
+              onClick={() => setMagicMode(false)}
+              sx={{
+                background: 'none',
+                border: 'none',
+                p: 0,
+                cursor: 'pointer',
+                font: 'inherit',
+                color: colors.text.secondary,
+                '&:hover': { color: colors.text.primary },
+              }}
+            >
+              Entrar con contraseña
+            </Box>
+          </Typography>
+        </Box>
+      ) : (
       <Box component="form" onSubmit={handleSubmit} sx={{ ...authFormStackSx() }}>
         <CorporateTextField
           fullWidth
@@ -244,7 +337,26 @@ export function LoginPage() {
         >
           {loading ? 'Entrando…' : 'Entrar'}
         </Button>
+        <Typography variant="body2" sx={{ textAlign: 'center' }}>
+          <Box
+            component="button"
+            type="button"
+            onClick={() => setMagicMode(true)}
+            sx={{
+              background: 'none',
+              border: 'none',
+              p: 0,
+              cursor: 'pointer',
+              font: 'inherit',
+              color: colors.text.secondary,
+              '&:hover': { color: colors.text.primary },
+            }}
+          >
+            Entrar con enlace de acceso
+          </Box>
+        </Typography>
       </Box>
+      )}
     </AuthSplitLayout>
   );
 }

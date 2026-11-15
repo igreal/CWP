@@ -289,7 +289,7 @@ export function noticeHref(link?: NoticeLink | null): string | null {
     case 'ciclo':
       return `/app/inbox/runs/${link.id}`;
     case 'consulta':
-      return `/app/inbox/chats/${link.id}`;
+      return `/app/chats/${link.id}`;
     case 'expediente':
       return `/app/expedientes/${link.id}`;
     case 'mensaje':

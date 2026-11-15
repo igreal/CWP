@@ -45,6 +45,11 @@ class RecuperarPasswordRequest(BaseModel):
     email: EmailStr
 
 
+class MagicLinkRequest(BaseModel):
+    """Solicitud de enlace mágico de acceso (sin contraseña)."""
+    email: EmailStr
+
+
 class RestablecerPasswordRequest(BaseModel):
     """Solicitud para restablecer contraseña con token del enlace de email."""
     token: str

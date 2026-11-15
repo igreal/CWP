@@ -17,6 +17,7 @@ import FolderSharedIcon from '@mui/icons-material/FolderShared';
 import TravelExploreIcon from '@mui/icons-material/TravelExplore';
 import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh';
 import ForumIcon from '@mui/icons-material/Forum';
+import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
 import ApartmentIcon from '@mui/icons-material/Apartment';
 import ScatterPlotIcon from '@mui/icons-material/ScatterPlot';
 import DescriptionIcon from '@mui/icons-material/Description';
@@ -27,6 +28,7 @@ export const CWP_NAV = [
     section: 'Mi trabajo',
     items: [
       { id: 'inbox', label: 'Mi inbox', path: '/app/inbox', icon: InboxIcon },
+      { id: 'chats', label: 'Chats', path: '/app/chats', icon: ForumOutlinedIcon },
       { id: 'mensajeria', label: 'Mensajería', path: '/app/mensajeria', icon: ForumIcon },
       { id: 'expedientes', label: 'Expedientes', path: '/app/expedientes', icon: FolderSharedIcon },
       { id: 'constelacion', label: 'Constelación', path: '/app/constelacion', icon: ScatterPlotIcon },
@@ -90,7 +92,7 @@ export type NavItem = {
 };
 
 /** Entradas que no son pestañas con permiso propio: se resuelven aquí. */
-const NAV_ALIASES: Partial<Record<CWPTabId, CWPTabId>> = { empresa: 'config', programadas: 'agentes', expedientes: 'inbox' };
+const NAV_ALIASES: Partial<Record<CWPTabId, CWPTabId>> = { empresa: 'config', programadas: 'agentes', expedientes: 'inbox', chats: 'inbox' };
 
 export function getVisibleNav(
   canViewTab: (id: CWPTabId) => boolean,

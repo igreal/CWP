@@ -39,6 +39,10 @@ CATCH_UP = timedelta(hours=6)
 _executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="cwp-programadas")
 _inflight: set[tuple[str, str]] = set()
 _inflight_lock = threading.Lock()
+# Escalonado global (todas las empresas comparten el LLM local): como mucho
+# SCHEDULED_MAX_INFLIGHT tareas en vuelo y SCHEDULED_MIN_GAP_S entre lanzamientos.
+# Lo que no entra se queda pendiente y sale en barridos siguientes (dentro de CATCH_UP).
+_last_launch_mono = 0.0
 
 
 class ScheduleError(ValueError):
@@ -486,6 +490,25 @@ def _claim(db: Session, agent_id: str, trigger_id: str, due: datetime) -> bool:
     return (res.rowcount or 0) == 1
 
 
+def _stagger_ok() -> bool:
+    import time
+
+    from app.core.config import settings
+
+    with _inflight_lock:
+        inflight = len(_inflight)
+    if inflight >= max(1, int(settings.SCHEDULED_MAX_INFLIGHT)):
+        return False
+    return time.monotonic() - _last_launch_mono >= max(0, int(settings.SCHEDULED_MIN_GAP_S))
+
+
+def _mark_launch() -> None:
+    import time
+
+    global _last_launch_mono
+    _last_launch_mono = time.monotonic()
+
+
 def fire_due_tasks(db: Session, now: datetime | None = None) -> int:
     """Llamado por el ticker dentro del contexto de una empresa y departamento."""
     from app.core.tenancy import require_tenant_id
@@ -525,6 +548,8 @@ def fire_due_tasks(db: Session, now: datetime | None = None) -> int:
                 continue  # la cola continua no se solapa consigo misma
             if not has_capacity(tid):
                 return fired  # cuota de concurrencia de la empresa: el resto, en el siguiente barrido
+            if not _stagger_ok():
+                return fired  # escalonado global: el resto, en el siguiente barrido
             extract = None
             if kind == "evento":
                 try:
@@ -544,6 +569,7 @@ def fire_due_tasks(db: Session, now: datetime | None = None) -> int:
                 st.cursor = fp
                 db.commit()
             if _claim(db, str(agent.id), task["id"], due) and _submit(tid, str(agent.id), task["id"], due, extract):
+                _mark_launch()
                 fired += 1
                 logger.info("Tarea de agente lanzada",
                             extra_data={"agente": agent.slug, "tarea": task["id"], "tipo": kind})

@@ -41,7 +41,7 @@ export function AgentChatDrawer({
         onClose={onClose}
         onFullscreen={() => {
           onClose();
-          navigate(`/app/inbox/chats/${session.id}`);
+          navigate(`/app/chats/${session.id}`);
         }}
       />
     </Drawer>

@@ -93,8 +93,12 @@ export interface ChatUsageBlock {
 }
 
 export interface ChatUsage {
+  /** Último turno (cero cuando se consulta fuera de un envío). */
   turno: ChatUsageBlock;
+  /** Esta sesión (conversación). */
   total: ChatUsageBlock;
+  /** Acumulado del agente: todas sus sesiones y ejecuciones. */
+  agente?: ChatUsageBlock;
   moneda: string;
 }
 

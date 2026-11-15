@@ -456,22 +456,26 @@ def iter_send_message_stream(
     )
 
 
-def _chat_usage(db: Session, session: ConversationSession, user_msg) -> dict:
-    """Tokens y coste estimado del turno y acumulado de la conversación."""
+def _chat_usage(db: Session, session: ConversationSession, user_msg=None) -> dict:
+    """Tokens del último turno, de la sesión (conversación) y acumulados del agente."""
     from sqlalchemy import func
 
-    base = db.query(
+    cols = (
         func.coalesce(func.sum(LlmUsageEvent.prompt_tokens), 0),
         func.coalesce(func.sum(LlmUsageEvent.completion_tokens), 0),
         func.coalesce(func.sum(LlmUsageEvent.total_tokens), 0),
         func.coalesce(func.sum(LlmUsageEvent.estimated_cost), 0),
-    ).filter(LlmUsageEvent.conversation_id == session.id)
+    )
+    base = db.query(*cols).filter(LlmUsageEvent.conversation_id == session.id)
     total = base.one()
     turn = (
         base.filter(LlmUsageEvent.created_at >= user_msg.created_at).one()
         if getattr(user_msg, "created_at", None)
-        else total
+        else (0, 0, 0, 0)
     )
+    # Acumulado del agente en la empresa/departamento actual (todas las sesiones y usuarios,
+    # chats y ejecuciones). El RLS de llm_usage_events ya limita a la empresa y departamento.
+    agent_total = db.query(*cols).filter(LlmUsageEvent.agent_id == session.agent_id).one()
     currency_row = (
         db.query(LlmUsageEvent.currency)
         .filter(LlmUsageEvent.conversation_id == session.id, LlmUsageEvent.currency.isnot(None))
@@ -488,7 +492,12 @@ def _chat_usage(db: Session, session: ConversationSession, user_msg) -> dict:
             "estimated_cost": float(row[3] or 0),
         }
 
-    return {"turno": pack(turn), "total": pack(total), "moneda": cur}
+    return {"turno": pack(turn), "total": pack(total), "agente": pack(agent_total), "moneda": cur}
+
+
+def chat_usage(db: Session, session: ConversationSession) -> dict:
+    """Consumo de tokens de una sesión de chat (sin turno en curso)."""
+    return _chat_usage(db, session)
 
 
 def send_message(

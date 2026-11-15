@@ -38,7 +38,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import PsychologyAltOutlinedIcon from '@mui/icons-material/PsychologyAltOutlined';
 import { useNavigate } from 'react-router-dom';
-import { AgentChatDrawer } from '../components/AgentChatDrawer';
+import { useChatTabs, chatPath } from '../contexts/ChatTabsContext';
 import { RunDrawer } from '../components/RunDrawer';
 import { LaunchRunDialog } from '../components/LaunchRunDialog';
 import { CorporateButton, EmptyState, KpiCompactStrip, PageShell, RefreshButton } from '../components/ui';
@@ -56,9 +56,9 @@ import {
   noticeHref,
   sinceLabel,
 } from '../services/busApi';
-import { ChatSession, ConsultableAgent, InboxItem } from '../types/inbox';
+import { ConsultableAgent, InboxItem } from '../types/inbox';
 import { DocumentosPanel } from '../components/DocumentosPanel';
-import { colors, typeScale, typography } from '../theme/designTokens';
+import { colors, fx, typeScale, typography } from '../theme/designTokens';
 import { errorMessage } from '../utils/errorMessage';
 
 const POLL_MS = 10_000;
@@ -196,11 +196,8 @@ export function InboxPage() {
   const [history, setHistory] = useState<InboxItem[] | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
 
-  const [chatOpen, setChatOpen] = useState(false);
-  const [session, setSession] = useState<ChatSession | null>(null);
-  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const { tabs: chatTabs, openTab } = useChatTabs();
   const [openingAgentSlug, setOpeningAgentSlug] = useState<string | null>(null);
-  const [resetting, setResetting] = useState(false);
   const [launchAgent, setLaunchAgent] = useState<ConsultableAgent | null>(null);
   const [runDrawerOpen, setRunDrawerOpen] = useState(false);
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
@@ -323,16 +320,16 @@ export function InboxPage() {
     setOpeningAgentSlug(agentSlug);
     setError('');
     try {
-      const agent = agents.find((a) => a.slug === agentSlug);
-      if (!inboxItemSlug && session?.agent_slug === agentSlug) {
-        setSuggestions(agent?.suggestions ?? []);
-        setChatOpen(true);
-        return;
+      // Consulta directa: si ya hay una pestaña del agente, la activamos.
+      if (!inboxItemSlug) {
+        const existing = chatTabs.find((t) => t.agentSlug === agentSlug);
+        if (existing) {
+          navigate(chatPath(existing.sessionId));
+          return;
+        }
       }
       const s = await apiService.createChatSession(agentSlug, inboxItemSlug);
-      setSession(s);
-      setSuggestions(agent?.suggestions ?? []);
-      setChatOpen(true);
+      openTab({ sessionId: s.id, agentSlug: s.agent_slug, agentName: s.agent_name, agentSonny: s.agent_sonny });
     } catch (err) {
       setError(
         axios.isAxiosError(err) && err.response?.status === 401
@@ -355,20 +352,6 @@ export function InboxPage() {
       setError(errorMessage(err, 'No se pudo abrir tu Mini-yo.'));
     } finally {
       setOpeningAgentSlug(null);
-    }
-  };
-
-  const handleResetChat = async () => {
-    if (!session?.agent_slug) return;
-    setResetting(true);
-    try {
-      const agent = agents.find((a) => a.slug === session.agent_slug);
-      setSession(await apiService.createChatSession(session.agent_slug));
-      setSuggestions(agent?.suggestions ?? []);
-    } catch (err) {
-      setError(errorMessage(err, 'No se pudo iniciar una nueva conversación.'));
-    } finally {
-      setResetting(false);
     }
   };
 
@@ -685,10 +668,11 @@ export function InboxPage() {
                 gap: 0.75,
               }}
             >
-              {agentCards.map((a) => (
+              {agentCards.map((a, i) => (
                 <AgentTile
                   key={a.slug}
                   a={a}
+                  index={i}
                   job={jobByAgent.get(a.slug)}
                   canChat={consultable.has(a.slug)}
                   opening={openingAgentSlug === a.slug}
@@ -800,16 +784,6 @@ export function InboxPage() {
       </Box>
 
       <DocumentosPanel />
-      <AgentChatDrawer
-        open={chatOpen}
-        session={session}
-        suggestions={suggestions}
-        onClose={() => setChatOpen(false)}
-        onSessionUpdate={setSession}
-        onResetSession={handleResetChat}
-        onActivityChange={reload}
-        resetting={resetting}
-      />
       <RunDrawer open={runDrawerOpen} runId={activeRunId} onClose={() => setRunDrawerOpen(false)} onChanged={reload} />
       <LaunchRunDialog
         agent={launchAgent}
@@ -829,6 +803,7 @@ export function InboxPage() {
 function AgentTile({
   a,
   job,
+  index = 0,
   canChat,
   opening,
   onChat,
@@ -836,6 +811,7 @@ function AgentTile({
 }: {
   a: AgentPanelItem;
   job?: AgentJob;
+  index?: number;
   canChat: boolean;
   opening: boolean;
   onChat: () => void;
@@ -862,6 +838,10 @@ function AgentTile({
         opacity: a.activo ? 1 : 0.6,
         minWidth: 0,
         bgcolor: 'background.paper',
+        animation: 'cwp-fade-up 320ms cubic-bezier(0.16,1,0.3,1) both',
+        animationDelay: `${Math.min(index, 24) * 30}ms`,
+        transition: 'border-color 140ms ease-out, box-shadow 140ms ease-out',
+        '&:hover': { borderColor: colors.border.strong, boxShadow: fx.glowSoft },
       }}
     >
       <Sonny seed={a.sonny || a.slug} mood={a.activo ? sonnyForAgentState(a.estado) : 'pausado'} size={28} />

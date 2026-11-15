@@ -9,6 +9,7 @@ import {
   Typography,
 } from '@mui/material';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
+import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import CloseIcon from '@mui/icons-material/Close';
 import OpenInFullIcon from '@mui/icons-material/OpenInFull';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
@@ -33,6 +34,18 @@ export interface ChatPanelProps {
   variant?: 'drawer' | 'page';
   onClose?: () => void;
   onFullscreen?: () => void;
+}
+
+/** 12 345 → «12,3 mil» · 1 234 567 → «1,23 M». Pensado para leer de un vistazo. */
+function formatTokens(n: number) {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString('es-ES', { maximumFractionDigits: 2 })} M`;
+  if (n >= 10_000) return `${(n / 1_000).toLocaleString('es-ES', { maximumFractionDigits: 1 })} mil`;
+  return n.toLocaleString('es-ES');
+}
+
+function tokensTooltip(label: string, b?: { prompt_tokens: number; completion_tokens: number; total_tokens: number }) {
+  if (!b) return label;
+  return `${label}: ${b.total_tokens.toLocaleString('es-ES')} tokens (entrada ${b.prompt_tokens.toLocaleString('es-ES')} · salida ${b.completion_tokens.toLocaleString('es-ES')})`;
 }
 
 function formatTime(iso: string) {
@@ -165,6 +178,7 @@ function ChatMessageBubble({
           fontSize: typeScale.body,
           lineHeight: 1.55,
           opacity: isPending ? 0.92 : 1,
+          animation: 'cwp-fade-up 240ms cubic-bezier(0.16,1,0.3,1) both',
           bgcolor:
             msg.role === 'user' ? colors.background.button : msg.role === 'system' ? colors.background.secondary : colors.background.paper,
           color: colors.text.primary,
@@ -250,6 +264,19 @@ export function ChatPanel({
   const talkTimer = useRef<number>();
   useEffect(() => () => window.clearTimeout(talkTimer.current), []);
 
+  // Consumo de tokens visible siempre: sesión y total del agente.
+  useEffect(() => {
+    let alive = true;
+    setLastUsage(null);
+    apiService
+      .getChatUsage(session.id)
+      .then((u) => alive && setLastUsage(u))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [session.id]);
+
   useEffect(() => {
     setInput('');
     setSendError(null);
@@ -298,7 +325,8 @@ export function ChatPanel({
         else if (event.type === 'llm_start') sonny.dispatch({ type: 'enviado' });
       }, files);
       onSessionUpdate(result.session);
-      setLastUsage(result.usage ?? null);
+      if (result.usage) setLastUsage(result.usage);
+      else apiService.getChatUsage(session.id).then(setLastUsage).catch(() => undefined);
       onActivityChange?.();
       const words = (result.agent_message?.content_html || '').replace(/<[^>]+>/g, ' ').split(/\s+/).length;
       sonny.dispatch({ type: 'token' });
@@ -390,6 +418,20 @@ export function ChatPanel({
           {session.correlation_id}
         </Typography>
         {statusChip(session.status)}
+        <Tooltip title={tokensTooltip('Tokens consumidos en esta sesión', lastUsage?.total)}>
+          <Chip
+            size="small"
+            label={`Sesión: ${lastUsage ? formatTokens(lastUsage.total.total_tokens) : '…'} tokens`}
+            sx={{ bgcolor: colors.background.button, color: colors.text.primary, border: `1px solid ${colors.border.strong}`, fontVariantNumeric: 'tabular-nums' }}
+          />
+        </Tooltip>
+        <Tooltip title={tokensTooltip(`Tokens consumidos en total por ${session.agent_name} (todas sus sesiones y tareas)`, lastUsage?.agente)}>
+          <Chip
+            size="small"
+            label={`Total agente: ${lastUsage?.agente ? formatTokens(lastUsage.agente.total_tokens) : '…'} tokens`}
+            sx={{ bgcolor: colors.background.button, color: colors.text.primary, border: `1px solid ${colors.border.strong}`, fontVariantNumeric: 'tabular-nums' }}
+          />
+        </Tooltip>
         {session.asset_ctx ? (
           <Chip size="small" label={`Contexto: ${session.asset_ctx}`} sx={{ bgcolor: colors.background.button, color: colors.text.primary, border: `1px solid ${colors.border.strong}` }} />
         ) : (
@@ -458,9 +500,12 @@ export function ChatPanel({
             </Box>
           )}
           {sending && activitySteps.length === 0 && (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: colors.text.secondary, fontSize: typeScale.body, mt: 0.5 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, color: colors.text.secondary, fontSize: typeScale.body, mt: 0.5 }}>
               <Sonny seed={sonnySeed} mood="pensando" size={24} title={null} />
-              Iniciando consulta…
+              Iniciando consulta
+              <span className="cwp-typing" aria-hidden>
+                <i /><i /><i />
+              </span>
             </Box>
           )}
           <div ref={messagesEndRef} />
@@ -493,7 +538,7 @@ export function ChatPanel({
         </Box>
       )}
 
-      {lastUsage && !sending && (
+      {lastUsage && !sending && lastUsage.turno.total_tokens > 0 && (
         <Typography
           sx={{
             px: isPage ? 2.5 : 2,
@@ -502,9 +547,9 @@ export function ChatPanel({
             color: colors.text.secondary,
           }}
         >
-          ⚡ {lastUsage.turno.total_tokens.toLocaleString()} tokens · ~{lastUsage.turno.estimated_cost.toFixed(4)} {lastUsage.moneda}
-          {' · total conversación: '}
-          {lastUsage.total.total_tokens.toLocaleString()} tokens · ~{lastUsage.total.estimated_cost.toFixed(4)} {lastUsage.moneda}
+          ⚡ Esta respuesta: {lastUsage.turno.total_tokens.toLocaleString('es-ES')} tokens
+          {' · sesión: '}
+          {lastUsage.total.total_tokens.toLocaleString('es-ES')} tokens
         </Typography>
       )}
       {sendError && (
@@ -617,14 +662,27 @@ export function ChatPanel({
               },
             }}
           />
-          <Button
-            variant="contained"
-            color="secondary"
-            onClick={() => handleSend()}
-            disabled={sending || resetting || (!input.trim() && pendingFiles.length === 0)}
-          >
-            Enviar
-          </Button>
+          <Tooltip title="Enviar (Enter)">
+            <span>
+              <IconButton
+                onClick={() => handleSend()}
+                disabled={sending || resetting || (!input.trim() && pendingFiles.length === 0)}
+                aria-label="Enviar mensaje"
+                sx={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: '10px',
+                  bgcolor: colors.primary.main,
+                  color: colors.primary.contrastText,
+                  transition: 'transform 140ms cubic-bezier(0.16,1,0.3,1), background-color 140ms ease-out',
+                  '&:hover': { bgcolor: colors.primary.dark, transform: 'translateY(-1px)' },
+                  '&.Mui-disabled': { bgcolor: colors.background.button, color: colors.text.disabled },
+                }}
+              >
+                <ArrowUpwardIcon fontSize="small" />
+              </IconButton>
+            </span>
+          </Tooltip>
         </Box>
       </Box>
 

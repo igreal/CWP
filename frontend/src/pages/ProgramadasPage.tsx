@@ -192,7 +192,7 @@ export function ProgramadasPage() {
                           </Tooltip>
                         )}
                         {t.consulta && (
-                          <Button size="small" component={RouterLink} to={`/app/inbox/chats/${t.consulta}`}>
+                          <Button size="small" component={RouterLink} to={`/app/chats/${t.consulta}`}>
                             Ver
                           </Button>
                         )}
