@@ -11,6 +11,7 @@
 - {id: TRG-DW05-BARRIDO,        agent: DW-05, cron: "0 13 * * *",    task: "Revisar las piezas en Pendiente de Revisión que no te hayan llegado por el canal revision (SOP-07)."}
 - {id: TRG-DW06-PUBLICAR,       agent: DW-06, cron: "0 16 * * *",    task: "Preparar y pedir aprobación de la programación de las piezas en Revisado que no te hayan llegado por el canal publicacion (SOP-08)."}
 - {id: TRG-DW06-VIGILAR,        agent: DW-06, cron: "30 21 * * *",   task: "Comprobar colas de Instagram y TikTok, subidas de YouTube y entradas programadas; reintentar o escalar fallos."}
+- {id: TRG-DW06-HISTORICO,      agent: DW-06, cron: "15 6 * * *",    task: "Sincroniza el histórico de publicación (wp_, ig_, tt_ e yt_sincronizar_historico, incremental), espera con historico_estado a que terminen y revisa historico_resumen: errores, programadas de hoy y comentarios sin responder. Avisa a HUM-04 (notificar_usuario tipo «fallo») solo si hay errores de publicación o de sincronización."}
 - {id: TRG-DW10-COMUNIDAD-1,    agent: DW-10, cron: "0 12 * * *",    task: "Comentarios sin responder en blog, YouTube e Instagram (SK-MODERAR-RESPONDER)."}
 - {id: TRG-DW10-COMUNIDAD-2,    agent: DW-10, cron: "0 20 * * *",    task: "Comentarios sin responder en blog, YouTube e Instagram (SK-MODERAR-RESPONDER)."}
 - {id: TRG-DW00-BLOQUEOS,       agent: DW-00, cron: "0 17 * * 1-5",  task: "Barrido de piezas atascadas > 24 h y mensajes sin respuesta; reclamar o escalar (SK-DESBLOQUEAR)."}

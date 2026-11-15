@@ -34,6 +34,8 @@ Blog del departamento: borradores de artículos, biblioteca de medios, programac
 | `wp_programar` | Programa la publicación de una entrada en fecha_hora (ISO 8601, hora de Madrid si no lleva zona) | Sí | external |
 | `wp_crear_redireccion` | Enlace corto de afiliado /ir/<slug> → URL de afiliado (plugin Redirection, 307, sin indexar) | No | external |
 | `wp_responder_comentario` | Responde a un comentario del blog como la cuenta autorizada del departamento (aprobado por una persona) | Sí | external |
+| `wp_sincronizar_historico` | Descarga a la BD de contenidos del departamento todas las entradas (cualquier estado) y comentarios, casadas con las piezas; incremental por defecto; en segundo plano. Solo el departamento de `WP_DEPARTAMENTO` | No | write |
+| `wp_trabajo` | Estado de un trabajo en segundo plano del blog | No | read |
 
 `read` = lectura · `write` = produce ficheros o registros internos del departamento · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 

@@ -224,6 +224,76 @@ def tt_cancelar(id_cola: str) -> str:
         return _json(S.error_payload(exc))
 
 
+# ─────────────────────────── histórico en la BD de contenidos ───────────────────────────
+
+
+def _tt_recorrer(esc: Any, progreso: Any, desde: Any) -> dict[str, Any]:
+    from datetime import UTC, datetime as _dt, timedelta as _td
+
+    from shared import historico as H
+    from shared import historico_sync as HS
+
+    corte = min(desde, _dt.now(UTC) - _td(days=30)) if desde else None
+    cursor, n, pagina = None, 0, 1
+    while True:
+        body: dict[str, Any] = {"max_count": 20}
+        if cursor:
+            body["cursor"] = cursor
+        d = _post("/video/list/", body, params={"fields": "id,title,video_description,create_time,share_url,embed_link,"
+                                                          "duration,cover_image_url,view_count,like_count,comment_count,share_count"})
+        parar = False
+        for v in d.get("videos", []):
+            fecha = HS.to_iso(v.get("create_time"))
+            if corte and fecha and _dt.fromisoformat(fecha) < corte:
+                parar = True
+                break
+            texto = v.get("video_description") or v.get("title") or ""
+            esc.publicacion({
+                "id_externo": str(v["id"]), "tipo": "video", "titulo": (v.get("title") or texto)[:200], "texto": texto,
+                "url": v.get("share_url") or "", "estado": "publicada", "publicado_en": fecha, "duracion": v.get("duration") or "",
+                "etiquetas": H.hashtags(texto), "comentarios_total": v.get("comment_count"),
+                "metricas": {"vistas": v.get("view_count"), "me_gusta": v.get("like_count"),
+                             "comentarios": v.get("comment_count"), "compartidos": v.get("share_count")},
+                "datos": {"portada": v.get("cover_image_url"), "embed": v.get("embed_link")},
+            })
+            n += 1
+        if parar or not d.get("has_more") or not d.get("cursor"):
+            break
+        cursor = d.get("cursor")
+        progreso(f"vídeos: página {pagina} ({n})")
+        pagina += 1
+    en_cola = HS.cola_local(COLA, esc, "tiktok")
+    # La API de TikTok para cuentas (Display API) no da los comentarios: solo su número por vídeo.
+    return {"videos_recorridos": n, "cola_local": en_cola, "comentarios": "no disponibles en la API de TikTok"}
+
+
+@mcp.tool(name="tt_sincronizar_historico")
+@tenant_tool
+def tt_sincronizar_historico(completo: bool = False, esperar_segundos: int = 0) -> str:
+    """Descarga a la BD de contenidos del departamento el histórico de TikTok: todos los vídeos con texto, hashtags,
+    enlace, fecha, duración y métricas (vistas, me gusta, comentarios, compartidos; foto diaria) y la cola local de
+    CWP (programadas, retenidas, publicadas y con error). La API de TikTok no da el texto de los comentarios.
+    completo=true: lo recorre todo; si no, lo nuevo y lo de los últimos 30 días (la primera vez siempre es completa).
+    Corre en segundo plano: consulta el avance con historico_estado (MCP-CONTENIDOS) o tt_trabajo."""
+    try:
+        from shared import historico_sync as HS
+
+        _token()
+        return HS.dumps(HS.lanzar("tiktok", bool(completo), _tt_recorrer, esperar_segundos=int(esperar_segundos or 0)))
+    except Exception as exc:  # noqa: BLE001
+        return _json(S.error_payload(exc))
+
+
+@mcp.tool(name="tt_trabajo")
+@tenant_tool
+def tt_trabajo(id_trabajo: str, esperar_segundos: int = 30) -> str:
+    """Estado de un trabajo en segundo plano de TikTok (p. ej. la sincronización del histórico)."""
+    try:
+        return _json({"ok": True, **S.esperar_trabajo(id_trabajo, esperar_segundos)})
+    except Exception as exc:  # noqa: BLE001
+        return _json(S.error_payload(exc))
+
+
 if __name__ == "__main__":
     COLA.arrancar()
     mcp.run(transport="sse")

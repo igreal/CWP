@@ -33,6 +33,7 @@ Canal de YouTube del departamento: subida de vídeos y Shorts (privados y progra
 | `yt_subir_miniatura` | Miniatura personalizada (1280×720, < 2 MB) desde la carpeta de la pieza | No | external |
 | `yt_responder_comentario` | Responde a un comentario como el canal | Sí | external |
 | `yt_comentar` | Comentario del canal en un vídeo propio (p. ej. enlaces y divulgación) | Sí | external |
+| `yt_sincronizar_historico` | Descarga a la BD de contenidos del departamento todos los vídeos y shorts (cualquier estado) con métricas (foto diaria) y los comentarios del canal con respuestas; incremental por defecto; en segundo plano | No | write |
 
 `read` = lectura · `write` = produce ficheros o registros internos del departamento · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 

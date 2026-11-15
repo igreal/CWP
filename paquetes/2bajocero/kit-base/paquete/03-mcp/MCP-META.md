@@ -33,6 +33,8 @@ Cuenta profesional de Instagram: programación de reels, carruseles, imágenes e
 | `ig_cancelar` | Cancela una publicación pendiente de la cola | No | external |
 | `ig_comentarios` | Comentarios de una publicación con sus respuestas | No | read |
 | `ig_responder_comentario` | Responde a un comentario como la cuenta | Sí | external |
+| `ig_sincronizar_historico` | Descarga a la BD de contenidos del departamento todas las publicaciones y reels con métricas (foto diaria), comentarios con respuestas y la cola local; incremental por defecto; en segundo plano | No | write |
+| `ig_trabajo` | Estado de un trabajo en segundo plano de Instagram | No | read |
 
 `read` = lectura · `write` = produce ficheros o registros internos del departamento · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 

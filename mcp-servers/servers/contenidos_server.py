@@ -415,5 +415,67 @@ def registro_listar(
     )
 
 
+# ─────────────────────────── histórico del sistema de publicación ───────────────────────────
+# Lo descargan los MCP de plataforma (wp_/ig_/tt_/yt_sincronizar_historico) a esta misma BD.
+
+from shared import historico as H  # noqa: E402
+
+
+@mcp.tool(name="historico_estado")
+@tenant_tool
+def historico_estado() -> str:
+    """Estado de la sincronización del histórico por plataforma (WordPress, Instagram, TikTok, YouTube): última
+    descarga completa e incremental, si hay una en curso, totales y errores."""
+    def op(tenant: str, dept: str) -> dict[str, Any]:
+        with H.conexion(tenant) as db:
+            return {"sync": [H.estado_sync(db, dept, p) for p in H.PLATAFORMAS_HIST]}
+    return _ejecutar(op)
+
+
+@mcp.tool(name="historico_resumen")
+@tenant_tool
+def historico_resumen() -> str:
+    """Foto del sistema de publicación del departamento: por plataforma, publicaciones por estado, primera y última,
+    próximas programadas, errores, publicaciones sin pieza del backlog y comentarios sin responder."""
+    return _ejecutar(lambda tenant, dept: H.resumen(tenant, dept))
+
+
+@mcp.tool(name="historico_listar")
+@tenant_tool
+def historico_listar(plataforma: str = "", estado: str = "", desde: str = "", hasta: str = "", pieza: str = "",
+                     texto: str = "", sin_pieza: bool = False, orden: str = "fecha", limite: int = 50,
+                     desplazamiento: int = 0) -> str:
+    """Publicaciones del histórico. plataforma: wordpress, instagram, tiktok o youtube (vacío = todas). estado:
+    publish/future/draft (blog), publicada, programada, retenida_modo_privado, error, private, unlisted… desde/hasta:
+    AAAA-MM-DD. pieza: código <PREFIJO>-AAAA-nnnn. texto: busca en título, texto y URL. sin_pieza: solo las que no
+    están casadas con el backlog. orden: fecha, vistas o interacciones. Pagina con limite/desplazamiento."""
+    return _ejecutar(lambda tenant, dept: H.listar(
+        tenant, dept, plataforma=plataforma, estado=estado, desde=desde, hasta=hasta, pieza=pieza, texto=texto,
+        sin_pieza=bool(sin_pieza), orden=orden, limite=limite, desplazamiento=desplazamiento))
+
+
+@mcp.tool(name="historico_ver")
+@tenant_tool
+def historico_ver(plataforma: str, id_externo: str, dias_metricas: int = 90) -> str:
+    """Una publicación del histórico con todo su detalle, la evolución diaria de sus métricas y sus comentarios."""
+    return _ejecutar(lambda tenant, dept: H.ver(tenant, dept, plataforma, id_externo, dias_metricas))
+
+
+@mcp.tool(name="historico_comentarios")
+@tenant_tool
+def historico_comentarios(plataforma: str = "", sin_responder: bool = True, desde: str = "", limite: int = 50) -> str:
+    """Comentarios del histórico (los de primer nivel), por defecto los que la cuenta aún no ha respondido."""
+    return _ejecutar(lambda tenant, dept: H.comentarios(tenant, dept, plataforma=plataforma,
+                                                        sin_responder=bool(sin_responder), desde=desde, limite=limite))
+
+
+@mcp.tool(name="historico_vincular")
+@tenant_tool
+def historico_vincular(plataforma: str, id_externo: str, pieza: str) -> str:
+    """Casa a mano una publicación del histórico con su pieza del backlog (pieza vacía = quitar el vínculo).
+    Un vínculo manual no lo cambia la sincronización."""
+    return _ejecutar(lambda tenant, dept: H.vincular_manual(tenant, dept, plataforma, id_externo, pieza))
+
+
 if __name__ == "__main__":
     mcp.run(transport="sse")

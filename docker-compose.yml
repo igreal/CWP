@@ -194,6 +194,10 @@ services:
       COMFYUI_URL: http://comfyui:8188
       IMAGEN_DIR: /data/imagenes
       SUBACUATICO_DIR: /data/subacuatico
+      # Histórico de publicación (wp_/ig_/tt_/yt_sincronizar_historico) → BD de MCP-CONTENIDOS
+      CONTENIDOS_DIR: /data/contenidos
+      # Id del departamento dueño del blog de WP_URL (el único que lo sincroniza)
+      WP_DEPARTAMENTO: ${WP_DEPARTAMENTO:-}
       SUBACUATICO_MODO_PUBLICACION: ${SUBACUATICO_MODO_PUBLICACION:-privado}
       WP_URL: ${WP_URL:-}
       WP_USER: ${WP_USER:-}
@@ -218,6 +222,7 @@ services:
       TZ: Europe/Madrid
     volumes:
       - ./datos/subacuatico:/data/subacuatico
+      - ./datos/contenidos:/data/contenidos
     command: ["python", "servers/wordpress_server.py"]
 
   mcp-youtube:
@@ -228,6 +233,7 @@ services:
       GOOGLE_PERFIL: medios
     volumes:
       - ./datos/subacuatico:/data/subacuatico
+      - ./datos/contenidos:/data/contenidos
       - ./datos/google:/data/google
     command: ["python", "servers/youtube_server.py"]
 
@@ -237,6 +243,7 @@ services:
     environment: *mcp_sub_env
     volumes:
       - ./datos/subacuatico:/data/subacuatico
+      - ./datos/contenidos:/data/contenidos
     command: ["python", "servers/meta_server.py"]
 
   mcp-tiktok:
@@ -245,6 +252,7 @@ services:
     environment: *mcp_sub_env
     volumes:
       - ./datos/subacuatico:/data/subacuatico
+      - ./datos/contenidos:/data/contenidos
     command: ["python", "servers/tiktok_server.py"]
 
   mcp-contenidos:

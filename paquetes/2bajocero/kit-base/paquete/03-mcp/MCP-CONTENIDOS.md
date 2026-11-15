@@ -52,6 +52,12 @@ Gestiona el backlog editorial (series, piezas y registros: calendario, compromis
 | `registro_guardar` | Guarda un registro (emision, compromiso, metrica, conclusion, radar); idempotente con clave | No | write |
 | `registro_actualizar` | Cambia estado, fecha o datos de un registro | No | write |
 | `registro_listar` | Lista registros de un tipo con filtros | No | read |
+| `historico_estado` | Estado de la sincronización del histórico por plataforma | No | read |
+| `historico_resumen` | Foto del sistema de publicación: por plataforma, estados, próximas programadas, errores, sin pieza y comentarios sin responder | No | read |
+| `historico_listar` | Publicaciones del histórico con filtros (plataforma, estado, fechas, pieza, texto, sin pieza) y orden (fecha, vistas, interacciones) | No | read |
+| `historico_ver` | Una publicación con su detalle, evolución diaria de métricas y comentarios | No | read |
+| `historico_comentarios` | Comentarios del histórico, por defecto los no respondidos por la cuenta | No | read |
+| `historico_vincular` | Casa a mano una publicación con su pieza del backlog | No | write |
 
 `read` = consulta · `write` = cambia estado interno. Ninguna tool publica directamente en una plataforma; los adaptadores externos informan aquí de sus resultados.
 

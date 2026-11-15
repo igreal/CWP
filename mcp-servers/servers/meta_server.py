@@ -296,6 +296,118 @@ def ig_responder_comentario(id_comentario: str, texto: str) -> str:
         return _json(S.error_payload(exc))
 
 
+# ─────────────────────────── histórico en la BD de contenidos ───────────────────────────
+
+_IG_METRICAS = {"views": "vistas", "reach": "alcance", "likes": "me_gusta", "comments": "comentarios",
+                "shares": "compartidos", "saved": "guardados", "total_interactions": "interacciones"}
+
+
+def _ig_insights(media_id: str) -> dict[str, Any]:
+    for metricas in ("views,reach,likes,comments,shares,saved,total_interactions", "reach,likes,comments,shares,saved"):
+        try:
+            d = _call("GET", f"{media_id}/insights", metric=metricas)
+            return {_IG_METRICAS.get(m["name"], m["name"]): (m.get("values") or [{}])[0].get("value",
+                    (m.get("total_value") or {}).get("value")) for m in d.get("data", [])}
+        except Exception:  # noqa: BLE001 — historias caducadas, tipos sin alguna métrica o límite de llamadas
+            continue
+    return {}
+
+
+def _ig_paginas(path: str, progreso: Any, etiqueta: str, **params: Any) -> Any:
+    after, pagina = None, 1
+    while True:
+        d = _call("GET", path, **params, after=after)
+        yield from d.get("data", [])
+        after = ((d.get("paging") or {}).get("cursors") or {}).get("after")
+        if not after or not (d.get("paging") or {}).get("next"):
+            return
+        progreso(f"{etiqueta}: página {pagina}")
+        pagina += 1
+
+
+def _ig_recorrer(esc: Any, progreso: Any, desde: Any) -> dict[str, Any]:
+    from datetime import UTC
+
+    from shared import historico as H
+    from shared import historico_sync as HS
+
+    # Incremental: lo nuevo desde la última vez y, además, refrescar métricas y comentarios de los últimos 30 días.
+    corte = None
+    if desde:
+        corte = min(desde, datetime.now(UTC) - timedelta(days=30))
+    n = con_metricas = 0
+    for m in _ig_paginas(f"{_uid()}/media", progreso, "publicaciones", limit=100,
+                         fields="id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count,"
+                                "thumbnail_url,media_url,shortcode"):
+        fecha = HS.to_iso(m.get("timestamp"))
+        if corte and fecha and datetime.fromisoformat(fecha) < corte:
+            break  # la API devuelve de más reciente a más antigua
+        metricas = _ig_insights(m["id"])
+        con_metricas += int(bool(metricas))
+        metricas.setdefault("me_gusta", m.get("like_count"))
+        metricas.setdefault("comentarios", m.get("comments_count"))
+        caption = m.get("caption") or ""
+        esc.publicacion({
+            "id_externo": m["id"], "tipo": (m.get("media_product_type") or m.get("media_type") or "").lower(),
+            "titulo": caption.split("\n", 1)[0][:200], "texto": caption, "url": m.get("permalink") or "",
+            "slug": m.get("shortcode") or "", "estado": "publicada", "publicado_en": fecha,
+            "etiquetas": H.hashtags(caption), "metricas": metricas, "comentarios_total": m.get("comments_count"),
+            "datos": {k: m.get(k) for k in ("media_type", "media_product_type", "thumbnail_url", "media_url")},
+        })
+        n += 1
+        if m.get("comments_count"):
+            for c in _ig_paginas(f"{m['id']}/comments", progreso, "comentarios", limit=50,
+                                 fields="id,text,username,timestamp,like_count,replies{id,text,username,timestamp,like_count}"):
+                respuestas = (c.get("replies") or {}).get("data", [])
+                esc.comentario({"id_externo": c["id"], "publicacion_id": m["id"], "autor": c.get("username") or "",
+                                "texto": c.get("text") or "", "fecha": HS.to_iso(c.get("timestamp")),
+                                "me_gusta": c.get("like_count"), "respuestas": len(respuestas)})
+                for r in respuestas:
+                    esc.comentario({"id_externo": r["id"], "publicacion_id": m["id"], "padre": c["id"],
+                                    "autor": r.get("username") or "", "texto": r.get("text") or "",
+                                    "fecha": HS.to_iso(r.get("timestamp")), "me_gusta": r.get("like_count")})
+        if n % 25 == 0:
+            progreso(f"{n} publicaciones")
+    en_cola = HS.cola_local(COLA, esc, "instagram")
+    return {"publicaciones_recorridas": n, "con_metricas": con_metricas, "cola_local": en_cola}
+
+
+def _ig_usuario() -> str:
+    try:
+        return _call("GET", _uid(), fields="username").get("username") or ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+@mcp.tool(name="ig_sincronizar_historico")
+@tenant_tool
+def ig_sincronizar_historico(completo: bool = False, esperar_segundos: int = 0) -> str:
+    """Descarga a la BD de contenidos del departamento el histórico de Instagram: todas las publicaciones y reels
+    con texto, hashtags, enlace, fecha y métricas (vistas, alcance, me gusta, comentarios, compartidos, guardados;
+    foto diaria para ver la evolución), sus comentarios y respuestas, y la cola local de CWP (programadas,
+    retenidas, publicadas y con error). Casa cada publicación con su pieza del backlog.
+    completo=true: lo recorre todo; si no, lo nuevo y lo de los últimos 30 días (la primera vez siempre es completa).
+    Corre en segundo plano: consulta el avance con historico_estado (MCP-CONTENIDOS) o ig_trabajo."""
+    try:
+        from shared import historico_sync as HS
+
+        _uid()
+        return HS.dumps(HS.lanzar("instagram", bool(completo), _ig_recorrer, autor_cuenta=_ig_usuario,
+                                  esperar_segundos=int(esperar_segundos or 0)))
+    except Exception as exc:  # noqa: BLE001
+        return _json(S.error_payload(exc))
+
+
+@mcp.tool(name="ig_trabajo")
+@tenant_tool
+def ig_trabajo(id_trabajo: str, esperar_segundos: int = 30) -> str:
+    """Estado de un trabajo en segundo plano de Instagram (p. ej. la sincronización del histórico)."""
+    try:
+        return _json({"ok": True, **S.esperar_trabajo(id_trabajo, esperar_segundos)})
+    except Exception as exc:  # noqa: BLE001
+        return _json(S.error_payload(exc))
+
+
 if __name__ == "__main__":
     COLA.arrancar()
     mcp.run(transport="sse")

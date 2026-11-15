@@ -329,5 +329,115 @@ def yt_comentar(video_id: str, texto: str) -> str:
         return _err(exc)
 
 
+# ─────────────────────────── histórico en la BD de contenidos ───────────────────────────
+
+
+def _yt_recorrer(esc: Any, progreso: Any, desde: Any) -> dict[str, Any]:
+    from datetime import UTC, datetime as _dt, timedelta as _td
+
+    from shared import historico as H
+    from shared import historico_sync as HS
+
+    corte = min(desde, _dt.now(UTC) - _td(days=30)) if desde else None
+    yt = _yt()
+    canal = yt.channels().list(part="contentDetails,snippet", mine=True).execute()["items"][0]
+    uploads = canal["contentDetails"]["relatedPlaylists"]["uploads"]
+    token, n, parar = None, 0, False
+    while not parar:
+        pl = yt.playlistItems().list(part="contentDetails", playlistId=uploads, maxResults=50, pageToken=token).execute()
+        ids = [i["contentDetails"]["videoId"] for i in pl.get("items", [])]
+        if ids:
+            vs = yt.videos().list(part="snippet,statistics,status,contentDetails", id=",".join(ids), maxResults=50).execute()
+            for x in vs.get("items", []):
+                sn, st, stats = x["snippet"], x.get("status") or {}, x.get("statistics") or {}
+                fecha = HS.to_iso(sn.get("publishedAt"))
+                if corte and fecha and _dt.fromisoformat(fecha) < corte and st.get("privacyStatus") == "public":
+                    parar = True
+                    continue
+                privado = st.get("privacyStatus")
+                programado = HS.to_iso(st.get("publishAt"))
+                estado = "programada" if programado and privado != "public" else privado
+                if st.get("uploadStatus") in ("failed", "rejected"):
+                    estado = "error"
+                dur = (x.get("contentDetails") or {}).get("duration") or ""
+                es_short = "#shorts" in (sn.get("title", "") + sn.get("description", "")).lower()
+                esc.publicacion({
+                    "id_externo": x["id"], "tipo": "short" if es_short else "video", "titulo": sn.get("title") or "",
+                    "texto": sn.get("description") or "", "url": f"https://youtu.be/{x['id']}", "estado": estado,
+                    "publicado_en": fecha if privado == "public" else None, "programado_en": programado, "duracion": dur,
+                    "etiquetas": (sn.get("tags") or []) + H.hashtags(sn.get("description") or ""),
+                    "comentarios_total": int(stats["commentCount"]) if stats.get("commentCount") else None,
+                    "metricas": {"vistas": _int(stats.get("viewCount")), "me_gusta": _int(stats.get("likeCount")),
+                                 "comentarios": _int(stats.get("commentCount")), "favoritos": _int(stats.get("favoriteCount"))},
+                    "datos": {"privacidad": privado, "subida": st.get("uploadStatus"), "rechazo": st.get("rejectionReason"),
+                              "licencia": st.get("license"), "para_ninos": st.get("madeForKids"),
+                              "miniatura": ((sn.get("thumbnails") or {}).get("high") or {}).get("url")},
+                })
+                n += 1
+        token = pl.get("nextPageToken")
+        progreso(f"vídeos: {n}")
+        if not token:
+            break
+    # Comentarios del canal: de más reciente a más antiguo; en incremental hasta el corte.
+    ctoken, nc = None, 0
+    while True:
+        r = yt.commentThreads().list(part="snippet,replies", allThreadsRelatedToChannelId=canal["id"], maxResults=100,
+                                     order="time", textFormat="plainText", pageToken=ctoken).execute()
+        fin = False
+        for t in r.get("items", []):
+            top = t["snippet"]["topLevelComment"]
+            fecha = HS.to_iso(top["snippet"].get("publishedAt"))
+            if corte and fecha and _dt.fromisoformat(fecha) < corte:
+                fin = True
+                break
+            vid = t["snippet"].get("videoId") or ""
+            esc.comentario({"id_externo": top["id"], "publicacion_id": vid, "autor": top["snippet"].get("authorDisplayName") or "",
+                            "texto": top["snippet"].get("textDisplay") or "", "fecha": fecha,
+                            "me_gusta": top["snippet"].get("likeCount"), "respuestas": t["snippet"].get("totalReplyCount", 0),
+                            "datos": {"autor_canal": (top["snippet"].get("authorChannelId") or {}).get("value")}})
+            for rep in (t.get("replies") or {}).get("comments", []):
+                esc.comentario({"id_externo": rep["id"], "publicacion_id": vid, "padre": top["id"],
+                                "autor": rep["snippet"].get("authorDisplayName") or "", "texto": rep["snippet"].get("textDisplay") or "",
+                                "fecha": HS.to_iso(rep["snippet"].get("publishedAt")), "me_gusta": rep["snippet"].get("likeCount"),
+                                "datos": {"autor_canal": (rep["snippet"].get("authorChannelId") or {}).get("value")}})
+            nc += 1
+        ctoken = r.get("nextPageToken")
+        if fin or not ctoken:
+            break
+        progreso(f"comentarios: {nc}")
+    return {"videos_recorridos": n, "hilos_comentarios": nc, "canal": canal["snippet"].get("title")}
+
+
+def _int(v: Any) -> int | None:
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def _yt_autor() -> str:
+    try:
+        return _yt().channels().list(part="snippet", mine=True).execute()["items"][0]["snippet"]["title"]
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+@mcp.tool(name="yt_sincronizar_historico")
+@tenant_tool
+def yt_sincronizar_historico(completo: bool = False, esperar_segundos: int = 0) -> str:
+    """Descarga a la BD de contenidos del departamento el histórico de YouTube: todos los vídeos y shorts (públicos,
+    programados, privados, no listados y con error de subida) con título, descripción, etiquetas, fechas y métricas
+    (vistas, me gusta, comentarios; foto diaria), y los comentarios del canal con sus respuestas.
+    completo=true: lo recorre todo; si no, lo nuevo y lo de los últimos 30 días (la primera vez siempre es completa).
+    Corre en segundo plano: consulta el avance con historico_estado (MCP-CONTENIDOS) o yt_trabajo."""
+    try:
+        from shared import historico_sync as HS
+
+        return HS.dumps(HS.lanzar("youtube", bool(completo), _yt_recorrer, autor_cuenta=_yt_autor,
+                                  esperar_segundos=int(esperar_segundos or 0)))
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
 if __name__ == "__main__":
     mcp.run(transport="sse")

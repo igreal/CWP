@@ -29,6 +29,8 @@ Cuenta de TikTok: programación de vídeos verticales (cola local + Content Post
 | `tt_programar` | Programa un vídeo vertical de la carpeta de la pieza en TikTok | Sí | external |
 | `tt_reprogramar` | Cambia la fecha de una publicación de la cola (o libera una retenida tras pasar a modo público) | Sí | external |
 | `tt_cancelar` | Cancela una publicación pendiente de la cola | No | external |
+| `tt_sincronizar_historico` | Descarga a la BD de contenidos del departamento todos los vídeos con métricas (foto diaria) y la cola local (la API no da el texto de los comentarios); incremental por defecto; en segundo plano | No | write |
+| `tt_trabajo` | Estado de un trabajo en segundo plano de TikTok | No | read |
 
 `read` = lectura · `write` = produce ficheros o registros internos del departamento · `external` = efecto fuera de CWP (se concede tool a tool; en modo prueba va en seco). «Aprobación humana previa»: el agente solo la usa dentro de un ciclo con la aprobación de su supervisor registrada.
 

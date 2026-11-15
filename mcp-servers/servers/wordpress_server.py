@@ -362,5 +362,123 @@ def wp_responder_comentario(id_comentario: int, texto: str) -> str:
         return _err(exc)
 
 
+# ─────────────────────────── histórico en la BD de contenidos ───────────────────────────
+
+
+def _wp_departamento_ok() -> None:
+    """El blog se configura por instalación (WP_URL): solo lo sincroniza el departamento al que pertenece."""
+    from shared import tenant_ctx
+
+    dueno = os.getenv("WP_DEPARTAMENTO", "").strip()
+    dept = tenant_ctx.department_id() or ""
+    if not dueno:
+        raise RuntimeError("Falta WP_DEPARTAMENTO (id del departamento dueño del blog de WP_URL) en el .env: "
+                           "sin él no se sabe a qué departamento pertenece el blog y no se sincroniza.")
+    if dept != dueno:
+        raise RuntimeError("El blog configurado (WP_URL) no pertenece a tu departamento; no se sincroniza.")
+
+
+def _wp_paginas(path: str, params: dict[str, Any], progreso: Any, etiqueta: str) -> Any:
+    pagina = 1
+    while True:
+        try:
+            lote = W.call("GET", path, params={**params, "per_page": 100, "page": pagina})
+        except Exception as exc:  # noqa: BLE001 — WordPress responde 400 al pasar de la última página
+            if pagina > 1 and "400" in str(exc):
+                return
+            raise
+        if not lote:
+            return
+        yield from lote
+        progreso(f"{etiqueta}: página {pagina}")
+        if len(lote) < 100:
+            return
+        pagina += 1
+
+
+def _wp_recorrer(esc: Any, progreso: Any, desde: Any) -> dict[str, Any]:
+    from shared.historico_sync import to_iso
+
+    nombres: dict[str, dict[int, str]] = {}
+    for tax in ("categories", "tags"):
+        nombres[tax] = {t["id"]: t.get("name", "") for t in _wp_paginas(f"/{tax}", {"_fields": "id,name"}, progreso, tax)}
+    params: dict[str, Any] = {"status": "any", "context": "edit", "orderby": "modified", "order": "desc",
+                              "_fields": "id,status,date_gmt,modified_gmt,title,slug,link,categories,tags,excerpt,"
+                                         "comment_status,featured_media,author"}
+    if desde:
+        params["modified_after"] = desde.strftime("%Y-%m-%dT%H:%M:%S")
+    n = 0
+    for p in _wp_paginas("/posts", params, progreso, "entradas"):
+        titulo = texto_plano((p.get("title") or {}).get("rendered") or (p.get("title") or {}).get("raw", ""))
+        extracto = texto_plano((p.get("excerpt") or {}).get("raw") or (p.get("excerpt") or {}).get("rendered", ""))
+        estado = p.get("status")
+        fecha = to_iso((p.get("date_gmt") or "") + "Z") if p.get("date_gmt") else None
+        esc.publicacion({
+            "id_externo": str(p["id"]), "tipo": "entrada", "titulo": titulo, "texto": extracto,
+            "url": p.get("link") or "", "slug": p.get("slug") or "", "estado": estado,
+            "publicado_en": fecha if estado == "publish" else None, "programado_en": fecha if estado == "future" else None,
+            "modificado_en": to_iso((p.get("modified_gmt") or "") + "Z") if p.get("modified_gmt") else None,
+            "etiquetas": [nombres["categories"].get(i, str(i)) for i in p.get("categories") or []]
+                         + [f"#{nombres['tags'].get(i, str(i))}" for i in p.get("tags") or []],
+            "datos": {"categorias_ids": p.get("categories"), "etiquetas_ids": p.get("tags"),
+                      "comentarios": p.get("comment_status"), "imagen_destacada": p.get("featured_media")},
+        })
+        n += 1
+    cparams: dict[str, Any] = {"context": "edit", "orderby": "date_gmt", "order": "desc"}
+    if desde:
+        cparams["after"] = desde.strftime("%Y-%m-%dT%H:%M:%S")
+    for estado in ("approve", "hold"):
+        for c in _wp_paginas("/comments", {**cparams, "status": estado}, progreso, f"comentarios {estado}"):
+            esc.comentario({
+                "id_externo": str(c["id"]), "publicacion_id": str(c.get("post") or ""),
+                "padre": str(c["parent"]) if c.get("parent") else "", "autor": c.get("author_name") or "",
+                "texto": texto_plano((c.get("content") or {}).get("raw") or (c.get("content") or {}).get("rendered", "")),
+                "fecha": to_iso((c.get("date_gmt") or "") + "Z") if c.get("date_gmt") else None,
+                "estado": c.get("status") or estado, "datos": {"autor_id": c.get("author"), "url": c.get("link")},
+            })
+    # Nº de comentarios por entrada (a partir de lo guardado).
+    esc.ejecutar(lambda db: db.execute(
+        "UPDATE hist_publicaciones SET comentarios_total=(SELECT count(*) FROM hist_comentarios c WHERE "
+        "c.vertical=hist_publicaciones.vertical AND c.plataforma='wordpress' AND c.publicacion_id=hist_publicaciones.id_externo) "
+        "WHERE vertical=? AND plataforma='wordpress'", (esc.vertical,)))
+    return {"entradas_recorridas": n}
+
+
+def _wp_autor() -> str:
+    try:
+        return W.call("GET", "/users/me", params={"context": "edit"}).get("name") or ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+@mcp.tool(name="wp_sincronizar_historico")
+@tenant_tool
+def wp_sincronizar_historico(completo: bool = False, esperar_segundos: int = 0) -> str:
+    """Descarga a la BD de contenidos del departamento el histórico del blog: todas las entradas (publicadas,
+    programadas, borradores, pendientes, privadas) con estado, fechas, categorías y etiquetas, y los comentarios
+    (aprobados y pendientes) con si están respondidos. Casa cada entrada con su pieza del backlog.
+    completo=true: lo recorre todo; si no, solo lo cambiado desde la última sincronización (la primera vez siempre
+    es completa). Corre en segundo plano: consulta el avance con historico_estado (MCP-CONTENIDOS) o wp_trabajo."""
+    try:
+        from shared import historico_sync as HS
+
+        _wp_departamento_ok()
+        W.base()
+        return HS.dumps(HS.lanzar("wordpress", bool(completo), _wp_recorrer, autor_cuenta=_wp_autor,
+                                  esperar_segundos=int(esperar_segundos or 0)))
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+@mcp.tool(name="wp_trabajo")
+@tenant_tool
+def wp_trabajo(id_trabajo: str, esperar_segundos: int = 30) -> str:
+    """Estado de un trabajo en segundo plano del blog (p. ej. la sincronización del histórico)."""
+    try:
+        return _json({"ok": True, **S.esperar_trabajo(id_trabajo, esperar_segundos)})
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
 if __name__ == "__main__":
     mcp.run(transport="sse")
