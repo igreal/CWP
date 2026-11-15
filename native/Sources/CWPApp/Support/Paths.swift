@@ -18,7 +18,9 @@ enum Paths {
     /// Contents/Runtime dentro del bundle (o ../Runtime en desarrollo).
     static var runtime: URL {
         let exe = Bundle.main.executableURL?.deletingLastPathComponent()
-        if let exe, FileManager.default.fileExists(atPath: exe.appendingPathComponent("../Runtime").path) {
+        // Válido solo si contiene los binarios (el bundle puede traer el dir vacío).
+        if let exe, FileManager.default.fileExists(
+            atPath: exe.appendingPathComponent("../Runtime/postgres/bin/pg_ctl").path) {
             return exe.appendingPathComponent("../Runtime").standardizedFileURL
         }
         // fallback de desarrollo: native/runtime junto al package

@@ -16,9 +16,12 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Runtime"
 cp .build/CWPApp "$APP/Contents/MacOS/CWPApp"
 
 # Runtime embebido (fase 1): copiar si existen en native/runtime/
-for d in postgres redis python app; do
-  [ -d "runtime/$d" ] && cp -R "runtime/$d" "$APP/Contents/Runtime/$d"
+for d in postgres redis python; do
+  [ -d "runtime/$d" ] && cp -RL "runtime/$d" "$APP/Contents/Runtime/$d"
 done
+# app/ contiene symlinks selectivos (backend, mcp-servers, paquetes) → copiar contenido
+[ -d "runtime/app" ] && mkdir -p "$APP/Contents/Runtime/app" && \
+  cp -RL runtime/app/ "$APP/Contents/Runtime/app/"
 
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
