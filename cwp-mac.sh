@@ -162,7 +162,7 @@ PY
 
 ensure_datos() {
   mkdir -p datos/google datos/contaplus/empresas datos/contaplus/enlace datos/spider \
-           datos/contenidos
+           datos/contenidos datos/pbc datos/imagenes
   mkdir -p datos/subacuatico/piezas datos/subacuatico/credenciales datos/subacuatico/afiliados/informes \
            datos/subacuatico/marca datos/subacuatico/musica
 }

@@ -27,7 +27,7 @@ check() {
 ensure_datos() {
   mkdir -p datos/google datos/contaplus/empresas datos/contaplus/enlace datos/spider \
            datos/subacuatico/{piezas,credenciales,afiliados/informes,marca,musica} \
-           datos/contenidos backups
+           datos/contenidos datos/pbc datos/imagenes backups
 }
 wait_api() {
   local i; for i in $(seq 1 120); do

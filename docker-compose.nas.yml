@@ -36,3 +36,11 @@ services:
 
   redis:
     logging: *logs
+
+  # El NAS no tiene GPU NVIDIA: comfyui (FLUX) y su MCP no se construyen ni arrancan.
+  # Si algún día hubiera GPU: dc --profile gpu up -d comfyui mcp-imagenes
+  comfyui:
+    profiles: ["gpu"]
+
+  mcp-imagenes:
+    profiles: ["gpu"]
