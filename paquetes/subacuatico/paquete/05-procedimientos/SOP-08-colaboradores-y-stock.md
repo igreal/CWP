@@ -25,3 +25,10 @@ aprobador: HUM-02
 3. HUM-02 aprueba la colección.
 4. Publicación en el catálogo con términos de licencia (obligación de mantener marcado y etiquetar).
 5. Venta: licencia + factura (DW-17); registro de licenciatario y uso.
+
+## Notas relacionadas
+- [[DW-15-gestor-activos]]
+- [[SK-LICENCIAR-STOCK]]
+- [[SK-REVISION-DERECHOS]]
+- [[MCP-DAM]]
+- [[SOP-02-pieza-visual-sintetica]]

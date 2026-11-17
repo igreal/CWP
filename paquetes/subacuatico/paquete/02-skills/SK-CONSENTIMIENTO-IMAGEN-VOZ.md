@@ -43,3 +43,12 @@ Cuando un agente autorizado (DW-09) necesite: gestiona el ciclo de vida de conse
 
 ## Nivel de riesgo
 Alto: posible efecto frente a terceros (audiencia, clientes, titulares de derechos, seguridad de buceadores); exige verificación (DW-04), cumplimiento (DW-09) y aprobación humana antes de publicar o entregar.
+
+## Notas relacionadas
+- [[DW-09-cumplimiento-procedencia-derechos]]
+- [[SK-AVATAR-CONSISTENTE]]
+- [[SK-PROCEDENCIA-C2PA]]
+- [[SK-RETIRADA-CONTENIDO]]
+- [[SK-REVISION-DERECHOS]]
+- [[MCP-DAM]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-FIRMA|MCP-FIRMA]]

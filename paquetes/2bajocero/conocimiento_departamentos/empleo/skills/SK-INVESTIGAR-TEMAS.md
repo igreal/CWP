@@ -63,3 +63,15 @@ Hay al menos 5 fichas de idea completas entregadas a SK-PUNTUAR-IDEA, cada una c
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto público.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/conocimiento_departamentos/empleo/organizacion/marca|marca]]
+- [[paquetes/2bajocero/conocimiento_departamentos/empleo/skills/SK-PUNTUAR-IDEA|SK-PUNTUAR-IDEA]]
+- [[paquetes/2bajocero/conocimiento_departamentos/empleo/skills/SK-VIGILAR-TENDENCIAS|SK-VIGILAR-TENDENCIAS]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-01-director-creativo|DW-01-director-creativo]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-INVESTIGAR-TEMAS|SK-INVESTIGAR-TEMAS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-AFILIADOS|MCP-AFILIADOS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-ANALITICA|MCP-ANALITICA]]
+- [[MCP-CONTENIDOS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-INVESTIGACION|MCP-INVESTIGACION]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-YOUTUBE|MCP-YOUTUBE]]

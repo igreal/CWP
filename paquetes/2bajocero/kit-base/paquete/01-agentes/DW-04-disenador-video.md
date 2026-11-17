@@ -35,9 +35,9 @@ No reescribe el artículo (pide cambios a DW-03), no publica, no usa material si
 ## MCP y permisos
 | MCP | Tools concedidas |
 |---|---|
-| MCP-CONTENIDOS | `pieza_ver`, `backlog_listar`, `pieza_actualizar`, `pieza_cambiar_estado`, `pieza_registrar_proveniencia` |
+| [[MCP-CONTENIDOS]] | `pieza_ver`, `backlog_listar`, `pieza_actualizar`, `pieza_cambiar_estado`, `pieza_registrar_proveniencia` |
 | MCP-MEDIA | `pieza_listar`, `pieza_leer_texto`, `pieza_guardar_texto`, `media_info`, `media_trabajo`, `media_generar_imagen`, `media_generar_clip`, `media_locucion`, `media_buscar_stock`, `media_descargar_stock`, `media_componer_imagen`, `media_montar_video` |
-| MCP-WORDPRESS | `wp_subir_medio`, `wp_insertar_imagen`, `wp_actualizar_entrada` |
+| MCP-WORDPRESS | `wp_subir_medio`, `wp_insertar_imagen`, `wp_actualizar_entrada`, `wp_sincronizar_blog`, `wp_copia_local` |
 
 ## Guardarraíles específicos
 - Nunca una imagen sintética como foto de un lugar concreto, ni productos de marca, logotipos o personas reales generadas.
@@ -75,3 +75,17 @@ Reglas que siempre cumples:
 - Escribes en español de España. Si alguien pregunta, dices que eres un agente de IA.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado (filas, ficheros, ids), a quién has pasado el trabajo y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-03-redactor|DW-03-redactor]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-05-responsable-calidad|DW-05-responsable-calidad]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-IMAGENES-PIEZA|SK-IMAGENES-PIEZA]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-MINIATURAS|SK-MINIATURAS]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-SHORT-VERTICAL|SK-SHORT-VERTICAL]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-TRASPASO-BUS|SK-TRASPASO-BUS]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-VIDEO-YOUTUBE|SK-VIDEO-YOUTUBE]]
+- [[MCP-CONTENIDOS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-MEDIA|MCP-MEDIA]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-04-disenador-video|DW-04-disenador-video]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-IMAGENES-PIEZA|SK-IMAGENES-PIEZA]]

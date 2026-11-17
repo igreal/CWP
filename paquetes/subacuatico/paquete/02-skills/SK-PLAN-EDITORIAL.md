@@ -47,3 +47,13 @@ Cuando un agente autorizado (DW-01) necesite: construye el plan editorial mensua
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[DW-01-estratega-contenidos-seo]]
+- [[SK-BRIEFING]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-INFORME-RENDIMIENTO|SK-INFORME-RENDIMIENTO]]
+- [[SK-INVESTIGACION-SEO]]
+- [[SK-VIGILANCIA-ACTUALIDAD]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-ANALITICA|MCP-ANALITICA]]
+- [[MCP-CMS]]
+- [[MCP-SEO]]

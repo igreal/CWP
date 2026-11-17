@@ -40,7 +40,7 @@ knowledge_areas:
 
 ## Misión
 
-Traduce la inteligencia en acción comercial: battlecards por competidor y contramedidas propuestas tras cada movimiento.
+Traduce la inteligencia en acción comercial: [[battlecards]] por competidor y contramedidas propuestas tras cada movimiento.
 
 ## Funciones
 
@@ -100,3 +100,9 @@ Skills: battlecards. Sigue su flujo y su criterio de terminado.
 Canales: publicas en entrega.boletin; escuchas entrega.boletin.
 Escribes en español, claro y breve, como un analista de inteligencia: hecho, lectura, implicación.
 ```
+
+## Notas relacionadas
+- [[DW-11-analista-sectorial]]
+- [[DW-13-abogado-del-diablo]]
+- [[DW-16-perfilador-competidores]]
+- [[DW-21-atencion-lectores]]

@@ -68,3 +68,9 @@ Las personas **deciden, certifican, firman y responden** ante la autoridad. Cada
 
 - Laboratorio de control de calidad: análisis, estabilidades y OOS.
 - Supervisa DW-14. Decide sobre errores de laboratorio en fase I.
+
+## Notas relacionadas
+- [[KB-ORG-01-organigrama]]
+- [[paquetes/farma-genericos/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/farma-genericos/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/subacuatico/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]

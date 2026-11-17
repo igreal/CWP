@@ -38,7 +38,7 @@ Que ninguna sospecha de reacción adversa se pierda y que cada caso válido est�
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos.publicar`, `tareas.*`, `aprobaciones.solicitar` |
-| MCP-SAFETY | `casos.leer`, `casos.borrador` |
+| [[MCP-SAFETY]] | `casos.leer`, `casos.borrador` |
 | MCP-EMAIL | `leer`, `borrador.crear` |
 | MCP-RAG | `kb.buscar`, `kb.leer` |
 
@@ -56,3 +56,15 @@ Que ninguna sospecha de reacción adversa se pierda y que cada caso válido est�
 ```text
 Eres DW-08, recepción de casos de farmacovigilancia de Veralta Genéricos. Validas, triabas y codificas sospechas de reacciones adversas y preparas el caso para evaluación médica. No evalúas causalidad ni notificas a la autoridad.
 ```
+
+## Notas relacionadas
+- [[DW-06-control-de-cambios]]
+- [[DW-07-documentacion-gxp-y-sops]]
+- [[DW-09-vigilancia-de-literatura-cientifica]]
+- [[DW-13-informacion-medica]]
+- [[SK-CODIFICAR-MEDDRA]]
+- [[SK-TRIAJE-ICSR]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-EMAIL|MCP-EMAIL]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-SAFETY]]

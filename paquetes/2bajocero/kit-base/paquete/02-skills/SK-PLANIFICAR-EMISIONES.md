@@ -49,3 +49,12 @@ A diario y cuando llegan ideas o compromisos.
 
 ## Nivel de riesgo
 Medio: puede llegar al público si las revisiones posteriores no lo detectan.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-INTEGRAR-COMPROMISOS|SK-INTEGRAR-COMPROMISOS]]
+- [[MCP-CONTENIDOS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-INVESTIGACION|MCP-INVESTIGACION]]
+- [[paquetes/2bajocero/kit-base/paquete/05-procedimientos/SOP-03-planificacion|SOP-03-planificacion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PLANIFICAR-EMISIONES|SK-PLANIFICAR-EMISIONES]]

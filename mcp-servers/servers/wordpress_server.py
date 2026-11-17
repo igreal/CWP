@@ -6,7 +6,8 @@ Los artículos se crean SIEMPRE en borrador; publicar o programar es una tool ap
 borrador, el HTML se guarda también en la carpeta de la pieza (articulo.html).
 
 Gobierno recomendado en CWP:
-  read      wp_estado, wp_buscar_entradas, wp_leer_entrada, wp_taxonomias, wp_comentarios
+  read      wp_estado, wp_buscar_entradas, wp_leer_entrada, wp_taxonomias, wp_comentarios, wp_copia_local
+  write     wp_sincronizar_blog
   external  wp_crear_borrador, wp_actualizar_entrada, wp_subir_medio, wp_insertar_imagen, wp_programar,
             wp_crear_redireccion, wp_responder_comentario
 """
@@ -17,8 +18,11 @@ import json
 import os
 import re
 import sys
+import threading
 from pathlib import Path
 from typing import Any
+
+import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -182,6 +186,116 @@ def wp_comentarios(id_entrada: int = 0, estado: str = "approve", max_resultados:
         return _json({"ok": True, "comentarios": [{"id": c["id"], "entrada": c["post"], "autor": c.get("author_name"),
                                                     "fecha": c.get("date"), "estado": c.get("status"), "padre": c.get("parent"),
                                                     "texto": texto_plano((c.get("content") or {}).get("rendered", ""))} for c in cs]})
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+# ─────────────────────────── copia local del blog ───────────────────────────
+
+WP_ESTADOS = ("publish", "future", "draft", "pending", "private", "trash")
+_sync_lock = threading.Lock()
+
+
+def _blog_dir(crear: bool = True) -> Path:
+    d = S.base_dir() / "blog"
+    if crear:
+        (d / "entradas").mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _entrada_local(p: dict[str, Any]) -> dict[str, Any]:
+    out = _resumen_entrada(p)
+    out["modificado"] = p.get("modified")
+    out["palabras"] = len(texto_plano((p.get("content") or {}).get("raw") or (p.get("content") or {}).get("rendered", "")).split())
+    return out
+
+
+@mcp.tool(name="wp_sincronizar_blog")
+@tenant_tool
+def wp_sincronizar_blog() -> str:
+    """Descarga TODAS las entradas del blog con su estado (publicadas, programadas, borradores,
+    pendientes, privadas y papelera) a la copia local en blog/: un JSON por entrada en
+    blog/entradas/<id>.json y el resumen en blog/indice.json. Quita de la copia lo que ya no
+    exista en WordPress. Después se consulta sin llamar a la API con wp_copia_local."""
+    try:
+        with _sync_lock:
+            d = _blog_dir()
+            entradas_dir = d / "entradas"
+            posts: list[dict[str, Any]] = []
+            pagina = 1
+            while True:
+                try:
+                    lote = W.call("GET", "/posts", params={
+                        "per_page": 100, "page": pagina, "status": ",".join(WP_ESTADOS),
+                        "context": "edit", "orderby": "id", "order": "asc"})
+                except httpx.HTTPStatusError as exc:
+                    if exc.response.status_code == 400 and pagina > 1:
+                        break  # rest_post_invalid_page_number: no hay más páginas
+                    raise
+                if not lote:
+                    break
+                posts.extend(lote)
+                if len(lote) < 100:
+                    break
+                pagina += 1
+            vistos: set[int] = set()
+            for p in posts:
+                pid = int(p["id"])
+                vistos.add(pid)
+                (entradas_dir / f"{pid}.json").write_text(json.dumps(p, ensure_ascii=False, indent=2), encoding="utf-8")
+            eliminadas = 0
+            for f in entradas_dir.glob("*.json"):
+                if f.stem.isdigit() and int(f.stem) not in vistos:
+                    f.unlink()
+                    eliminadas += 1
+            por_estado: dict[str, int] = {}
+            for p in posts:
+                est = str(p.get("status") or "desconocido")
+                por_estado[est] = por_estado.get(est, 0) + 1
+            indice = {"sincronizado_en": S.ahora_utc().isoformat(), "total": len(posts),
+                      "por_estado": por_estado, "entradas": [_entrada_local(p) for p in posts]}
+            (d / "indice.json").write_text(json.dumps(indice, ensure_ascii=False, indent=2), encoding="utf-8")
+            return _json({"ok": True, "total": len(posts), "por_estado": por_estado,
+                          "eliminadas": eliminadas, "carpeta": "blog/"})
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+@mcp.tool(name="wp_copia_local")
+@tenant_tool
+def wp_copia_local(id_entrada: int = 0, estado: str = "", busqueda: str = "", max_resultados: int = 50,
+                   incluir_html: bool = True) -> str:
+    """Consulta la copia local del blog (blog/indice.json y blog/entradas/) SIN llamar a WordPress.
+    Con id_entrada devuelve la entrada completa con su HTML; si no, el índice con fecha de la
+    última sincronización, recuento por estado y entradas filtrables por estado y texto.
+    Para refrescar la copia: wp_sincronizar_blog."""
+    try:
+        d = _blog_dir(crear=False)
+        if int(id_entrada or 0):
+            f = d / "entradas" / f"{int(id_entrada)}.json"
+            if not f.exists():
+                raise FileNotFoundError(f"La entrada {int(id_entrada)} no está en la copia local: "
+                                        "sincroniza con wp_sincronizar_blog o usa wp_leer_entrada.")
+            p = json.loads(f.read_text(encoding="utf-8"))
+            out = _entrada_local(p)
+            out["extracto"] = (p.get("excerpt") or {}).get("raw")
+            if incluir_html:
+                out["html"] = (p.get("content") or {}).get("raw") or ""
+            return _json({"ok": True, "entrada": out, "copia_local": True})
+        idx = d / "indice.json"
+        if not idx.exists():
+            return _json({"ok": False, "error": "Aún no hay copia local del blog: ejecuta wp_sincronizar_blog."})
+        data = json.loads(idx.read_text(encoding="utf-8"))
+        entradas = data.get("entradas") or []
+        estados = {e.strip().lower() for e in (estado or "").split(",") if e.strip()}
+        if estados:
+            entradas = [e for e in entradas if str(e.get("estado") or "").lower() in estados]
+        q = (busqueda or "").strip().lower()
+        if q:
+            entradas = [e for e in entradas if q in str(e.get("titulo") or "").lower() or q in str(e.get("slug") or "").lower()]
+        return _json({"ok": True, "sincronizado_en": data.get("sincronizado_en"), "total": data.get("total"),
+                      "por_estado": data.get("por_estado"), "coincidencias": len(entradas),
+                      "entradas": entradas[: max(1, min(int(max_resultados or 50), 500))]})
     except Exception as exc:  # noqa: BLE001
         return _err(exc)
 

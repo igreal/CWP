@@ -50,3 +50,11 @@ Preparación y redacción del acta; simulaciones previas a una junta.
 
 ## Nivel de riesgo
 Alto: impacto económico o legal (plazos, deudas, acuerdos); revisión humana obligatoria y doble comprobación.
+
+## Notas relacionadas
+- [[DW-04-juntas-actas]]
+- [[SK-CONVOCATORIA-JUNTA]]
+- [[SK-NOTIFICAR-ACUERDOS]]
+- [[SK-REDACTAR-ACTA]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[03-mayorias-y-juntas]]

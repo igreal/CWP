@@ -43,3 +43,12 @@ Para cada idea candidata.
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto público.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/conocimiento_departamentos/buceo/skills/SK-PUNTUAR-IDEA|SK-PUNTUAR-IDEA]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-01-director-creativo|DW-01-director-creativo]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-CONCLUSIONES|SK-CONCLUSIONES]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-INVESTIGAR-TEMAS|SK-INVESTIGAR-TEMAS]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-MANTENER-BACKLOG|SK-MANTENER-BACKLOG]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]

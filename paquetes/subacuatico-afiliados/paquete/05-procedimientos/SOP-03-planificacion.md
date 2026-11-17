@@ -8,7 +8,7 @@ propietario: DW-02
 aprobador: HUM-04
 ---
 
-# SOP-03 · Planificación de emisiones
+# [[SOP-03]] · Planificación de emisiones
 
 Paso de Pendiente a Planificado con fecha, hora y canales.
 
@@ -22,3 +22,10 @@ Paso de Pendiente a Planificado con fecha, hora y canales.
 | 6 | Validar por muestreo el calendario | HUM-04 | — | Correcciones | Semanal |
 
 ≥ 48 h entre planificación y publicación (72 h con verificación).
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/2bajocero/kit-base/paquete/05-procedimientos/SOP-01-proceso-publicacion|SOP-01-proceso-publicacion]]
+- [[paquetes/2bajocero/kit-base/paquete/05-procedimientos/SOP-03-planificacion|SOP-03-planificacion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PLANIFICAR-EMISIONES|SK-PLANIFICAR-EMISIONES]]

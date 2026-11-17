@@ -8,7 +8,7 @@ propietario: DW-05
 aprobador: HUM-03
 ---
 
-# SOP-05 · Cierre contable mensual de cada comunidad
+# [[SOP-05]] · Cierre contable mensual de cada comunidad
 
 Facturas del mes, conciliación bancaria, cuotas y lotes de ContaPlus revisados e importados antes del día 10.
 
@@ -22,3 +22,10 @@ Facturas del mes, conciliación bancaria, cuotas y lotes de ContaPlus revisados 
 | 6 | Informe al presidente | DW-09 | Informe PDF y borrador | Antes del día 10 |
 
 Las partidas en 55500000 se explican una a una.
+
+## Notas relacionadas
+- [[SOP-02]]
+- [[DW-05-contabilidad]]
+- [[SK-CONCILIACION-BANCARIA]]
+- [[04-plan-contable-comunidades]]
+- [[SOP-06-cierre-ejercicio]]

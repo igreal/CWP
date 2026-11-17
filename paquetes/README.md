@@ -49,3 +49,9 @@ nano paquetes/subacuatico/config.yaml         # personas por rol (humanos) y end
 `apply` sustituye organigrama, procesos, agentes (con su historial), skills y conectores MCP (salvo `utils`); conserva usuarios, roles, auditoría y consumo LLM. Antes guarda `backups/cwp-*.sql` y `backups/cwp-*-ficheros.tgz`; para volver: `./cargar_organizacion.sh restore backups/cwp-AAAAMMDD-HHMMSS`.
 
 Se puede repetir: cada `apply` deja CWP exactamente con el contenido del paquete.
+
+## Notas relacionadas
+- [[cwp-5.0]]
+- [[subacuatico]]
+- [[paquetes/aliseda-pbc/paquete/07-implantacion/01-puesta-en-marcha|01-puesta-en-marcha]]
+- [[03-checklist-importacion]]

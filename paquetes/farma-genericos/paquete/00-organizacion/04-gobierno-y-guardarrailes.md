@@ -41,3 +41,9 @@ Cada acción registra agente, puesto, tool, entrada, salida, fuente y aprobador 
 
 ## 6. Marco normativo del propio sistema
 EU GMP Anexo 11 y Anexo 22 (IA, en consulta), GAMP 5, Reglamento (UE) 2024/1689 de IA, RGPD.
+
+## Notas relacionadas
+- [[SK-PRIORIZAR-TAREAS]]
+- [[02-normativa]]
+- [[05-integridad-gxp-seguridad-paciente]]
+- [[paquetes/fincas/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]

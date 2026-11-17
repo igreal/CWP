@@ -46,3 +46,12 @@ Cualquier correo que ejerza un derecho RGPD (etiqueta CWP/rgpd).
 
 ## Nivel de riesgo
 Alto: impacto económico o legal (plazos, deudas, acuerdos); revisión humana obligatoria y doble comprobación.
+
+## Notas relacionadas
+- [[DW-02-atencion-propietario]]
+- [[SK-CERTIFICADO-DEUDA]]
+- [[SK-NOTIFICAR-ACUERDOS]]
+- [[SK-OBLIGACIONES-FISCALES]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[SOP-09-derechos-rgpd]]

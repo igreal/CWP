@@ -44,3 +44,12 @@ Al preparar una ficha o sustituir un enlace roto.
 
 ## Nivel de riesgo
 Medio: puede llegar al público si las revisiones posteriores no lo detectan.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-ENLACES-AFILIADO|SK-ENLACES-AFILIADO]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-08-gestor-afiliacion|DW-08-gestor-afiliacion]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-FICHA-AFILIACION|SK-FICHA-AFILIACION]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-INGRESOS-AFILIACION|SK-INGRESOS-AFILIACION]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-REVISION-CALIDAD|SK-REVISION-CALIDAD]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-AFILIADOS|MCP-AFILIADOS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]

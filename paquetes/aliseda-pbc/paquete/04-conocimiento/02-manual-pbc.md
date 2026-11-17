@@ -52,3 +52,9 @@ Condensado del manual vigente «Manual PBC/FT Anticipa Real Estate y Excent» (V
 - Conservación 10 años; protección de datos estricta.
 - Formación del personal y de agentes, con evaluación de acreditación y registro.
 - Controles: control continuo PBC, auditoría interna y **examen del experto externo**.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[01-normativa]]
+- [[03-modelo-riesgo]]
+- [[06-listas-screening]]

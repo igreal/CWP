@@ -76,3 +76,12 @@ Desde el **3 de abril de 2025** quien quiera iniciar la actividad de vivienda de
 - La lista de morosos puede figurar en la **convocatoria** (art. 16.2) y, si no se puede notificar, en el **tablón** (art. 9.1.h), con los datos mínimos. No en grupos de mensajería, redes ni correos a todos.
 - Videovigilancia en zonas comunes: acuerdo de junta, carteles, conservación máxima de 1 mes (art. 22 LOPDGDD) ⚠ verificar.
 - Ver `KB-SEGURIDAD-ETICA`.
+
+## Notas relacionadas
+- [[DW-04-juntas-actas]]
+- [[DW-06-recibos-morosidad]]
+- [[DW-08-cumplimiento-calendario]]
+- [[paquetes/fincas/paquete/04-conocimiento/01-glosario|01-glosario]]
+- [[03-mayorias-y-juntas]]
+- [[06-morosidad-y-reclamacion]]
+- [[SOP-03-juntas]]

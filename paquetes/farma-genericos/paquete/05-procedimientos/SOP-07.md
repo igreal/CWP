@@ -17,3 +17,10 @@ aprobador: HUM-08
 | 3 | Decisión sobre error de laboratorio | HUM-08 | Conclusión fase I | 3 días |
 | 4 | Apertura de desviación y fase II | DW-04 | Desviación abierta | 3 días |
 | 5 | Decisión sobre el lote | HUM-02 | Lote rechazado o conforme | 30 días |
+
+## Notas relacionadas
+- [[paquetes/farma-genericos/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[DW-14-resultados-de-laboratorio-y-oos]]
+- [[SK-INVESTIGAR-OOS]]
+- [[SOP-02]]
+- [[SOP-05]]

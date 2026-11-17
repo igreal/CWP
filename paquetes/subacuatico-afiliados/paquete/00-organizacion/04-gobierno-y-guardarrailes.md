@@ -72,3 +72,9 @@ Cada ciclo deja en CWP: pieza (ID), fuentes consultadas, ficheros producidos, me
 
 - **Reglamento (UE) 2024/1689 de IA**: Subacuático es responsable del despliegue; obligación de transparencia del art. 50 para contenido sintético realista (imagen, vídeo y voz) aplicable desde el 2 de agosto de 2026 → rótulos «generado con IA» y metadatos de la plataforma (`containsSyntheticMedia` en YouTube, `is_aigc` en TikTok). Alfabetización en IA de las personas (art. 4).
 - **RGPD y LOPDGDD**: los comentarios y correos de marcas contienen datos personales; se tratan solo para responder y gestionar la relación.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/06-seguridad-etica-buceo|06-seguridad-etica-buceo]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/07-normativa-publicidad|07-normativa-publicidad]]

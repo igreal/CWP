@@ -26,3 +26,10 @@ guardrails:
 
 **Guardarraíles:**
 - Nada de descalificaciones ni afirmaciones sin prueba.
+
+## Notas relacionadas
+- [[KB-ORG-03-mapa-agentes]]
+- [[DW-20-battlecards-contramedidas]]
+- [[gestion-bajas]]
+- [[perfil-doctrina-competidor]]
+- [[respuesta-lectores]]

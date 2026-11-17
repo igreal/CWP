@@ -19,3 +19,9 @@ Prepara la declaración anual DEC; mantiene el plan de formación continua; hace
 
 ## Reglas
 La DEC la firma la dirección; solo reporta y propone; registra hallazgos de la auditoría mensual y escala lo material.
+
+## Notas relacionadas
+- [[DW-00-coordinador-correduria]]
+- [[dec-anual]]
+- [[verificacion-pbc]]
+- [[P10-cumplimiento-dec-formacion-rgpd-y-pbc]]

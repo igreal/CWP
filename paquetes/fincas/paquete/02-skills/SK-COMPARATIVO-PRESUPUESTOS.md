@@ -45,3 +45,12 @@ Con al menos tres presupuestos o vencido el plazo de respuesta.
 
 ## Nivel de riesgo
 Medio: error con impacto en un propietario o proveedor, detectable en la revisión humana.
+
+## Notas relacionadas
+- [[DW-07-proveedores-presupuestos]]
+- [[SK-GESTIONAR-INCIDENCIA]]
+- [[SK-PRESUPUESTO-ANUAL]]
+- [[SK-SOLICITAR-PRESUPUESTOS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[SOP-10-contratacion-proveedor]]

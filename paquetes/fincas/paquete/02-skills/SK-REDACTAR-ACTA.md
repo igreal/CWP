@@ -49,3 +49,12 @@ Tras cada junta, con las notas o grabación transcrita aportadas por quien asist
 
 ## Nivel de riesgo
 Alto: impacto económico o legal (plazos, deudas, acuerdos); revisión humana obligatoria y doble comprobación.
+
+## Notas relacionadas
+- [[DW-04-juntas-actas]]
+- [[SK-CALCULAR-MAYORIAS]]
+- [[SK-CONVOCATORIA-JUNTA]]
+- [[SK-LIQUIDACION-EJERCICIO]]
+- [[SK-NOTIFICAR-ACUERDOS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

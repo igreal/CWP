@@ -1,4 +1,4 @@
-# CWP como plataforma online (multiempresa)
+# CWP como plataforma online ([[multiempresa]])
 
 Guía para publicar CWP en internet y venderlo por suscripción: cada cliente es una **empresa**
 con su subdominio (`https://fincas-duero.cwp.tudominio.com`), sus usuarios, agentes, conocimiento,
@@ -131,3 +131,9 @@ importado**. Los datos quedan en `./datos/contaplus/tenants/<empresa>/`.
 
 Sin `CWP_BASE_DOMAIN` todo sigue como antes: una empresa (`principal`) con los datos existentes,
 sin subdominios ni cobros. `./cwp-mac.sh` y `./cwp.sh` no cambian.
+
+## Notas relacionadas
+- [[SECURITY_MODEL]]
+- [[despliegue-synology]]
+- [[mac-nube]]
+- [[paquetes/fincas/paquete/07-implantacion/01-puesta-en-marcha|01-puesta-en-marcha]]

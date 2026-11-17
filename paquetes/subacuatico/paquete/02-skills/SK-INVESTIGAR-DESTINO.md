@@ -45,3 +45,13 @@ Cuando un agente autorizado (DW-02) necesite: construye el dossier de un destino
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-02-investigador-documentalista]]
+- [[SK-DATOS-OCEANOGRAFICOS]]
+- [[SK-FICHA-CENTRO-BUCEO]]
+- [[SK-INVESTIGAR-ESPECIE]]
+- [[SK-INVESTIGAR-PUNTO-INMERSION]]
+- [[MCP-GEO]]
+- [[MCP-OCEANO]]
+- [[MCP-WEB]]

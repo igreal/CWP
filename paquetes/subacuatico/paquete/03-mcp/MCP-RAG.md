@@ -45,7 +45,28 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 - DW-17 · Administración y Facturación
 
 ## Skills que lo utilizan
-SK-REDACTAR-COMUNICACION, SK-BRIEFING, SK-VIGILANCIA-ACTUALIDAD, SK-REDACTAR-ARTICULO, SK-FICHA-PUNTO-INMERSION, SK-FICHA-ESPECIE, SK-GUION-VIDEO, SK-COPY-REDES, SK-NEWSLETTER, SK-VERIFICAR-HECHOS, SK-VERIFICAR-SEGURIDAD-BUCEO, SK-REVISION-AMBIENTAL, SK-PROMPT-ESCENA-SUBACUATICA, SK-ILUSTRACION-CIENTIFICA-TECNICA, SK-TRADUCIR-ADAPTAR, SK-EVALUAR-TRANSPARENCIA-IA, SK-REVISION-PUBLICIDAD, SK-QA-MARCA, SK-GESTION-COMUNIDAD, SK-PROPUESTA-COMERCIAL, SK-MEDIA-KIT
+[[SK-REDACTAR-COMUNICACION]], [[SK-BRIEFING]], [[SK-VIGILANCIA-ACTUALIDAD]], [[SK-REDACTAR-ARTICULO]], [[SK-FICHA-PUNTO-INMERSION]], [[SK-FICHA-ESPECIE]], SK-GUION-VIDEO, [[SK-COPY-REDES]], [[SK-NEWSLETTER]], SK-VERIFICAR-HECHOS, SK-VERIFICAR-SEGURIDAD-BUCEO, [[SK-REVISION-AMBIENTAL]], [[SK-PROMPT-ESCENA-SUBACUATICA]], [[SK-ILUSTRACION-CIENTIFICA-TECNICA]], [[SK-TRADUCIR-ADAPTAR]], [[SK-EVALUAR-TRANSPARENCIA-IA]], [[SK-REVISION-PUBLICIDAD]], [[SK-QA-MARCA]], [[SK-GESTION-COMUNIDAD]], SK-PROPUESTA-COMERCIAL, [[SK-MEDIA-KIT]]
 
 ## Seguridad
 - Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+
+## Notas relacionadas
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[DW-00-coordinador-produccion]]
+- [[DW-01-estratega-contenidos-seo]]
+- [[DW-02-investigador-documentalista]]
+- [[DW-03-redactor-editorial]]
+- [[DW-04-verificador-cientifico-seguridad]]
+- [[DW-05-director-arte-sintetico]]
+- [[DW-06-productor-video-animacion]]
+- [[DW-08-localizacion]]
+- [[DW-09-cumplimiento-procedencia-derechos]]
+- [[DW-10-publicacion-comunidad]]
+- [[DW-12-directorio-centros]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[DW-14-comercial-partnerships]]
+- [[DW-16-control-calidad-visual]]
+- [[DW-17-administracion-facturacion]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-EMAIL|MCP-EMAIL]]
+- [[MCP-WEB]]

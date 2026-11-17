@@ -40,3 +40,12 @@ En admisión, en cada propuesta y al revisar el perfil por cambios relevantes.
 
 ## Nivel de riesgo
 Alto.
+
+## Notas relacionadas
+- [[DW-02-admision-mdd]]
+- [[DW-04-analisis-propuestas]]
+- [[SK-MDD-IDENTIFICACION]]
+- [[MCP-PBC]]
+- [[02-manual-pbc]]
+- [[03-modelo-riesgo]]
+- [[SOP-02-admision-y-propuesta]]

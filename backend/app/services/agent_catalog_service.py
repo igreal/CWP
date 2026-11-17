@@ -12,6 +12,7 @@ from app.core.logger import get_logger
 from app.core.mcp_access import (
     MCP_ACCESS_ALL,
     MCP_ACCESS_CUSTOM,
+    MCP_ACCESS_FULL,
     MCP_ACCESS_NONE,
     access_allows_tool,
 )
@@ -36,7 +37,7 @@ from app.models.skill import Skill
 from app.schemas.platform import AgentBriefOut, AgentMcpGrantOut, AgentMcpToolItem, AgentOut
 from app.services.agent_tool_access import normalize_agent_access_level
 
-VALID_ACCESS_LEVELS = frozenset({MCP_ACCESS_NONE, MCP_ACCESS_ALL, MCP_ACCESS_CUSTOM, "read"})
+VALID_ACCESS_LEVELS = frozenset({MCP_ACCESS_NONE, MCP_ACCESS_ALL, MCP_ACCESS_FULL, MCP_ACCESS_CUSTOM, "read"})
 STATUS_ARCHIVED = "archivado"
 STATUS_PROTOTYPE = "prototipo"
 
@@ -687,6 +688,11 @@ def _auto_grant_default_servers(db: Session, agent: Agent) -> None:
 
     default_slugs = ("utils",)
     granted = {g.mcp_server_id for g in agent.mcp_grants or []}
+    granted |= {
+        g.mcp_server_id
+        for g in db.new
+        if isinstance(g, AgentMcpGrant) and g.agent_id == agent.id
+    }
     for slug in default_slugs:
         server = db.query(McpServer).filter(McpServer.slug == slug).first()
         if server and server.id not in granted:

@@ -18,3 +18,10 @@ aprobador: HUM-06
 | 4 | Decisión de participar y precio | HUM-06 | Precio aprobado | 5 días |
 | 5 | Preparación de la documentación de oferta | DW-11 | Oferta completa | Plazo − 3 días |
 | 6 | Firma y presentación | HUM-06 | Oferta presentada | Plazo |
+
+## Notas relacionadas
+- [[paquetes/farma-genericos/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[DW-11-licitaciones-hospitalarias]]
+- [[paquetes/farma-genericos/paquete/04-conocimiento/09-politicas|09-politicas]]
+- [[SOP-03]]
+- [[SOP-07]]

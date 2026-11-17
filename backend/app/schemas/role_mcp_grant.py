@@ -26,7 +26,7 @@ class RoleMcpGrantsOut(BaseModel):
 
 class RoleMcpGrantUpdate(BaseModel):
     mcp_server_id: str
-    access_level: str = Field(..., pattern="^(none|all|custom)$")
+    access_level: str = Field(..., pattern="^(none|all|full|custom)$")
     tool_ids: list[str] = Field(default_factory=list)
 
 

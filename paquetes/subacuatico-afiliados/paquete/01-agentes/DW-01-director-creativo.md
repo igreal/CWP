@@ -39,7 +39,7 @@ No planifica fechas ni canales (DW-02), no escribe artículos, no da de alta pro
 | MCP-INVESTIGACION | `inv_competencia_rss`, `inv_autocompletar`, `inv_reddit`, `inv_leer_web`, `inv_buscar_web`, `inv_especie`, `inv_wikipedia`, `inv_fecha` |
 | MCP-YOUTUBE | `yt_buscar`, `yt_videos` |
 | MCP-ANALITICA | `gsc_consultas`, `gsc_oportunidades`, `ga4_paginas`, `metricas_pieza` |
-| MCP-WORDPRESS | `wp_buscar_entradas`, `wp_taxonomias` |
+| MCP-WORDPRESS | `wp_buscar_entradas`, `wp_taxonomias`, `wp_sincronizar_blog`, `wp_copia_local` |
 | MCP-AFILIADOS | `af_oportunidades`, `af_programas`, `af_productos` |
 
 ## Guardarraíles específicos
@@ -79,3 +79,19 @@ Reglas que siempre cumples:
 - Escribes en español de España. Si alguien pregunta, dices que eres un agente de IA.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado (filas, ficheros, ids), a quién has pasado el trabajo y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-01-director-creativo|DW-01-director-creativo]]
+- [[DW-12-vigia-tendencias]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-07-responsable-analitica|DW-07-responsable-analitica]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-INVESTIGAR-TEMAS|SK-INVESTIGAR-TEMAS]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-MANTENER-BACKLOG|SK-MANTENER-BACKLOG]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PUNTUAR-IDEA|SK-PUNTUAR-IDEA]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-TRASPASO-BUS|SK-TRASPASO-BUS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-AFILIADOS|MCP-AFILIADOS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-ANALITICA|MCP-ANALITICA]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-INVESTIGACION|MCP-INVESTIGACION]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-YOUTUBE|MCP-YOUTUBE]]

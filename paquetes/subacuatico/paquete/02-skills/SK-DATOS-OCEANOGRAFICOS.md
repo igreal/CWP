@@ -41,3 +41,11 @@ Cuando un agente autorizado (DW-02) necesite: obtiene climatologías y prevision
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[DW-02-investigador-documentalista]]
+- [[SK-INVESTIGAR-DESTINO]]
+- [[SK-INVESTIGAR-PUNTO-INMERSION]]
+- [[SK-NEWSLETTER]]
+- [[SK-VIGILANCIA-ACTUALIDAD]]
+- [[MCP-OCEANO]]

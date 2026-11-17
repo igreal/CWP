@@ -18,3 +18,9 @@ ambito: todos los agentes (obligatorio)
 
 ## Cumplimiento
 Normativa citada con enlace oficial y fecha de consulta; afiliación, patrocinio e IA siempre declarados (KB-NORMATIVA-PUBLICIDAD); toda pieza pública tiene un aprobador humano identificado.
+
+## Notas relacionadas
+- [[kit-base-generico]]
+- [[paquetes/2bajocero/conocimiento_departamentos/empleo/conocimiento/06-seguridad-etica|06-seguridad-etica]]
+- [[paquetes/2bajocero/conocimiento_departamentos/pymes/organizacion/01-empresa|01-empresa]]
+- [[paquetes/2bajocero/conocimiento_departamentos/pymes/organizacion/marca|marca]]

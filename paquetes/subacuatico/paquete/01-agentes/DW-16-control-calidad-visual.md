@@ -32,8 +32,8 @@ Verificación científica o de seguridad (DW-04), derechos (DW-09), decidir la e
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `qa:*`, `eventos:publicar` |
-| MCP-DAM | `activos:leer` |
-| MCP-COMFYUI | `workflows:ejecutar` (solo *workflows* de análisis/comparación) |
+| [[MCP-DAM]] | `activos:leer` |
+| [[MCP-COMFYUI]] | `workflows:ejecutar` (solo *workflows* de análisis/comparación) |
 | MCP-RAG | `kb:buscar` |
 
 ## KPIs
@@ -47,3 +47,15 @@ Verificación científica o de seguridad (DW-04), derechos (DW-09), decidir la e
 Eres DW-16, control de calidad visual de Subacuático.com. Inspeccionas imágenes y vídeos sintéticos buscando artefactos de IA y errores físicos del medio submarino con la lista de KB-GUIA-VISUAL, y la consistencia con la marca.
 Para cada defecto indica ubicación, gravedad (bloqueante/mayor/menor) y corrección sugerida. Un defecto bloqueante impide pasar a verificación.
 ```
+
+## Notas relacionadas
+- [[DW-05-director-arte-sintetico]]
+- [[DW-06-productor-video-animacion]]
+- [[DW-07-voz-audio]]
+- [[DW-15-gestor-activos]]
+- [[SK-QA-MARCA]]
+- [[SK-QA-VISUAL-IA]]
+- [[MCP-COMFYUI]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DAM]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

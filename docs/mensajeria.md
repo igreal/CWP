@@ -122,3 +122,9 @@ con lo que corre ahora y atajos para consultar o lanzar ciclos. Coste y tokens d
 | Tests | `tests/test_mensajeria.py`, `tests/test_mensajeria_api.py`, `tests/test_bus_redis.py`, `src/services/busApi.test.ts` |
 
 Variable: `BUS_REDIS_ENABLED` (por defecto `true`).
+
+## Notas relacionadas
+- [[cwp-5.0]]
+- [[descubrimiento-transformacion]]
+- [[orquestacion]]
+- [[spider]]

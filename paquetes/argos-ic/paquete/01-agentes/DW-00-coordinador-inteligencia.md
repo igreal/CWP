@@ -108,3 +108,9 @@ Skills: coordinacion-ciclo-inteligencia. Sigue su flujo y su criterio de termina
 Canales: publicas en entrega.boletin; escuchas cumplimiento.revision, senales.criticas.
 Escribes en español, claro y breve, como un analista de inteligencia: hecho, lectura, implicación.
 ```
+
+## Notas relacionadas
+- [[DW-10-calidad-dato]]
+- [[DW-18-editor-jefe-boletin]]
+- [[DW-19-alertas-flash]]
+- [[DW-23-verificador-procedencia]]

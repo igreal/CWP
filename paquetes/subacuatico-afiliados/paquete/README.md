@@ -11,7 +11,7 @@ idioma: es-ES
 
 # Subacuático — Paquete de organización para CWP
 
-Medio digital de buceo en español (www.subacuatico.com, YouTube, Instagram @subacuatico_web y TikTok) que vive de la **afiliación** a tiendas de equipo de buceo y a plataformas de viajes y cruceros de buceo, y de los compromisos con marcas. Una **empresa híbrida**: siete puestos humanos que deciden, aprueban y responden, y doce **Digital Workers (DW)** que ejecutan el proceso de publicación de punta a punta y se coordinan por el bus de mensajería de CWP.
+Medio digital de buceo en español (www.[[subacuatico]].com, YouTube, Instagram @subacuatico_web y TikTok) que vive de la **afiliación** a tiendas de equipo de buceo y a plataformas de viajes y cruceros de buceo, y de los compromisos con marcas. Una **empresa híbrida**: siete puestos humanos que deciden, aprueban y responden, y doce **Digital Workers (DW)** que ejecutan el proceso de publicación de punta a punta y se coordinan por el bus de mensajería de CWP.
 
 El proceso que se automatiza es el de `01 Proceso de Publicación de Subacuatico`: **Director Creativo → Planificación → Redacción y Vídeo → Calidad → Publicación → Analítica → Director Creativo**, con la hoja **BacklogSubacuatico** como columna vertebral (estados Borrador → Pendiente → Planificado → Pendiente de Revisión → Revisado → Publicado).
 
@@ -35,3 +35,9 @@ Sistemas conectados por MCP: Google Sheets (backlog), Gmail (marcas), Google Doc
 - IDs: `DW-nn` agentes, `HUM-nn` puestos humanos, `SK-*` skills, `MCP-*` conectores, `KB-*` conocimiento, `SOP-nn` procedimientos, `TPL-*` plantillas, `SUB-AAAA-nnnn` piezas (ID del backlog).
 - Autonomía `N0`–`N3` (`KB-ORG-04`). Los agentes trabajan solos hasta «Revisado»; **publicar, contraer compromisos con marcas y responder en público requiere aprobación humana** (HITL). Además, los conectores arrancan en **modo de publicación privado** (`SUBACUATICO_MODO_PUBLICACION=privado`): aunque un agente lo intente, nada se hace público hasta que una persona cambia el modo.
 - Lo marcado `⚠ verificar` (comisiones, cookies, umbrales legales) se confirma antes de usarlo.
+
+## Notas relacionadas
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/06-arquitectura-tecnica|06-arquitectura-tecnica]]
+- [[paquetes/subacuatico-afiliados/paquete/07-implantacion/01-puesta-en-marcha|01-puesta-en-marcha]]
+- [[03-checklist-importacion]]

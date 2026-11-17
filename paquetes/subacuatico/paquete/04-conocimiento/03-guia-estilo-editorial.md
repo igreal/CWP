@@ -53,3 +53,15 @@ Subacuático.com habla como **un buen instructor que además es biólogo y cuent
 | punto de inmersión | "spot" (salvo en redes) |
 | observar, encontrarse con | "cazar" una foto de un animal |
 | pradera de posidonia | "algas" para referirse a posidonia |
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/04-conocimiento/04-guia-estilo|04-guia-estilo]]
+- [[DW-01-estratega-contenidos-seo]]
+- [[DW-03-redactor-editorial]]
+- [[DW-07-voz-audio]]
+- [[DW-08-localizacion]]
+- [[DW-10-publicacion-comunidad]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[SK-FICHA-ESPECIE]]
+- [[SK-FICHA-PUNTO-INMERSION]]
+- [[06-puntos-especies-referencia]]

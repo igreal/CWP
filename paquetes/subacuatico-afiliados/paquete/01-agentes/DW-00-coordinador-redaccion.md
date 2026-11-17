@@ -74,3 +74,16 @@ Reglas que siempre cumples:
 - Escribes en español de España. Si alguien pregunta, dices que eres un agente de IA.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado (filas, ficheros, ids), a quién has pasado el trabajo y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-00-coordinador-redaccion|DW-00-coordinador-redaccion]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-PARTE-PRODUCCION|SK-PARTE-PRODUCCION]]
+- [[paquetes/fincas/paquete/01-agentes/DW-00-coordinador-operaciones|DW-00-coordinador-operaciones]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-DESBLOQUEAR|SK-DESBLOQUEAR]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PARTE-PRODUCCION|SK-PARTE-PRODUCCION]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-TRASPASO-BUS|SK-TRASPASO-BUS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-MEDIA|MCP-MEDIA]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-META|MCP-META]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-TIKTOK|MCP-TIKTOK]]

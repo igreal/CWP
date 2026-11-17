@@ -35,8 +35,15 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 - DW-11 · Rendimiento y Paid Media
 
 ## Skills que lo utilizan
-SK-INFORME-RENDIMIENTO, SK-CAMPANA-PAGO
+SK-INFORME-RENDIMIENTO, [[SK-CAMPANA-PAGO]]
 
 ## Seguridad
 - Doble límite: token CWP + tope en plataforma.
 - Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+
+## Notas relacionadas
+- [[DW-11-rendimiento-paid-media]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-ANALITICA|MCP-ANALITICA]]
+- [[MCP-NEWSLETTER]]
+- [[MCP-REDES]]
+- [[MCP-SEO]]

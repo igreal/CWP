@@ -1,6 +1,6 @@
 # CWP · Cognition Workers Platform · 5.0
 
-## CWP 5.0 · multiempresa y multidepartamento
+## CWP 5.0 · [[multiempresa]] y multidepartamento
 
 - **Empresas aisladas** (solo comparten el catálogo de conectores MCP) y **departamentos** que solo
   comparten el conocimiento general de la empresa. Solo el superadmin cambia de empresa y departamento.
@@ -224,3 +224,9 @@ cd mcp-servers && python -m pytest tests -q    # tests del MCP utils
 ## Datos
 
 Volúmenes Docker: `postgres_data` (base de datos), `cwp_files` (ficheros de ciclos y conocimiento), `mcp_utils_data` (sandbox del MCP), `redis_data`. `./cwp.sh down` conserva los datos; `docker compose down -v` los borra.
+
+## Notas relacionadas
+- [[SECURITY_MODEL]]
+- [[cwp-5.0]]
+- [[mac-nube]]
+- [[plataforma-saas]]

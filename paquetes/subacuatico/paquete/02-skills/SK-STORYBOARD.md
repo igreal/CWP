@@ -44,3 +44,12 @@ Cuando un agente autorizado (DW-06) necesite: convierte un guion en lista de pla
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[DW-06-productor-video-animacion]]
+- [[SK-GENERAR-VIDEO]]
+- [[SK-MONTAJE-VIDEO]]
+- [[SK-QA-VISUAL-IA]]
+- [[SK-SUBTITULADO]]
+- [[MCP-COMFYUI]]
+- [[MCP-DAM]]

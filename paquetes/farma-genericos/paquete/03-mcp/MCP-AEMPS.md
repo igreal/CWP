@@ -29,3 +29,13 @@ Fichas técnicas, prospectos, problemas de suministro y Nomenclátor.
 
 ## Seguridad
 - Toda llamada queda en la auditoría de CWP.
+
+## Notas relacionadas
+- [[DW-01-vigilancia-regulatoria]]
+- [[DW-10-planificacion-de-demanda-y-suministro]]
+- [[DW-12-precios-financiacion-y-nomenclator]]
+- [[DW-13-informacion-medica]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-EMAIL|MCP-EMAIL]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-SAFETY]]

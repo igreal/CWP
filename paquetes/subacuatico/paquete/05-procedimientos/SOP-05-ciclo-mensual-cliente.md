@@ -8,7 +8,7 @@ propietario: DW-13
 aprobador: HUM-04
 ---
 
-# SOP-05 · Ciclo mensual de cliente
+# [[SOP-05]] · Ciclo mensual de cliente
 
 | Día | Acción | Quién |
 |---|---|---|
@@ -20,3 +20,10 @@ aprobador: HUM-04
 | Rolling | Programación y publicación; comunidad | DW-10 |
 | Rolling | Campañas de pago dentro de presupuesto aprobado | DW-11 |
 | Fin de mes | Facturación | DW-17 |
+
+## Notas relacionadas
+- [[SOP-05-cierre-mensual]]
+- [[paquetes/subacuatico/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[SK-ONBOARDING-CLIENTE]]
+- [[SOP-04-onboarding-cliente]]

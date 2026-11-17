@@ -28,8 +28,8 @@ Que ningún interviniente, agente, proveedor o empleado se relacione con Aliseda
 ## MCP y permisos
 | MCP | Tools concedidas |
 |---|---|
-| MCP-PBC | `pbc_cribar_listas`, `pbc_tipologias`, `pbc_registro` |
-| MCP-UTILS | `excel_metadatos`, `excel_rango`, `fs_listar`, `fs_depositar` |
+| [[MCP-PBC]] | `pbc_cribar_listas`, `pbc_tipologias`, `pbc_registro` |
+| [[MCP-UTILS]] | `excel_metadatos`, `excel_rango`, `fs_listar`, `fs_depositar` |
 | MCP-SHEETS | `sheets_consultar`, `sheets_anexar_fila`, `sheets_actualizar_fila` |
 
 ## Guardarraíles específicos
@@ -58,3 +58,14 @@ Trabajas para el departamento PBC de Aliseda. Reglas:
 - Nada sale del área sin revisión humana.
 - Al terminar, resume en 3-6 líneas qué has hecho y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/01-agentes/DW-00-coordinador-operaciones|DW-00-coordinador-operaciones]]
+- [[DW-05-examenes-especiales]]
+- [[DW-06-homologacion-terceros]]
+- [[SK-GESTION-ALERTAS]]
+- [[SK-SCREENING-LISTAS]]
+- [[MCP-PBC]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[MCP-UTILS]]
+- [[06-listas-screening]]

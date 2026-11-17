@@ -38,9 +38,15 @@ ambito: todos los agentes
 | Término | Significado |
 |---|---|
 | **Pieza** | Tema convertido en artículo + vídeo + short + publicaciones; ID `<PREFIJO>-AAAA-nnnn` |
-| **Backlog** | Base de datos de MCP-CONTENIDOS con todas las piezas del departamento y su estado (KB-BACKLOG) |
+| **Backlog** | Base de datos de [[MCP-CONTENIDOS]] con todas las piezas del departamento y su estado (KB-BACKLOG) |
 | **Carpeta de la pieza** | `datos/<departamento>/piezas/<código>/` con todos sus ficheros |
 | **Short** | Vídeo vertical de 30 s para YouTube Shorts, Instagram Reels y TikTok |
 | **Modo privado / público** | Interruptor técnico que impide o permite publicar de verdad |
 | **Bus / canal** | Mensajería entre agentes de CWP; un canal es un tema al que escuchan varios agentes |
 | **HITL / HOTL** | Humano antes de actuar (aprueba) / humano supervisa después |
+
+## Notas relacionadas
+- [[contenidos]]
+- [[paquetes/2bajocero/kit-base/paquete/04-conocimiento/02-backlog|02-backlog]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/01-glosario|01-glosario]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/08-afiliacion-programas|08-afiliacion-programas]]

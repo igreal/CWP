@@ -45,3 +45,12 @@ En el barrido de las 17:00 o al recibir una incidencia.
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto público.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-DESBLOQUEAR|SK-DESBLOQUEAR]]
+- [[SK-PRIORIZAR-TRABAJO]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-00-coordinador-redaccion|DW-00-coordinador-redaccion]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PARTE-PRODUCCION|SK-PARTE-PRODUCCION]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PUNTUAR-IDEA|SK-PUNTUAR-IDEA]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-MEDIA|MCP-MEDIA]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

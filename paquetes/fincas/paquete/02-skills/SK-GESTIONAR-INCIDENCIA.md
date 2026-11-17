@@ -51,3 +51,13 @@ Incidencias abiertas o en curso.
 
 ## Nivel de riesgo
 Medio: error con impacto en un propietario o proveedor, detectable en la revisión humana.
+
+## Notas relacionadas
+- [[DW-03-incidencias-siniestros]]
+- [[SK-CLASIFICAR-CORREO]]
+- [[SK-PARTE-SINIESTRO]]
+- [[SK-REGISTRAR-INCIDENCIA]]
+- [[SK-SOLICITAR-PRESUPUESTOS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

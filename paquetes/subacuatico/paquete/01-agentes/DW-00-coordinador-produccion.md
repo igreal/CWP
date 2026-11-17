@@ -40,8 +40,8 @@ Planificación de piezas, asignaciones, reservas de GPU, escalados con opciones 
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `piezas:*`, `tareas:*`, `eventos:*`, `agentes:leer_estado`, `aprobaciones:leer` |
-| MCP-COMFYUI | `cola:leer`, `cola:priorizar`, `gpu:estado` (sin generar) |
-| MCP-ODOO | `proyectos:leer` (fechas comprometidas con clientes) |
+| [[MCP-COMFYUI]] | `cola:leer`, `cola:priorizar`, `gpu:estado` (sin generar) |
+| [[MCP-ODOO]] | `proyectos:leer` (fechas comprometidas con clientes) |
 | MCP-RAG | `kb:buscar` (organización) |
 
 ## Guardarraíles específicos
@@ -63,3 +63,15 @@ Para cada brief aprobado: determina el tipo de pieza y su cadena de etapas oblig
 Vigila bloqueos y traspasos sin confirmar; escala siguiendo KB-ORG-04 con resumen, opciones y recomendación. No permitas saltar verificación, QA, cumplimiento ni aprobación humana.
 Responde en español de España, estructurado y conciso.
 ```
+
+## Notas relacionadas
+- [[DW-00-coordinador-de-operaciones-digitales]]
+- [[paquetes/subacuatico/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[SK-PRIORIZAR-PLANIFICAR]]
+- [[SK-RESUMIR-PROYECTO]]
+- [[MCP-COMFYUI]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-ODOO]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[02-configuracion-modelos-gpu]]

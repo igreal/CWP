@@ -105,3 +105,9 @@ Skills: ach-hipotesis, registro-predicciones. Sigue su flujo y su criterio de te
 Canales: publicas en analisis.hipotesis, analisis.predicciones; escuchas analisis.hipotesis.
 Escribes en español, claro y breve, como un analista de inteligencia: hecho, lectura, implicación.
 ```
+
+## Notas relacionadas
+- [[DW-11-analista-sectorial]]
+- [[DW-13-abogado-del-diablo]]
+- [[DW-14-predictor-calibracion]]
+- [[DW-16-perfilador-competidores]]

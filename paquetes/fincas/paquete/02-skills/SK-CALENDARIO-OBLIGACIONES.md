@@ -49,3 +49,12 @@ Semanalmente y al dar de alta una comunidad.
 
 ## Nivel de riesgo
 Medio: error con impacto en un propietario o proveedor, detectable en la revisión humana.
+
+## Notas relacionadas
+- [[DW-08-cumplimiento-calendario]]
+- [[SK-COMUNICADO-VECINOS]]
+- [[SK-REGISTRAR-INCIDENCIA]]
+- [[SK-REPARTO-DERRAMA]]
+- [[SK-REVISAR-SEGUROS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

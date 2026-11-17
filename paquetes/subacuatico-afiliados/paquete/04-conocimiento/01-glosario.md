@@ -56,3 +56,9 @@ ambito: todos los agentes
 | **Modo privado / público** | Interruptor técnico que impide o permite publicar de verdad |
 | **Bus / canal** | Mensajería entre agentes de CWP; un canal es un tema al que escuchan varios agentes |
 | **HITL / HOTL** | Humano antes de actuar (aprueba) / humano supervisa después |
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/04-conocimiento/01-glosario|01-glosario]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/02-backlog|02-backlog]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/08-afiliacion-programas|08-afiliacion-programas]]
+- [[05-estandares-seguridad-etica-buceo]]

@@ -14,7 +14,7 @@ mcp_opcionales: []
 # SK-ONBOARDING-CLIENTE · Onboarding de cliente
 
 ## Descripción
-Da de alta a un cliente de agencia/Studio siguiendo SOP-04.
+Da de alta a un cliente de agencia/Studio siguiendo [[SOP-04]].
 
 ## Cuándo usarla
 Cuando un agente autorizado (DW-13) necesite: da de alta a un cliente de agencia/Studio siguiendo SOP-04.
@@ -45,3 +45,14 @@ Cuando un agente autorizado (DW-13) necesite: da de alta a un cliente de agencia
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-13-ejecutivo-cuentas]]
+- [[SK-FACTURAR-COBRAR]]
+- [[SK-QA-MARCA]]
+- [[SK-RESUMIR-PROYECTO]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DAM]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-FIRMA|MCP-FIRMA]]
+- [[MCP-ODOO]]
+- [[SOP-04-onboarding-cliente]]

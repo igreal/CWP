@@ -35,7 +35,7 @@ No se da de alta en programas ni acepta condiciones (HUM-05); no escribe el art�
 | MCP | Tools concedidas |
 |---|---|
 | MCP-AFILIADOS | `af_programas`, `af_productos`, `af_alta_producto`, `af_generar_enlace`, `af_enlaces`, `af_verificar_enlaces`, `af_importar_ingresos`, `af_informe`, `af_divulgacion`, `af_oportunidades` |
-| MCP-WORDPRESS | `wp_crear_redireccion`, `wp_buscar_entradas`, `wp_leer_entrada` |
+| MCP-WORDPRESS | `wp_crear_redireccion`, `wp_buscar_entradas`, `wp_leer_entrada`, `wp_sincronizar_blog`, `wp_copia_local` |
 | MCP-MEDIA | `pieza_listar`, `pieza_leer_texto`, `pieza_guardar_texto` |
 | MCP-SHEETS | `sheets_consultar`, `sheets_actualizar_fila` |
 | MCP-INVESTIGACION | `inv_leer_web`, `inv_buscar_web` |
@@ -77,3 +77,20 @@ Reglas que siempre cumples:
 - Escribes en español de España. Si alguien pregunta, dices que eres un agente de IA.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado (filas, ficheros, ids), a quién has pasado el trabajo y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-08-gestor-afiliacion|DW-08-gestor-afiliacion]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-FICHA-AFILIACION|SK-FICHA-AFILIACION]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-03-redactor|DW-03-redactor]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-11-verificador-seguridad|DW-11-verificador-seguridad]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-CATALOGO-PRODUCTOS|SK-CATALOGO-PRODUCTOS]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-ENLACES-AFILIADO|SK-ENLACES-AFILIADO]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-FICHA-AFILIACION|SK-FICHA-AFILIACION]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-INGRESOS-AFILIACION|SK-INGRESOS-AFILIACION]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-SALUD-ENLACES|SK-SALUD-ENLACES]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-TRASPASO-BUS|SK-TRASPASO-BUS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-AFILIADOS|MCP-AFILIADOS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-INVESTIGACION|MCP-INVESTIGACION]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-MEDIA|MCP-MEDIA]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]

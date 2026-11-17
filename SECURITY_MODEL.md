@@ -7,7 +7,7 @@ Modelo de amenazas de CWP (Cognition Workers Platform) en la rama 8.0. Lo usan l
 CWP crea, gobierna y ejecuta *digital workers* (agentes LLM). Dos modos con el mismo código:
 
 - **Una empresa (on-prem: ZGX, Mac, NAS)** — `docker-compose.yml` (+ `.mac`, `.nas`, `.local`). Sin `CWP_BASE_DOMAIN`: toda petición cae en la empresa `CWP_DEFAULT_TENANT` (`principal`). Publica `frontend` (5179), `backend` (8003) y `web` (8080) en todas las interfaces; `postgres` y `redis` solo en loopback.
-- **Plataforma multiempresa (SaaS)** — `docker-compose.yml` + `docker-compose.saas.yml`. Caddy (`deploy/Caddyfile`) termina TLS por subdominio (`on_demand_tls` validado por `/api/public/tls-ask`) y es lo único publicado (80/443); backend en `ENVIRONMENT=production`, `CWP_ALLOW_TENANT_HEADER=false`, `CWP_SECRETS_KEY` obligatorio, alta pública (`PUBLIC_SIGNUP_ENABLED`) y cobros Stripe. Guía: `docs/plataforma-saas.md`, diseño: `docs/multiempresa.md`.
+- **Plataforma [[multiempresa]] (SaaS)** — `docker-compose.yml` + `docker-compose.saas.yml`. Caddy (`deploy/Caddyfile`) termina TLS por subdominio (`on_demand_tls` validado por `/api/public/tls-ask`) y es lo único publicado (80/443); backend en `ENVIRONMENT=production`, `CWP_ALLOW_TENANT_HEADER=false`, `CWP_SECRETS_KEY` obligatorio, alta pública (`PUBLIC_SIGNUP_ENABLED`) y cobros Stripe. Guía: `docs/plataforma-saas.md`, diseño: `docs/multiempresa.md`.
 
 Servicios: `frontend` (nginx + consola React/PWA), `backend` (FastAPI), `worker` (runtime 24/7 de agentes), servidores MCP (`mcp-servers/servers/*`, `mcp-servers/ic/`), `web` (nginx que sirve el sitio web publicado por los agentes), `postgres`, `redis`, LLM (Ollama local o proveedores remotos vía `services/llm/llm_router.py`).
 
@@ -96,3 +96,9 @@ Nada (confirmado por el propietario): los valores por defecto de desarrollo, el 
 - Suscripciones IA: la clave de plataforma nunca viaja a un `base_url` del tenant.
 - OAuth Google: nonce HttpOnly/SameSite=Lax vinculado al navegador (`bn` en el state).
 - `utils/outbound_url.validate_outbound_url`: https + allowlist/resolución anti-SSRF — aplicado a Devin (api.devin.ai) y Jira (atlassian.net), al guardar y al conectar.
+
+## Notas relacionadas
+- [[cwp-5.0]]
+- [[plan-2bajocero]]
+- [[descubrimiento-transformacion]]
+- [[plataforma-saas]]

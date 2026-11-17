@@ -33,3 +33,11 @@ Cuando un agente autorizado (DW-00) lo necesite.
 
 ## Nivel de riesgo
 Bajo
+
+## Notas relacionadas
+- [[DW-00-coordinador-de-operaciones-digitales]]
+- [[SK-AUDITAR-ALCOA]]
+- [[SK-PARTE-OPERATIVO]]
+- [[SK-RESUMEN-EJECUTIVO]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[SK-PRIORIZAR-TRABAJO]]

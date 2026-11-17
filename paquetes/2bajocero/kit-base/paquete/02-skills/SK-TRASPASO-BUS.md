@@ -48,3 +48,21 @@ Al terminar una fase o al devolver una pieza.
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto público.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-00-coordinador-redaccion|DW-00-coordinador-redaccion]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-01-director-creativo|DW-01-director-creativo]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-03-redactor|DW-03-redactor]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-04-disenador-video|DW-04-disenador-video]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-05-responsable-calidad|DW-05-responsable-calidad]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-06-responsable-publicacion|DW-06-responsable-publicacion]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-07-responsable-analitica|DW-07-responsable-analitica]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-08-gestor-afiliacion|DW-08-gestor-afiliacion]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-09-alianzas-patrocinios|DW-09-alianzas-patrocinios]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-10-comunidad|DW-10-comunidad]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-11-verificador-seguridad|DW-11-verificador-seguridad]]
+- [[SK-PRIORIZAR-TRABAJO]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-DESBLOQUEAR|SK-DESBLOQUEAR]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-TRASPASO-BUS|SK-TRASPASO-BUS]]

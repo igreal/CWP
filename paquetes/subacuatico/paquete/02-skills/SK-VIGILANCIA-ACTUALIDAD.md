@@ -42,3 +42,13 @@ Cuando un agente autorizado (DW-01, DW-02) necesite: detecta noticias y novedade
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[DW-01-estratega-contenidos-seo]]
+- [[DW-02-investigador-documentalista]]
+- [[SK-BRIEFING]]
+- [[SK-INVESTIGACION-SEO]]
+- [[SK-REVISION-AMBIENTAL]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-VERIFICAR-HECHOS|SK-VERIFICAR-HECHOS]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-WEB]]

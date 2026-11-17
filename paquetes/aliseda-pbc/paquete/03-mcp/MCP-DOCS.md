@@ -28,3 +28,9 @@ Dictámenes, informes de examen, memoria anual, autoevaluación del riesgo y pla
 | `docs_crear` | Crear documento | Sí | write |
 | `docs_anexar` | Anexar contenido | Sí | write |
 | `docs_exportar_pdf` | Exportar a PDF | No | read |
+
+## Notas relacionadas
+- [[MCP-M365]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[MCP-UTILS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]

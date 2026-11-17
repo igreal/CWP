@@ -43,3 +43,12 @@ Cuando un agente autorizado (DW-16) necesite: inspecciona imágenes y vídeos bu
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-16-control-calidad-visual]]
+- [[SK-EDICION-IMAGEN]]
+- [[SK-LICENCIAR-STOCK]]
+- [[SK-QA-MARCA]]
+- [[SK-STORYBOARD]]
+- [[MCP-COMFYUI]]
+- [[MCP-DAM]]

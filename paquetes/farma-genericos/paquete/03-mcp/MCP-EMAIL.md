@@ -28,3 +28,13 @@ Lectura de buzones funcionales y envío de borradores.
 
 ## Seguridad
 - Toda llamada queda en la auditoría de CWP.
+
+## Notas relacionadas
+- [[DW-00-coordinador-de-operaciones-digitales]]
+- [[DW-01-vigilancia-regulatoria]]
+- [[DW-08-recepcion-de-casos-de-farmacovigilancia]]
+- [[DW-13-informacion-medica]]
+- [[MCP-DMS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-SAFETY]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-EMAIL|MCP-EMAIL]]

@@ -60,3 +60,12 @@ En inglés, concretos y en este orden: sujeto (especie con nombre científico) �
 ## Control de calidad visual (DW-04 antes de entregar, DW-05 en revisión)
 
 Manos y aletas bien formadas; reguladores en la boca; sin texto basura ni marcas de agua en imágenes generadas; especies reconocibles y correctas; colores plausibles; legibilidad del texto en móvil; duración dentro de rango; audio sin cortes.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/conocimiento_departamentos/buceo/conocimiento/05-guia-visual|05-guia-visual]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-04-disenador-video|DW-04-disenador-video]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-04-disenador-video|DW-04-disenador-video]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-05-responsable-calidad|DW-05-responsable-calidad]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-06-responsable-publicacion|DW-06-responsable-publicacion]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-IMAGENES-PIEZA|SK-IMAGENES-PIEZA]]
+- [[04-guia-visual-sintetica]]

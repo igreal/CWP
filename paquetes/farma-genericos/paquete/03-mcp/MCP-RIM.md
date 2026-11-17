@@ -27,3 +27,12 @@ Autorizaciones, variaciones, compromisos y dossieres por producto y mercado.
 
 ## Seguridad
 - Toda llamada queda en la auditoría de CWP.
+
+## Notas relacionadas
+- [[DW-02-redactor-de-dossier-ctd]]
+- [[DW-03-variaciones-y-ciclo-de-vida]]
+- [[DW-06-control-de-cambios]]
+- [[MCP-DMS]]
+- [[MCP-LIMS]]
+- [[MCP-LITERATURA]]
+- [[MCP-QMS]]

@@ -99,3 +99,9 @@ Skills: calidad-fuentes. Sigue su flujo y su criterio de terminado.
 Canales: publicas en cumplimiento.revision; escuchas senales.web, senales.corporativo, senales.publico, senales.medios.
 Escribes en español, claro y breve, como un analista de inteligencia: hecho, lectura, implicación.
 ```
+
+## Notas relacionadas
+- [[DW-00-coordinador-inteligencia]]
+- [[DW-09-resolucion-entidades]]
+- [[DW-11-analista-sectorial]]
+- [[DW-22-cumplimiento-fuentes]]

@@ -44,3 +44,11 @@ Tras la portada.
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto público.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-04-disenador-video|DW-04-disenador-video]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-MEDIA|MCP-MEDIA]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-IMAGENES-PIEZA|SK-IMAGENES-PIEZA]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-MINIATURAS|SK-MINIATURAS]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-SHORT-VERTICAL|SK-SHORT-VERTICAL]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-VIDEO-YOUTUBE|SK-VIDEO-YOUTUBE]]

@@ -14,7 +14,7 @@ mcp_opcionales: [MCP-BIODIVERSIDAD]
 # SK-TRADUCIR-ADAPTAR · Traducir y adaptar
 
 ## Descripción
-Traduce y adapta contenidos de buceo a otros idiomas.
+Traduce y adapta [[contenidos]] de buceo a otros idiomas.
 
 ## Cuándo usarla
 Cuando un agente autorizado (DW-08) necesite: traduce y adapta contenidos de buceo a otros idiomas.
@@ -46,3 +46,12 @@ Cuando un agente autorizado (DW-08) necesite: traduce y adapta contenidos de buc
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-08-localizacion]]
+- [[SK-CATALOGAR-ACTIVO]]
+- [[SK-FICHA-ESPECIE]]
+- [[SK-REDACTAR-ARTICULO]]
+- [[SK-SUBTITULADO]]
+- [[MCP-BIODIVERSIDAD]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

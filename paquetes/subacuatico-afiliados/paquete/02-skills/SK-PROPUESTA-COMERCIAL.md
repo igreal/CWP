@@ -48,3 +48,15 @@ A petición de HUM-05.
 
 ## Nivel de riesgo
 Medio: puede llegar al público si las revisiones posteriores no lo detectan.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-09-alianzas-patrocinios|DW-09-alianzas-patrocinios]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-PROPUESTA-COMERCIAL|SK-PROPUESTA-COMERCIAL]]
+- [[SK-COMUNICADO-VECINOS]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-09-alianzas-patrocinios|DW-09-alianzas-patrocinios]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-ANALITICA|MCP-ANALITICA]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-META|MCP-META]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-YOUTUBE|MCP-YOUTUBE]]
+- [[SK-MEDIA-KIT]]

@@ -52,3 +52,10 @@ Los **puntos concretos** de cada zona (nombres, profundidades, niveles) se dan d
 
 - Una pieza sobre un lugar concreto solo cita especies vinculadas a ese `PIN`/`DST` con fuente.
 - Las especies con sensibilidad `restringido` no se asocian públicamente a puntos concretos.
+
+## Notas relacionadas
+- [[DW-02-investigador-documentalista]]
+- [[00-ontologia]]
+- [[paquetes/subacuatico/paquete/04-conocimiento/01-glosario|01-glosario]]
+- [[04-guia-visual-sintetica]]
+- [[05-estandares-seguridad-etica-buceo]]

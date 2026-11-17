@@ -21,3 +21,9 @@ Cada lista: `nombre`, `descripcion`, `tipos` admitidos (`semanal`, `flash`, `dee
 `transporte`: `archivo` (ensayo, deja `.eml` en `salida/`), `smtp`, `gmail` (Google de la empresa) o `m365` (aplicación con `Mail.Send`). `remitente`, `marca` (nombre y color), `baja_mailto` o `baja_url`, `max_destinatarios`.
 
 Empieza siempre en `archivo`, revisa los `.eml` y cambia a `smtp`/`gmail`/`m365` cuando el primer boletín esté validado.
+
+## Notas relacionadas
+- [[00-analisis-empresa]]
+- [[KB-FUE-01-catalogo-fuentes]]
+- [[KB-MET-02-senales-y-relevancia]]
+- [[paquetes/argos-ic/paquete/07-implantacion/01-hoja-de-ruta|01-hoja-de-ruta]]

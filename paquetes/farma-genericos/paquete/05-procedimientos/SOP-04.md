@@ -18,3 +18,10 @@ aprobador: HUM-04
 | 4 | Evaluación médica y de causalidad | HUM-04 | Caso evaluado | 10 días |
 | 5 | Aprobación del envío a EudraVigilance | HUM-04 | ICSR enviado | ≤ 15 días (graves) |
 | 6 | Seguimiento del caso | DW-08 | Información adicional | Según caso |
+
+## Notas relacionadas
+- [[DW-08-recepcion-de-casos-de-farmacovigilancia]]
+- [[SK-CODIFICAR-MEDDRA]]
+- [[SK-TRIAJE-ICSR]]
+- [[MCP-SAFETY]]
+- [[SOP-06]]

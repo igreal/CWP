@@ -48,7 +48,7 @@ export interface Permission {
   description?: string | null;
 }
 
-export type McpAccessLevel = 'none' | 'all' | 'custom';
+export type McpAccessLevel = 'none' | 'all' | 'full' | 'custom';
 
 export interface RoleMcpToolItem {
   id: string;

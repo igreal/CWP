@@ -45,3 +45,12 @@ Cuando un agente autorizado (DW-02) necesite: construye el dossier de una especi
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-02-investigador-documentalista]]
+- [[SK-FICHA-ESPECIE]]
+- [[SK-INVESTIGAR-DESTINO]]
+- [[SK-INVESTIGAR-PUNTO-INMERSION]]
+- [[SK-VERIFICAR-ESPECIES]]
+- [[MCP-BIODIVERSIDAD]]
+- [[MCP-WEB]]

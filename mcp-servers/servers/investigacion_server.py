@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from email.utils import parsedate_to_datetime
@@ -36,11 +37,11 @@ _TRANSPORT: httpx.BaseTransport | None = None
 UA = "Mozilla/5.0 (compatible; SubacuaticoResearch/1.0; +https://www.subacuatico.com)"
 
 FUENTES_POR_DEFECTO = [
-    "https://www.scubadivingmag.com/feed/" ,
     "https://www.deeperblue.com/feed/",
-    "https://www.divernet.com/feed/",
-    "https://www.padi.com/blog/rss.xml",
     "https://www.scubadiving.com/rss.xml",
+    "https://blog.padi.com/feed/",
+    "https://divemagazine.com/feed",
+    "https://scubadiverlife.com/feed/",
 ]
 
 
@@ -52,6 +53,9 @@ def _get(url: str, params: dict | None = None, headers: dict | None = None, time
     with httpx.Client(timeout=timeout, follow_redirects=True, transport=_TRANSPORT,
                       headers={"User-Agent": UA, "Accept-Language": "es-ES,es;q=0.9,en;q=0.6", **(headers or {})}) as c:
         r = c.get(url, params=params)
+        if r.status_code == 429:  # Reddit y otros limitan; un reintento suele bastar
+            time.sleep(3)
+            r = c.get(url, params=params)
     r.raise_for_status()
     return r
 
@@ -65,22 +69,37 @@ def _texto(el: ET.Element | None) -> str:
     return (el.text or "").strip() if el is not None else ""
 
 
+def _local(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+
+def _find(it: ET.Element, *names: str) -> ET.Element | None:
+    for c in it:
+        if _local(c.tag) in names:
+            return c
+    return None
+
+
 def parse_feed(xml: str, fuente: str) -> list[dict[str, Any]]:
-    """RSS 2.0 o Atom → [{titulo, url, fecha, resumen, fuente}]."""
-    xml = re.sub(r"\sxmlns(:\w+)?=\"[^\"]+\"", "", xml, count=20)
+    """RSS 2.0 o Atom → [{titulo, url, fecha, resumen, fuente}].
+    Tolera cualquier espacio de nombres (content:encoded, dc:*, media:*)."""
     root = ET.fromstring(xml)
-    items = root.findall(".//item") or root.findall(".//entry")
+    items = [it for it in root.iter() if _local(it.tag) in ("item", "entry")]
     out = []
     for it in items:
-        link = it.find("link")
-        url = _texto(link) or (link.get("href") if link is not None else "")
-        fecha = _texto(it.find("pubDate")) or _texto(it.find("published")) or _texto(it.find("updated"))
+        links = [c for c in it if _local(c.tag) == "link"]
+        url = next((_texto(l) for l in links if _texto(l)), "")
+        if not url:
+            url = next((l.get("href", "") for l in links if l.get("href") and l.get("rel", "alternate") in ("alternate", "")), "")
+        if not url and links:
+            url = links[0].get("href", "")
+        fecha = _texto(_find(it, "pubDate")) or _texto(_find(it, "published")) or _texto(_find(it, "updated"))
         try:
             f = parsedate_to_datetime(fecha).date().isoformat() if "," in fecha else fecha[:10]
         except (TypeError, ValueError):
             f = fecha[:10]
-        resumen = _texto(it.find("description")) or _texto(it.find("summary"))
-        out.append({"titulo": html.unescape(_texto(it.find("title"))), "url": url, "fecha": f,
+        resumen = _texto(_find(it, "description")) or _texto(_find(it, "summary")) or _texto(_find(it, "content", "encoded"))
+        out.append({"titulo": html.unescape(_texto(_find(it, "title"))), "url": url, "fecha": f,
                     "resumen": re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", resumen))).strip()[:280], "fuente": fuente})
     return out
 
@@ -136,14 +155,18 @@ def inv_autocompletar(consulta: str, expandir: bool = True) -> str:
 @tenant_tool
 def inv_reddit(subreddit: str = "scuba", orden: str = "top", periodo: str = "week", max_resultados: int = 25) -> str:
     """Hilos más votados de Reddit (scuba, scubadiving, underwaterphotography, freediving, buceo).
-    orden: top, hot, new · periodo (para top): day, week, month, year. Dudas reales de buceadores."""
+    orden: top, hot, new · periodo (para top): day, week, month, year. Dudas reales de buceadores.
+    Usa el feed RSS de Reddit (la API .json responde 403 sin OAuth)."""
     try:
         if not re.match(r"^[A-Za-z0-9_]{2,30}$", subreddit):
             raise ValueError("subreddit no válido")
-        r = _get(f"https://www.reddit.com/r/{subreddit}/{orden}.json", params={"t": periodo, "limit": max(1, min(int(max_resultados or 25), 100))})
-        hilos = [{"titulo": c["data"]["title"], "votos": c["data"].get("score"), "comentarios": c["data"].get("num_comments"),
-                  "url": "https://www.reddit.com" + c["data"].get("permalink", ""), "texto": (c["data"].get("selftext") or "")[:300]}
-                 for c in r.json().get("data", {}).get("children", [])]
+        if orden not in {"top", "hot", "new", "rising"}:
+            orden = "top"
+        params = {"t": periodo} if orden == "top" else None
+        r = _get(f"https://www.reddit.com/r/{subreddit}/{orden}/.rss", params=params)
+        hilos = [{"titulo": i["titulo"], "votos": None, "comentarios": None,
+                  "url": i["url"], "fecha": i["fecha"], "texto": i["resumen"][:300]}
+                 for i in parse_feed(r.text, f"r/{subreddit}")[: max(1, min(int(max_resultados or 25), 100))]]
         return _json({"ok": True, "subreddit": subreddit, "hilos": hilos})
     except Exception as exc:  # noqa: BLE001
         return _json(S.error_payload(exc))

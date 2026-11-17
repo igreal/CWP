@@ -9,7 +9,7 @@ endpoint: http://mcp-contenidos:8128/sse
 requiere_aprobacion: no
 ---
 
-# MCP-CONTENIDOS · Gestión de contenidos
+# MCP-CONTENIDOS · Gestión de [[contenidos]]
 
 ## Propósito
 
@@ -66,3 +66,9 @@ Gestiona el backlog editorial (series, piezas y registros: calendario, compromis
 - Todas las llamadas requieren empresa y departamento en `cwp_ctx`; las consultas departamentales quedan aisladas por departamento.
 - Las cuentas y el interruptor de parada son únicos y globales por empresa.
 - Una variante aprobada se prepara una sola vez por cuenta; los estados de aprobación, identidad, cuota y parada son guardarraíles.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[MCP-PBC]]
+- [[MCP-UTILS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

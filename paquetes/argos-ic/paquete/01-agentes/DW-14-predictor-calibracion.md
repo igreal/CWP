@@ -105,3 +105,9 @@ Skills: resolucion-predicciones. Sigue su flujo y su criterio de terminado.
 Canales: publicas en analisis.predicciones; escuchas analisis.predicciones.
 Escribes en español, claro y breve, como un analista de inteligencia: hecho, lectura, implicación.
 ```
+
+## Notas relacionadas
+- [[DW-11-analista-sectorial]]
+- [[DW-12-analista-hipotesis]]
+- [[DW-13-abogado-del-diablo]]
+- [[DW-17-arbitro-wargaming]]

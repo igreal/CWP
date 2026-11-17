@@ -24,3 +24,9 @@ ambito: todos los agentes
   - Ridiculizar a opositores, cuerpos o administraciones.
 - Cumplimiento: toda convocatoria, plazo o cifra de plazas con enlace oficial y fecha de consulta; lo no publicado se etiqueta como «previsión» con su fuente; afiliación, patrocinio e IA siempre declarados (KB-NORMATIVA-PUBLICIDAD); toda pieza pública tiene un aprobador humano identificado.
 - Ingresos: afiliación a academias y plataformas de test, captación de contactos para academias (B2B), productos digitales propios (test, esquemas, planificadores) y afiliación a libros.
+
+## Notas relacionadas
+- [[kit-base-generico]]
+- [[paquetes/2bajocero/conocimiento_departamentos/empleo/conocimiento/06-seguridad-etica|06-seguridad-etica]]
+- [[paquetes/2bajocero/conocimiento_departamentos/empleo/organizacion/01-empresa|01-empresa]]
+- [[paquetes/2bajocero/conocimiento_departamentos/empleo/skills/SK-INVESTIGAR-TEMAS|SK-INVESTIGAR-TEMAS]]

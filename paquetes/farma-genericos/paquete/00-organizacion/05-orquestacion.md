@@ -22,8 +22,8 @@ Los plazos regulatorios mandan sobre cualquier otra prioridad.
 
 | Evento | Publica | Suscriptores | Acción |
 |---|---|---|---|
-| `desviacion.registrada` | MCP-QMS | DW-04, DW-00 | Clasificar e investigar |
-| `lote.cerrado` | MCP-ERP | DW-05, DW-14 | Revisión de lote |
+| `desviacion.registrada` | [[MCP-QMS]] | DW-04, DW-00 | Clasificar e investigar |
+| `lote.cerrado` | [[MCP-ERP]] | DW-05, DW-14 | Revisión de lote |
 | `lote.revision_lista` | DW-05 | HUM-02 | Certificación QP |
 | `oos.detectado` | DW-14 | HUM-08, DW-04 | Investigación OOS |
 | `cambio.solicitado` | MCP-QMS | DW-06 | Evaluación de impacto |
@@ -32,8 +32,14 @@ Los plazos regulatorios mandan sobre cualquier otra prioridad.
 | `icsr.recibido` | MCP-EMAIL | DW-08 | Triaje |
 | `literatura.caso` | DW-09 | DW-08 | Crear caso |
 | `suministro.riesgo` | DW-10 | HUM-05, DW-00 | Plan de contingencia |
-| `licitacion.publicada` | MCP-LICITACIONES | DW-11 | Análisis de pliego |
+| `licitacion.publicada` | [[MCP-LICITACIONES]] | DW-11 | Análisis de pliego |
 | `aprobacion.concedida` | CWP | DW-00 | Continuar flujo |
 
 ## 5. Protocolo de traspaso
 Cada traspaso incluye expediente, estado, fuentes y siguiente paso.
+
+## Notas relacionadas
+- [[DW-00-coordinador-de-operaciones-digitales]]
+- [[08-tipos-de-expediente]]
+- [[SOP-05]]
+- [[paquetes/fincas/paquete/00-organizacion/05-orquestacion|05-orquestacion]]

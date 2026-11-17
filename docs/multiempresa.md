@@ -92,3 +92,9 @@ unicidades a «por empresa» y, en PostgreSQL, crea el rol `cwp_app` y las polí
 `backend/tests/test_multiempresa.py` (aislamiento ORM y RLS, escritura cruzada, conector de IA y
 plan, cuota, webhooks, alta pública, contexto MCP no falsificable, caché, OAuth state, ContaPlus) y
 `mcp-servers/tests/test_tenant_ctx.py`.
+
+## Notas relacionadas
+- [[plan-2bajocero]]
+- [[descubrimiento-transformacion]]
+- [[mac-nube]]
+- [[spider]]

@@ -19,3 +19,9 @@ A partir del CIF y el CNAE lee datos públicos (BORME, web, convenio colectivo);
 
 ## Reglas
 No da precio; si hay flotas o colectivos, lo marca para el comercial; registra la razón de cualificación.
+
+## Notas relacionadas
+- [[DW-01-captacion-leads]]
+- [[DW-03-diagnostico-riesgos]]
+- [[KB-PROD-01-ramos]]
+- [[P01-captacion-y-cualificacion-de-leads]]

@@ -44,3 +44,12 @@ Cuando un agente autorizado (DW-10) necesite: programa y publica en redes social
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-10-publicacion-comunidad]]
+- [[SK-COPY-REDES]]
+- [[SK-GESTION-COMUNIDAD]]
+- [[SK-MONTAJE-VIDEO]]
+- [[SK-PUBLICAR-CMS]]
+- [[MCP-DAM]]
+- [[MCP-REDES]]

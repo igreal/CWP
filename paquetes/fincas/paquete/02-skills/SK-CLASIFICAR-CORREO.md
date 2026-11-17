@@ -48,3 +48,12 @@ Cada ronda de correo (mañana y tarde) o cuando lo pida HUM-04.
 
 ## Nivel de riesgo
 Medio: error con impacto en un propietario o proveedor, detectable en la revisión humana.
+
+## Notas relacionadas
+- [[SK-CLASIFICAR-COMUNICACION]]
+- [[DW-01-recepcion-correo]]
+- [[SK-GESTIONAR-INCIDENCIA]]
+- [[SK-SOLICITAR-PRESUPUESTOS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[SOP-01-correo-entrante]]

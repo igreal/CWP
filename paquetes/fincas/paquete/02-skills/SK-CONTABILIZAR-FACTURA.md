@@ -50,3 +50,13 @@ Facturas recibidas por correo (etiqueta CWP/factura) o entregadas por HUM-03.
 
 ## Nivel de riesgo
 Medio: error con impacto en un propietario o proveedor, detectable en la revisión humana.
+
+## Notas relacionadas
+- [[DW-05-contabilidad]]
+- [[SK-ASIENTOS-CONTAPLUS]]
+- [[SK-CONCILIACION-BANCARIA]]
+- [[SK-OBLIGACIONES-FISCALES]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[04-plan-contable-comunidades]]

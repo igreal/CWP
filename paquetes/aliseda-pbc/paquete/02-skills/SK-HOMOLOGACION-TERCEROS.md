@@ -41,3 +41,13 @@ En cada alta o revisión periódica de terceros, y en análisis de nuevos produc
 
 ## Nivel de riesgo
 Medio.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[DW-06-homologacion-terceros]]
+- [[SK-GESTION-ALERTAS]]
+- [[SK-MDD-IDENTIFICACION]]
+- [[MCP-PBC]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[MCP-UTILS]]
+- [[07-lineas-negocio]]

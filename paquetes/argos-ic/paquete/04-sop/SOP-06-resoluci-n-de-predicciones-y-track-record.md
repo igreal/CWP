@@ -26,7 +26,7 @@ pasos:
   autonomia_objetivo: 3
 ---
 
-# SOP-06 · Resolución de predicciones y track record
+# [[SOP-06]] · Resolución de predicciones y track record
 
 Historial público y calibrado.
 
@@ -44,3 +44,11 @@ flowchart LR
   vencimientos --> aprobacion
   aprobacion --> publicacion
 ```
+
+## Notas relacionadas
+- [[DW-14-predictor-calibracion]]
+- [[DW-18-editor-jefe-boletin]]
+- [[SOP-01-bolet-n-semanal-de-inteligencia]]
+- [[SOP-05-hip-tesis-y-predicciones]]
+- [[SOP-09-cumplimiento-de-fuentes-y-contenidos]]
+- [[SOP-10-informe-trimestral-y-due-diligence-comercial]]

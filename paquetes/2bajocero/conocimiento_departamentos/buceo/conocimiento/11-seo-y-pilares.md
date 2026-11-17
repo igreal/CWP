@@ -43,3 +43,14 @@ Puntuación de una idea (0-3 cada criterio; Pendiente si ≥ 9): demanda, intenc
 ## Actualizaciones
 
 Las piezas comerciales se revisan cada 6 meses, y antes si `gsc_oportunidades` las marca o si hay enlaces rotos. Una actualización es una fila nueva del backlog con tipo igual, Tema «Actualización: <título>» y la URL en Notas.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/conocimiento_departamentos/buceo/skills/SK-INVESTIGAR-TEMAS|SK-INVESTIGAR-TEMAS]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-01-director-creativo|DW-01-director-creativo]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-03-redactor|DW-03-redactor]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-07-responsable-analitica|DW-07-responsable-analitica]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-08-gestor-afiliacion|DW-08-gestor-afiliacion]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/09-afiliacion-playbook|09-afiliacion-playbook]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/11-seo-y-pilares|11-seo-y-pilares]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/12-temporadas|12-temporadas]]

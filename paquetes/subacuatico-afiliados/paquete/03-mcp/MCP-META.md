@@ -44,3 +44,9 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - Rechaza pies de foto sin divulgación de afiliación, patrocinio o IA cuando la pieza lo requiere.
 - Límite de la plataforma: 100 publicaciones por API cada 24 h (`ig_limite`).
 - Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-META|MCP-META]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-TIKTOK|MCP-TIKTOK]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-YOUTUBE|MCP-YOUTUBE]]

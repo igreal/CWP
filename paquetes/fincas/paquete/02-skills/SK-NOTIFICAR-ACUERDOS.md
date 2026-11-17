@@ -47,3 +47,13 @@ Con el acta firmada.
 
 ## Nivel de riesgo
 Alto: impacto económico o legal (plazos, deudas, acuerdos); revisión humana obligatoria y doble comprobación.
+
+## Notas relacionadas
+- [[DW-04-juntas-actas]]
+- [[SK-CALCULAR-MAYORIAS]]
+- [[SK-CERTIFICADO-DEUDA]]
+- [[SK-LIQUIDACION-EJERCICIO]]
+- [[SK-REDACTAR-ACTA]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

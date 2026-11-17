@@ -39,3 +39,9 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - Sin tools de borrado ni de compartición: los documentos quedan en la carpeta del despacho.
 - Un documento con variables sin rellenar no está listo (`listo: false`).
 - Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

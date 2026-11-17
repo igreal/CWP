@@ -42,3 +42,13 @@ guardrails:
 - Nunca inventa evidencias.
 - Nunca incluye datos personales.
 - Lenguaje estimativo siempre con porcentaje.
+
+## Notas relacionadas
+- [[DW-18-editor-jefe-boletin]]
+- [[DW-22-cumplimiento-fuentes]]
+- [[DW-23-verificador-procedencia]]
+- [[deep-dive-trimestral]]
+- [[envio-boletin]]
+- [[resolucion-predicciones]]
+- [[KB-EST-01-guia-boletin]]
+- [[SOP-06-resoluci-n-de-predicciones-y-track-record]]

@@ -110,3 +110,9 @@ Skills: barrido-fuente, lectura-newsletters-competencia, triaje-senales. Sigue s
 Canales: publicas en senales.medios, senales.criticas; escuchas —.
 Escribes en español, claro y breve, como un analista de inteligencia: hecho, lectura, implicación.
 ```
+
+## Notas relacionadas
+- [[DW-02-vigia-corporativo]]
+- [[DW-03-vigia-sector-publico]]
+- [[DW-04-vigia-innovacion]]
+- [[DW-08-vigia-mercado]]

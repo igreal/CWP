@@ -33,7 +33,7 @@ pasos:
   autonomia_objetivo: 0
 ---
 
-# SOP-07 · Wargaming
+# [[SOP-07]] · Wargaming
 
 Simulación de respuestas de la competencia.
 
@@ -54,3 +54,11 @@ flowchart LR
   perfiles --> simulacion
   simulacion --> revision
 ```
+
+## Notas relacionadas
+- [[DW-16-perfilador-competidores]]
+- [[DW-17-arbitro-wargaming]]
+- [[SOP-04-alta-de-cliente-competidor-o-fuente]]
+- [[SOP-08-listas-de-distribuci-n-y-bajas]]
+- [[SOP-09-cumplimiento-de-fuentes-y-contenidos]]
+- [[SOP-10-informe-trimestral-y-due-diligence-comercial]]

@@ -8,7 +8,7 @@ propietario: DW-05
 aprobador: HUM-03
 ---
 
-# SOP-07 · Revisión de calidad y cumplimiento
+# [[SOP-07]] · Revisión de calidad y cumplimiento
 
 Control previo a la publicación con derecho de veto.
 
@@ -33,3 +33,10 @@ DW-05 no ve imágenes: lo visual lo confirma quien aprueba la publicación.
 | Enlaces rotos, productos agotados o descatalogados, programas | DW-08 | Busca sustituto y se lo pasa a DW-03 |
 
 **Tope de devoluciones**: con 2 devoluciones, la tercera decisión es de HUM-03. CWP retiene en el bus cualquier tercera devolución de la misma pieza (guardarraíl `BUS_MAX_DEVOLUCIONES`).
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-05-responsable-calidad|DW-05-responsable-calidad]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-05-responsable-calidad|DW-05-responsable-calidad]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-DEVOLVER-PIEZA|SK-DEVOLVER-PIEZA]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-REVISION-CALIDAD|SK-REVISION-CALIDAD]]
+- [[paquetes/subacuatico-afiliados/paquete/05-procedimientos/SOP-07-revision|SOP-07-revision]]

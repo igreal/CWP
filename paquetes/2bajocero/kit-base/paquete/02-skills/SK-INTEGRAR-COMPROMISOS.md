@@ -44,3 +44,11 @@ Al recibir un mensaje del canal compromisos-marca.
 
 ## Nivel de riesgo
 Medio: puede llegar al público si las revisiones posteriores no lo detectan.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-COMPROMISOS-MARCA|SK-COMPROMISOS-MARCA]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-PLANIFICAR-EMISIONES|SK-PLANIFICAR-EMISIONES]]
+- [[MCP-CONTENIDOS]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-INTEGRAR-COMPROMISOS|SK-INTEGRAR-COMPROMISOS]]

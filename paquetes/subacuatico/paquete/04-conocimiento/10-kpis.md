@@ -49,3 +49,11 @@ Enfoque RADAR: objetivo, tendencia, comparación y causa para cada indicador. DW
 | Ingresos por publicidad + afiliación + stock | Crecimiento trimestral |
 | Margen bruto | ≥ 60 % |
 | DSO | ≤ 30 días |
+
+## Notas relacionadas
+- [[paquetes/subacuatico/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[DW-00-coordinador-produccion]]
+- [[DW-11-rendimiento-paid-media]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[DW-14-comercial-partnerships]]
+- [[DW-15-gestor-activos]]

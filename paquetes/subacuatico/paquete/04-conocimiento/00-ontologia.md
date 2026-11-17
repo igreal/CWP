@@ -62,3 +62,9 @@ Un **veto** (DW-04 o DW-09) devuelve la pieza a `produccion` con los hallazgos.
 | `publico` | Zona y referencia general | Puntos habituales operados por centros |
 | `aproximado` | Solo zona amplia | Puntos con fauna sensible |
 | `restringido` | Nada de ubicación | Pecios protegidos, yacimientos, refugios de especies amenazadas |
+
+## Notas relacionadas
+- [[paquetes/subacuatico/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[DW-02-investigador-documentalista]]
+- [[DW-15-gestor-activos]]
+- [[SOP-01-pieza-editorial]]

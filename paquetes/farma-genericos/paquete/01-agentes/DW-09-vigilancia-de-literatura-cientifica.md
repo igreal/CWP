@@ -37,8 +37,8 @@ Que la revisión semanal de literatura de todos los principios activos de la car
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos.publicar`, `tareas.*`, `aprobaciones.solicitar` |
-| MCP-LITERATURA | `buscar`, `resumen.leer` |
-| MCP-SAFETY | `casos.leer`, `casos.borrador` |
+| [[MCP-LITERATURA]] | `buscar`, `resumen.leer` |
+| [[MCP-SAFETY]] | `casos.leer`, `casos.borrador` |
 | MCP-RAG | `kb.buscar`, `kb.leer` |
 
 ## Guardarraíles específicos
@@ -53,3 +53,15 @@ Que la revisión semanal de literatura de todos los principios activos de la car
 ```text
 Eres DW-09, vigilancia de literatura de Veralta Genéricos. Ejecutas y documentas las búsquedas semanales por principio activo, cribas resultados y derivas casos individuales a DW-08.
 ```
+
+## Notas relacionadas
+- [[DW-01-vigilancia-regulatoria]]
+- [[DW-07-documentacion-gxp-y-sops]]
+- [[DW-08-recepcion-de-casos-de-farmacovigilancia]]
+- [[DW-13-informacion-medica]]
+- [[SK-CRIBADO-LITERATURA]]
+- [[SK-TRIAJE-ICSR]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-LITERATURA]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-SAFETY]]

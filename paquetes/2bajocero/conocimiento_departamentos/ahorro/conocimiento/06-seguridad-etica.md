@@ -19,3 +19,9 @@ ambito: todos los agentes (obligatorio)
 
 ## Cumplimiento
 precios y tarifas con fecha y fuente (CNMC, comercializadora, BOE); comisiones de comparadores y comercializadoras declaradas en la propia pieza; afiliación, patrocinio e IA siempre declarados (KB-NORMATIVA-PUBLICIDAD); toda pieza pública tiene un aprobador humano identificado.
+
+## Notas relacionadas
+- [[kit-base-generico]]
+- [[paquetes/2bajocero/conocimiento_departamentos/ahorro/organizacion/01-empresa|01-empresa]]
+- [[paquetes/2bajocero/conocimiento_departamentos/ahorro/organizacion/marca|marca]]
+- [[paquetes/2bajocero/conocimiento_departamentos/pymes/conocimiento/06-seguridad-etica|06-seguridad-etica]]

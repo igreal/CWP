@@ -19,3 +19,9 @@ Da de alta en Odoo cliente, póliza y recibos; importa los ficheros EIAC de las 
 
 ## Reglas
 No emite ni cobra; valida que el expediente IDD está completo antes de archivar; reporta descuadres a control.
+
+## Notas relacionadas
+- [[DW-03-diagnostico-riesgos]]
+- [[DW-05-contratacion-emision]]
+- [[expediente-idd]]
+- [[P05-alta-en-el-erp-y-documentacion-idd]]

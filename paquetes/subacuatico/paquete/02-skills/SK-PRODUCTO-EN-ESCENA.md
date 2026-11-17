@@ -44,3 +44,12 @@ Cuando un agente autorizado (DW-05) necesite: integra productos reales de marcas
 
 ## Nivel de riesgo
 Alto: posible efecto frente a terceros (audiencia, clientes, titulares de derechos, seguridad de buceadores); exige verificación (DW-04), cumplimiento (DW-09) y aprobación humana antes de publicar o entregar.
+
+## Notas relacionadas
+- [[DW-05-director-arte-sintetico]]
+- [[SK-AVATAR-CONSISTENTE]]
+- [[SK-CONSENTIMIENTO-IMAGEN-VOZ]]
+- [[SK-ILUSTRACION-CIENTIFICA-TECNICA]]
+- [[SK-REVISION-DERECHOS]]
+- [[MCP-COMFYUI]]
+- [[MCP-DAM]]

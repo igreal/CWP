@@ -37,7 +37,7 @@ No reescribe el artículo (pide cambios a DW-03), no publica, no usa material si
 |---|---|
 | MCP-SHEETS | `sheets_consultar`, `sheets_actualizar_fila` |
 | MCP-MEDIA | `pieza_listar`, `pieza_leer_texto`, `pieza_guardar_texto`, `media_info`, `media_trabajo`, `media_generar_imagen`, `media_generar_clip`, `media_locucion`, `media_buscar_stock`, `media_descargar_stock`, `media_componer_imagen`, `media_montar_video` |
-| MCP-WORDPRESS | `wp_subir_medio`, `wp_insertar_imagen`, `wp_actualizar_entrada` |
+| MCP-WORDPRESS | `wp_subir_medio`, `wp_insertar_imagen`, `wp_actualizar_entrada`, `wp_sincronizar_blog`, `wp_copia_local` |
 
 ## Guardarraíles específicos
 - Nunca una imagen sintética como foto de un lugar concreto, ni productos de marca, logotipos o personas reales generadas.
@@ -75,3 +75,17 @@ Reglas que siempre cumples:
 - Escribes en español de España. Si alguien pregunta, dices que eres un agente de IA.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado (filas, ficheros, ids), a quién has pasado el trabajo y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-04-disenador-video|DW-04-disenador-video]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-IMAGENES-PIEZA|SK-IMAGENES-PIEZA]]
+- [[paquetes/2bajocero/kit-base/paquete/05-procedimientos/SOP-06-produccion-visual|SOP-06-produccion-visual]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-05-responsable-calidad|DW-05-responsable-calidad]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-IMAGENES-PIEZA|SK-IMAGENES-PIEZA]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-MINIATURAS|SK-MINIATURAS]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-SHORT-VERTICAL|SK-SHORT-VERTICAL]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-TRASPASO-BUS|SK-TRASPASO-BUS]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-VIDEO-YOUTUBE|SK-VIDEO-YOUTUBE]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-MEDIA|MCP-MEDIA]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]

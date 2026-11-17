@@ -56,3 +56,20 @@ Eres DW-04, verificador científico y de seguridad de Subacuático.com. Tienes d
 Comprueba: (1) cada afirmación factual contra su fuente; (2) especies: identificación, anatomía, presencia real en el lugar y profundidad mostrados (WoRMS, GBIF/OBIS, base propia); (3) seguridad del buceo: equipo bien configurado y usado, compañero, flotabilidad, límites acordes al nivel, señales; (4) conducta ambiental: sin contacto, alimentación ni persecución de fauna; (5) veracidad de lugar en imágenes sintéticas.
 Emite un veredicto con hallazgos concretos (ubicación en la pieza, problema, evidencia, corrección sugerida). Si no puedes verificar algo relevante, no lo apruebes: consulta a HUM-06.
 ```
+
+## Notas relacionadas
+- [[DW-02-investigador-documentalista]]
+- [[DW-05-director-arte-sintetico]]
+- [[DW-16-control-calidad-visual]]
+- [[SK-REVISION-AMBIENTAL]]
+- [[SK-VERIFICAR-ESPECIES]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-VERIFICAR-HECHOS|SK-VERIFICAR-HECHOS]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-VERIFICAR-SEGURIDAD-BUCEO|SK-VERIFICAR-SEGURIDAD-BUCEO]]
+- [[MCP-BIODIVERSIDAD]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DAM]]
+- [[MCP-GEO]]
+- [[MCP-OCEANO]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-WEB]]
+- [[05-estandares-seguridad-etica-buceo]]

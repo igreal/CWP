@@ -45,3 +45,14 @@ Cuando un agente autorizado (DW-12, DW-13, DW-14, DW-17) necesite: redacta mensa
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[DW-12-directorio-centros]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[DW-14-comercial-partnerships]]
+- [[DW-17-administracion-facturacion]]
+- [[SK-BRIEFING]]
+- [[SK-COPY-REDES]]
+- [[SK-NEWSLETTER]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-PROPUESTA-COMERCIAL|SK-PROPUESTA-COMERCIAL]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

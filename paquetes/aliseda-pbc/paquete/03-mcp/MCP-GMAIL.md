@@ -31,3 +31,9 @@ Buzón de comunicaciones del área: consultas de negocio, documentación de clie
 | `gmail_crear_borrador` | Crear borrador (nunca envía) | Sí | external |
 | `gmail_etiquetar` | Etiquetar / marcar leído | Sí | external |
 | `gmail_enviar` | Enviar correo — no se concede a ningún agente | Sí | external |
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[MCP-M365]]
+- [[MCP-UTILS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]

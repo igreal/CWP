@@ -19,3 +19,10 @@ aprobador: HUM-02
 | 5 | Auditoría de trazabilidad | DW-15 | Traza conforme | Muestreo |
 | 6 | Decisión de certificación del lote | HUM-02 | Lote certificado o rechazado | 2 días |
 | 7 | Cambio de estado del lote en ERP | HUM-05 | Lote disponible | Tras certificación |
+
+## Notas relacionadas
+- [[DW-05-revision-de-registros-de-lote]]
+- [[SK-REVISAR-REGISTRO-LOTE]]
+- [[SOP-01]]
+- [[SOP-07]]
+- [[SOP-05-cierre-mensual]]

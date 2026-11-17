@@ -47,3 +47,13 @@ Al cierre del ejercicio, antes de la convocatoria de la junta ordinaria.
 
 ## Nivel de riesgo
 Alto: impacto económico o legal (plazos, deudas, acuerdos); revisión humana obligatoria y doble comprobación.
+
+## Notas relacionadas
+- [[DW-09-informes-cierre]]
+- [[SK-CERTIFICADO-DEUDA]]
+- [[SK-OBLIGACIONES-FISCALES]]
+- [[SK-PRESUPUESTO-ANUAL]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[SOP-06-cierre-ejercicio]]

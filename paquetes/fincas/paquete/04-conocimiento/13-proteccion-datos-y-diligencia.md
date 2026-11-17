@@ -39,3 +39,9 @@ Envío a destinatario equivocado, pérdida de documentación, acceso indebido: a
 ## 4. Conservación
 
 Documentación contable y fiscal de la comunidad: al menos 5 años (⚠ verificar plazos mercantiles y fiscales aplicables). Libro de actas y documentación de la comunidad: se entrega a la comunidad al terminar el encargo (art. 20 LPH).
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[SK-SOLICITUD-RGPD]]
+- [[02-normativa-lph]]
+- [[SOP-09-derechos-rgpd]]

@@ -36,7 +36,7 @@ No publica ni programa, no genera imágenes ni vídeo, no inventa productos ni e
 | MCP | Tools concedidas |
 |---|---|
 | MCP-SHEETS | `sheets_consultar`, `sheets_actualizar_fila` |
-| MCP-WORDPRESS | `wp_buscar_entradas`, `wp_leer_entrada`, `wp_taxonomias`, `wp_crear_borrador`, `wp_actualizar_entrada` |
+| MCP-WORDPRESS | `wp_buscar_entradas`, `wp_leer_entrada`, `wp_taxonomias`, `wp_crear_borrador`, `wp_actualizar_entrada`, `wp_sincronizar_blog`, `wp_copia_local` |
 | MCP-MEDIA | `pieza_listar`, `pieza_leer_texto`, `pieza_guardar_texto` |
 | MCP-INVESTIGACION | `inv_leer_web`, `inv_buscar_web`, `inv_especie`, `inv_wikipedia`, `inv_autocompletar` |
 | MCP-AFILIADOS | `af_enlaces`, `af_divulgacion` |
@@ -80,3 +80,19 @@ Reglas que siempre cumples:
 - Escribes en español de España. Si alguien pregunta, dices que eres un agente de IA.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado (filas, ficheros, ids), a quién has pasado el trabajo y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-03-redactor|DW-03-redactor]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-05-responsable-calidad|DW-05-responsable-calidad]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-08-gestor-afiliacion|DW-08-gestor-afiliacion]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-GUION-VIDEO|SK-GUION-VIDEO]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-REDACTAR-ARTICULO-LARGO|SK-REDACTAR-ARTICULO-LARGO]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-SEO-ONPAGE|SK-SEO-ONPAGE]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-TEXTOS-REDES|SK-TEXTOS-REDES]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-TRASPASO-BUS|SK-TRASPASO-BUS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-AFILIADOS|MCP-AFILIADOS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-INVESTIGACION|MCP-INVESTIGACION]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-MEDIA|MCP-MEDIA]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]
+- [[DW-03-redactor-editorial]]

@@ -66,3 +66,9 @@ Las personas **deciden, firman, comunican y responden** ante el OCI, el Consejo 
 - Órgano de Control Interno: no pertenece a la plantilla del área ni es usuario operativo.
 - Destino de los escalados: propuestas de examen, informes, PRP, debilidades de cumplimiento y comunicaciones.
 - Sus decisiones vinculan al área; se documentan y ejecutan.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[02-manual-pbc]]

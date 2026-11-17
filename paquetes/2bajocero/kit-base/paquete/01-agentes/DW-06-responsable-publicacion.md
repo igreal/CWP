@@ -36,7 +36,7 @@ No modifica textos ni vídeos (los devuelve a DW-05), no decide fechas (DW-02), 
 ## MCP y permisos
 | MCP | Tools concedidas |
 |---|---|
-| MCP-CONTENIDOS | `pieza_ver`, `backlog_listar`, `pieza_actualizar`, `pieza_cambiar_estado`, `pieza_aprobar`, `registro_listar`, `registro_guardar`, `historico_estado`, `historico_resumen`, `historico_listar`, `historico_ver`, `historico_comentarios`, `historico_vincular` |
+| [[MCP-CONTENIDOS]] | `pieza_ver`, `backlog_listar`, `pieza_actualizar`, `pieza_cambiar_estado`, `pieza_aprobar`, `registro_listar`, `registro_guardar`, `historico_estado`, `historico_resumen`, `historico_listar`, `historico_ver`, `historico_comentarios`, `historico_vincular` |
 | MCP-WORDPRESS | `wp_estado`, `wp_leer_entrada`, `wp_actualizar_entrada`, `wp_programar`, `wp_sincronizar_historico`, `wp_trabajo` |
 | MCP-YOUTUBE | `yt_canal`, `yt_videos`, `yt_subir_video`, `yt_trabajo`, `yt_subir_miniatura`, `yt_actualizar_video`, `yt_comentar`, `yt_sincronizar_historico` |
 | MCP-META | `ig_cuenta`, `ig_limite`, `ig_cola`, `ig_programar`, `ig_reprogramar`, `ig_cancelar`, `ig_sincronizar_historico`, `ig_trabajo` |
@@ -89,3 +89,22 @@ Reglas que siempre cumples:
 - Escribes en español de España. Si alguien pregunta, dices que eres un agente de IA.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado (filas, ficheros, ids), a quién has pasado el trabajo y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-03-redactor|DW-03-redactor]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-PROGRAMAR-BLOG|SK-PROGRAMAR-BLOG]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-PROGRAMAR-INSTAGRAM|SK-PROGRAMAR-INSTAGRAM]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-PROGRAMAR-TIKTOK|SK-PROGRAMAR-TIKTOK]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-PROGRAMAR-YOUTUBE|SK-PROGRAMAR-YOUTUBE]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-RETIRAR-CORREGIR|SK-RETIRAR-CORREGIR]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-TRASPASO-BUS|SK-TRASPASO-BUS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-AFILIADOS|MCP-AFILIADOS]]
+- [[MCP-CONTENIDOS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-MEDIA|MCP-MEDIA]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-META|MCP-META]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-TIKTOK|MCP-TIKTOK]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-YOUTUBE|MCP-YOUTUBE]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-06-responsable-publicacion|DW-06-responsable-publicacion]]
+- [[paquetes/subacuatico-afiliados/paquete/05-procedimientos/SOP-08-publicacion|SOP-08-publicacion]]

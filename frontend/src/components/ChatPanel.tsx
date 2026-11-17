@@ -32,6 +32,8 @@ export interface ChatPanelProps {
   onActivityChange?: () => void;
   resetting?: boolean;
   variant?: 'drawer' | 'page';
+  /** El cuadro de texto recibe el foco cuando es true (abrir o volver al chat). */
+  autoFocus?: boolean;
   onClose?: () => void;
   onFullscreen?: () => void;
 }
@@ -245,6 +247,7 @@ export function ChatPanel({
   onActivityChange,
   resetting = false,
   variant = 'drawer',
+  autoFocus = true,
   onClose,
   onFullscreen,
 }: ChatPanelProps) {
@@ -258,6 +261,7 @@ export function ChatPanel({
   const [lastUsage, setLastUsage] = useState<ChatUsage | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const isPage = variant === 'page';
   // Sonny: piensa al enviar, usa herramientas, habla al llegar la respuesta y vuelve a reposo.
   const sonny = useSonnyMood();
@@ -304,6 +308,12 @@ export function ChatPanel({
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [displayMessages, sending, activitySteps]);
+
+  // Cursor en el cuadro de texto al abrir el chat o al volver a su pestaña
+  // (los paneles quedan montados ocultos; el foco llega cuando autoFocus pasa a true).
+  useEffect(() => {
+    if (autoFocus && !sending) inputRef.current?.focus();
+  }, [autoFocus, session.id, sending]);
 
   const handleSend = async (text?: string) => {
     const msg = (text ?? input).trim();
@@ -619,6 +629,7 @@ export function ChatPanel({
             multiline
             minRows={2}
             maxRows={5}
+            inputRef={inputRef}
             placeholder="Escribe tu mensaje…"
             value={input}
             onChange={(e) => setInput(e.target.value)}

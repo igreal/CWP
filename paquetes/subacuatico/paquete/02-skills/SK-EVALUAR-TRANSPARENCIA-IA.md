@@ -44,3 +44,12 @@ Cuando un agente autorizado (DW-09) necesite: decide qué marcado técnico y qu�
 
 ## Nivel de riesgo
 Alto: posible efecto frente a terceros (audiencia, clientes, titulares de derechos, seguridad de buceadores); exige verificación (DW-04), cumplimiento (DW-09) y aprobación humana antes de publicar o entregar.
+
+## Notas relacionadas
+- [[DW-09-cumplimiento-procedencia-derechos]]
+- [[SK-RETIRADA-CONTENIDO]]
+- [[SK-REVISION-DERECHOS]]
+- [[SK-REVISION-PUBLICIDAD]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-VERIFICAR-HECHOS|SK-VERIFICAR-HECHOS]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

@@ -19,3 +19,9 @@ Revisa las colas por estado y antigüedad; asigna leads y expedientes a los DW a
 
 ## Reglas
 No analiza ni propone seguros: coordina. Solo escala o reasigna; nunca firma ni emite. Registra cada reasignación en el bus.
+
+## Notas relacionadas
+- [[DW-00-coordinador-inteligencia]]
+- [[DW-00-coordinador-de-operaciones-digitales]]
+- [[paquetes/fincas/paquete/01-agentes/DW-00-coordinador-operaciones|DW-00-coordinador-operaciones]]
+- [[DW-11-cumplimiento-dec]]

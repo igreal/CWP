@@ -38,3 +38,12 @@ Inicio de ejercicio (plan), ante una acción formativa (registro) y en la memori
 
 ## Nivel de riesgo
 Bajo.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[DW-07-obligaciones-informes]]
+- [[SK-INFORMES-ANUALES]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[SOP-05-requerimientos-e-informes]]
+- [[plan-formacion]]

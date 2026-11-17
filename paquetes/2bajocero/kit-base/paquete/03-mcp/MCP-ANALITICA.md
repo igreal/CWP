@@ -39,3 +39,9 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 ## Seguridad
 - Solo lectura.
 - Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-INVESTIGACION|MCP-INVESTIGACION]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-YOUTUBE|MCP-YOUTUBE]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-ANALITICA|MCP-ANALITICA]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

@@ -24,3 +24,10 @@ Anuncios, pliegos y adjudicaciones.
 
 ## Seguridad
 - Toda llamada queda en la auditoría de CWP.
+
+## Notas relacionadas
+- [[DW-11-licitaciones-hospitalarias]]
+- [[MCP-DMS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-FIRMA|MCP-FIRMA]]
+- [[MCP-LITERATURA]]
+- [[MCP-SAFETY]]

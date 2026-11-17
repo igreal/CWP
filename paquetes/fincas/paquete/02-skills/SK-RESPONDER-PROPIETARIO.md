@@ -54,3 +54,15 @@ Consultas de propietarios y presidentes; acuses de recibo.
 
 ## Nivel de riesgo
 Medio: error con impacto en un propietario o proveedor, detectable en la revisión humana.
+
+## Notas relacionadas
+- [[DW-01-recepcion-correo]]
+- [[DW-02-atencion-propietario]]
+- [[SK-COMUNICADO-VECINOS]]
+- [[SK-INFORME-PRESIDENTE]]
+- [[SK-REVISAR-SEGUROS]]
+- [[SK-SOLICITAR-PRESUPUESTOS]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

@@ -40,7 +40,7 @@ pasos:
   autonomia_objetivo: 0
 ---
 
-# SOP-05 · Hipótesis y predicciones
+# [[SOP-05]] · Hipótesis y predicciones
 
 Método ACH y registro calibrado.
 
@@ -64,3 +64,12 @@ flowchart LR
   objeciones --> prediccion
   prediccion --> validacion
 ```
+
+## Notas relacionadas
+- [[DW-11-analista-sectorial]]
+- [[DW-12-analista-hipotesis]]
+- [[DW-13-abogado-del-diablo]]
+- [[SOP-01-bolet-n-semanal-de-inteligencia]]
+- [[SOP-04-alta-de-cliente-competidor-o-fuente]]
+- [[SOP-06-resoluci-n-de-predicciones-y-track-record]]
+- [[SOP-08-listas-de-distribuci-n-y-bajas]]

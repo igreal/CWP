@@ -60,3 +60,12 @@ Si falta una subcuenta (proveedor nuevo, propietario nuevo), **no se inventa**: 
 4. Se valida con `contaplus_validar_asientos` y solo después se genera el lote con `contaplus_preparar_enlace`. Un lote por comunidad y por tipo (facturas del mes, conciliación, cuotas).
 5. Antes de contabilizar una factura, se busca con `contaplus_buscar_apuntes` (importe y documento) para no duplicarla.
 6. Los lotes quedan **pendientes**; HUM-03 los importa. Hasta que estén importados, ContaPlus no refleja esos apuntes: tenerlo en cuenta al informar saldos.
+
+## Notas relacionadas
+- [[DW-05-contabilidad]]
+- [[DW-06-recibos-morosidad]]
+- [[DW-09-informes-cierre]]
+- [[SK-ASIENTOS-CONTAPLUS]]
+- [[SK-CONTABILIZAR-FACTURA]]
+- [[paquetes/fincas/paquete/04-conocimiento/01-glosario|01-glosario]]
+- [[05-fiscalidad-comunidades]]

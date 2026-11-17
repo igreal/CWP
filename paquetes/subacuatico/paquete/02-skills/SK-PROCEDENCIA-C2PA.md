@@ -44,3 +44,12 @@ Cuando un agente autorizado (DW-09) necesite: firma metadatos de procedencia y a
 
 ## Nivel de riesgo
 Alto: posible efecto frente a terceros (audiencia, clientes, titulares de derechos, seguridad de buceadores); exige verificación (DW-04), cumplimiento (DW-09) y aprobación humana antes de publicar o entregar.
+
+## Notas relacionadas
+- [[DW-09-cumplimiento-procedencia-derechos]]
+- [[SK-CONSENTIMIENTO-IMAGEN-VOZ]]
+- [[SK-RETIRADA-CONTENIDO]]
+- [[SK-REVISION-DERECHOS]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-VERIFICAR-HECHOS|SK-VERIFICAR-HECHOS]]
+- [[MCP-DAM]]
+- [[MCP-PROCEDENCIA]]

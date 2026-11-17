@@ -45,3 +45,13 @@ Cuando un agente autorizado (DW-00, DW-13) necesite: genera un resumen operativo
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[SK-PARTE-OPERATIVO]]
+- [[DW-00-coordinador-produccion]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[SK-BRIEFING]]
+- [[SK-ONBOARDING-CLIENTE]]
+- [[SK-SUBTITULADO]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-ODOO]]

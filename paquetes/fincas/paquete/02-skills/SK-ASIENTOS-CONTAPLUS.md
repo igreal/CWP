@@ -46,3 +46,11 @@ Cualquier asiento que no sea una factura: emisión de cuotas, derramas aprobadas
 
 ## Nivel de riesgo
 Medio: error con impacto en un propietario o proveedor, detectable en la revisión humana.
+
+## Notas relacionadas
+- [[DW-05-contabilidad]]
+- [[SK-CONCILIACION-BANCARIA]]
+- [[SK-CONTABILIZAR-FACTURA]]
+- [[SK-OBLIGACIONES-FISCALES]]
+- [[MCP-CONTAPLUS]]
+- [[04-plan-contable-comunidades]]

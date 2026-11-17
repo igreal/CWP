@@ -46,3 +46,13 @@ Cuando un agente autorizado (DW-01, DW-11) necesite: identifica palabras clave, 
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[DW-01-estratega-contenidos-seo]]
+- [[DW-11-rendimiento-paid-media]]
+- [[SK-BRIEFING]]
+- [[SK-PLAN-EDITORIAL]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-SEO-ONPAGE|SK-SEO-ONPAGE]]
+- [[SK-VIGILANCIA-ACTUALIDAD]]
+- [[MCP-SEO]]
+- [[MCP-WEB]]

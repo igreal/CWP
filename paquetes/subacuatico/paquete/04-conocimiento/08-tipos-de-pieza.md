@@ -35,3 +35,10 @@ Leyenda de etapas: **INV** investigación (DW-02) · **RED** redacción (DW-03) 
 | `entrega_cliente` | Agency/Studio | Según tipos incluidos | HUM-02 / HUM-03 + HUM-04 | N1 | Según componentes; se informa al cliente |
 
 **LOC** se añade a cualquier tipo con `idiomas_destino` después de la aprobación del original; la traducción de texto de interés público sin revisión humana requiere etiqueta.
+
+## Notas relacionadas
+- [[08-tipos-de-expediente]]
+- [[paquetes/subacuatico/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[DW-00-coordinador-produccion]]
+- [[SK-EVALUAR-TRANSPARENCIA-IA]]
+- [[paquetes/subacuatico/paquete/06-plantillas/plantillas|plantillas]]

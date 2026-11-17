@@ -27,3 +27,12 @@ guardrails:
 
 **Guardarraíles:**
 - No responde directamente al lector.
+
+## Notas relacionadas
+- [[DW-11-analista-sectorial]]
+- [[DW-21-atencion-lectores]]
+- [[DW-23-verificador-procedencia]]
+- [[coordinacion-ciclo-inteligencia]]
+- [[envio-boletin]]
+- [[gestion-bajas]]
+- [[SOP-08-listas-de-distribuci-n-y-bajas]]

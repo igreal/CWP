@@ -36,3 +36,14 @@ Cuando un agente autorizado (DW-04, DW-05, DW-06, DW-16) lo necesite.
 
 ## Nivel de riesgo
 Medio
+
+## Notas relacionadas
+- [[DW-04-desviaciones-y-capa]]
+- [[DW-05-revision-de-registros-de-lote]]
+- [[DW-06-control-de-cambios]]
+- [[DW-16-proveedores-y-cualificacion]]
+- [[SK-CUALIFICAR-PROVEEDOR]]
+- [[SK-EVALUAR-CAMBIO]]
+- [[SK-PROPONER-CAPA]]
+- [[SK-REDACTAR-SOP]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]

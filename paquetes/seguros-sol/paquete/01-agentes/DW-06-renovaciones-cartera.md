@@ -19,3 +19,9 @@ Lista vencimientos a 60 días; compara la póliza con el mercado; alerta si camb
 
 ## Reglas
 El DT valida los cambios de aseguradora; nunca renueva a un precio superior sin avisar al cliente; prioriza retención y mejora de cobertura.
+
+## Notas relacionadas
+- [[DW-01-captacion-leads]]
+- [[DW-07-impagos-devoluciones]]
+- [[DW-12-optimizador-programa]]
+- [[P06-renovaciones-y-revision-anual]]

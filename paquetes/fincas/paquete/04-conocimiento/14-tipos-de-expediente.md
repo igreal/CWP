@@ -29,3 +29,10 @@ Toda salida hacia fuera del despacho tiene un tipo, una aprobación y una autono
 | Actualización del calendario | DW-08 | Sheets | Muestreo HUM-02 | N2 |
 | Informe al presidente | DW-09 | Docs (PDF) + borrador Gmail | HUM-03 | N1 |
 | Liquidación del ejercicio y presupuesto | DW-09 | Docs / Sheets | HUM-03 → junta | N1 |
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/fincas/paquete/01-agentes/DW-00-coordinador-operaciones|DW-00-coordinador-operaciones]]
+- [[SOP-03-juntas]]
+- [[SOP-04-morosidad]]
+- [[SOP-06-cierre-ejercicio]]

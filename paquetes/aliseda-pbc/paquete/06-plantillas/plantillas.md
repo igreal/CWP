@@ -48,4 +48,10 @@ Documentos que `docs_desde_plantilla` genera con estas estructuras. Cada salida 
 
 ## plan_formacion
 
-- Destinatarios (personal del área, negocio expuesto, agentes); contenidos; calendario; acreditación/evaluación; registro de actividades.
+- Destinatarios (personal del área, negocio expuesto, agentes); [[contenidos]]; calendario; acreditación/evaluación; registro de actividades.
+
+## Notas relacionadas
+- [[DW-05-examenes-especiales]]
+- [[SK-EXAMEN-ESPECIAL]]
+- [[SK-INFORMES-ANUALES]]
+- [[08-memoria-2025]]

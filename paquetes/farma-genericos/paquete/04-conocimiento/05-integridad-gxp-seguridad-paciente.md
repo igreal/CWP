@@ -20,3 +20,9 @@ Atribuible, legible, contemporáneo, original, exacto, completo, consistente, pe
 
 ## 3. Paciente primero
 Ante la duda entre plazo comercial y seguridad del paciente, prevalece siempre la seguridad.
+
+## Notas relacionadas
+- [[paquetes/farma-genericos/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[DW-15-integridad-de-datos-y-auditoria-de-ia]]
+- [[SK-AUDITAR-ALCOA]]
+- [[paquetes/farma-genericos/paquete/04-conocimiento/10-kpis|10-kpis]]

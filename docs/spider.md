@@ -113,3 +113,9 @@ puertas.
 - El anclaje temporal de herramientas paralelas es una inferencia (±60 min de la misma persona o hasta 3 h
   después de recibir un mensaje del caso); se marca como tal en la línea temporal.
 - Para volúmenes grandes, valorar particionar `discovery_events` por mes.
+
+## Notas relacionadas
+- [[SECURITY_MODEL]]
+- [[descubrimiento-transformacion]]
+- [[mac-nube]]
+- [[mensajeria]]

@@ -8,7 +8,7 @@ propietario: DW-07
 aprobador: HUM-05
 ---
 
-# SOP-05 · Requerimientos de autoridad e informes anuales
+# [[SOP-05]] · Requerimientos de autoridad e informes anuales
 
 ## Requerimientos
 
@@ -28,3 +28,10 @@ aprobador: HUM-05
 | 3 | Autoevaluación del riesgo (borrador) | DW-07 | Documento | — |
 | 4 | Plan anual de formación (borrador) | DW-07 | Documento | — |
 | 5 | Revisión y elevación | HUM-05 → HUM-02 → OCI/Consejo | Aprobados | Plazo legal |
+
+## Notas relacionadas
+- [[DW-07-obligaciones-informes]]
+- [[SK-INFORMES-ANUALES]]
+- [[SK-PLAN-FORMACION]]
+- [[SK-REQUERIMIENTO-SEPBLAC]]
+- [[SOP-06-cierre-ejercicio]]

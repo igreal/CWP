@@ -43,3 +43,12 @@ Alta de proveedor, renovaciones y revisión trimestral.
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto en terceros.
+
+## Notas relacionadas
+- [[DW-07-proveedores-presupuestos]]
+- [[SK-COMPARATIVO-PRESUPUESTOS]]
+- [[paquetes/fincas/paquete/02-skills/SK-PARTE-DIARIO|SK-PARTE-DIARIO]]
+- [[SK-REGISTRAR-INCIDENCIA]]
+- [[SK-SOLICITAR-PRESUPUESTOS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

@@ -43,3 +43,11 @@ Mensual (día 4) o cuando HUM-05 deja un informe nuevo.
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto público.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-08-gestor-afiliacion|DW-08-gestor-afiliacion]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-AFILIADOS|MCP-AFILIADOS]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-CATALOGO-PRODUCTOS|SK-CATALOGO-PRODUCTOS]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-ENLACES-AFILIADO|SK-ENLACES-AFILIADO]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-INGRESOS-AFILIACION|SK-INGRESOS-AFILIACION]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-SALUD-ENLACES|SK-SALUD-ENLACES]]

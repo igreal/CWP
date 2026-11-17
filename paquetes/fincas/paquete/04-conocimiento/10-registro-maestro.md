@@ -51,3 +51,9 @@ Para crear un ID nuevo: consultar la pestaña, tomar el mayor número del año y
 ## ContaPlus y registro
 
 La columna «Empresa ContaPlus» de Comunidades da el código de empresa para `contaplus_*`. La «Subcuenta ContaPlus» de Propietarios y Proveedores enlaza con la contabilidad. **Deudas e importes: siempre ContaPlus**; la pestaña Morosidad es el seguimiento de gestión y se actualiza desde ContaPlus.
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[paquetes/fincas/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[paquetes/fincas/paquete/04-conocimiento/01-glosario|01-glosario]]
+- [[04-plan-contable-comunidades]]

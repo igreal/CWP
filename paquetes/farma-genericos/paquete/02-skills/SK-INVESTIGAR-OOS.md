@@ -33,3 +33,11 @@ Cuando un agente autorizado (DW-14) lo necesite.
 
 ## Nivel de riesgo
 Alto
+
+## Notas relacionadas
+- [[DW-14-resultados-de-laboratorio-y-oos]]
+- [[SK-CUALIFICAR-PROVEEDOR]]
+- [[SK-INVESTIGAR-DESVIACION]]
+- [[SK-TENDENCIAS-ESTABILIDAD]]
+- [[MCP-LIMS]]
+- [[SOP-07]]

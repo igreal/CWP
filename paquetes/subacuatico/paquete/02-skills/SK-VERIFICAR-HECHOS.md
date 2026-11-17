@@ -42,3 +42,12 @@ Cuando un agente autorizado (DW-04) necesite: contrasta cada afirmación factual
 
 ## Nivel de riesgo
 Alto: posible efecto frente a terceros (audiencia, clientes, titulares de derechos, seguridad de buceadores); exige verificación (DW-04), cumplimiento (DW-09) y aprobación humana antes de publicar o entregar.
+
+## Notas relacionadas
+- [[DW-04-verificador-cientifico-seguridad]]
+- [[SK-REVISION-DERECHOS]]
+- [[SK-REVISION-PUBLICIDAD]]
+- [[SK-VERIFICAR-ESPECIES]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-VERIFICAR-SEGURIDAD-BUCEO|SK-VERIFICAR-SEGURIDAD-BUCEO]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-WEB]]

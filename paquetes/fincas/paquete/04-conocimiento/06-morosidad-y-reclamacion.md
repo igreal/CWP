@@ -51,3 +51,12 @@ Los umbrales son del despacho; cada comunidad puede fijar otros en junta (anotar
 - Lo pide el propietario vendedor, el comprador o la notaría. Plazo máximo legal: **7 días naturales** desde la solicitud.
 - Datos: ContaPlus a la fecha de corte + lotes pendientes de importar + recibos emitidos y no vencidos + derramas aprobadas pendientes de cobro.
 - Se genera con `plantilla:certificado_deuda`; lo firma el secretario-administrador con el Vº Bº del presidente. El despacho responde de su exactitud: HUM-03 lo revisa siempre.
+
+## Notas relacionadas
+- [[DW-02-atencion-propietario]]
+- [[DW-04-juntas-actas]]
+- [[DW-06-recibos-morosidad]]
+- [[SK-RECLAMACION-DEUDA]]
+- [[paquetes/fincas/paquete/04-conocimiento/01-glosario|01-glosario]]
+- [[02-normativa-lph]]
+- [[SOP-04-morosidad]]

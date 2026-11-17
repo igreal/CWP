@@ -27,3 +27,10 @@ guardrails:
 
 **Guardarraíles:**
 - Siempre se tramita, sin preguntar.
+
+## Notas relacionadas
+- [[DW-21-atencion-lectores]]
+- [[lectura-newsletters-competencia]]
+- [[respuesta-lectores]]
+- [[SOP-08-listas-de-distribuci-n-y-bajas]]
+- [[gestion-firma-ipid]]

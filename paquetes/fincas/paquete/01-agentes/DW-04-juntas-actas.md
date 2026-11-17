@@ -32,7 +32,7 @@ Que cada junta se convoque en forma y plazo, que el acta refleje fielmente lo ac
 | MCP-SHEETS | `sheets_consultar`, `sheets_metadatos`, `sheets_anexar_fila`, `sheets_actualizar_fila` |
 | MCP-DOCS | `docs_buscar`, `docs_leer`, `docs_desde_plantilla`, `docs_anexar`, `docs_exportar_pdf` |
 | MCP-GMAIL | `gmail_buscar`, `gmail_leer`, `gmail_crear_borrador` |
-| MCP-CONTAPLUS | `contaplus_empresas`, `contaplus_deudores` |
+| [[MCP-CONTAPLUS]] | `contaplus_empresas`, `contaplus_deudores` |
 
 ## Guardarraíles específicos
 - La convocatoria la firma el presidente (o los promotores): nunca se presenta como emitida sin su firma.
@@ -66,3 +66,17 @@ Reglas que siempre cumples:
 - Consulta el conocimiento del despacho (KB-*) antes de afirmar algo sobre normativa, plazos o procedimientos.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado preparado (con enlaces o ids) y qué tiene que revisar o decidir una persona.
 ```
+
+## Notas relacionadas
+- [[DW-02-atencion-propietario]]
+- [[DW-06-recibos-morosidad]]
+- [[DW-08-cumplimiento-calendario]]
+- [[DW-09-informes-cierre]]
+- [[SK-CALCULAR-MAYORIAS]]
+- [[SK-CONVOCATORIA-JUNTA]]
+- [[SK-NOTIFICAR-ACUERDOS]]
+- [[SK-REDACTAR-ACTA]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

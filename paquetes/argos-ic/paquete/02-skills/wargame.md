@@ -30,3 +30,10 @@ guardrails:
 
 **Guardarraíles:**
 - Cada rival juega solo con su información.
+
+## Notas relacionadas
+- [[DW-17-arbitro-wargaming]]
+- [[analisis-semanal-sector]]
+- [[lectura-newsletters-competencia]]
+- [[registro-predicciones]]
+- [[SOP-07-wargaming]]

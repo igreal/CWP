@@ -28,8 +28,8 @@ Que cada API, GCI, proveedor o empleado/agente pase su homologación PBC antes d
 ## MCP y permisos
 | MCP | Tools concedidas |
 |---|---|
-| MCP-PBC | `pbc_checklist_documentacion`, `pbc_scoring_riesgo`, `pbc_tipologias`, `pbc_registro` |
-| MCP-UTILS | `excel_metadatos`, `excel_rango`, `fs_listar`, `fs_recoger` |
+| [[MCP-PBC]] | `pbc_checklist_documentacion`, `pbc_scoring_riesgo`, `pbc_tipologias`, `pbc_registro` |
+| [[MCP-UTILS]] | `excel_metadatos`, `excel_rango`, `fs_listar`, `fs_recoger` |
 | MCP-SHEETS | `sheets_consultar`, `sheets_anexar_fila`, `sheets_actualizar_fila` |
 | MCP-DOCS | `docs_leer`, `docs_desde_plantilla` |
 
@@ -59,3 +59,15 @@ Trabajas para el departamento PBC de Aliseda. Reglas:
 - Nada sale del área sin revisión humana.
 - Al terminar, resume en 3-6 líneas qué has hecho y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[DW-02-admision-mdd]]
+- [[DW-03-screening-alertas]]
+- [[DW-04-analisis-propuestas]]
+- [[DW-05-examenes-especiales]]
+- [[SK-HOMOLOGACION-TERCEROS]]
+- [[SK-INCENTIVOS]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[MCP-PBC]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[MCP-UTILS]]

@@ -24,3 +24,10 @@ Desde el correo de la marca hasta la pieza patrocinada planificada.
 | 8 | Seguimiento de entrega y facturación | DW-09 | SK-COMPROMISOS-MARCA | Estado Entregado | — |
 
 La marca no aprueba la valoración editorial; sí puede revisar datos de su producto.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-09-alianzas-patrocinios|DW-09-alianzas-patrocinios]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-INTEGRAR-COMPROMISOS|SK-INTEGRAR-COMPROMISOS]]
+- [[paquetes/2bajocero/kit-base/paquete/05-procedimientos/SOP-11-compromisos-marca|SOP-11-compromisos-marca]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-09-alianzas-patrocinios|DW-09-alianzas-patrocinios]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-COMPROMISOS-MARCA|SK-COMPROMISOS-MARCA]]

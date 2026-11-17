@@ -8,7 +8,7 @@ propietario: DW-04
 aprobador: HUM-03
 ---
 
-# SOP-02 · Admisión de cliente y análisis de propuesta
+# [[SOP-02]] · Admisión de cliente y análisis de propuesta
 
 | # | Paso | Quién | Salida | Plazo |
 |---|---|---|---|---|
@@ -22,3 +22,10 @@ aprobador: HUM-03
 | 8 | Decisión | HUM-03 (alto/PRP: HUM-01/HUM-02) | Decisión documentada | — |
 | 9 | Comunicación del resultado | Persona | Respuesta a negocio | — |
 | 10 | Señal de sospecha → examen especial | DW-04 → DW-05 | Apertura propuesta | Inmediato |
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[DW-02-admision-mdd]]
+- [[DW-04-analisis-propuestas]]
+- [[SK-CLASIFICAR-RIESGO]]
+- [[paquetes/aliseda-pbc/paquete/06-plantillas/plantillas|plantillas]]

@@ -172,14 +172,24 @@ export function KnowledgeFileDrawer({
               minRows={20}
               sx={{
                 flex: 1,
+                minHeight: 0,
                 display: 'flex',
                 flexDirection: 'column',
-                '& .MuiInputBase-root': { flex: 1, alignItems: 'flex-start' },
-                '& textarea': {
+                '& .MuiInputBase-root': {
+                  flex: 1,
+                  minHeight: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'stretch',
+                },
+                '& .MuiInputBase-inputMultiline': {
+                  flex: '1 1 auto',
+                  height: 'auto !important',
+                  minHeight: 0,
+                  overflow: 'auto',
                   fontFamily: 'monospace',
                   fontSize: typeScale.body,
-                  height: '100% !important',
-                  overflow: 'auto',
+                  lineHeight: 1.5,
                 },
               }}
             />

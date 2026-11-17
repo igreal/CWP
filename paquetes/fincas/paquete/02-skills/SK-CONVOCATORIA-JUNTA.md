@@ -53,3 +53,14 @@ Junta ordinaria anual o extraordinaria solicitada por el presidente o por los pr
 
 ## Nivel de riesgo
 Alto: impacto económico o legal (plazos, deudas, acuerdos); revisión humana obligatoria y doble comprobación.
+
+## Notas relacionadas
+- [[DW-04-juntas-actas]]
+- [[SK-LIQUIDACION-EJERCICIO]]
+- [[SK-NOTIFICAR-ACUERDOS]]
+- [[SK-RECLAMACION-DEUDA]]
+- [[SK-REDACTAR-ACTA]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

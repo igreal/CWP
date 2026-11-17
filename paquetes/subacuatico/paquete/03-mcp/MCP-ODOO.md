@@ -42,8 +42,21 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 - DW-17 · Administración y Facturación
 
 ## Skills que lo utilizan
-SK-RESUMIR-PROYECTO, SK-LICENCIAR-STOCK, SK-ONBOARDING-CLIENTE, SK-PROPUESTA-COMERCIAL, SK-FACTURAR-COBRAR
+[[SK-RESUMIR-PROYECTO]], [[SK-LICENCIAR-STOCK]], [[SK-ONBOARDING-CLIENTE]], SK-PROPUESTA-COMERCIAL, [[SK-FACTURAR-COBRAR]]
 
 ## Seguridad
 - Sin capacidad de ordenar pagos.
 - Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+
+## Notas relacionadas
+- [[DW-00-coordinador-produccion]]
+- [[DW-11-rendimiento-paid-media]]
+- [[DW-12-directorio-centros]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[DW-14-comercial-partnerships]]
+- [[DW-15-gestor-activos]]
+- [[DW-17-administracion-facturacion]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-ANALITICA|MCP-ANALITICA]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-EMAIL|MCP-EMAIL]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

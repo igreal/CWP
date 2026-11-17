@@ -33,3 +33,11 @@ Cuando un agente autorizado (DW-09) lo necesite.
 
 ## Nivel de riesgo
 Bajo
+
+## Notas relacionadas
+- [[DW-09-vigilancia-de-literatura-cientifica]]
+- [[SK-CODIFICAR-MEDDRA]]
+- [[SK-RESPONDER-CONSULTA-MEDICA]]
+- [[SK-RESUMEN-EJECUTIVO]]
+- [[SK-TRIAJE-ICSR]]
+- [[MCP-LITERATURA]]

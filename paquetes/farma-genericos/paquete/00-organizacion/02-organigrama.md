@@ -96,3 +96,9 @@ flowchart TB
 | DW-16 | Proveedores y Cualificación | Operaciones | HUM-05 | N1 |
 
 > DW-05 (revisión de lotes) y DW-15 (integridad de datos) tienen **derecho de veto**. Ningún Digital Worker certifica lotes, evalúa causalidad, clasifica definitivamente una variación ni firma una oferta.
+
+## Notas relacionadas
+- [[paquetes/farma-genericos/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]
+- [[DW-15-integridad-de-datos-y-auditoria-de-ia]]
+- [[08-tipos-de-expediente]]
+- [[paquetes/subacuatico/paquete/00-organizacion/02-organigrama|02-organigrama]]

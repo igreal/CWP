@@ -36,3 +36,13 @@ Cuando un agente autorizado (DW-05) lo necesite.
 
 ## Nivel de riesgo
 Alto
+
+## Notas relacionadas
+- [[DW-05-revision-de-registros-de-lote]]
+- [[SK-INVESTIGAR-DESVIACION]]
+- [[SK-INVESTIGAR-OOS]]
+- [[SK-PROPONER-CAPA]]
+- [[MCP-ERP]]
+- [[MCP-LIMS]]
+- [[MCP-QMS]]
+- [[SOP-02]]

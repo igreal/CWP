@@ -62,7 +62,7 @@ flowchart LR
 | Servicio de procedencia | Firma C2PA, marca de agua, verificación | Certificado de firma de la empresa en bóveda |
 | DAM | Biblioteca de activos con metadatos, licencias, consentimientos y procedencia | Opción autoalojada (p. ej. ResourceSpace) ⚠ decidir |
 | Odoo | CRM, proyectos de cliente, presupuestos, facturación | Instancia en NAS |
-| CMS | subacuatico.com | Acceso vía API REST |
+| CMS | [[subacuatico]].com | Acceso vía API REST |
 | Planificador social | Programación multiplataforma | Opción autoalojada (p. ej. Postiz) ⚠ decidir |
 | Newsletter | Envíos a suscriptores | Opción autoalojada (p. ej. Listmonk) |
 | Analítica web | Métricas sin *cookies* de terceros | Opción autoalojada (p. ej. Matomo/Plausible) |
@@ -73,3 +73,10 @@ flowchart LR
 - Credenciales de redes, *ads* y firma C2PA en bóveda; los modelos nunca ven secretos.
 - Presupuestos de *ads* con límites duros en la propia plataforma publicitaria además de la aprobación en CWP.
 - Copias 3-2-1 del DAM (los activos son el patrimonio de la empresa).
+
+## Notas relacionadas
+- [[DW-00-coordinador-produccion]]
+- [[MCP-DAM]]
+- [[MCP-PROCEDENCIA]]
+- [[MCP-VOZ]]
+- [[02-configuracion-modelos-gpu]]

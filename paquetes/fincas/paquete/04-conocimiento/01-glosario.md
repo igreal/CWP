@@ -45,3 +45,9 @@ ambito: todos los agentes
 | **Subcuenta 430…** | Cuenta contable de cada propietario en ContaPlus (una por propiedad). |
 | **Lote de enlace** | Fichero SUENLACE.DAT con asientos que el despacho importa en ContaPlus. |
 | **Registro maestro** | Hoja de Google Sheets con comunidades, propietarios, incidencias, juntas, morosidad, calendario… (alias `registro`). |
+
+## Notas relacionadas
+- [[02-normativa-lph]]
+- [[03-mayorias-y-juntas]]
+- [[06-morosidad-y-reclamacion]]
+- [[07-mantenimiento-e-inspecciones]]

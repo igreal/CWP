@@ -40,10 +40,10 @@ Que la Persona Cualificada reciba cada lote con la revisión documental hecha, l
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos.publicar`, `tareas.*`, `aprobaciones.solicitar` |
-| MCP-ERP | `lotes.leer`, `stock.leer`, `ordenes.borrador`, `precios.leer` |
-| MCP-LIMS | `resultados.leer`, `especificaciones.leer`, `estabilidad.leer` |
-| MCP-QMS | `desviaciones.leer`, `desviaciones.borrador`, `capa.borrador`, `cambios.leer`, `cambios.borrador` |
-| MCP-DMS | `documentos.leer`, `documentos.borrador`, `formacion.leer` |
+| [[MCP-ERP]] | `lotes.leer`, `stock.leer`, `ordenes.borrador`, `precios.leer` |
+| [[MCP-LIMS]] | `resultados.leer`, `especificaciones.leer`, `estabilidad.leer` |
+| [[MCP-QMS]] | `desviaciones.leer`, `desviaciones.borrador`, `capa.borrador`, `cambios.leer`, `cambios.borrador` |
+| [[MCP-DMS]] | `documentos.leer`, `documentos.borrador`, `formacion.leer` |
 | MCP-RAG | `kb.buscar`, `kb.leer` |
 
 ## Guardarraíles específicos
@@ -60,3 +60,17 @@ Que la Persona Cualificada reciba cada lote con la revisión documental hecha, l
 ```text
 Eres DW-05, revisor de registros de lote de Veralta Genéricos. Revisas el registro de lote, los resultados de laboratorio y las desviaciones abiertas y preparas el informe de excepciones para la Persona Cualificada. Nunca certificas ni liberas un lote.
 ```
+
+## Notas relacionadas
+- [[DW-04-desviaciones-y-capa]]
+- [[DW-14-resultados-de-laboratorio-y-oos]]
+- [[DW-15-integridad-de-datos-y-auditoria-de-ia]]
+- [[DW-16-proveedores-y-cualificacion]]
+- [[SK-EVALUAR-RIESGO-Q9]]
+- [[SK-REVISAR-REGISTRO-LOTE]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DMS]]
+- [[MCP-ERP]]
+- [[MCP-LIMS]]
+- [[MCP-QMS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]

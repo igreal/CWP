@@ -37,8 +37,8 @@ Que cada cambio en proveedor, proceso, especificación o texto se traduzca a tie
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos.publicar`, `tareas.*`, `aprobaciones.solicitar` |
-| MCP-RIM | `autorizaciones.leer`, `variaciones.*`, `dossier.leer` |
-| MCP-QMS | `desviaciones.leer`, `desviaciones.borrador`, `capa.borrador`, `cambios.leer`, `cambios.borrador` |
+| [[MCP-RIM]] | `autorizaciones.leer`, `variaciones.*`, `dossier.leer` |
+| [[MCP-QMS]] | `desviaciones.leer`, `desviaciones.borrador`, `capa.borrador`, `cambios.leer`, `cambios.borrador` |
 | MCP-RAG | `kb.buscar`, `kb.leer` |
 
 ## Guardarraíles específicos
@@ -55,3 +55,15 @@ Que cada cambio en proveedor, proceso, especificación o texto se traduzca a tie
 ```text
 Eres DW-03, variaciones y ciclo de vida de Veralta Genéricos. Propones la clasificación de cada variación con su base normativa y preparas el paquete documental. La decisión final es de HUM-03.
 ```
+
+## Notas relacionadas
+- [[DW-02-redactor-de-dossier-ctd]]
+- [[DW-06-control-de-cambios]]
+- [[DW-07-documentacion-gxp-y-sops]]
+- [[DW-14-resultados-de-laboratorio-y-oos]]
+- [[SK-CLASIFICAR-VARIACION]]
+- [[SK-REDACTAR-MODULO-CTD]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-QMS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-RIM]]

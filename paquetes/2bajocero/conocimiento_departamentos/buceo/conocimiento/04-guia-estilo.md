@@ -61,3 +61,16 @@ ambito: DW-01, DW-03, DW-04, DW-05, DW-06, DW-09, DW-10
 - **Guion de YouTube (3 min)**: gancho (0-10 s: la promesa), contexto (10-30 s), 4-6 bloques con una idea cada uno (el resumen del artículo), recomendación final, llamada a la acción («guía completa y enlaces en la descripción»). 310-370 palabras de locución (la voz lee ~1,9 palabras/s → 160-195 s; el vídeo dura lo que dura la locución). Cada bloque con un texto sobreimpreso de ≤ 12 palabras.
 - **Short (30 s)**: gancho en 1,5 s, 3 ideas básicas, cierre con «guía completa en el enlace de la bio». 50-62 palabras (26-33 s). Textos en pantalla ≤ 8 palabras.
 - **Pies de foto**: primera línea = gancho + divulgación; cuerpo de 2-4 líneas; llamada a la acción; hashtags (`KB-CANALES`).
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-01-director-creativo|DW-01-director-creativo]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-03-redactor|DW-03-redactor]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-04-disenador-video|DW-04-disenador-video]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-05-responsable-calidad|DW-05-responsable-calidad]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-06-responsable-publicacion|DW-06-responsable-publicacion]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-09-alianzas-patrocinios|DW-09-alianzas-patrocinios]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-10-comunidad|DW-10-comunidad]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-SEO-ONPAGE|SK-SEO-ONPAGE]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/03-tipos-de-pieza|03-tipos-de-pieza]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/04-guia-estilo|04-guia-estilo]]
+- [[03-guia-estilo-editorial]]

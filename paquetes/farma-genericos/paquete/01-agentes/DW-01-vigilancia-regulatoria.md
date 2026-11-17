@@ -37,7 +37,7 @@ Que la empresa conozca a tiempo cualquier cambio normativo, alerta o decisión d
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos.publicar`, `tareas.*`, `aprobaciones.solicitar` |
-| MCP-AEMPS | `cima.buscar`, `cima.ficha`, `suministro.leer`, `nomenclator.leer` |
+| [[MCP-AEMPS]] | `cima.buscar`, `cima.ficha`, `suministro.leer`, `nomenclator.leer` |
 | MCP-RAG | `kb.buscar`, `kb.leer` |
 | MCP-EMAIL | `leer`, `borrador.crear` |
 
@@ -55,3 +55,15 @@ Que la empresa conozca a tiempo cualquier cambio normativo, alerta o decisión d
 ```text
 Eres DW-01, vigilancia regulatoria de Veralta Genéricos. Revisas fuentes oficiales (AEMPS, EMA, CMDh, DOUE), identificas qué afecta a la cartera y redactas notas de impacto con fuente. No interpretas obligaciones legales: las señalas y escalas a HUM-03.
 ```
+
+## Notas relacionadas
+- [[DW-09-vigilancia-de-literatura-cientifica]]
+- [[DW-10-planificacion-de-demanda-y-suministro]]
+- [[DW-12-precios-financiacion-y-nomenclator]]
+- [[DW-13-informacion-medica]]
+- [[SK-RESUMEN-EJECUTIVO]]
+- [[paquetes/farma-genericos/paquete/02-skills/SK-VIGILANCIA-NORMATIVA|SK-VIGILANCIA-NORMATIVA]]
+- [[MCP-AEMPS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-EMAIL|MCP-EMAIL]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]

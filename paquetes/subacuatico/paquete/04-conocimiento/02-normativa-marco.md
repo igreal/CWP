@@ -22,7 +22,7 @@ ambito: todos los agentes
 | **Directrices de la Comisión sobre obligaciones de transparencia** | Criterios interpretativos | ⚠ verificar versión final |
 | **Art. 4 AI Act** | Alfabetización en IA del personal | HUM-05 |
 | **Proyecto de Ley Orgánica española de buen uso y gobernanza de la IA** (Consejo de Ministros 26/05/2026; en tramitación, **no vigente**) | Régimen sancionador nacional, autoridades (AESIA), refuerzo del etiquetado | ⚠ seguimiento DW-09 |
-| Reglamento UE 2022/2065 (**DSA**) | Obligaciones de plataformas; relevante para retirada de contenidos y políticas de las redes | DW-09, DW-10 |
+| Reglamento UE 2022/2065 (**DSA**) | Obligaciones de plataformas; relevante para retirada de [[contenidos]] y políticas de las redes | DW-09, DW-10 |
 
 ## Propiedad intelectual, imagen y marcas
 
@@ -71,3 +71,10 @@ ambito: todos los agentes
 
 - Reglamento de facturación (RD 1619/2012) y **Verifactu** (RD 1007/2023; obligatorio desde el 1/01/2027 para contribuyentes del Impuesto sobre Sociedades según RDL 15/2025).
 - Factura electrónica B2B (Ley 18/2022, RD 238/2026) cuando sea exigible.
+
+## Notas relacionadas
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/07-normativa-publicidad|07-normativa-publicidad]]
+- [[paquetes/subacuatico/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[DW-09-cumplimiento-procedencia-derechos]]
+- [[paquetes/subacuatico/paquete/04-conocimiento/09-politicas|09-politicas]]
+- [[paquetes/subacuatico/paquete/07-implantacion/01-hoja-de-ruta|01-hoja-de-ruta]]

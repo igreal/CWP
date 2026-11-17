@@ -46,3 +46,13 @@ Cuando un agente autorizado (DW-03, DW-08) necesite: optimiza título, meta desc
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-SEO-ONPAGE|SK-SEO-ONPAGE]]
+- [[DW-03-redactor-editorial]]
+- [[DW-08-localizacion]]
+- [[SK-INVESTIGACION-SEO]]
+- [[SK-NEWSLETTER]]
+- [[SK-SUBTITULADO]]
+- [[MCP-CMS]]
+- [[MCP-SEO]]

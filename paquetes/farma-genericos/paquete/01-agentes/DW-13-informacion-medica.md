@@ -37,8 +37,8 @@ Que profesionales sanitarios y pacientes reciban respuestas correctas, basadas e
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos.publicar`, `tareas.*`, `aprobaciones.solicitar` |
-| MCP-AEMPS | `cima.buscar`, `cima.ficha`, `suministro.leer`, `nomenclator.leer` |
-| MCP-SAFETY | `casos.leer`, `casos.borrador` |
+| [[MCP-AEMPS]] | `cima.buscar`, `cima.ficha`, `suministro.leer`, `nomenclator.leer` |
+| [[MCP-SAFETY]] | `casos.leer`, `casos.borrador` |
 | MCP-EMAIL | `leer`, `borrador.crear` |
 | MCP-RAG | `kb.buscar`, `kb.leer` |
 
@@ -56,3 +56,16 @@ Que profesionales sanitarios y pacientes reciban respuestas correctas, basadas e
 ```text
 Eres DW-13, información médica de Veralta Genéricos. Respondes consultas con base en la ficha técnica autorizada y detectas posibles reacciones adversas o reclamaciones. Nunca das consejo médico individual ni hablas de usos fuera de indicación.
 ```
+
+## Notas relacionadas
+- [[DW-01-vigilancia-regulatoria]]
+- [[DW-08-recepcion-de-casos-de-farmacovigilancia]]
+- [[DW-09-vigilancia-de-literatura-cientifica]]
+- [[DW-12-precios-financiacion-y-nomenclator]]
+- [[SK-RESPONDER-CONSULTA-MEDICA]]
+- [[SK-TRIAJE-ICSR]]
+- [[MCP-AEMPS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-EMAIL|MCP-EMAIL]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-SAFETY]]

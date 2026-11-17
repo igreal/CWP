@@ -39,3 +39,12 @@ Cada mañana laborable (trigger) o a petición de HUM-02.
 
 ## Nivel de riesgo
 Bajo: resumen interno sin efecto fuera.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/01-agentes/DW-00-coordinador-operaciones|DW-00-coordinador-operaciones]]
+- [[SK-GESTION-ALERTAS]]
+- [[SK-INFORMES-ANUALES]]
+- [[MCP-PBC]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[SK-PARTE-OPERATIVO]]
+- [[paquetes/fincas/paquete/02-skills/SK-PARTE-DIARIO|SK-PARTE-DIARIO]]

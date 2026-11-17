@@ -26,7 +26,7 @@ pasos:
   autonomia_objetivo: 3
 ---
 
-# SOP-03 · Recolección diaria
+# [[SOP-03]] · Recolección diaria
 
 Barridos deterministas y salud de fuentes.
 
@@ -44,3 +44,13 @@ flowchart LR
   barridos --> calidad
   calidad --> entidades
 ```
+
+## Notas relacionadas
+- [[DW-01-vigia-web]]
+- [[DW-08-vigia-mercado]]
+- [[DW-09-resolucion-entidades]]
+- [[DW-10-calidad-dato]]
+- [[SOP-01-bolet-n-semanal-de-inteligencia]]
+- [[SOP-02-alerta-flash]]
+- [[SOP-06-resoluci-n-de-predicciones-y-track-record]]
+- [[SOP-08-listas-de-distribuci-n-y-bajas]]

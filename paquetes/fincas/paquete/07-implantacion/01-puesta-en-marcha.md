@@ -38,3 +38,9 @@ ambito: HUM-06
 - Semana 2: DW-02, DW-03 y DW-06 con correos reales; medir borradores aceptados sin cambios.
 - Semana 3-4: juntas (DW-04) y contabilidad (DW-05) con doble revisión.
 - Activar tareas programadas (`triggers.yaml`) cuando la tasa de aceptación supere el 85 %.
+
+## Notas relacionadas
+- [[plataforma-saas]]
+- [[paquetes/fincas/paquete/00-organizacion/06-arquitectura-tecnica|06-arquitectura-tecnica]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/subacuatico-afiliados/paquete/07-implantacion/01-puesta-en-marcha|01-puesta-en-marcha]]

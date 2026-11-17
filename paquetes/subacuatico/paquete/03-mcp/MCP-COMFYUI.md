@@ -37,9 +37,19 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 - DW-16 · Control de Calidad Visual
 
 ## Skills que lo utilizan
-SK-PRIORIZAR-PLANIFICAR, SK-PROMPT-ESCENA-SUBACUATICA, SK-GENERAR-IMAGEN, SK-EDICION-IMAGEN, SK-ILUSTRACION-CIENTIFICA-TECNICA, SK-ESQUEMA-PUNTO-INMERSION, SK-PRODUCTO-EN-ESCENA, SK-AVATAR-CONSISTENTE, SK-STORYBOARD, SK-GENERAR-VIDEO, SK-QA-VISUAL-IA
+[[SK-PRIORIZAR-PLANIFICAR]], [[SK-PROMPT-ESCENA-SUBACUATICA]], [[SK-GENERAR-IMAGEN]], [[SK-EDICION-IMAGEN]], [[SK-ILUSTRACION-CIENTIFICA-TECNICA]], [[SK-ESQUEMA-PUNTO-INMERSION]], [[SK-PRODUCTO-EN-ESCENA]], [[SK-AVATAR-CONSISTENTE]], [[SK-STORYBOARD]], [[SK-GENERAR-VIDEO]], [[SK-QA-VISUAL-IA]]
 
 ## Seguridad
 - No permite cargar modelos ni nodos personalizados arbitrarios: el catálogo lo gestiona HUM-05.
 - Toda salida va al DAM como candidata con ficha técnica.
 - Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+
+## Notas relacionadas
+- [[DW-00-coordinador-produccion]]
+- [[DW-05-director-arte-sintetico]]
+- [[DW-06-productor-video-animacion]]
+- [[DW-16-control-calidad-visual]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DAM]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-RENDER]]

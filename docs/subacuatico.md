@@ -82,7 +82,7 @@ tareas ejecutadas / en ejecución / pendientes / bloqueadas y la lista de bloque
 
 Fuentes del estado (`GET /org/processes/{id}/live?dias=7`):
 
-- **Seguimiento** (frontmatter `seguimiento` del SOP-01): lee `BacklogSubacuatico` con
+- **Seguimiento** (frontmatter `seguimiento` del [[SOP-01]]): lee `BacklogSubacuatico` con
   `mcp-sheets · sheets_consultar` (caché 60 s; «Actualizar» fuerza lectura). Cada fila se coloca
   en un paso por `Estado` → pasos candidatos, desempatando con `Responsable actual` (DW-xx/HUM-xx).
   `Devuelto` = retrabajo (bloqueo); sin cambios > `bloqueo_horas` (48 h) = bloqueada.
@@ -94,3 +94,8 @@ Fuentes del estado (`GET /org/processes/{id}/live?dias=7`):
 Sin `seguimiento`, las piezas se deducen solo de las referencias en la actividad.
 El refresco es automático cada 15 s (pausable). La URL `?vista=vivo` abre directamente el modo.
 
+## Notas relacionadas
+- [[plan-2bajocero]]
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/06-arquitectura-tecnica|06-arquitectura-tecnica]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-TIKTOK|MCP-TIKTOK]]
+- [[paquetes/subacuatico-afiliados/paquete/07-implantacion/01-puesta-en-marcha|01-puesta-en-marcha]]

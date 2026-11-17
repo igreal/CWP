@@ -22,7 +22,7 @@ Que ninguna propuesta de una marca se pierda y que los compromisos que aceptamos
 
 ## Job description
 - Revisar a diario el correo del departamento: propuestas de marcas, agencias, colaboradores sectoriales y redes de afiliación; etiquetarlas (`CWP/marcas`, `CWP/afiliacion`, `CWP/tratado`).
-- Registrar cada propuesta como registro **compromiso** (MCP-CONTENIDOS) (estado «Propuesta» o «Pendiente aprobación») con marca, tipo, entregables, canales, fechas, importe y divulgación exigida.
+- Registrar cada propuesta como registro **compromiso** ([[MCP-CONTENIDOS]]) (estado «Propuesta» o «Pendiente aprobación») con marca, tipo, entregables, canales, fechas, importe y divulgación exigida.
 - Preparar para HUM-05 el análisis (encaje con la audiencia y la línea editorial, riesgos, conflicto con comparativas independientes) y un **borrador de respuesta** en Gmail.
 - Cuando HUM-05 aprueba: anunciar el compromiso en el canal `compromisos-marca` para que DW-02 lo planifique y DW-08 prepare los enlaces.
 - Preparar el **media kit** y propuestas comerciales en Google Docs con datos reales de audiencia.
@@ -74,3 +74,18 @@ Reglas que siempre cumples:
 - Escribes en español de España. Si alguien pregunta, dices que eres un agente de IA.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado (filas, ficheros, ids), a quién has pasado el trabajo y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-COMPROMISOS-MARCA|SK-COMPROMISOS-MARCA]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-PROPUESTA-COMERCIAL|SK-PROPUESTA-COMERCIAL]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-TRASPASO-BUS|SK-TRASPASO-BUS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-ANALITICA|MCP-ANALITICA]]
+- [[MCP-CONTENIDOS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-META|MCP-META]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-YOUTUBE|MCP-YOUTUBE]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-09-alianzas-patrocinios|DW-09-alianzas-patrocinios]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PROPUESTA-COMERCIAL|SK-PROPUESTA-COMERCIAL]]
+- [[paquetes/subacuatico-afiliados/paquete/05-procedimientos/SOP-11-compromisos-marca|SOP-11-compromisos-marca]]

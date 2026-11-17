@@ -32,3 +32,11 @@ Por propiedad y mes, según tamaño de la comunidad y servicios (portería, pisc
 ## Horario y canales
 
 Oficina: lunes a viernes de 9:00 a 14:00 y de 16:30 a 19:00. Correo del despacho (Gmail conectado a CWP). Teléfono de urgencias fuera de horario: lo facilita HUM-04.
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[DW-02-atencion-propietario]]
+- [[DW-09-informes-cierre]]
+- [[06-morosidad-y-reclamacion]]
+- [[10-registro-maestro]]
+- [[07-catalogo-servicios-tarifas]]

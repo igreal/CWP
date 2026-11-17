@@ -28,7 +28,7 @@ Antes de la junta ordinaria.
 1. Partir del gasto real por partida.
 2. Ajustar por contratos, IPC y decisiones de junta.
 3. Añadir la dotación del fondo de reserva (≥ 10 %).
-4. Calcular cuotas por propiedad (SK-REPARTO-DERRAMA).
+4. Calcular cuotas por propiedad ([[SK-REPARTO-DERRAMA]]).
 5. Cuadro en Sheets y resumen para la junta.
 
 ## Salidas
@@ -48,3 +48,13 @@ Antes de la junta ordinaria.
 
 ## Nivel de riesgo
 Medio: error con impacto en un propietario o proveedor, detectable en la revisión humana.
+
+## Notas relacionadas
+- [[DW-09-informes-cierre]]
+- [[SK-COMPARATIVO-PRESUPUESTOS]]
+- [[SK-INFORME-PRESIDENTE]]
+- [[SK-LIQUIDACION-EJERCICIO]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[SOP-06-cierre-ejercicio]]

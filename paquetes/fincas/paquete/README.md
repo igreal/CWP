@@ -33,3 +33,9 @@ Sistemas reales conectados por MCP: **Gmail** (buzón del despacho), **Google Sh
 - IDs estables: `DW-nn` agentes, `HUM-nn` roles humanos, `SK-*` skills, `MCP-*` conectores, `KB-*` conocimiento, `SOP-nn` procedimientos, `TPL-*` plantillas.
 - Autonomía `N0`–`N3` (ver `KB-ORG-04`). Todos arrancan en **N1 (propone)**: nada sale del despacho sin revisión humana. Los agentes dejan borradores en Gmail, documentos en Docs y lotes de asientos para importar; las personas envían, firman e importan.
 - Normativa revisada a 28/09/2026. Lo que depende de interpretación judicial o de normativa autonómica/municipal va marcado con `⚠ verificar`.
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/fincas/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]
+- [[paquetes/fincas/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[paquetes/fincas/paquete/00-organizacion/06-arquitectura-tecnica|06-arquitectura-tecnica]]

@@ -80,3 +80,9 @@ Reglas:
 ## Pestaña «Radar»
 
 `Fecha`, `Tema`, `Señal` (volumen, tendencia, hilo viral, novedad de producto, temporada), `Fuente`, `URL`, `Potencial afiliado`, `Decisión` (Al backlog, Vigilar, Descartar). Bloc de notas de DW-01.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/04-conocimiento/02-backlog|02-backlog]]
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/subacuatico-afiliados/paquete/05-procedimientos/SOP-01-proceso-publicacion|SOP-01-proceso-publicacion]]

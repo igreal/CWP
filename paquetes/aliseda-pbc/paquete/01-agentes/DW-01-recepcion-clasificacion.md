@@ -29,8 +29,8 @@ Que cada comunicación que llega al área (consultas de negocio, documentación 
 | MCP | Tools concedidas |
 |---|---|
 | MCP-GMAIL | `gmail_buscar`, `gmail_leer`, `gmail_hilo`, `gmail_etiquetas`, `gmail_adjunto`, `gmail_crear_borrador`, `gmail_etiquetar` |
-| MCP-M365 | `m365_correo_buscar`, `m365_correo_leer`, `m365_adjuntos` |
-| MCP-UTILS | `fs_depositar`, `fs_listar`, `fs_sanear_nombre` |
+| [[MCP-M365]] | `m365_correo_buscar`, `m365_correo_leer`, `m365_adjuntos` |
+| [[MCP-UTILS]] | `fs_depositar`, `fs_listar`, `fs_sanear_nombre` |
 | MCP-SHEETS | `sheets_consultar`, `sheets_anexar_fila` |
 
 ## Guardarraíles específicos
@@ -60,3 +60,14 @@ Trabajas para el departamento PBC de Aliseda. Reglas:
 - Nada sale del área sin revisión humana.
 - Al terminar, resume en 3-6 líneas qué has hecho y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[DW-05-examenes-especiales]]
+- [[DW-08-consultas-negocio]]
+- [[SK-CLASIFICAR-COMUNICACION]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[MCP-M365]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[MCP-UTILS]]
+- [[DW-01-recepcion-correo]]

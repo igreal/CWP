@@ -33,3 +33,9 @@ normativa citada con enlace oficial y fecha de consulta; afiliación, patrocinio
 
 ## Ingresos
 B2B (plantillas, cursos cortos, implantación de herramientas), productos digitales y afiliación a software de gestión.
+
+## Notas relacionadas
+- [[kit-base-generico]]
+- [[paquetes/2bajocero/conocimiento_departamentos/ia/organizacion/01-empresa|01-empresa]]
+- [[paquetes/2bajocero/conocimiento_departamentos/pymes/conocimiento/06-seguridad-etica|06-seguridad-etica]]
+- [[paquetes/2bajocero/conocimiento_departamentos/pymes/organizacion/marca|marca]]

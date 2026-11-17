@@ -8,7 +8,7 @@ propietario: DW-04
 aprobador: HUM-02
 ---
 
-# SOP-06 · Producción visual y vídeo
+# [[SOP-06]] · Producción visual y vídeo
 
 Imágenes, miniaturas, vídeo de 3 minutos y short de 30 segundos.
 
@@ -23,3 +23,10 @@ Imágenes, miniaturas, vídeo de 3 minutos y short de 30 segundos.
 | 7 | Marcar Pendiente de Revisión y avisar al canal revision | DW-04 | SK-TRASPASO-BUS | Estado + mensaje | — |
 
 Presupuesto por pieza: ≤ 6 imágenes IA, ≤ 3 clips de Veo, 2 locuciones.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-04-disenador-video|DW-04-disenador-video]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-04-disenador-video|DW-04-disenador-video]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-IMAGENES-PIEZA|SK-IMAGENES-PIEZA]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-VIDEO-YOUTUBE|SK-VIDEO-YOUTUBE]]
+- [[paquetes/subacuatico-afiliados/paquete/05-procedimientos/SOP-06-produccion-visual|SOP-06-produccion-visual]]

@@ -31,3 +31,9 @@ ambito: todos los agentes
 ## Intervinientes habituales
 
 Compradores (PF/PJ), vendedores, deudores, adquirentes de préstamos, inquilinos, agentes e intermediarios inmobiliarios, comerciales, APIs, GCIs, proveedores, empleados en contratación.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[SK-ANALIZAR-PROPUESTA]]
+- [[SK-HOMOLOGACION-TERCEROS]]
+- [[04-tipologias]]

@@ -73,3 +73,14 @@ ambito: DW-05, DW-06, DW-16, DW-04, DW-15
 ## 6. Catálogo de modelos y workflows
 
 Gestionado por HUM-05 y HUM-02 en CWP/ComfyUI: cada entrada con licencia verificada, versión, uso permitido (imagen/vídeo/ilustración), y juego de pruebas de regresión (10 escenas de referencia).
+
+## Notas relacionadas
+- [[DW-04-verificador-cientifico-seguridad]]
+- [[DW-05-director-arte-sintetico]]
+- [[DW-06-productor-video-animacion]]
+- [[DW-15-gestor-activos]]
+- [[DW-16-control-calidad-visual]]
+- [[SK-PROMPT-ESCENA-SUBACUATICA]]
+- [[paquetes/subacuatico/paquete/04-conocimiento/01-glosario|01-glosario]]
+- [[06-puntos-especies-referencia]]
+- [[SOP-02-pieza-visual-sintetica]]

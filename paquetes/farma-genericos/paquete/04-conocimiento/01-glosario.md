@@ -15,3 +15,9 @@ ambito: todos los agentes
 - **CTD**: formato común del dossier de registro (módulos 1 a 5).
 - **PQR**: revisión anual de calidad de producto.
 - **CEP / ASMF**: certificados y ficheros maestros de principio activo.
+
+## Notas relacionadas
+- [[DW-14-resultados-de-laboratorio-y-oos]]
+- [[SK-PROPONER-CAPA]]
+- [[SK-TRIAJE-ICSR]]
+- [[SOP-07]]

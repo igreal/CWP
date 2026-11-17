@@ -8,7 +8,7 @@ propietario: DW-01
 aprobador: HUM-02
 ---
 
-# SOP-02 · Ideación y mantenimiento del backlog
+# [[SOP-02]] · Ideación y mantenimiento del backlog
 
 Cómo nacen las piezas y cómo se mantiene la reserva de ≥ 10 días.
 
@@ -23,3 +23,10 @@ Cómo nacen las piezas y cómo se mantiene la reserva de ≥ 10 días.
 | 7 | Validar por muestreo el backlog y los temas sensibles | HUM-02 | — | Correcciones | Semanal |
 
 Mezcla objetivo: 40 % equipo comercial, 30 % viajes, 30 % autoridad.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-01-director-creativo|DW-01-director-creativo]]
+- [[paquetes/2bajocero/kit-base/paquete/05-procedimientos/SOP-09-analitica|SOP-09-analitica]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-MANTENER-BACKLOG|SK-MANTENER-BACKLOG]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PUNTUAR-IDEA|SK-PUNTUAR-IDEA]]
+- [[paquetes/subacuatico-afiliados/paquete/05-procedimientos/SOP-02-ideacion-backlog|SOP-02-ideacion-backlog]]

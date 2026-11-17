@@ -47,3 +47,11 @@ Primeros días de cada mes, por comunidad.
 
 ## Nivel de riesgo
 Medio: error con impacto en un propietario o proveedor, detectable en la revisión humana.
+
+## Notas relacionadas
+- [[DW-05-contabilidad]]
+- [[SK-ASIENTOS-CONTAPLUS]]
+- [[SK-CONTABILIZAR-FACTURA]]
+- [[SK-INFORME-PRESIDENTE]]
+- [[SK-REPARTO-DERRAMA]]
+- [[MCP-CONTAPLUS]]

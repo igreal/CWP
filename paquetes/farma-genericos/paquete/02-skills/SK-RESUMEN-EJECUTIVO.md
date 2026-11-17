@@ -34,3 +34,13 @@ Cuando un agente autorizado (DW-01, DW-07, DW-12) lo necesite.
 
 ## Nivel de riesgo
 Bajo
+
+## Notas relacionadas
+- [[DW-01-vigilancia-regulatoria]]
+- [[DW-07-documentacion-gxp-y-sops]]
+- [[DW-12-precios-financiacion-y-nomenclator]]
+- [[SK-ANALISIS-PRECIOS-REFERENCIA]]
+- [[SK-CRIBADO-LITERATURA]]
+- [[SK-REDACTAR-SOP]]
+- [[paquetes/farma-genericos/paquete/02-skills/SK-VIGILANCIA-NORMATIVA|SK-VIGILANCIA-NORMATIVA]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]

@@ -8,7 +8,7 @@ propietario: DW-03
 aprobador: HUM-02
 ---
 
-# SOP-05 · Redacción del artículo y de los textos
+# [[SOP-05]] · Redacción del artículo y de los textos
 
 Artículo largo, guiones y textos para redes de una pieza planificada.
 
@@ -22,3 +22,10 @@ Artículo largo, guiones y textos para redes de una pieza planificada.
 | 6 | Actualizar backlog y pasar a Diseño de Vídeo | DW-03 | SK-TRASPASO-BUS | Mensaje a DW-04 | — |
 
 Marcador <!-- IMAGEN_CENTRAL --> obligatorio en el artículo.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-03-redactor|DW-03-redactor]]
+- [[paquetes/2bajocero/kit-base/paquete/05-procedimientos/SOP-05-redaccion|SOP-05-redaccion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-03-redactor|DW-03-redactor]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-REDACTAR-ARTICULO-LARGO|SK-REDACTAR-ARTICULO-LARGO]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-TEXTOS-REDES|SK-TEXTOS-REDES]]

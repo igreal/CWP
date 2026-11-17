@@ -41,7 +41,7 @@ Todos los conectores del departamento comparten `datos/<departamento>` (en el co
 
 | Sistema | Uso por los agentes | Límites |
 |---|---|---|
-| **Contenidos (BD de MCP-CONTENIDOS)** | Backlog, calendario y registros: consultar por filtros, alta y cambios por código | Sin borrado; los estados no se saltan |
+| **Contenidos (BD de [[MCP-CONTENIDOS]])** | Backlog, calendario y registros: consultar por filtros, alta y cambios por código | Sin borrado; los estados no se saltan |
 | **Gmail** | Leer correos de marcas y redes, etiquetar `CWP/…`, borradores de respuesta | Nunca enviar |
 | **WordPress** | Borradores, medios, programación (`status=future`), redirecciones `/ir/` (plugin Redirection), comentarios | Publicar solo programando tras aprobación; modo privado = borrador |
 | **YouTube** | Subida privada con `publishAt`, miniaturas, descripción, comentarios, Analytics | Cuota diaria de la API (subida ≈ 1.600 unidades) |
@@ -59,3 +59,9 @@ Todos los conectores del departamento comparten `datos/<departamento>` (en el co
 ## Modelos de IA por agente
 
 Todos usan el modelo por defecto de CWP (Gemini Flash-Lite). Se recomienda `gemini:gemini-3.8-flash` para DW-03 (redacción larga) y DW-05 (revisión), en su ficha. Generación multimedia: `GEMINI_MODELO_IMAGEN`, `GEMINI_MODELO_VIDEO` (Veo) y `GEMINI_MODELO_VOZ`.
+
+## Notas relacionadas
+- [[subacuatico]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-META|MCP-META]]
+- [[paquetes/2bajocero/kit-base/paquete/07-implantacion/01-puesta-en-marcha|01-puesta-en-marcha]]
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/06-arquitectura-tecnica|06-arquitectura-tecnica]]

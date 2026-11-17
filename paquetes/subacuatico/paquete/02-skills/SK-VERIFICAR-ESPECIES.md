@@ -44,3 +44,12 @@ Cuando un agente autorizado (DW-04) necesite: comprueba identificación, anatom�
 
 ## Nivel de riesgo
 Alto: posible efecto frente a terceros (audiencia, clientes, titulares de derechos, seguridad de buceadores); exige verificación (DW-04), cumplimiento (DW-09) y aprobación humana antes de publicar o entregar.
+
+## Notas relacionadas
+- [[DW-04-verificador-cientifico-seguridad]]
+- [[SK-ILUSTRACION-CIENTIFICA-TECNICA]]
+- [[SK-REVISION-PUBLICIDAD]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-VERIFICAR-HECHOS|SK-VERIFICAR-HECHOS]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-VERIFICAR-SEGURIDAD-BUCEO|SK-VERIFICAR-SEGURIDAD-BUCEO]]
+- [[MCP-BIODIVERSIDAD]]
+- [[MCP-DAM]]

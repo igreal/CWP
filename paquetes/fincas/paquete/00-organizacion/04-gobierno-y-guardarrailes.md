@@ -38,7 +38,7 @@ Todos arrancan en **N1**. Promoción a N2: ≥ 95 % de propuestas aceptadas sin 
 ## 3. Guardarraíles transversales
 
 ### 3.1 Fuentes de verdad
-- Importes, saldos y deudas: **ContaPlus** (MCP-CONTAPLUS). Si el registro maestro dice otra cosa, manda ContaPlus y se avisa de la discrepancia.
+- Importes, saldos y deudas: **ContaPlus** ([[MCP-CONTAPLUS]]). Si el registro maestro dice otra cosa, manda ContaPlus y se avisa de la discrepancia.
 - Comunidades, propietarios, coeficientes, contactos, incidencias, juntas, calendario: **registro maestro** (MCP-SHEETS, alias `registro`, ver `KB-REGISTRO-MAESTRO`).
 - Acuerdos: el **acta** firmada (Google Docs / libro de actas).
 - Normativa: `KB-NORMATIVA`, `KB-MAYORIAS`, `KB-MOROSIDAD`, `KB-FISCALIDAD`, `KB-MANTENIMIENTO`. Lo marcado `⚠ verificar` se confirma antes de usarlo en un documento.
@@ -73,3 +73,9 @@ Cada ciclo guarda en CWP: petición de origen (id del correo), datos consultados
 
 - **Reglamento (UE) 2024/1689 de IA**: el despacho es responsable del despliegue de sistemas de riesgo limitado; obligación de transparencia (art. 50) cuando una persona interactúe con un agente, y alfabetización en IA del personal (art. 4).
 - **RGPD y LOPDGDD**: el uso de IA en la gestión de datos de propietarios figura en el registro de actividades; el modelo corre en local y no se envían datos a terceros proveedores de IA.
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[10-registro-maestro]]
+- [[13-proteccion-datos-y-diligencia]]
+- [[paquetes/subacuatico/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]

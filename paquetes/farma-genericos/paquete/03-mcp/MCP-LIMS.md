@@ -27,3 +27,12 @@ Resultados analíticos, especificaciones y estabilidades.
 
 ## Seguridad
 - Toda llamada queda en la auditoría de CWP.
+
+## Notas relacionadas
+- [[DW-04-desviaciones-y-capa]]
+- [[DW-05-revision-de-registros-de-lote]]
+- [[DW-14-resultados-de-laboratorio-y-oos]]
+- [[MCP-ERP]]
+- [[MCP-LITERATURA]]
+- [[MCP-QMS]]
+- [[MCP-RIM]]

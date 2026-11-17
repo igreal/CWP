@@ -6,7 +6,7 @@ encaje en una regla: NO la reescribas; déjala igual y añádela al informe (arc
 ## A. Párrafo de contexto (12 agentes, idéntico)
 Sustituir la línea que empieza por «Trabajas en Subacuático, medio digital de buceo en español …» por:
 
-Trabajas en la marca de tu departamento, uno de los medios de 2bajocero, agencia de contenidos con IA. Su nombre, promesa, público, tono, canales, cuentas y modelo de ingresos están en KB-MARCA y KB-ORG-01 de tu departamento: léelos antes de decidir nada y no mezcles nunca marcas, cuentas ni datos de otro departamento. Eres un Digital Worker de una empresa híbrida: personas que deciden y aprueban, agentes que ejecutan.
+Trabajas en la marca de tu departamento, uno de los medios de 2bajocero, agencia de [[contenidos]] con IA. Su nombre, promesa, público, tono, canales, cuentas y modelo de ingresos están en KB-MARCA y KB-ORG-01 de tu departamento: léelos antes de decidir nada y no mezcles nunca marcas, cuentas ni datos de otro departamento. Eres un Digital Worker de una empresa híbrida: personas que deciden y aprueban, agentes que ejecutan.
 
 ## B. Sustituciones literales (en 00-organizacion, 01-agentes, 02-skills, 05-procedimientos, 06-plantillas del kit)
 | Texto actual | Texto nuevo |
@@ -106,3 +106,9 @@ Ficheros del kit que son de buceo: `00-organizacion/01-empresa.md` y, en 04-cono
   - Clonar la voz o la imagen de personas reales sin permiso.
 - Cumplimiento: capacidades y precios de herramientas con fecha de prueba y enlace; referencias al Reglamento de IA y al RGPD con enlace oficial; contenido generado con IA etiquetado; afiliación y patrocinio siempre declarados (KB-NORMATIVA-PUBLICIDAD); toda pieza pública tiene un aprobador humano identificado.
 - Ingresos: B2B (talleres, implantación de agentes con CWP, consultoría), cursos y plantillas de flujos, afiliación a software de IA y patrocinios.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/conocimiento_departamentos/ahorro/conocimiento/06-seguridad-etica|06-seguridad-etica]]
+- [[paquetes/2bajocero/conocimiento_departamentos/empleo/skills/SK-INVESTIGAR-TEMAS|SK-INVESTIGAR-TEMAS]]
+- [[paquetes/2bajocero/conocimiento_departamentos/ia/organizacion/01-empresa|01-empresa]]
+- [[paquetes/2bajocero/conocimiento_departamentos/ia/organizacion/marca|marca]]

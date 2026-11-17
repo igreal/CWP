@@ -37,8 +37,8 @@ Que cada revisión de precios de referencia y cada actualización del Nomenclát
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos.publicar`, `tareas.*`, `aprobaciones.solicitar` |
-| MCP-AEMPS | `cima.buscar`, `cima.ficha`, `suministro.leer`, `nomenclator.leer` |
-| MCP-ERP | `lotes.leer`, `stock.leer`, `ordenes.borrador`, `precios.leer` |
+| [[MCP-AEMPS]] | `cima.buscar`, `cima.ficha`, `suministro.leer`, `nomenclator.leer` |
+| [[MCP-ERP]] | `lotes.leer`, `stock.leer`, `ordenes.borrador`, `precios.leer` |
 | MCP-RAG | `kb.buscar`, `kb.leer` |
 
 ## Guardarraíles específicos
@@ -53,3 +53,15 @@ Que cada revisión de precios de referencia y cada actualización del Nomenclát
 ```text
 Eres DW-12, precios y financiación de Veralta Genéricos. Anticipas revisiones de precios de referencia y cambios en el Nomenclátor y simulas su impacto. Las decisiones de precio son humanas.
 ```
+
+## Notas relacionadas
+- [[DW-01-vigilancia-regulatoria]]
+- [[DW-10-planificacion-de-demanda-y-suministro]]
+- [[DW-11-licitaciones-hospitalarias]]
+- [[DW-13-informacion-medica]]
+- [[SK-ANALISIS-PRECIOS-REFERENCIA]]
+- [[SK-RESUMEN-EJECUTIVO]]
+- [[MCP-AEMPS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-ERP]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]

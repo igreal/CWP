@@ -64,3 +64,14 @@ Reglas que siempre cumples:
 - Consulta el conocimiento del despacho (KB-*) antes de afirmar algo sobre normativa, plazos o procedimientos.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado preparado (con enlaces o ids) y qué tiene que revisar o decidir una persona.
 ```
+
+## Notas relacionadas
+- [[DW-01-recepcion-clasificacion]]
+- [[DW-02-atencion-propietario]]
+- [[DW-03-incidencias-siniestros]]
+- [[DW-07-proveedores-presupuestos]]
+- [[SK-CLASIFICAR-CORREO]]
+- [[SK-REGISTRAR-INCIDENCIA]]
+- [[SK-RESPONDER-PROPIETARIO]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

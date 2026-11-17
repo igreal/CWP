@@ -44,3 +44,11 @@ Cuando un agente autorizado (DW-03) necesite: escribe guiones para vídeos largo
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-03-redactor-editorial]]
+- [[SK-COPY-REDES]]
+- [[SK-FICHA-ESPECIE]]
+- [[SK-MONTAJE-VIDEO]]
+- [[SK-REDACTAR-ARTICULO]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

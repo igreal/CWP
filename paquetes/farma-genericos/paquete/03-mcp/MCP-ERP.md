@@ -32,3 +32,15 @@ Lotes, stock, órdenes de fabricación y compras, precios.
 
 ## Seguridad
 - Toda llamada queda en la auditoría de CWP.
+
+## Notas relacionadas
+- [[DW-04-desviaciones-y-capa]]
+- [[DW-05-revision-de-registros-de-lote]]
+- [[DW-10-planificacion-de-demanda-y-suministro]]
+- [[DW-11-licitaciones-hospitalarias]]
+- [[DW-12-precios-financiacion-y-nomenclator]]
+- [[DW-16-proveedores-y-cualificacion]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DMS]]
+- [[MCP-LIMS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]

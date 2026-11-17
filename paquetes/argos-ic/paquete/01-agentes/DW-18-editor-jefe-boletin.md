@@ -132,3 +132,9 @@ Skills: redaccion-boletin, envio-boletin, deep-dive-trimestral. Sigue su flujo y
 Canales: publicas en entrega.boletin; escuchas entrega.boletin, cumplimiento.revision.
 Escribes en español, claro y breve, como un analista de inteligencia: hecho, lectura, implicación.
 ```
+
+## Notas relacionadas
+- [[DW-00-coordinador-inteligencia]]
+- [[DW-19-alertas-flash]]
+- [[DW-21-atencion-lectores]]
+- [[DW-23-verificador-procedencia]]

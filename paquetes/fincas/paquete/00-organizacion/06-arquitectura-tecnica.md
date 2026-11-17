@@ -43,3 +43,9 @@ Las etiquetas del despacho cuelgan de `CWP/`: `CWP/consulta`, `CWP/incidencia`, 
 ## Modelo de IA
 
 gpt-oss en Ollama local (20b en portátil, 120b en el servidor ZGX), contexto de 32k tokens. Ningún dato sale a proveedores de IA externos.
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/07-implantacion/01-puesta-en-marcha|01-puesta-en-marcha]]

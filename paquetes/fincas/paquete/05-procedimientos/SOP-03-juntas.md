@@ -8,7 +8,7 @@ propietario: DW-04
 aprobador: HUM-02
 ---
 
-# SOP-03 · Ciclo de una junta de propietarios
+# [[SOP-03]] · Ciclo de una junta de propietarios
 
 Desde la preparación de la convocatoria hasta la notificación de los acuerdos y el control de plazos.
 
@@ -28,3 +28,10 @@ Desde la preparación de la convocatoria hasta la notificación de los acuerdos 
 | 12 | Ejecución de acuerdos (derramas, obras, cargos) | DW-06 | Tareas derivadas | — |
 
 Plazos de impugnación (art. 18 LPH) y de discrepancia de ausentes (art. 17.8) quedan en la pestaña Juntas.
+
+## Notas relacionadas
+- [[DW-04-juntas-actas]]
+- [[SK-CONVOCATORIA-JUNTA]]
+- [[SK-NOTIFICAR-ACUERDOS]]
+- [[SK-REDACTAR-ACTA]]
+- [[SOP-06-cierre-ejercicio]]

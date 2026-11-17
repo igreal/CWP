@@ -19,3 +19,9 @@ Lee formularios web, campañas y mensajes de entrada; extrae CIF, actividad y ca
 
 ## Reglas
 No promete precio ni cobertura; no contacta más de una vez; respeta RGPD (consentimiento para tratar los datos).
+
+## Notas relacionadas
+- [[DW-02-cualificacion-leads]]
+- [[DW-06-renovaciones-cartera]]
+- [[DW-07-impagos-devoluciones]]
+- [[P01-captacion-y-cualificacion-de-leads]]

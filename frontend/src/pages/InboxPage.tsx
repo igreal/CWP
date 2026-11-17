@@ -363,12 +363,17 @@ export function InboxPage() {
   const openJob = (j: AgentJob) => {
     if (j.tipo === 'ciclo') openRun(j.id);
     else if (j.tipo === 'expediente') navigate(`/app/expedientes/${j.id}`);
-    else navigate(`/app/mensajeria?m=${j.id}`);
+    else void openChat(j.agente); // mensaje → el chat del agente
   };
 
   const openNoticeTarget = (n: Notice) => {
     if (n.enlace?.tipo === 'ciclo') {
       openRun(n.enlace.id);
+      return;
+    }
+    // Un mensaje se responde en el chat del agente, no en mensajería.
+    if (n.enlace?.tipo === 'mensaje' && n.agente?.slug) {
+      void openChat(n.agente.slug);
       return;
     }
     const href = noticeHref(n.enlace);
@@ -1019,7 +1024,7 @@ function NoticeRow({
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             {n.enlace && (
               <CorporateButton size="small" colorVariant="toolbar" startIcon={<OpenInNewIcon />} onClick={onOpenTarget}>
-                {{ ciclo: 'Abrir ciclo', consulta: 'Abrir consulta', expediente: 'Abrir expediente', mensaje: 'Ver mensaje', tarea: 'Ver tarea' }[
+                {{ ciclo: 'Abrir ciclo', consulta: 'Abrir consulta', expediente: 'Abrir expediente', mensaje: 'Abrir chat', tarea: 'Ver tarea' }[
                   n.enlace.tipo
                 ] || 'Abrir'}
               </CorporateButton>

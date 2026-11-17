@@ -94,7 +94,8 @@ def ensure_miniyo(db: Session, user: User) -> Agent:
 def _ensure_in_tenant(db: Session, user: User) -> Agent:
     agente = _buscar_miniyo(db, user)
 
-    mcp_grants = [{"mcp_slug": s.slug, "access_level": "all"} for s in db.query(McpServer).all()]
+    # «full»: todas las tools clasificadas de cada conector del tenant (read, write y external).
+    mcp_grants = [{"mcp_slug": s.slug, "access_level": "full"} for s in db.query(McpServer).all()]
     knowledge_grants = [
         {"area_slug": a.slug, "access_level": "write"} for a in db.query(KnowledgeArea).all()
     ]

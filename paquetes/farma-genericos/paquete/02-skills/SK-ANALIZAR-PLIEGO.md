@@ -33,3 +33,11 @@ Cuando un agente autorizado (DW-11) lo necesite.
 
 ## Nivel de riesgo
 Medio
+
+## Notas relacionadas
+- [[DW-11-licitaciones-hospitalarias]]
+- [[SK-ANALISIS-PRECIOS-REFERENCIA]]
+- [[SK-CODIFICAR-MEDDRA]]
+- [[SK-PREPARAR-OFERTA]]
+- [[SK-RESUMEN-EJECUTIVO]]
+- [[MCP-LICITACIONES]]

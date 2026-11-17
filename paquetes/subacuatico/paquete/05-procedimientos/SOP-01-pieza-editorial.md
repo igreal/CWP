@@ -8,7 +8,7 @@ propietario: DW-00
 aprobador: HUM-03
 ---
 
-# SOP-01 · Pieza editorial
+# [[SOP-01]] · Pieza editorial
 
 | # | Paso | Quién | Salida | Plazo orientativo |
 |---|---|---|---|---|
@@ -26,3 +26,10 @@ aprobador: HUM-03
 | 12 | Medición a 7 y 30 días; propuesta de actualización | DW-11 / DW-01 | Informe | D+30 |
 
 **Reglas**: un veto en 7 u 8 vuelve al paso 4 o 5. Fichas con datos variables: revisión anual programada por DW-02.
+
+## Notas relacionadas
+- [[paquetes/subacuatico/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[DW-00-coordinador-produccion]]
+- [[00-ontologia]]
+- [[SOP-02-pieza-visual-sintetica]]
+- [[SOP-03-video]]

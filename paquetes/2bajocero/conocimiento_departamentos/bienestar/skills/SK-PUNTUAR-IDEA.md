@@ -54,3 +54,12 @@ Cada ficha recibida tiene nota, desglose y decisión escritas en el backlog o en
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto público.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/conocimiento_departamentos/bienestar/skills/SK-INVESTIGAR-TEMAS|SK-INVESTIGAR-TEMAS]]
+- [[paquetes/2bajocero/conocimiento_departamentos/bienestar/skills/SK-MANTENER-BACKLOG|SK-MANTENER-BACKLOG]]
+- [[paquetes/2bajocero/conocimiento_departamentos/bienestar/skills/SK-VIGILAR-TENDENCIAS|SK-VIGILAR-TENDENCIAS]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-01-director-creativo|DW-01-director-creativo]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-PUNTUAR-IDEA|SK-PUNTUAR-IDEA]]
+- [[MCP-CONTENIDOS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]

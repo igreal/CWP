@@ -37,8 +37,17 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 - DW-11 · Rendimiento y Paid Media
 
 ## Skills que lo utilizan
-SK-RETIRADA-CONTENIDO, SK-PROGRAMAR-REDES, SK-GESTION-COMUNIDAD, SK-INFORME-RENDIMIENTO
+[[SK-RETIRADA-CONTENIDO]], [[SK-PROGRAMAR-REDES]], [[SK-GESTION-COMUNIDAD]], SK-INFORME-RENDIMIENTO
 
 ## Seguridad
 - Tokens de acceso en bóveda.
 - Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+
+## Notas relacionadas
+- [[DW-09-cumplimiento-procedencia-derechos]]
+- [[DW-10-publicacion-comunidad]]
+- [[DW-11-rendimiento-paid-media]]
+- [[MCP-ADS]]
+- [[MCP-CMS]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-EMAIL|MCP-EMAIL]]
+- [[MCP-NEWSLETTER]]

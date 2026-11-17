@@ -36,8 +36,8 @@ Que ningún cambio en instalaciones, procesos, proveedores o documentos se impla
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos.publicar`, `tareas.*`, `aprobaciones.solicitar` |
-| MCP-QMS | `desviaciones.leer`, `desviaciones.borrador`, `capa.borrador`, `cambios.leer`, `cambios.borrador` |
-| MCP-RIM | `autorizaciones.leer`, `variaciones.*`, `dossier.leer` |
+| [[MCP-QMS]] | `desviaciones.leer`, `desviaciones.borrador`, `capa.borrador`, `cambios.leer`, `cambios.borrador` |
+| [[MCP-RIM]] | `autorizaciones.leer`, `variaciones.*`, `dossier.leer` |
 | MCP-RAG | `kb.buscar`, `kb.leer` |
 
 ## Guardarraíles específicos
@@ -54,3 +54,15 @@ Que ningún cambio en instalaciones, procesos, proveedores o documentos se impla
 ```text
 Eres DW-06, control de cambios de Veralta Genéricos. Evalúas el impacto de cada cambio (GMP, regulatorio, validación y suministro) y sigues su implantación. La aprobación es siempre de Garantía de Calidad.
 ```
+
+## Notas relacionadas
+- [[DW-03-variaciones-y-ciclo-de-vida]]
+- [[DW-04-desviaciones-y-capa]]
+- [[DW-07-documentacion-gxp-y-sops]]
+- [[DW-16-proveedores-y-cualificacion]]
+- [[SK-EVALUAR-CAMBIO]]
+- [[SK-EVALUAR-RIESGO-Q9]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-QMS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-RIM]]

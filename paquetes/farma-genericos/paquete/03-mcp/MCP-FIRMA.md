@@ -24,3 +24,10 @@ Circuitos de firma electrónica cualificada.
 
 ## Seguridad
 - Toda llamada queda en la auditoría de CWP.
+
+## Notas relacionadas
+- [[DW-11-licitaciones-hospitalarias]]
+- [[MCP-DMS]]
+- [[MCP-LICITACIONES]]
+- [[MCP-SAFETY]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-FIRMA|MCP-FIRMA]]

@@ -71,3 +71,9 @@ flowchart TB
 | Memoria, autoevaluación, plan de formación | DW-07 | HUM-05 → HUM-02 | DW-04, DW-03 (datos) | OCI, Consejo |
 | Consultas de negocio | DW-08 | HUM-02 (si es nueva doctrina) | DW-02, DW-04 | HUM-03 |
 | Rechazo de operación / abstención | — | HUM-02 | HUM-04 | OCI |
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[SOP-04-examen-especial]]

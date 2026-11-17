@@ -45,3 +45,12 @@ Cuando un agente autorizado (DW-17) necesite: emite facturas y gestiona cobros y
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-17-administracion-facturacion]]
+- [[SK-LICENCIAR-STOCK]]
+- [[SK-ONBOARDING-CLIENTE]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-PROPUESTA-COMERCIAL|SK-PROPUESTA-COMERCIAL]]
+- [[SK-TRADUCIR-ADAPTAR]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-EMAIL|MCP-EMAIL]]
+- [[MCP-ODOO]]

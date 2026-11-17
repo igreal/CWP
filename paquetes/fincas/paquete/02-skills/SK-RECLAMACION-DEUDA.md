@@ -50,3 +50,14 @@ Deudas en fase «Requerimiento previo» o «Propuesta a junta».
 
 ## Nivel de riesgo
 Alto: impacto económico o legal (plazos, deudas, acuerdos); revisión humana obligatoria y doble comprobación.
+
+## Notas relacionadas
+- [[DW-06-recibos-morosidad]]
+- [[SK-CERTIFICADO-DEUDA]]
+- [[SK-CONTROL-MOROSIDAD]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[06-morosidad-y-reclamacion]]
+- [[SOP-04-morosidad]]

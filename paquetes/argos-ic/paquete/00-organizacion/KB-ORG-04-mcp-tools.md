@@ -149,3 +149,9 @@ Ganadas/perdidas frente a competidores (HubSpot, lectura)
 | mcp-sheets | `sheets_escribir` | interna | DW-20 |
 
 `gmail_enviar` no se concede a nadie: el único canal de salida es `mcp-ic-difusion:boletin_enviar`, con aprobación.
+
+## Notas relacionadas
+- [[KB-ORG-01-organigrama]]
+- [[KB-ORG-05-canales]]
+- [[KB-FUE-01-catalogo-fuentes]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]

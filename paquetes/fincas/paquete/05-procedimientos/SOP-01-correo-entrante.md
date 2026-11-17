@@ -8,7 +8,7 @@ propietario: DW-01
 aprobador: HUM-04
 ---
 
-# SOP-01 · Tratamiento del correo entrante
+# [[SOP-01]] · Tratamiento del correo entrante
 
 Todo correo que entra en el buzón del despacho queda clasificado, derivado y, si es una avería, registrado en el mismo día.
 
@@ -24,3 +24,10 @@ Todo correo que entra en el buzón del despacho queda clasificado, derivado y, s
 | 8 | Marcar como tratado | DW-01 | Etiqueta CWP/tratado | — |
 
 Los correos de spam comercial se etiquetan y no se derivan. Nunca se borra ni archiva un correo desde CWP.
+
+## Notas relacionadas
+- [[SOP-01-comunicaciones-entrantes]]
+- [[DW-01-recepcion-correo]]
+- [[SK-CLASIFICAR-CORREO]]
+- [[SK-REGISTRAR-INCIDENCIA]]
+- [[SOP-02-incidencias-y-siniestros]]

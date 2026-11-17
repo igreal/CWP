@@ -34,3 +34,13 @@ guardrails:
 
 **Guardarraíles:**
 - No redacta ni envía boletines.
+
+## Notas relacionadas
+- [[DW-00-coordinador-inteligencia]]
+- [[DW-10-calidad-dato]]
+- [[DW-11-analista-sectorial]]
+- [[DW-18-editor-jefe-boletin]]
+- [[analisis-semanal-sector]]
+- [[barrido-fuente]]
+- [[envio-boletin]]
+- [[respuesta-lectores]]

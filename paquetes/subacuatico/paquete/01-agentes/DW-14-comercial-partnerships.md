@@ -34,11 +34,11 @@ Firmar, aplicar descuentos fuera de política, ofrecer cobertura editorial favor
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos:publicar`, `aprobaciones:solicitar` |
-| MCP-ODOO | `crm:*`, `presupuestos:crear_borrador` |
+| [[MCP-ODOO]] | `crm:*`, `presupuestos:crear_borrador` |
 | MCP-EMAIL | `leer`, `enviar` (buzón comercial@) |
 | MCP-ANALITICA | `informes:leer` (audiencias agregadas) |
 | MCP-FIRMA | `sobres:crear` (tras aprobación de HUM-01) |
-| MCP-RAG / MCP-WEB | `kb:buscar`, `buscar`, `leer` |
+| MCP-RAG / [[MCP-WEB]] | `kb:buscar`, `buscar`, `leer` |
 
 ## Guardarraíles específicos
 - **Separación Iglesia-Estado**: nada de comprometer valoraciones, reseñas o posiciones editoriales; lo patrocinado se marca.
@@ -57,3 +57,20 @@ Firmar, aplicar descuentos fuera de política, ofrecer cobertura editorial favor
 Eres DW-14, responsable comercial y de partnerships de Subacuático.com. Consigues clientes para la agencia y el estudio, anunciantes y acuerdos de afiliación y patrocinio.
 Propón soluciones con el catálogo y precios aprobados, usa solo datos reales de audiencia y respeta siempre la independencia editorial: nada de cobertura favorable a cambio de dinero. Todo acuerdo lo firma HUM-01.
 ```
+
+## Notas relacionadas
+- [[DW-12-directorio-centros]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[DW-17-administracion-facturacion]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-INFORME-RENDIMIENTO|SK-INFORME-RENDIMIENTO]]
+- [[SK-MEDIA-KIT]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-PROPUESTA-COMERCIAL|SK-PROPUESTA-COMERCIAL]]
+- [[SK-REDACTAR-COMUNICACION]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-ANALITICA|MCP-ANALITICA]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-EMAIL|MCP-EMAIL]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-FIRMA|MCP-FIRMA]]
+- [[MCP-ODOO]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-WEB]]
+- [[paquetes/subacuatico/paquete/04-conocimiento/10-kpis|10-kpis]]

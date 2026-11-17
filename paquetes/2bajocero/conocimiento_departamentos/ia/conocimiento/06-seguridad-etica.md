@@ -20,3 +20,9 @@ ambito: todos los agentes (obligatorio)
 
 ## Cumplimiento
 capacidades y precios de herramientas con fecha de prueba y enlace; referencias al Reglamento de IA y al RGPD con enlace oficial; contenido generado con IA etiquetado; afiliación y patrocinio siempre declarados (KB-NORMATIVA-PUBLICIDAD); toda pieza pública tiene un aprobador humano identificado.
+
+## Notas relacionadas
+- [[kit-base-generico]]
+- [[paquetes/2bajocero/conocimiento_departamentos/ia/organizacion/01-empresa|01-empresa]]
+- [[paquetes/2bajocero/conocimiento_departamentos/ia/organizacion/marca|marca]]
+- [[paquetes/2bajocero/conocimiento_departamentos/pymes/conocimiento/06-seguridad-etica|06-seguridad-etica]]

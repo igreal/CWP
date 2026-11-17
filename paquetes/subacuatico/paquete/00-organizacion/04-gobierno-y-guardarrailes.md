@@ -76,6 +76,12 @@ Cada pieza guarda en CWP: brief, fuentes, versiones, *prompts*, modelo y versió
 
 ## 6. Marco normativo del propio sistema
 
-- **Reglamento UE 2024/1689 (AI Act), art. 50**, aplicable desde el 2/08/2026: marcado legible por máquina de contenidos sintéticos (proveedores de sistemas generativos) y divulgación de *deepfakes* y de textos de interés público no revisados editorialmente (responsables del despliegue). Subacuático.com se trata a sí misma como **responsable del despliegue y, prudentemente, como proveedora** de su propia cadena de generación, y aplica ambas obligaciones. Referencia técnica: **Código de Prácticas de la UE sobre marcado y etiquetado** (versión final publicada el 10/06/2026). ⚠ verificar periodos transitorios del marcado técnico y las Directrices de la Comisión.
+- **Reglamento UE 2024/1689 (AI Act), art. 50**, aplicable desde el 2/08/2026: marcado legible por máquina de [[contenidos]] sintéticos (proveedores de sistemas generativos) y divulgación de *deepfakes* y de textos de interés público no revisados editorialmente (responsables del despliegue). Subacuático.com se trata a sí misma como **responsable del despliegue y, prudentemente, como proveedora** de su propia cadena de generación, y aplica ambas obligaciones. Referencia técnica: **Código de Prácticas de la UE sobre marcado y etiquetado** (versión final publicada el 10/06/2026). ⚠ verificar periodos transitorios del marcado técnico y las Directrices de la Comisión.
 - **Proyecto de Ley española de buen uso y gobernanza de la IA** (aprobado por el Consejo de Ministros el 26/05/2026, en tramitación parlamentaria; no está en vigor): prevé régimen sancionador nacional del etiquetado. ⚠ seguimiento DW-09.
 - **Art. 4 (alfabetización en IA)** del equipo humano y colaboradores.
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[SK-EVALUAR-TRANSPARENCIA-IA]]
+- [[02-normativa-marco]]
+- [[paquetes/subacuatico/paquete/04-conocimiento/09-politicas|09-politicas]]

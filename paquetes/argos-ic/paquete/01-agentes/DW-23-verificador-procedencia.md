@@ -103,3 +103,9 @@ Skills: verificacion-procedencia. Sigue su flujo y su criterio de terminado.
 Canales: publicas en cumplimiento.revision; escuchas entrega.boletin, entrega.alertas.
 Escribes en español, claro y breve, como un analista de inteligencia: hecho, lectura, implicación.
 ```
+
+## Notas relacionadas
+- [[DW-11-analista-sectorial]]
+- [[DW-18-editor-jefe-boletin]]
+- [[DW-19-alertas-flash]]
+- [[DW-22-cumplimiento-fuentes]]

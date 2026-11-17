@@ -39,7 +39,7 @@ No cambia piezas, horarios ni enlaces: recomienda. No accede a datos personales 
 | MCP-META | `ig_cuenta`, `ig_publicaciones`, `ig_estadisticas_publicacion`, `ig_estadisticas_cuenta` |
 | MCP-TIKTOK | `tt_videos` |
 | MCP-AFILIADOS | `af_informe`, `af_enlaces` |
-| MCP-CONTENIDOS | `pieza_ver`, `backlog_listar`, `pieza_cambiar_estado`, `registro_listar`, `registro_guardar` |
+| [[MCP-CONTENIDOS]] | `pieza_ver`, `backlog_listar`, `pieza_cambiar_estado`, `registro_listar`, `registro_guardar` |
 
 ## Guardarraíles específicos
 - Conclusiones con evidencia (cifras, periodo, comparación) y tamaño de muestra suficiente: nada de conclusiones con < 7 días de datos o < 5 piezas comparables (márcalas como «hipótesis»).
@@ -73,3 +73,19 @@ Reglas que siempre cumples:
 - Escribes en español de España. Si alguien pregunta, dices que eres un agente de IA.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado (filas, ficheros, ids), a quién has pasado el trabajo y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-01-director-creativo|DW-01-director-creativo]]
+- [[DW-12-vigia-tendencias]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-CONCLUSIONES|SK-CONCLUSIONES]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-INFORME-RENDIMIENTO|SK-INFORME-RENDIMIENTO]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-METRICAS-DIARIAS|SK-METRICAS-DIARIAS]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-TRASPASO-BUS|SK-TRASPASO-BUS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-AFILIADOS|MCP-AFILIADOS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-ANALITICA|MCP-ANALITICA]]
+- [[MCP-CONTENIDOS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-META|MCP-META]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-TIKTOK|MCP-TIKTOK]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-YOUTUBE|MCP-YOUTUBE]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-07-responsable-analitica|DW-07-responsable-analitica]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-METRICAS-DIARIAS|SK-METRICAS-DIARIAS]]

@@ -40,3 +40,9 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - Sin tools de borrado de filas ni pestañas.
 - `sheets_anexar_fila` rechaza columnas inexistentes; `sheets_actualizar_fila` exige exactamente una coincidencia.
 - Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.
+
+## Notas relacionadas
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

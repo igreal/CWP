@@ -32,3 +32,10 @@ guardrails:
 **Guardarraíles:**
 - Nunca resuelve sin evento.
 - El historial no se maquilla.
+
+## Notas relacionadas
+- [[DW-14-predictor-calibracion]]
+- [[redaccion-boletin]]
+- [[registro-predicciones]]
+- [[resolucion-entidades]]
+- [[SOP-06-resoluci-n-de-predicciones-y-track-record]]

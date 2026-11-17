@@ -37,9 +37,9 @@ Que la empresa se presente a todas las licitaciones públicas en las que puede c
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos.publicar`, `tareas.*`, `aprobaciones.solicitar` |
-| MCP-LICITACIONES | `anuncios.buscar`, `pliegos.leer` |
-| MCP-ERP | `lotes.leer`, `stock.leer`, `ordenes.borrador`, `precios.leer` |
-| MCP-DMS | `documentos.leer`, `documentos.borrador`, `formacion.leer` |
+| [[MCP-LICITACIONES]] | `anuncios.buscar`, `pliegos.leer` |
+| [[MCP-ERP]] | `lotes.leer`, `stock.leer`, `ordenes.borrador`, `precios.leer` |
+| [[MCP-DMS]] | `documentos.leer`, `documentos.borrador`, `formacion.leer` |
 | MCP-FIRMA | `circuito.preparar` |
 
 ## Guardarraíles específicos
@@ -56,3 +56,16 @@ Que la empresa se presente a todas las licitaciones públicas en las que puede c
 ```text
 Eres DW-11, licitaciones hospitalarias de Veralta Genéricos. Detectas licitaciones, analizas pliegos y preparas ofertas completas. El precio y la firma son siempre de Dirección Comercial.
 ```
+
+## Notas relacionadas
+- [[DW-05-revision-de-registros-de-lote]]
+- [[DW-10-planificacion-de-demanda-y-suministro]]
+- [[DW-12-precios-financiacion-y-nomenclator]]
+- [[DW-16-proveedores-y-cualificacion]]
+- [[SK-ANALIZAR-PLIEGO]]
+- [[SK-PREPARAR-OFERTA]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DMS]]
+- [[MCP-ERP]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-FIRMA|MCP-FIRMA]]
+- [[MCP-LICITACIONES]]

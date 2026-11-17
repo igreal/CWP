@@ -45,3 +45,12 @@ Cuando un agente autorizado (DW-11) necesite: diseña, lanza (con token) y optim
 
 ## Nivel de riesgo
 Alto: posible efecto frente a terceros (audiencia, clientes, titulares de derechos, seguridad de buceadores); exige verificación (DW-04), cumplimiento (DW-09) y aprobación humana antes de publicar o entregar.
+
+## Notas relacionadas
+- [[DW-11-rendimiento-paid-media]]
+- [[SK-CONSENTIMIENTO-IMAGEN-VOZ]]
+- [[SK-RETIRADA-CONTENIDO]]
+- [[SK-REVISION-DERECHOS]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-VERIFICAR-HECHOS|SK-VERIFICAR-HECHOS]]
+- [[MCP-ADS]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]

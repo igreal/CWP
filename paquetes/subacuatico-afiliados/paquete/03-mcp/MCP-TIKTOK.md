@@ -39,3 +39,9 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - En modo privado (y mientras TikTok no audite la app) las publicaciones son SELF_ONLY.
 - Marca `is_aigc` (contenido IA) y contenido de marca cuando corresponde.
 - Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-TIKTOK|MCP-TIKTOK]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-META|MCP-META]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-YOUTUBE|MCP-YOUTUBE]]

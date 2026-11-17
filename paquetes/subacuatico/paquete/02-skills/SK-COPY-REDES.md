@@ -41,3 +41,12 @@ Cuando un agente autorizado (DW-03, DW-10) necesite: escribe textos por platafor
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[DW-03-redactor-editorial]]
+- [[DW-10-publicacion-comunidad]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-GUION-VIDEO|SK-GUION-VIDEO]]
+- [[SK-MEDIA-KIT]]
+- [[SK-NEWSLETTER]]
+- [[SK-PROGRAMAR-REDES]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

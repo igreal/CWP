@@ -164,7 +164,12 @@ export function ChatsPage() {
                 inset: 0,
               }}
             >
-              <ChatSessionHost sessionId={t.sessionId} agents={agents} onSessionLoaded={onSessionLoaded} />
+              <ChatSessionHost
+                sessionId={t.sessionId}
+                agents={agents}
+                onSessionLoaded={onSessionLoaded}
+                active={t.sessionId === activeSessionId}
+              />
             </Box>
           ))}
 

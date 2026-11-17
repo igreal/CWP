@@ -32,3 +32,11 @@ Cuando un agente autorizado (DW-14) lo necesite.
 
 ## Nivel de riesgo
 Bajo
+
+## Notas relacionadas
+- [[DW-14-resultados-de-laboratorio-y-oos]]
+- [[SK-CODIFICAR-MEDDRA]]
+- [[SK-INVESTIGAR-DESVIACION]]
+- [[SK-INVESTIGAR-OOS]]
+- [[SK-PARTE-OPERATIVO]]
+- [[MCP-LIMS]]

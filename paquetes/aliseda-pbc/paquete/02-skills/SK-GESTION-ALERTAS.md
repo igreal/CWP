@@ -41,3 +41,12 @@ Tras cada cribado con coincidencias y en la revisión diaria de alertas abiertas
 
 ## Nivel de riesgo
 Alto.
+
+## Notas relacionadas
+- [[DW-03-screening-alertas]]
+- [[SK-HOMOLOGACION-TERCEROS]]
+- [[SK-SCREENING-LISTAS]]
+- [[MCP-PBC]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[06-listas-screening]]
+- [[SOP-03-screening-y-alertas]]

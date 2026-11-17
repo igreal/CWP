@@ -43,3 +43,15 @@ Por apertura de HUM-04 tras detección (área, empleados, screening, requerimien
 
 ## Nivel de riesgo
 Alto.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[DW-05-examenes-especiales]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[MCP-M365]]
+- [[MCP-PBC]]
+- [[MCP-UTILS]]
+- [[02-manual-pbc]]
+- [[SOP-04-examen-especial]]
+- [[paquetes/aliseda-pbc/paquete/06-plantillas/plantillas|plantillas]]

@@ -33,3 +33,9 @@ aviso fijo «Contenido divulgativo; no sustituye la atención de un profesional 
 
 ## Ingresos
 productos digitales (guías, programas de 21 días), afiliación a libros y apps, patrocinios y bienestar laboral B2B.
+
+## Notas relacionadas
+- [[kit-base-generico]]
+- [[paquetes/2bajocero/conocimiento_departamentos/bienestar/conocimiento/06-seguridad-etica|06-seguridad-etica]]
+- [[paquetes/2bajocero/conocimiento_departamentos/bienestar/organizacion/marca|marca]]
+- [[paquetes/2bajocero/conocimiento_departamentos/bienestar/skills/SK-INVESTIGAR-TEMAS|SK-INVESTIGAR-TEMAS]]

@@ -42,3 +42,13 @@ Toda admisión de persona jurídica y cuando cambie la estructura societaria.
 
 ## Nivel de riesgo
 Alto.
+
+## Notas relacionadas
+- [[DW-02-admision-mdd]]
+- [[SK-CLASIFICAR-RIESGO]]
+- [[SK-MDD-IDENTIFICACION]]
+- [[MCP-PBC]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[MCP-UTILS]]
+- [[02-manual-pbc]]
+- [[05-documentacion]]

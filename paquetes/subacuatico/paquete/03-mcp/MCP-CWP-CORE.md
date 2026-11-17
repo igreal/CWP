@@ -53,9 +53,33 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 - DW-17 · Administración y Facturación
 
 ## Skills que lo utilizan
-SK-PRIORIZAR-PLANIFICAR, SK-RESUMIR-PROYECTO, SK-BRIEFING, SK-EVALUAR-TRANSPARENCIA-IA, SK-RETIRADA-CONTENIDO, SK-CAMPANA-PAGO, SK-ONBOARDING-CLIENTE
+[[SK-PRIORIZAR-PLANIFICAR]], [[SK-RESUMIR-PROYECTO]], [[SK-BRIEFING]], [[SK-EVALUAR-TRANSPARENCIA-IA]], [[SK-RETIRADA-CONTENIDO]], [[SK-CAMPANA-PAGO]], [[SK-ONBOARDING-CLIENTE]]
 
 ## Seguridad
 - Auditoría de todas las llamadas.
 - Una pieza con veto activo no puede recibir aprobación.
 - Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+
+## Notas relacionadas
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[DW-00-coordinador-produccion]]
+- [[DW-01-estratega-contenidos-seo]]
+- [[DW-02-investigador-documentalista]]
+- [[DW-03-redactor-editorial]]
+- [[DW-04-verificador-cientifico-seguridad]]
+- [[DW-05-director-arte-sintetico]]
+- [[DW-06-productor-video-animacion]]
+- [[DW-07-voz-audio]]
+- [[DW-08-localizacion]]
+- [[DW-09-cumplimiento-procedencia-derechos]]
+- [[DW-10-publicacion-comunidad]]
+- [[DW-11-rendimiento-paid-media]]
+- [[DW-12-directorio-centros]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[DW-14-comercial-partnerships]]
+- [[DW-15-gestor-activos]]
+- [[DW-16-control-calidad-visual]]
+- [[DW-17-administracion-facturacion]]
+- [[MCP-DAM]]
+- [[MCP-ODOO]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

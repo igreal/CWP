@@ -41,3 +41,10 @@ flowchart LR
   respuestas["Respuestas de lectores<br/><small>DW-21</small>"]
 
 ```
+
+## Notas relacionadas
+- [[DW-21-atencion-lectores]]
+- [[SOP-04-alta-de-cliente-competidor-o-fuente]]
+- [[SOP-05-hip-tesis-y-predicciones]]
+- [[SOP-07-wargaming]]
+- [[SOP-09-cumplimiento-de-fuentes-y-contenidos]]

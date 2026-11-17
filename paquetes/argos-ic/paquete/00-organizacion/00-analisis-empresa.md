@@ -21,7 +21,7 @@ Empresa virtual sobre CWP 5 que mantiene un **gemelo digital del mercado** de ca
 | Modelo | Alertas sueltas | Grafo temporal con procedencia de cada hecho |
 | Análisis | Qué ha pasado | Por qué (ACH) y qué pasará (predicciones con probabilidad y track record Brier) |
 | Simulación | — | Wargaming con doctrina de cada rival |
-| Acción | PDF | Boletín, alertas, battlecards y contramedidas |
+| Acción | PDF | Boletín, alertas, [[battlecards]] y contramedidas |
 | Coste marginal | Horas de analista | Barridos deterministas + LLM solo para interpretar |
 
 ## Cómo trabaja
@@ -43,4 +43,10 @@ Cinco personas y un jurista externo: dirección de inteligencia (aprueba cada en
 4. **Fuentes abiertas y lícitas.** Sin login, sin cuentas falsas, sin LinkedIn; robots.txt y términos de uso respetados.
 5. **Organizaciones, no personas.** No se registran ni perfilan personas físicas.
 6. **Calibración pública.** Las predicciones se registran, se resuelven y se puntúan; el historial no se maquilla.
-7. **Cada cliente es un compartimento estanco.** Grafo, listas y boletines por empresa (multiempresa de CWP 5).
+7. **Cada cliente es un compartimento estanco.** Grafo, listas y boletines por empresa ([[multiempresa]] de CWP 5).
+
+## Notas relacionadas
+- [[paquetes/argos-ic/paquete/00-organizacion/KB-ORG-02-puestos-humanos|KB-ORG-02-puestos-humanos]]
+- [[KB-ORG-05-canales]]
+- [[KB-LEG-01-marco-legal]]
+- [[paquetes/argos-ic/paquete/07-implantacion/01-hoja-de-ruta|01-hoja-de-ruta]]

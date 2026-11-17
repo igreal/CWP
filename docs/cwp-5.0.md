@@ -1,4 +1,4 @@
-# CWP 5.0 · multiempresa y multidepartamento
+# CWP 5.0 · [[multiempresa]] y multidepartamento
 
 CWP 5.0 convierte la plataforma en un servicio para muchas empresas y muchos departamentos, con agentes trabajando 24/7 y empresas virtuales que se cargan con un solo archivo.
 
@@ -178,3 +178,9 @@ Desde la 5.0 todo se llama **CWP** (la 4.0 se presentaba como «Kiril»): consol
 - **Mac:** `lanzar-cwp-5.0.command`.
 - **NAS:** `desplegar-nas.command` (rama `cwp-5.0`). En el NAS hace `git switch` a la rama si hace falta y luego `cwp-nas.sh actualizar`. Arranca `backend`, `worker` y `frontend`.
 - **Variables nuevas** (todas opcionales): `CWP_DEFAULT_MAX_CONCURRENT_AGENTS`, `CWP_DEFAULT_DAILY_LLM_BUDGET_CENTS`, `RUNS_TICKER_INTERVAL_S`, `CWP_PACKAGE_SIGNING_KEY`, `CWP_PACKAGE_REQUIRE_SIGNATURE`, `CWP_PACKAGE_MAX_MB`. Si `.env.mac` o `.env.nas` fijan `VITE_APP_VERSION`, hay que ponerla a `5.0`.
+
+## Notas relacionadas
+- [[SECURITY_MODEL]]
+- [[plan-2bajocero]]
+- [[despliegue-synology]]
+- [[plataforma-saas]]

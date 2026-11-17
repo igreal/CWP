@@ -34,7 +34,7 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 - DW-15 · Gestor de Activos
 
 ## Skills que lo utilizan
-SK-PROCEDENCIA-C2PA
+[[SK-PROCEDENCIA-C2PA]]
 
 ## Seguridad
 - La clave de firma nunca sale de la bóveda.
@@ -43,3 +43,11 @@ SK-PROCEDENCIA-C2PA
 
 ## Notas
 Alinear con el Código de Prácticas de la UE sobre marcado y etiquetado (metadatos seguros + marca de agua).
+
+## Notas relacionadas
+- [[DW-09-cumplimiento-procedencia-derechos]]
+- [[DW-15-gestor-activos]]
+- [[MCP-BIODIVERSIDAD]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-FIRMA|MCP-FIRMA]]
+- [[MCP-NEWSLETTER]]
+- [[MCP-REDES]]

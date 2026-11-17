@@ -27,3 +27,9 @@ Correo y SharePoint corporativos de Aliseda: buzones autorizados del área y doc
 | `m365_adjuntos` | Listar adjuntos de un correo | No | read |
 | `m365_fichero_buscar` | Buscar ficheros en un sitio SharePoint | No | read |
 | `m365_correo_borrador` | Crear borrador en el buzón (no envía) | Sí | external |
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[MCP-UTILS]]

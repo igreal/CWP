@@ -43,3 +43,9 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - Amazon: enlace directo con el tracking ID del canal (sin redirección propia).
 - No publica nada: los enlaces se usan en los textos y las redirecciones se crean con MCP-WORDPRESS.
 - Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-TIKTOK|MCP-TIKTOK]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-AFILIADOS|MCP-AFILIADOS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

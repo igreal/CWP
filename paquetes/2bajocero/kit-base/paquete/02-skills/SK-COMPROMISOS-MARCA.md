@@ -46,3 +46,12 @@ A diario con el correo.
 
 ## Nivel de riesgo
 Alto: efecto público, legal o económico inmediato; requiere aprobación humana.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-09-alianzas-patrocinios|DW-09-alianzas-patrocinios]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-INTEGRAR-COMPROMISOS|SK-INTEGRAR-COMPROMISOS]]
+- [[MCP-CONTENIDOS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-COMPROMISOS-MARCA|SK-COMPROMISOS-MARCA]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PROGRAMAR-BLOG|SK-PROGRAMAR-BLOG]]
+- [[paquetes/subacuatico-afiliados/paquete/05-procedimientos/SOP-11-compromisos-marca|SOP-11-compromisos-marca]]

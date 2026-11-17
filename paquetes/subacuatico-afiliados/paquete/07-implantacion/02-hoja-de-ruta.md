@@ -37,3 +37,9 @@ DW-06 (publicar) y DW-09 (marcas) **no** pasan de aprobación previa: es una dec
 | Voz | 2 locuciones (≈ 4 min) | — |
 
 HUM-06 revisa el coste semanal; si una pieza supera el doble de la media, DW-00 lo marca como incidencia.
+
+## Notas relacionadas
+- [[plan-2bajocero]]
+- [[paquetes/2bajocero/kit-base/paquete/07-implantacion/02-hoja-de-ruta|02-hoja-de-ruta]]
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]
+- [[paquetes/subacuatico/paquete/07-implantacion/01-hoja-de-ruta|01-hoja-de-ruta]]

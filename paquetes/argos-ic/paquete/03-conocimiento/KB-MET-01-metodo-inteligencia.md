@@ -53,3 +53,9 @@ Prohibido: «sin duda», «seguro que», «definitivamente», «garantizado». L
 ## 6. Procedencia
 
 Cada evento guarda fuente, URL, fecha, huella de la captura y clave de deduplicación. Una afirmación sin evento no entra; una evidencia que no dice lo que el texto afirma es un error (DW-23).
+
+## Notas relacionadas
+- [[DW-12-analista-hipotesis]]
+- [[ach-hipotesis]]
+- [[registro-predicciones]]
+- [[KB-EST-01-guia-boletin]]

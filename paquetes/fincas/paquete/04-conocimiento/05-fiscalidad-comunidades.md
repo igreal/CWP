@@ -32,3 +32,12 @@ Resumen operativo. Las presentaciones las hace o las revisa HUM-03 (o la gestor�
 ## Calendario fiscal (pestaña Calendario)
 
 DW-08 mantiene una fila por comunidad y obligación aplicable (`CAL-<com>-nn`) con la próxima fecha. DW-00 avisa 15 días antes.
+
+## Notas relacionadas
+- [[DW-05-contabilidad]]
+- [[DW-08-cumplimiento-calendario]]
+- [[DW-09-informes-cierre]]
+- [[SK-OBLIGACIONES-FISCALES]]
+- [[02-normativa-lph]]
+- [[03-mayorias-y-juntas]]
+- [[04-plan-contable-comunidades]]

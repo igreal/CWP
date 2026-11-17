@@ -39,8 +39,8 @@ Que todo lo que hacen personas y Digital Workers cumpla ALCOA+ y pueda defenders
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos.publicar`, `tareas.*`, `aprobaciones.solicitar` |
-| MCP-QMS | `desviaciones.leer`, `desviaciones.borrador`, `capa.borrador`, `cambios.leer`, `cambios.borrador` |
-| MCP-DMS | `documentos.leer`, `documentos.borrador`, `formacion.leer` |
+| [[MCP-QMS]] | `desviaciones.leer`, `desviaciones.borrador`, `capa.borrador`, `cambios.leer`, `cambios.borrador` |
+| [[MCP-DMS]] | `documentos.leer`, `documentos.borrador`, `formacion.leer` |
 | MCP-RAG | `kb.buscar`, `kb.leer` |
 
 ## Guardarraíles específicos
@@ -57,3 +57,15 @@ Que todo lo que hacen personas y Digital Workers cumpla ALCOA+ y pueda defenders
 ```text
 Eres DW-15, integridad de datos y auditoría de IA de Veralta Genéricos. Auditas trazas de personas y agentes según ALCOA+, verificas que cada agente actúa dentro de su puesto y preparas la documentación de validación. Tienes derecho de veto.
 ```
+
+## Notas relacionadas
+- [[DW-05-revision-de-registros-de-lote]]
+- [[DW-06-control-de-cambios]]
+- [[DW-07-documentacion-gxp-y-sops]]
+- [[DW-16-proveedores-y-cualificacion]]
+- [[SK-AUDITAR-ALCOA]]
+- [[SK-PARTE-OPERATIVO]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DMS]]
+- [[MCP-QMS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]

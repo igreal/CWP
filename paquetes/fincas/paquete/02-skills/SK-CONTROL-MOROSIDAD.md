@@ -53,3 +53,14 @@ Semanalmente y antes de cada junta.
 
 ## Nivel de riesgo
 Alto: impacto económico o legal (plazos, deudas, acuerdos); revisión humana obligatoria y doble comprobación.
+
+## Notas relacionadas
+- [[DW-06-recibos-morosidad]]
+- [[SK-CERTIFICADO-DEUDA]]
+- [[SK-NOTIFICAR-ACUERDOS]]
+- [[SK-OBLIGACIONES-FISCALES]]
+- [[SK-RECLAMACION-DEUDA]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

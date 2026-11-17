@@ -35,8 +35,18 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 - DW-15 · Gestor de Activos
 
 ## Skills que lo utilizan
-SK-INVESTIGAR-PUNTO-INMERSION, SK-INVESTIGAR-ESPECIE, SK-VERIFICAR-ESPECIES, SK-TRADUCIR-ADAPTAR, SK-CATALOGAR-ACTIVO
+[[SK-INVESTIGAR-PUNTO-INMERSION]], [[SK-INVESTIGAR-ESPECIE]], [[SK-VERIFICAR-ESPECIES]], [[SK-TRADUCIR-ADAPTAR]], [[SK-CATALOGAR-ACTIVO]]
 
 ## Seguridad
 - Respetar términos de uso y citar conjuntos de datos.
 - Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+
+## Notas relacionadas
+- [[DW-02-investigador-documentalista]]
+- [[DW-04-verificador-cientifico-seguridad]]
+- [[DW-08-localizacion]]
+- [[DW-15-gestor-activos]]
+- [[MCP-ADS]]
+- [[MCP-GEO]]
+- [[MCP-OCEANO]]
+- [[MCP-WEB]]

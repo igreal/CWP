@@ -35,8 +35,18 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 - DW-12 · Directorio de Centros
 
 ## Skills que lo utilizan
-SK-INVESTIGAR-PUNTO-INMERSION, SK-INVESTIGAR-DESTINO, SK-ESQUEMA-PUNTO-INMERSION, SK-FICHA-CENTRO-BUCEO
+[[SK-INVESTIGAR-PUNTO-INMERSION]], [[SK-INVESTIGAR-DESTINO]], [[SK-ESQUEMA-PUNTO-INMERSION]], [[SK-FICHA-CENTRO-BUCEO]]
 
 ## Seguridad
 - Coordenadas sensibles se almacenan con acceso restringido.
 - Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+
+## Notas relacionadas
+- [[DW-02-investigador-documentalista]]
+- [[DW-04-verificador-cientifico-seguridad]]
+- [[DW-05-director-arte-sintetico]]
+- [[DW-12-directorio-centros]]
+- [[MCP-BIODIVERSIDAD]]
+- [[MCP-OCEANO]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-WEB]]

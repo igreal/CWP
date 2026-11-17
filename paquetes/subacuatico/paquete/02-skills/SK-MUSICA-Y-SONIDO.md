@@ -45,3 +45,13 @@ Cuando un agente autorizado (DW-07) necesite: selecciona o genera música y efec
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[DW-07-voz-audio]]
+- [[SK-CATALOGAR-ACTIVO]]
+- [[SK-LOCUCION-SINTETICA]]
+- [[SK-QA-MARCA]]
+- [[SK-SUBTITULADO]]
+- [[MCP-DAM]]
+- [[MCP-RENDER]]
+- [[MCP-VOZ]]

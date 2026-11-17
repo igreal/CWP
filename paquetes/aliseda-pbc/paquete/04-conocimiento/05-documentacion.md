@@ -45,3 +45,9 @@ Detalle de datos y documentos por tipo de cliente. `pbc_checklist_documentacion`
 
 - Expedientes y documentos de clientes y operaciones: 10 años.
 - Documentos de los órganos de control interno: acceso restringido y conservación propia.
+
+## Notas relacionadas
+- [[SK-MDD-IDENTIFICACION]]
+- [[SK-TITULAR-REAL]]
+- [[01-normativa]]
+- [[02-manual-pbc]]

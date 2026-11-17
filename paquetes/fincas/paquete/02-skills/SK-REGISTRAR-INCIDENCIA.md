@@ -46,3 +46,13 @@ Aviso de avería, daño o problema en elementos comunes.
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto en terceros.
+
+## Notas relacionadas
+- [[DW-01-recepcion-correo]]
+- [[DW-03-incidencias-siniestros]]
+- [[SK-CALENDARIO-OBLIGACIONES]]
+- [[SK-GESTIONAR-INCIDENCIA]]
+- [[SK-HOMOLOGAR-PROVEEDOR]]
+- [[paquetes/fincas/paquete/02-skills/SK-PARTE-DIARIO|SK-PARTE-DIARIO]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

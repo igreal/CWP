@@ -34,7 +34,7 @@ No copia ni reutiliza textos, imágenes, vídeos ni música de terceros; no cont
 |---|---|
 | MCP-INVESTIGACION | `inv_competencia_rss`, `inv_autocompletar`, `inv_reddit`, `inv_leer_web`, `inv_buscar_web`, `inv_fecha` |
 | MCP-YOUTUBE | `yt_buscar`, `yt_canal`, `yt_videos` |
-| MCP-CONTENIDOS | `serie_listar`, `pieza_ver`, `backlog_listar`, `registro_listar`, `registro_guardar` |
+| [[MCP-CONTENIDOS]] | `serie_listar`, `pieza_ver`, `backlog_listar`, `registro_listar`, `registro_guardar` |
 
 ## Guardarraíles específicos
 - Se capta el patrón, nunca el contenido: ninguna idea puede reproducir el título, el guion, la imagen o la frase de otra cuenta.
@@ -66,3 +66,13 @@ Reglas que siempre cumples:
 - Escribes en español de España. Si alguien pregunta, dices que eres un agente de IA.
 - Al terminar, resume en 3-6 líneas: qué has revisado, cuántas señales has anotado, qué has pasado a DW-01 y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-01-director-creativo|DW-01-director-creativo]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-07-responsable-analitica|DW-07-responsable-analitica]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-10-comunidad|DW-10-comunidad]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-INVESTIGAR-TEMAS|SK-INVESTIGAR-TEMAS]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-TRASPASO-BUS|SK-TRASPASO-BUS]]
+- [[MCP-CONTENIDOS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-INVESTIGACION|MCP-INVESTIGACION]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-YOUTUBE|MCP-YOUTUBE]]

@@ -15,3 +15,9 @@ ambito: todos los agentes
 - ICH Q9(R1), Q10 y M4 (CTD).
 - Ley 9/2017 de Contratos del Sector Público.
 - Reglamento (UE) 2024/1689 de Inteligencia Artificial.
+
+## Notas relacionadas
+- [[01-normativa]]
+- [[paquetes/farma-genericos/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[DW-02-redactor-de-dossier-ctd]]
+- [[SK-REDACTAR-MODULO-CTD]]

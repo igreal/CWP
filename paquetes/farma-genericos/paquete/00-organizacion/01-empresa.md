@@ -22,3 +22,9 @@ Hacer accesibles medicamentos de calidad al menor coste para el sistema sanitari
 - Márgenes estrechos y revisión anual de precios de referencia.
 - Carga regulatoria y documental creciente (variaciones, farmacovigilancia, integridad de datos).
 - Riesgo de desabastecimiento con proveedores de API concentrados.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/farma-genericos/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/farma-genericos/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]
+- [[SK-ANALISIS-PRECIOS-REFERENCIA]]

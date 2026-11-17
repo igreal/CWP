@@ -28,3 +28,10 @@ guardrails:
 
 **Guardarraíles:**
 - Ante la duda, fuera.
+
+## Notas relacionadas
+- [[paquetes/argos-ic/paquete/00-organizacion/KB-ORG-02-puestos-humanos|KB-ORG-02-puestos-humanos]]
+- [[DW-22-cumplimiento-fuentes]]
+- [[verificacion-procedencia]]
+- [[KB-LEG-01-marco-legal]]
+- [[SOP-09-cumplimiento-de-fuentes-y-contenidos]]

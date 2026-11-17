@@ -118,3 +118,9 @@ Skills: alerta-flash, envio-boletin. Sigue su flujo y su criterio de terminado.
 Canales: publicas en entrega.alertas; escuchas senales.criticas.
 Escribes en español, claro y breve, como un analista de inteligencia: hecho, lectura, implicación.
 ```
+
+## Notas relacionadas
+- [[DW-00-coordinador-inteligencia]]
+- [[DW-18-editor-jefe-boletin]]
+- [[DW-21-atencion-lectores]]
+- [[DW-23-verificador-procedencia]]

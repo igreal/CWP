@@ -101,3 +101,9 @@ Los traspasos 1-a-1 del circuito (DW-02 → DW-08 → DW-03 → DW-04, devolucio
 2. **Alta**: piezas con compromiso de marca y fecha cerrada; piezas que se publican en ≤ 48 h; enlaces rotos en las 20 piezas que más ingresan.
 3. **Normal**: flujo diario del backlog.
 4. **Baja**: actualizaciones de piezas antiguas, mejoras del catálogo.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-TRASPASO-BUS|SK-TRASPASO-BUS]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/02-backlog|02-backlog]]
+- [[paquetes/subacuatico-afiliados/paquete/05-procedimientos/SOP-01-proceso-publicacion|SOP-01-proceso-publicacion]]

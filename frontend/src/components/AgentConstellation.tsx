@@ -8,12 +8,15 @@
 import { useMemo } from 'react';
 import { Box, Typography } from '@mui/material';
 import { colors, typography } from '../theme/designTokens';
+import { SonnyGlyph, moodForAgent } from './sonny/Sonny';
 
 export interface GraphNode {
   slug: string;
   nombre: string;
   estado: string;         // disponible · trabajando · en_cola · bloqueado · pausado · …
   icono?: string | null;
+  /** Semilla del Sonny (avatar) del agente; si falta se usa el slug. */
+  sonny?: string | null;
 }
 export interface GraphChannel { slug: string; nombre: string; miembros: string[]; pausado?: boolean }
 export interface GraphMessage {
@@ -139,16 +142,13 @@ export function AgentConstellation({
         {nodes.map((node) => {
           const p = pos.get(node.slug)!;
           const col = STATE_COLOR[node.estado] || STATE_COLOR.disponible;
-          const initials = node.nombre.split(/[\s-]+/).map((s) => s[0]).join('').slice(0, 2).toUpperCase();
           return (
             <g key={node.slug} transform={`translate(${p.x} ${p.y})`} style={{ cursor: 'pointer' }}
               onClick={() => onAgentClick(node.slug)}>
               <circle r="34" fill={colors.sidebar.bg} stroke={col} strokeWidth="3" />
               <circle r="34" fill="none" stroke={col} strokeWidth="1" opacity="0.25" strokeDasharray="3 3" />
-              <text textAnchor="middle" dy="7" fontSize="19" fontWeight={700}
-                fill={colors.sidebar.text} fontFamily={typography.fontFamily}>
-                {initials}
-              </text>
+              <SonnyGlyph x={-27} y={-27} size={54} seed={node.sonny || node.slug}
+                mood={moodForAgent(node.estado)} color={colors.sidebar.text} title={node.nombre} />
               <text textAnchor="middle" dy="50" fontSize="12" fontWeight={600}
                 fill={colors.sidebar.text} fontFamily={typography.fontFamily}>
                 {node.nombre.length > 22 ? `${node.nombre.slice(0, 21)}…` : node.nombre}

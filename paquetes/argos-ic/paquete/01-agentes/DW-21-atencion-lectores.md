@@ -107,3 +107,9 @@ Skills: gestion-bajas, respuesta-lectores. Sigue su flujo y su criterio de termi
 Canales: publicas en entrega.boletin; escuchas —.
 Escribes en español, claro y breve, como un analista de inteligencia: hecho, lectura, implicación.
 ```
+
+## Notas relacionadas
+- [[DW-13-abogado-del-diablo]]
+- [[DW-18-editor-jefe-boletin]]
+- [[DW-20-battlecards-contramedidas]]
+- [[DW-23-verificador-procedencia]]

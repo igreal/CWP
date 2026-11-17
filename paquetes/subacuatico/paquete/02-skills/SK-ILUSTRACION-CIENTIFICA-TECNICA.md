@@ -44,3 +44,14 @@ Cuando un agente autorizado (DW-05, DW-06) necesite: produce ilustraciones de es
 
 ## Nivel de riesgo
 Alto: posible efecto frente a terceros (audiencia, clientes, titulares de derechos, seguridad de buceadores); exige verificación (DW-04), cumplimiento (DW-09) y aprobación humana antes de publicar o entregar.
+
+## Notas relacionadas
+- [[DW-05-director-arte-sintetico]]
+- [[DW-06-productor-video-animacion]]
+- [[SK-AVATAR-CONSISTENTE]]
+- [[SK-PRODUCTO-EN-ESCENA]]
+- [[SK-VERIFICAR-ESPECIES]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-VERIFICAR-SEGURIDAD-BUCEO|SK-VERIFICAR-SEGURIDAD-BUCEO]]
+- [[MCP-COMFYUI]]
+- [[MCP-DAM]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

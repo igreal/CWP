@@ -47,3 +47,9 @@ Alertas a HUM-05: cola de vídeo que no termina antes de las 07:30; memoria satu
 ## Catálogo de modelos generativos
 
 Cada modelo/LoRA/workflow: nombre, versión, licencia (uso comercial y sublicencia de salidas), uso permitido, fecha de aprobación, resultado en el juego de regresión. Cualquier cambio vuelve a pasar el juego de regresión y deja los agentes afectados en N1 durante 2 semanas.
+
+## Notas relacionadas
+- [[paquetes/subacuatico/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[paquetes/subacuatico/paquete/00-organizacion/06-arquitectura-tecnica|06-arquitectura-tecnica]]
+- [[DW-00-coordinador-produccion]]
+- [[paquetes/subacuatico/paquete/07-implantacion/01-hoja-de-ruta|01-hoja-de-ruta]]

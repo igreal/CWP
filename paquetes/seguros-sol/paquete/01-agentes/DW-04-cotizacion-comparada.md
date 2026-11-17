@@ -19,3 +19,9 @@ Envía el cuestionario al tarificador multicompañía; normaliza coberturas, fra
 
 ## Reglas
 La recomendación final la firma el director técnico, siempre; no emite ni comunica precio al cliente sin esa firma; registra las claves usadas.
+
+## Notas relacionadas
+- [[DW-12-optimizador-programa]]
+- [[analisis-objetivo-mercado]]
+- [[cotizacion-multicompania]]
+- [[P03-cotizacion-comparada-y-analisis-objetivo]]

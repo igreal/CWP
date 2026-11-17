@@ -28,7 +28,7 @@ Toda propuesta u operación que llega al área, individual o en lote.
 2. Perímetro: alquiler solo si renta anual ≥120.000 € o mensual ≥10.000 €.
 3. `pbc_medio_pago` para el medio de cobro/pago; prohibido o rechazado → rechazo propuesto.
 4. `pbc_tipologias` de la línea: marcar señales presentes.
-5. `pbc_scoring_riesgo` y SK-CLASIFICAR-RIESGO → nivel.
+5. `pbc_scoring_riesgo` y [[SK-CLASIFICAR-RIESGO]] → nivel.
 6. Dictamen (plantilla «dictamen_propuesta»): datos, evidencias, riesgo, resultado propuesto.
 7. `pbc_registro` accion=anadir con el resultado propuesto.
 8. Señales de sospecha → derivar a DW-05 sin comunicarlo.
@@ -46,3 +46,13 @@ Toda propuesta u operación que llega al área, individual o en lote.
 
 ## Nivel de riesgo
 Alto.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[DW-04-analisis-propuestas]]
+- [[SK-INCENTIVOS]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[MCP-PBC]]
+- [[MCP-UTILS]]
+- [[07-lineas-negocio]]
+- [[SOP-02-admision-y-propuesta]]

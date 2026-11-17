@@ -33,3 +33,9 @@ ambito: todos los agentes
 - Cumplimiento:
   - Transparencia total. Afiliación, patrocinio e IA siempre declarados, en el sitio que exige cada canal (`KB-NORMATIVA-PUBLICIDAD`).
   - Toda pieza pública tiene un aprobador humano identificado en el backlog.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/conocimiento_departamentos/pymes/organizacion/marca|marca]]
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/06-seguridad-etica-buceo|06-seguridad-etica-buceo]]
+- [[05-estandares-seguridad-etica-buceo]]

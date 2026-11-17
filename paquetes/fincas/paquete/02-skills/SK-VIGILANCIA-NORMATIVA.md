@@ -44,3 +44,10 @@ Mensualmente o ante una consulta que revele un cambio.
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto en terceros.
+
+## Notas relacionadas
+- [[paquetes/farma-genericos/paquete/02-skills/SK-VIGILANCIA-NORMATIVA|SK-VIGILANCIA-NORMATIVA]]
+- [[DW-08-cumplimiento-calendario]]
+- [[SK-CALENDARIO-OBLIGACIONES]]
+- [[SK-PRIORIZAR-TRABAJO]]
+- [[SK-REVISAR-SEGUROS]]

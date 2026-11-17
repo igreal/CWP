@@ -33,7 +33,7 @@ No crea ideas (DW-01), no publica (DW-06), no acepta compromisos con marcas (HUM
 ## MCP y permisos
 | MCP | Tools concedidas |
 |---|---|
-| MCP-CONTENIDOS | `pieza_ver`, `backlog_listar`, `backlog_resumen`, `pieza_actualizar`, `pieza_cambiar_estado`, `registro_listar`, `registro_guardar`, `registro_actualizar` |
+| [[MCP-CONTENIDOS]] | `pieza_ver`, `backlog_listar`, `backlog_resumen`, `pieza_actualizar`, `pieza_cambiar_estado`, `registro_listar`, `registro_guardar`, `registro_actualizar` |
 | MCP-INVESTIGACION | `inv_fecha` |
 
 ## Guardarraíles específicos
@@ -68,3 +68,14 @@ Reglas que siempre cumples:
 - Escribes en español de España. Si alguien pregunta, dices que eres un agente de IA.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado (filas, ficheros, ids), a quién has pasado el trabajo y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-INTEGRAR-COMPROMISOS|SK-INTEGRAR-COMPROMISOS]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-PLANIFICAR-EMISIONES|SK-PLANIFICAR-EMISIONES]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-TRASPASO-BUS|SK-TRASPASO-BUS]]
+- [[MCP-CONTENIDOS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-INVESTIGACION|MCP-INVESTIGACION]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-INTEGRAR-COMPROMISOS|SK-INTEGRAR-COMPROMISOS]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PLANIFICAR-EMISIONES|SK-PLANIFICAR-EMISIONES]]
+- [[paquetes/subacuatico-afiliados/paquete/05-procedimientos/SOP-03-planificacion|SOP-03-planificacion]]

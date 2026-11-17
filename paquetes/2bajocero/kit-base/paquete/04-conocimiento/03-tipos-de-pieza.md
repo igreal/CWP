@@ -60,3 +60,9 @@ Información útil y verificada; enlazado interno a piezas comerciales relaciona
 | Shorts / Reels / TikTok | Short vertical con las ideas básicas | 30 s (25-35 s), 1080×1920 |
 | Shorts | Miniatura/portada del short | 1080×1920 |
 | Instagram | Reel (el short) + opcional carrusel de 5-8 diapositivas para comparativas | — |
+
+## Notas relacionadas
+- [[paquetes/2bajocero/conocimiento_departamentos/buceo/conocimiento/10-canales|10-canales]]
+- [[paquetes/2bajocero/kit-base/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[paquetes/2bajocero/kit-base/paquete/04-conocimiento/09-afiliacion-playbook|09-afiliacion-playbook]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/03-tipos-de-pieza|03-tipos-de-pieza]]

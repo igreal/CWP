@@ -28,7 +28,7 @@ Que presidentes y juntas entiendan en una página cómo está su comunidad y dis
 ## MCP y permisos
 | MCP | Tools concedidas |
 |---|---|
-| MCP-CONTAPLUS | `contaplus_empresas`, `contaplus_subcuentas`, `contaplus_saldos`, `contaplus_mayor`, `contaplus_deudores`, `contaplus_buscar_apuntes`, `contaplus_lotes` |
+| [[MCP-CONTAPLUS]] | `contaplus_empresas`, `contaplus_subcuentas`, `contaplus_saldos`, `contaplus_mayor`, `contaplus_deudores`, `contaplus_buscar_apuntes`, `contaplus_lotes` |
 | MCP-SHEETS | `sheets_consultar`, `sheets_metadatos`, `sheets_escribir_rango` |
 | MCP-DOCS | `docs_buscar`, `docs_leer`, `docs_crear`, `docs_desde_plantilla`, `docs_exportar_pdf` |
 | MCP-GMAIL | `gmail_crear_borrador` |
@@ -63,3 +63,17 @@ Reglas que siempre cumples:
 - Consulta el conocimiento del despacho (KB-*) antes de afirmar algo sobre normativa, plazos o procedimientos.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado preparado (con enlaces o ids) y qué tiene que revisar o decidir una persona.
 ```
+
+## Notas relacionadas
+- [[DW-02-atencion-propietario]]
+- [[DW-04-juntas-actas]]
+- [[DW-05-contabilidad]]
+- [[DW-06-recibos-morosidad]]
+- [[SK-INFORME-PRESIDENTE]]
+- [[SK-LIQUIDACION-EJERCICIO]]
+- [[SK-PRESUPUESTO-ANUAL]]
+- [[SK-REPARTO-DERRAMA]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

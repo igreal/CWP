@@ -42,3 +42,14 @@ En las rondas diarias del buzón o al llegar una comunicación suelta.
 
 ## Nivel de riesgo
 Medio: una mala derivación retrasa un requerimiento o desvela una sospecha.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[DW-01-recepcion-clasificacion]]
+- [[SK-RESPONDER-CONSULTA]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[MCP-M365]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[MCP-UTILS]]
+- [[SOP-01-comunicaciones-entrantes]]
+- [[SK-CLASIFICAR-CORREO]]

@@ -327,3 +327,9 @@ Piloto recomendado: un proceso administrativo (facturas de proveedor), un equipo
 - **Teams** como fuente de coordinación (API protegida de Microsoft).
 - **Jira Cloud o Data Center**: cambian la autenticación y la API del changelog.
 - **Umbrales** de confianza, aceptación en sombra y regresión: empezar con los de este documento y ajustarlos con el piloto.
+
+## Notas relacionadas
+- [[SECURITY_MODEL]]
+- [[multiempresa]]
+- [[orquestacion]]
+- [[spider]]

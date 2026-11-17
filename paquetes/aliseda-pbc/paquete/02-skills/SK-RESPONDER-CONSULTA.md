@@ -41,3 +41,14 @@ Consultas derivadas por DW-01 o encargos de difusión de HUM-02.
 
 ## Nivel de riesgo
 Medio.
+
+## Notas relacionadas
+- [[DW-01-recepcion-clasificacion]]
+- [[DW-08-consultas-negocio]]
+- [[SK-ANALIZAR-PROPUESTA]]
+- [[SK-CLASIFICAR-COMUNICACION]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[MCP-M365]]
+- [[MCP-PBC]]
+- [[SK-RESPONDER-PROPIETARIO]]

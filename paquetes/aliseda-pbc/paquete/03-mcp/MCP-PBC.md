@@ -31,3 +31,9 @@ Herramientas propias del área: matriz EBR de clasificación de riesgo, cribado 
 | `pbc_registro` | Registro de operaciones: anadir / consultar / estadisticas | Sí | write |
 
 `write` = escritura interna del área (registro); `read` = consulta de matrices y datos.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[MCP-M365]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[MCP-UTILS]]

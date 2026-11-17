@@ -46,3 +46,9 @@ Pesos: solo Regular y Medium. La jerarquía se expresa con tamaño y espacio.
 |----------|-----|
 | `VITE_DEMO_MODE=true` | Credenciales del superadmin pre-rellenadas en el login |
 | `VITE_APP_VERSION` | Versión en la barra lateral |
+
+## Notas relacionadas
+- [[cwp-5.0]]
+- [[DW-16-control-calidad-visual]]
+- [[SK-QA-MARCA]]
+- [[04-guia-visual-sintetica]]

@@ -130,3 +130,9 @@ mejorar sus productos; en el de pago, no.
 | `404 model not found` | Modelo retirado o mal escrito: `./cwp-mac.sh ia` lista los dados de alta |
 | Qwen `401` desde España | La clave es de la región Singapur: deja `QWEN_BASE_URL` en `dashscope-intl` |
 | La consola no abre | `./cwp-mac.sh status` y `./cwp-mac.sh diagnostico` |
+
+## Notas relacionadas
+- [[descubrimiento-transformacion]]
+- [[despliegue-synology]]
+- [[plataforma-saas]]
+- [[spider]]

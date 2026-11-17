@@ -14,7 +14,7 @@ mcp_opcionales: []
 # SK-PUBLICAR-CMS · Publicar en el CMS
 
 ## Descripción
-Publica en subacuatico.com piezas aprobadas con todos sus elementos.
+Publica en [[subacuatico]].com piezas aprobadas con todos sus elementos.
 
 ## Cuándo usarla
 Cuando un agente autorizado (DW-10) necesite: publica en subacuatico.com piezas aprobadas con todos sus elementos.
@@ -44,3 +44,12 @@ Cuando un agente autorizado (DW-10) necesite: publica en subacuatico.com piezas 
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-10-publicacion-comunidad]]
+- [[SK-FICHA-CENTRO-BUCEO]]
+- [[SK-GESTION-COMUNIDAD]]
+- [[SK-MODERAR-RESENAS]]
+- [[SK-PROGRAMAR-REDES]]
+- [[MCP-CMS]]
+- [[MCP-DAM]]

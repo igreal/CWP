@@ -11,7 +11,7 @@ ambito: todos los agentes
 
 ## Misión
 
-Acercar el mundo submarino a más personas y ayudar a quienes viven del buceo a contarlo mejor, con contenidos rigurosos, bellos y responsables, combinando la experiencia real de buzos, biólogos y fotógrafos con la capacidad de producción de los Digital Workers y la IA generativa.
+Acercar el mundo submarino a más personas y ayudar a quienes viven del buceo a contarlo mejor, con [[contenidos]] rigurosos, bellos y responsables, combinando la experiencia real de buzos, biólogos y fotógrafos con la capacidad de producción de los Digital Workers y la IA generativa.
 
 ## Visión
 
@@ -21,7 +21,7 @@ Ser la referencia en español del contenido sobre buceo, y la agencia a la que a
 
 | Línea | Qué es | Clientes / audiencia | Ingresos |
 |---|---|---|---|
-| **Subacuático Media** | El medio propio subacuatico.com: puntos de inmersión, fichas de especies, directorio de centros de buceo, guías de destino, noticias, canal de YouTube, redes y newsletter | Buceadores de todos los niveles, aspirantes, viajeros | Publicidad, afiliación (equipo, viajes, cursos), fichas destacadas del directorio, contenido patrocinado identificado |
+| **Subacuático Media** | El medio propio [[subacuatico]].com: puntos de inmersión, fichas de especies, directorio de centros de buceo, guías de destino, noticias, canal de YouTube, redes y newsletter | Buceadores de todos los niveles, aspirantes, viajeros | Publicidad, afiliación (equipo, viajes, cursos), fichas destacadas del directorio, contenido patrocinado identificado |
 | **Subacuático Studio** | Estudio de contenido sintético: imágenes, ilustración científica y técnica, animación, vídeo, locución y doblaje, avatares de marca, esquemas y mapas de puntos de inmersión, biblioteca de *stock* sintético con licencia | Centros de buceo, escuelas, marcas, editoriales, organismos de formación | Encargos por proyecto y licencias de *stock* |
 | **Subacuático Agency** | Agencia de marketing vertical de buceo: estrategia, SEO, redes, campañas, localización multilingüe, informes | Centros y escuelas de buceo, cruceros de buceo (*liveaboards*), resorts, oficinas de turismo de destinos, fabricantes y tiendas de equipo | *Fees* mensuales y campañas |
 
@@ -56,3 +56,9 @@ Régimen estable: **6 personas (5 internas + panel científico-técnico externo)
 ## Sedes
 
 Operación remota entre **Valladolid y Madrid**, con producción sintética en el nodo propio. Rodajes y fotografía real con la red de colaboradores (fotógrafos y videógrafos subacuáticos) en destino.
+
+## Notas relacionadas
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/subacuatico/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]
+- [[paquetes/subacuatico/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[07-catalogo-servicios-tarifas]]

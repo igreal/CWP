@@ -78,3 +78,9 @@ Todo traspaso incluye: expediente (`INC-…`, `JUN-…`), comunidad (`CP-…`), 
 4. **Baja**: informes periódicos, mejoras del registro.
 
 Plazo de primera respuesta a un propietario: 1 día hábil (urgencias: mismo día).
+
+## Notas relacionadas
+- [[paquetes/farma-genericos/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[paquetes/fincas/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[10-registro-maestro]]
+- [[SOP-03-juntas]]

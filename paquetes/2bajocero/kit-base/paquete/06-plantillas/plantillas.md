@@ -125,3 +125,14 @@ Asunto: `[{{MARCA}}] Consulta técnica · {{PIEZA}} · {{TEMA}}`
 ## TPL-RESPUESTA-COMUNIDAD-SEGURIDAD
 
 > ¡Buena pregunta, {{NOMBRE}}! En general, {{INFORMACION_GENERAL_CON_FUENTE}}. Como cada caso es distinto, lo mejor es que lo consultes con {{un médico especialista en medicina subacuática / tu instructor}} antes de bucear. 🤿
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-03-redactor|DW-03-redactor]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-05-responsable-calidad|DW-05-responsable-calidad]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-06-responsable-publicacion|DW-06-responsable-publicacion]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-09-alianzas-patrocinios|DW-09-alianzas-patrocinios]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-10-comunidad|DW-10-comunidad]]
+- [[paquetes/2bajocero/kit-base/paquete/04-conocimiento/03-tipos-de-pieza|03-tipos-de-pieza]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/02-backlog|02-backlog]]
+- [[paquetes/subacuatico-afiliados/paquete/06-plantillas/plantillas|plantillas]]
+- [[03-guia-estilo-editorial]]

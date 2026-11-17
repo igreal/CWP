@@ -71,3 +71,9 @@ Presidentes y juntas de gobierno, propietarios e inquilinos, proveedores y empre
 | HUM-04 | HUM-02 | Solo correos urgentes |
 | HUM-05 | HUM-02 | Encargos > 1.000 € esperan al titular salvo urgencia |
 | HUM-06 | HUM-01 | Sin cambios de permisos ni autonomía |
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/fincas/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/fincas/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[paquetes/subacuatico/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]

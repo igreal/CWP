@@ -52,3 +52,14 @@ Mensual, antes del día 10.
 
 ## Nivel de riesgo
 Medio: error con impacto en un propietario o proveedor, detectable en la revisión humana.
+
+## Notas relacionadas
+- [[DW-09-informes-cierre]]
+- [[SK-COMUNICADO-VECINOS]]
+- [[SK-CONTROL-MOROSIDAD]]
+- [[SK-PRESUPUESTO-ANUAL]]
+- [[SK-REVISAR-SEGUROS]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

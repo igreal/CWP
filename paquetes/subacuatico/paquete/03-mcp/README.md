@@ -18,7 +18,7 @@ estado: borrador
 | [MCP-RENDER](MCP-RENDER.md) | Render y montaje | Desarrollar (sobre FFmpeg) | 0 |
 | [MCP-PROCEDENCIA](MCP-PROCEDENCIA.md) | Procedencia y marca de agua | Adaptar (herramientas abiertas C2PA + librería de marca de agua) | 0 |
 | [MCP-DAM](MCP-DAM.md) | Gestor de activos digitales | Adaptar (DAM autoalojado con API REST) | 0 |
-| [MCP-CMS](MCP-CMS.md) | CMS subacuatico.com | Adaptar (API REST del CMS) | 2 |
+| [MCP-CMS](MCP-CMS.md) | CMS [[subacuatico]].com | Adaptar (API REST del CMS) | 2 |
 | [MCP-REDES](MCP-REDES.md) | Redes sociales | Adaptar (planificador autoalojado + APIs oficiales) | 2 |
 | [MCP-ADS](MCP-ADS.md) | Publicidad | Adaptar (APIs oficiales) | 2 |
 | [MCP-NEWSLETTER](MCP-NEWSLETTER.md) | Newsletter | Adaptar (gestor autoalojado con API) | 1 |
@@ -65,3 +65,9 @@ Columnas: número de DW (00 = DW-00 … 16 = DW-16).
 1. **Fase 1 (producción interna)**: CWP-CORE, RAG, COMFYUI, DAM, PROCEDENCIA, BIODIVERSIDAD, WEB, GEO, OCEANO.
 2. **Fase 2 (medio propio)**: CMS, REDES, NEWSLETTER, ANALITICA, SEO, VOZ, RENDER, EMAIL.
 3. **Fase 3 (negocio)**: ODOO, FIRMA, ADS.
+
+## Notas relacionadas
+- [[paquetes/subacuatico/paquete/00-organizacion/06-arquitectura-tecnica|06-arquitectura-tecnica]]
+- [[MCP-GEO]]
+- [[MCP-OCEANO]]
+- [[paquetes/subacuatico/paquete/07-implantacion/01-hoja-de-ruta|01-hoja-de-ruta]]

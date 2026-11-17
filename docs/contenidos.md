@@ -23,6 +23,12 @@ Plataformas admitidas: `instagram`, `facebook`, `tiktok`, `telegram`, `youtube` 
 
 - **Código legible**: `pieza_crear` asigna `<PREFIJO>-AAAA-nnnn`, correlativo por año y departamento. El prefijo (2-5 letras) lo fija `contenidos_configurar` (control `prefijo:<dept>`); es único en la empresa y no cambia si ya hay piezas con código. Todas las tools de pieza aceptan id o código. El MCP de medios usa el mismo código para la carpeta `piezas/<código>`.
 - **Campos**: columnas `codigo`, `prioridad` (alta/media/baja), `fecha_prevista`, `responsable`; el resto en `datos` (JSON). `pieza_actualizar` fusiona `datos` (null borra) y deja proveniencia `actualizacion`; `pieza_cambiar_estado` admite `responsable`. Una QA KO suma `datos.devoluciones` y guarda `datos.observaciones_revision`; volver de `qa` a `producida` reabre la QA.
-- **Lectura**: `backlog_listar` (varios estados, prioridad, responsable, rango de fechas, texto, orden reciente/prioridad/fecha/actualizacion; se llama así para no chocar con `pieza_listar` del MCP de medios) y `backlog_resumen` (conteos, ideas listas, días cubiertos, huecos, atascadas > 48 h). Cada pieza incluye `estado_editorial` (Borrador, Pendiente, Planificado, Pendiente de Revisión, En revisión, Devuelto, Revisado, Aprobado, Programado, Publicado, Descartado), que usa el seguimiento de procesos del SOP-01.
+- **Lectura**: `backlog_listar` (varios estados, prioridad, responsable, rango de fechas, texto, orden reciente/prioridad/fecha/actualizacion; se llama así para no chocar con `pieza_listar` del MCP de medios) y `backlog_resumen` (conteos, ideas listas, días cubiertos, huecos, atascadas > 48 h). Cada pieza incluye `estado_editorial` (Borrador, Pendiente, Planificado, Pendiente de Revisión, En revisión, Devuelto, Revisado, Aprobado, Programado, Publicado, Descartado), que usa el seguimiento de procesos del [[SOP-01]].
 - **Registros** (tabla `registros`): `registro_guardar`/`registro_actualizar`/`registro_listar` con `tipo` = `emision`, `compromiso` (código `MAR-AAAA-nnnn`), `metrica`, `conclusion` o `radar`. Con `clave` el alta es idempotente (fusiona datos y estado).
 - **Migración**: al abrir una BD anterior se añaden las columnas nuevas (`ALTER TABLE`) y los índices; las piezas antiguas quedan sin código.
+
+## Notas relacionadas
+- [[cwp-5.0]]
+- [[multiempresa]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-MANTENER-BACKLOG|SK-MANTENER-BACKLOG]]
+- [[paquetes/2bajocero/kit-base/paquete/04-conocimiento/02-backlog|02-backlog]]

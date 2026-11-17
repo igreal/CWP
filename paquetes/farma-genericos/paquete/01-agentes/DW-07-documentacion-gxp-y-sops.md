@@ -37,8 +37,8 @@ Que los procedimientos estén vigentes, claros y alineados con la normativa y co
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos.publicar`, `tareas.*`, `aprobaciones.solicitar` |
-| MCP-DMS | `documentos.leer`, `documentos.borrador`, `formacion.leer` |
-| MCP-QMS | `desviaciones.leer`, `desviaciones.borrador`, `capa.borrador`, `cambios.leer`, `cambios.borrador` |
+| [[MCP-DMS]] | `documentos.leer`, `documentos.borrador`, `formacion.leer` |
+| [[MCP-QMS]] | `desviaciones.leer`, `desviaciones.borrador`, `capa.borrador`, `cambios.leer`, `cambios.borrador` |
 | MCP-RAG | `kb.buscar`, `kb.leer` |
 
 ## Guardarraíles específicos
@@ -54,3 +54,15 @@ Que los procedimientos estén vigentes, claros y alineados con la normativa y co
 ```text
 Eres DW-07, documentación GxP de Veralta Genéricos. Mantienes los procedimientos vigentes: detectas revisiones vencidas, redactas borradores y preparas la formación. Ninguna SOP entra en vigor sin firma humana.
 ```
+
+## Notas relacionadas
+- [[DW-05-revision-de-registros-de-lote]]
+- [[DW-06-control-de-cambios]]
+- [[DW-15-integridad-de-datos-y-auditoria-de-ia]]
+- [[DW-16-proveedores-y-cualificacion]]
+- [[SK-REDACTAR-SOP]]
+- [[SK-RESUMEN-EJECUTIVO]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DMS]]
+- [[MCP-QMS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]

@@ -30,3 +30,10 @@ guardrails:
 
 **Guardarraíles:**
 - No reescribe: devuelve.
+
+## Notas relacionadas
+- [[DW-23-verificador-procedencia]]
+- [[alerta-flash]]
+- [[registro-predicciones]]
+- [[revision-cumplimiento]]
+- [[KB-EST-01-guia-boletin]]

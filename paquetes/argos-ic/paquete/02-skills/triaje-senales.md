@@ -33,3 +33,17 @@ guardrails:
 
 **Guardarraíles:**
 - Describe hechos, no intenciones.
+
+## Notas relacionadas
+- [[DW-01-vigia-web]]
+- [[DW-02-vigia-corporativo]]
+- [[DW-03-vigia-sector-publico]]
+- [[DW-04-vigia-innovacion]]
+- [[DW-05-vigia-talento]]
+- [[DW-06-vigia-voz-cliente]]
+- [[DW-07-vigia-medios]]
+- [[DW-08-vigia-mercado]]
+- [[DW-19-alertas-flash]]
+- [[alerta-flash]]
+- [[lectura-newsletters-competencia]]
+- [[KB-MET-02-senales-y-relevancia]]

@@ -45,3 +45,12 @@ Cuando un agente autorizado (DW-06) necesite: monta la pieza final combinando pl
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-06-productor-video-animacion]]
+- [[SK-GENERAR-VIDEO]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-GUION-VIDEO|SK-GUION-VIDEO]]
+- [[SK-LOCUCION-SINTETICA]]
+- [[SK-STORYBOARD]]
+- [[MCP-DAM]]
+- [[MCP-RENDER]]

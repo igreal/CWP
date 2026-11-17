@@ -144,6 +144,57 @@ def test_wp_programar_respeta_modo_privado(datos, monkeypatch):
     W.set_transport(None)
 
 
+def _post(pid: int, estado: str = "publish", titulo: str = "Entrada") -> dict:
+    return {"id": pid, "status": estado, "date": "2026-01-01T10:00:00", "modified": "2026-01-02T10:00:00",
+            "title": {"rendered": f"{titulo} {pid}", "raw": f"{titulo} {pid}"}, "slug": f"entrada-{pid}",
+            "link": f"https://www.subacuatico.com/entrada-{pid}", "categories": [1], "tags": [2],
+            "featured_media": 9, "excerpt": {"raw": "resumen"}, "content": {"raw": f"<p>cuerpo {pid}</p>"}}
+
+
+def test_wp_sincronizar_blog_y_copia_local(datos, monkeypatch):
+    def h(req: httpx.Request):
+        assert req.url.path.endswith("/posts")
+        return httpx.Response(200, json=[_post(1), _post(2, "draft", "Borrador"), _post(3, "trash")])
+
+    _wp(monkeypatch, h)
+    out = json.loads(WP.wp_sincronizar_blog())
+    assert out["ok"] and out["total"] == 3 and out["por_estado"] == {"publish": 1, "draft": 1, "trash": 1}
+    blog = datos / "blog"
+    assert (blog / "indice.json").exists() and (blog / "entradas" / "1.json").exists()
+
+    W.set_transport(httpx.MockTransport(lambda r: httpx.Response(500)))  # la copia no llama a WP
+    loc = json.loads(WP.wp_copia_local(id_entrada=2))
+    assert loc["ok"] and loc["entrada"]["estado"] == "draft" and loc["entrada"]["html"] == "<p>cuerpo 2</p>"
+    lista = json.loads(WP.wp_copia_local(estado="draft"))
+    assert [e["id"] for e in lista["entradas"]] == [2] and lista["por_estado"]["trash"] == 1
+    assert json.loads(WP.wp_copia_local(busqueda="borrador"))["coincidencias"] == 1
+    assert not json.loads(WP.wp_copia_local(id_entrada=99))["ok"]
+
+    # segunda sincronización con una entrada menos → la copia la elimina
+    W.set_transport(httpx.MockTransport(lambda r: httpx.Response(200, json=[_post(1), _post(2, "draft", "Borrador")])))
+    out = json.loads(WP.wp_sincronizar_blog())
+    assert out["eliminadas"] == 1 and not (blog / "entradas" / "3.json").exists()
+    W.set_transport(None)
+
+
+def test_wp_sincronizar_blog_pagina(datos, monkeypatch):
+    def h(req: httpx.Request):
+        pagina = int(dict(req.url.params).get("page", "1"))
+        if pagina == 1:
+            return httpx.Response(200, json=[_post(i) for i in range(1, 101)])
+        return httpx.Response(400, json={"code": "rest_post_invalid_page_number"})
+
+    _wp(monkeypatch, h)
+    out = json.loads(WP.wp_sincronizar_blog())
+    assert out["ok"] and out["total"] == 100 and out["por_estado"] == {"publish": 100}
+    W.set_transport(None)
+
+
+def test_wp_copia_local_sin_sincronizar(datos):
+    out = json.loads(WP.wp_copia_local())
+    assert not out["ok"] and "wp_sincronizar_blog" in out["error"]
+
+
 def test_wp_sin_configurar():
     W.set_transport(None)
     out = json.loads(WP.wp_estado())

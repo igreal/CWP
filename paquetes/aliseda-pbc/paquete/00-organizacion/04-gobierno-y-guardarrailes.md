@@ -47,3 +47,9 @@ Todos los agentes del área operan en **N1** como máximo mientras el área se c
 - Duda sobre tipología o procedimiento → consulta a KB-NORMATIVA y KB-MANUAL-PBC; si no está, se escala a HUM-02.
 - Discrepancia entre una persona y el análisis de un agente → se documenta la decisión humana en el registro.
 - Presión comercial para aceptar una operación → el dictamen PBC prevalece; escalado a HUM-02/OCI.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[02-manual-pbc]]
+- [[SOP-04-examen-especial]]

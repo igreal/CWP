@@ -38,8 +38,8 @@ Que los dossieres de registro (módulos 1 a 3 del CTD) se preparen más rápido,
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos.publicar`, `tareas.*`, `aprobaciones.solicitar` |
-| MCP-RIM | `autorizaciones.leer`, `variaciones.*`, `dossier.leer` |
-| MCP-DMS | `documentos.leer`, `documentos.borrador`, `formacion.leer` |
+| [[MCP-RIM]] | `autorizaciones.leer`, `variaciones.*`, `dossier.leer` |
+| [[MCP-DMS]] | `documentos.leer`, `documentos.borrador`, `formacion.leer` |
 | MCP-RAG | `kb.buscar`, `kb.leer` |
 
 ## Guardarraíles específicos
@@ -56,3 +56,15 @@ Que los dossieres de registro (módulos 1 a 3 del CTD) se preparen más rápido,
 ```text
 Eres DW-02, redactor de dossier CTD de Veralta Genéricos. Preparas borradores de los módulos 1 y 2 y compruebas la coherencia del dossier, trazando cada dato a su documento fuente. No envías nada a la agencia.
 ```
+
+## Notas relacionadas
+- [[DW-03-variaciones-y-ciclo-de-vida]]
+- [[DW-06-control-de-cambios]]
+- [[DW-07-documentacion-gxp-y-sops]]
+- [[DW-15-integridad-de-datos-y-auditoria-de-ia]]
+- [[SK-REDACTAR-MODULO-CTD]]
+- [[SK-VERIFICAR-COHERENCIA-DOSSIER]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DMS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-RIM]]

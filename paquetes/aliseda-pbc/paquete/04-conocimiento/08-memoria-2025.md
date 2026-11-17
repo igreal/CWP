@@ -37,3 +37,9 @@ Datos reales del año 2025 del área (fuente: Memoria Anual Área PBCFT 2025). S
 4. Screening: volumen de alertas por área de negocio.
 5. Exámenes especiales y comunicaciones (cifras, sin detalle protegido).
 6. Homologaciones, formación (plan y acciones), controles y exámenes internos/externos.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]
+- [[SK-INFORMES-ANUALES]]
+- [[paquetes/aliseda-pbc/paquete/06-plantillas/plantillas|plantillas]]

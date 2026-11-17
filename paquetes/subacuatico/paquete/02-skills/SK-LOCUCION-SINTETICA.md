@@ -44,3 +44,12 @@ Cuando un agente autorizado (DW-07) necesite: produce locuciones con voces del c
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-07-voz-audio]]
+- [[SK-MONTAJE-VIDEO]]
+- [[SK-MUSICA-Y-SONIDO]]
+- [[SK-ONBOARDING-CLIENTE]]
+- [[SK-PROGRAMAR-REDES]]
+- [[MCP-DAM]]
+- [[MCP-VOZ]]

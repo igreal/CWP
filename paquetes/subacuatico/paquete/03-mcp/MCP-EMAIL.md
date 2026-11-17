@@ -36,8 +36,20 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 - DW-17 · Administración y Facturación
 
 ## Skills que lo utilizan
-SK-RETIRADA-CONTENIDO, SK-FACTURAR-COBRAR
+[[SK-RETIRADA-CONTENIDO]], [[SK-FACTURAR-COBRAR]]
 
 ## Seguridad
 - DKIM/SPF/DMARC.
 - Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+
+## Notas relacionadas
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-EMAIL|MCP-EMAIL]]
+- [[DW-09-cumplimiento-procedencia-derechos]]
+- [[DW-10-publicacion-comunidad]]
+- [[DW-12-directorio-centros]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[DW-14-comercial-partnerships]]
+- [[DW-17-administracion-facturacion]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-FIRMA|MCP-FIRMA]]
+- [[MCP-ODOO]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

@@ -15,3 +15,10 @@ ambito: Dirección y DW-00
 | ICSR graves en plazo | 100 % |
 | Nivel de servicio | ≥ 98 % |
 | Licitaciones elegibles presentadas | 100 % |
+
+## Notas relacionadas
+- [[DW-00-coordinador-de-operaciones-digitales]]
+- [[DW-04-desviaciones-y-capa]]
+- [[DW-11-licitaciones-hospitalarias]]
+- [[05-integridad-gxp-seguridad-paciente]]
+- [[paquetes/farma-genericos/paquete/04-conocimiento/09-politicas|09-politicas]]

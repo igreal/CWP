@@ -27,6 +27,8 @@ Blog del departamento: borradores de artículos, biblioteca de medios, programac
 | `wp_leer_entrada` | Una entrada con su HTML (raw) y metadatos | No | read |
 | `wp_taxonomias` | Categorías y etiquetas más usadas del blog | No | read |
 | `wp_comentarios` | Comentarios del blog (estado: approve, hold, spam) | No | read |
+| `wp_sincronizar_blog` | Descarga todas las entradas con su estado a la copia local (`blog/entradas/<id>.json` + `blog/indice.json`) y quita lo que ya no exista | No | write |
+| `wp_copia_local` | Consulta la copia local del blog sin llamar a WordPress (índice por estado o una entrada con su HTML) | No | read |
 | `wp_crear_borrador` | Crea el artículo en BORRADOR (nunca publica) y guarda articulo.html en la carpeta de la pieza | No | external |
 | `wp_actualizar_entrada` | Actualiza una entrada | Sí | external |
 | `wp_subir_medio` | Sube a la biblioteca de medios un fichero de la carpeta de la pieza (portada.jpg, central.jpg…) | No | external |
@@ -48,3 +50,9 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - Sin borrado de entradas ni de medios.
 - Avisos automáticos de calidad: sin <h1>, con <h2>, `rel="sponsored"` en enlaces de afiliado, `alt` en imágenes, longitud mínima.
 - Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-META|MCP-META]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-TIKTOK|MCP-TIKTOK]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-YOUTUBE|MCP-YOUTUBE]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]

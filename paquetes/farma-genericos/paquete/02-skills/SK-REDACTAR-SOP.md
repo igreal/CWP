@@ -33,3 +33,11 @@ Cuando un agente autorizado (DW-07) lo necesite.
 
 ## Nivel de riesgo
 Medio
+
+## Notas relacionadas
+- [[DW-07-documentacion-gxp-y-sops]]
+- [[SK-CUALIFICAR-PROVEEDOR]]
+- [[SK-EVALUAR-CAMBIO]]
+- [[SK-PROPONER-CAPA]]
+- [[SK-REDACTAR-MODULO-CTD]]
+- [[MCP-DMS]]

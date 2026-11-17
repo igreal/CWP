@@ -56,3 +56,12 @@ El administrador puede ordenar **reparaciones urgentes** dando cuenta inmediata 
 | Siniestro | Daños por agua a terceros, incendio, rotura de cristales, RC | Aseguradora |
 
 Prioridad: **Urgente** (riesgo para personas o bienes), **Alta** (daños en curso o servicio esencial caído: agua, luz, ascensor único), **Media** (avería sin daños), **Baja** (mejoras, estética).
+
+## Notas relacionadas
+- [[DW-03-incidencias-siniestros]]
+- [[DW-07-proveedores-presupuestos]]
+- [[DW-08-cumplimiento-calendario]]
+- [[paquetes/fincas/paquete/04-conocimiento/01-glosario|01-glosario]]
+- [[02-normativa-lph]]
+- [[04-plan-contable-comunidades]]
+- [[08-seguros-y-siniestros]]

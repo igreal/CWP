@@ -33,3 +33,11 @@ Cuando un agente autorizado (DW-13) lo necesite.
 
 ## Nivel de riesgo
 Alto
+
+## Notas relacionadas
+- [[DW-13-informacion-medica]]
+- [[SK-ALERTA-DESABASTECIMIENTO]]
+- [[SK-ANALISIS-PRECIOS-REFERENCIA]]
+- [[SK-CRIBADO-LITERATURA]]
+- [[SK-TRIAJE-ICSR]]
+- [[MCP-AEMPS]]

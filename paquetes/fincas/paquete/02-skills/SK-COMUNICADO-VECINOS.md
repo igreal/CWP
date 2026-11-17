@@ -48,3 +48,14 @@ Cuando algo afecta a toda la comunidad.
 
 ## Nivel de riesgo
 Medio: error con impacto en un propietario o proveedor, detectable en la revisión humana.
+
+## Notas relacionadas
+- [[DW-02-atencion-propietario]]
+- [[DW-03-incidencias-siniestros]]
+- [[SK-CALENDARIO-OBLIGACIONES]]
+- [[SK-INFORME-PRESIDENTE]]
+- [[SK-RESPONDER-PROPIETARIO]]
+- [[SK-SOLICITAR-PRESUPUESTOS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

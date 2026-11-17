@@ -22,3 +22,10 @@ Qué hacer ante un error, una reclamación de derechos o un aviso de plataforma.
 | 6 | Registrar en backlog y revision.md (fe de errores si procede) | DW-06 | SK-RETIRAR-CORREGIR | Registro | — |
 
 Las tools no borran contenido: la eliminación definitiva la hace una persona.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/05-procedimientos/SOP-10-retirada-correccion|SOP-10-retirada-correccion]]
+- [[SOP-04-morosidad]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-06-responsable-publicacion|DW-06-responsable-publicacion]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-RETIRAR-CORREGIR|SK-RETIRAR-CORREGIR]]
+- [[SOP-07-retirada-contenido]]

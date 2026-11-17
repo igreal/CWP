@@ -42,3 +42,9 @@ El departamento actúa como UPBC subcontratada de Aliseda y sus filiales. Interv
 ## Normativa de referencia
 
 Ley 10/2010 (PBC/FT), RD 304/2014 (reglamento), Ley 3/2015 (altos cargos), guías y comunicaciones del SEPBLAC, recomendaciones del GAFI/FATF, listados UE/ONU de sanciones y terrorismo, acuerdo con el CGN para la BDTR.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]
+- [[01-normativa]]
+- [[02-manual-pbc]]
+- [[07-lineas-negocio]]

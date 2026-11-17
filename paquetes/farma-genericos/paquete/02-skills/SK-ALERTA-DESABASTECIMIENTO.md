@@ -33,3 +33,12 @@ Cuando un agente autorizado (DW-10) lo necesite.
 
 ## Nivel de riesgo
 Alto
+
+## Notas relacionadas
+- [[DW-10-planificacion-de-demanda-y-suministro]]
+- [[SK-CUALIFICAR-PROVEEDOR]]
+- [[SK-PREVISION-DEMANDA]]
+- [[SK-RESPONDER-CONSULTA-MEDICA]]
+- [[paquetes/farma-genericos/paquete/02-skills/SK-VIGILANCIA-NORMATIVA|SK-VIGILANCIA-NORMATIVA]]
+- [[MCP-AEMPS]]
+- [[MCP-ERP]]

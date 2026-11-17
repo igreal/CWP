@@ -33,3 +33,11 @@ Cuando un agente autorizado (DW-10) lo necesite.
 
 ## Nivel de riesgo
 Medio
+
+## Notas relacionadas
+- [[DW-10-planificacion-de-demanda-y-suministro]]
+- [[SK-ALERTA-DESABASTECIMIENTO]]
+- [[SK-ANALISIS-PRECIOS-REFERENCIA]]
+- [[SK-CODIFICAR-MEDDRA]]
+- [[SK-CUALIFICAR-PROVEEDOR]]
+- [[MCP-ERP]]

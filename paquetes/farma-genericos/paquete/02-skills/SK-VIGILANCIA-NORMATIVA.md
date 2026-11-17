@@ -33,3 +33,11 @@ Cuando un agente autorizado (DW-01) lo necesite.
 
 ## Nivel de riesgo
 Bajo
+
+## Notas relacionadas
+- [[DW-01-vigilancia-regulatoria]]
+- [[SK-ALERTA-DESABASTECIMIENTO]]
+- [[SK-CLASIFICAR-VARIACION]]
+- [[SK-RESUMEN-EJECUTIVO]]
+- [[MCP-AEMPS]]
+- [[paquetes/fincas/paquete/02-skills/SK-VIGILANCIA-NORMATIVA|SK-VIGILANCIA-NORMATIVA]]

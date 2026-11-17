@@ -113,3 +113,9 @@ R = realiza · A = aprueba · C = consultado · I = informado
 | Alta en un programa de afiliación | HUM-05 | HUM-01 | DW-08 | DW-01 |
 | Retirada o corrección de contenido publicado | DW-06 | HUM-03 + HUM-01 | DW-05 | Todos |
 | Cambio de modo de publicación (privado → público) | HUM-06 | HUM-01 | HUM-04 | Todos |
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/02-backlog|02-backlog]]
+- [[paquetes/subacuatico-afiliados/paquete/05-procedimientos/SOP-01-proceso-publicacion|SOP-01-proceso-publicacion]]

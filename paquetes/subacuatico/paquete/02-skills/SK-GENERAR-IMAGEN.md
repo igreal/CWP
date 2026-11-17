@@ -44,3 +44,12 @@ Cuando un agente autorizado (DW-05) necesite: ejecuta *workflows* aprobados de C
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-05-director-arte-sintetico]]
+- [[SK-EDICION-IMAGEN]]
+- [[SK-GENERAR-VIDEO]]
+- [[SK-PRODUCTO-EN-ESCENA]]
+- [[SK-PROMPT-ESCENA-SUBACUATICA]]
+- [[MCP-COMFYUI]]
+- [[MCP-DAM]]

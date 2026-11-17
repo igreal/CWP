@@ -36,8 +36,8 @@ No reescribe la pieza (propone correcciones), no publica.
 |---|---|
 | MCP-INVESTIGACION | `inv_especie`, `inv_leer_web`, `inv_buscar_web`, `inv_wikipedia`, `inv_fecha`, `inv_reddit`, `inv_competencia_rss`, `inv_autocompletar` |
 | MCP-MEDIA | `pieza_listar`, `pieza_leer_texto`, `pieza_guardar_texto` |
-| MCP-CONTENIDOS | `pieza_ver`, `backlog_listar` |
-| MCP-WORDPRESS | `wp_leer_entrada` |
+| [[MCP-CONTENIDOS]] | `pieza_ver`, `backlog_listar` |
+| MCP-WORDPRESS | `wp_leer_entrada`, `wp_sincronizar_blog`, `wp_copia_local` |
 | MCP-GMAIL | `gmail_crear_borrador` |
 
 ## Guardarraíles específicos
@@ -71,3 +71,17 @@ Reglas que siempre cumples:
 - Escribes en español de España. Si alguien pregunta, dices que eres un agente de IA.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado (filas, ficheros, ids), a quién has pasado el trabajo y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-03-redactor|DW-03-redactor]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-05-responsable-calidad|DW-05-responsable-calidad]]
+- [[DW-12-vigia-tendencias]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-TRASPASO-BUS|SK-TRASPASO-BUS]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-VERIFICAR-HECHOS|SK-VERIFICAR-HECHOS]]
+- [[SK-VERIFICAR-SEGURIDAD-CONTENIDO]]
+- [[MCP-CONTENIDOS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-INVESTIGACION|MCP-INVESTIGACION]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-MEDIA|MCP-MEDIA]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-11-verificador-seguridad|DW-11-verificador-seguridad]]

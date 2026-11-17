@@ -30,7 +30,7 @@ El boletín es el producto. Se lee en 60 segundos y premia a quien profundiza.
 | Lista | Enfoque |
 |---|---|
 | direccion | Estrategia, M&A, entrantes, regulación, predicciones; máx. 6 elementos |
-| comercial | Precios, campañas, battlecards, cuentas en riesgo, licitaciones |
+| comercial | Precios, campañas, [[battlecards]], cuentas en riesgo, licitaciones |
 | alertas | Un solo elemento, prioridad alta |
 
 ## Estilo
@@ -71,3 +71,9 @@ Frases cortas. Verbos en activa. Cifras con fuente. Nombres de empresas, nunca d
 Bloquea: evidencia o entidad inexistente, predicción inexistente, emails, teléfonos, DNI/NIE, IBAN, certezas absolutas, recomendaciones de inversión, lista sin destinatarios. Avisa: evidencia sin URL, evidencia anterior al periodo, lenguaje estimativo sin probabilidad.
 
 Después, **DW-23** comprueba que cada evidencia dice lo que el texto afirma y **DW-22** revisa lo legal. Solo entonces se pide la aprobación de HUM-01.
+
+## Notas relacionadas
+- [[analisis-semanal-sector]]
+- [[verificacion-procedencia]]
+- [[KB-LEG-01-marco-legal]]
+- [[KB-MET-01-metodo-inteligencia]]

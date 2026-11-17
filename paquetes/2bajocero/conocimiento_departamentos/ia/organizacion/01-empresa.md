@@ -35,3 +35,9 @@ capacidades y precios de herramientas con fecha de prueba y enlace; referencias 
 
 ## Ingresos
 B2B (talleres, implantación de agentes con CWP, consultoría), cursos y plantillas de flujos, afiliación a software de IA y patrocinios.
+
+## Notas relacionadas
+- [[kit-base-generico]]
+- [[paquetes/2bajocero/conocimiento_departamentos/ia/conocimiento/06-seguridad-etica|06-seguridad-etica]]
+- [[paquetes/2bajocero/conocimiento_departamentos/ia/organizacion/marca|marca]]
+- [[paquetes/2bajocero/conocimiento_departamentos/pymes/organizacion/01-empresa|01-empresa]]

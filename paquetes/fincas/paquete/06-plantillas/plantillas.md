@@ -108,3 +108,16 @@ Asunto: `[{{CP}}] Informe de gestión · {{PERIODO}}`
 >
 > Un saludo,
 > Administración de Fincas Pisuerga
+
+## Notas relacionadas
+- [[DW-01-recepcion-correo]]
+- [[DW-02-atencion-propietario]]
+- [[DW-03-incidencias-siniestros]]
+- [[DW-04-juntas-actas]]
+- [[DW-06-recibos-morosidad]]
+- [[DW-07-proveedores-presupuestos]]
+- [[DW-09-informes-cierre]]
+- [[SK-PARTE-SINIESTRO]]
+- [[08-seguros-y-siniestros]]
+- [[09-guia-comunicacion]]
+- [[SOP-02-incidencias-y-siniestros]]

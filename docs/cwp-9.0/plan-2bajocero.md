@@ -1,6 +1,6 @@
 # CWP 9.0 — 2bajocero: gap analysis y plan por fases
 
-Base: rama `cwp-8.0` (8.0.4). Fuente de requisitos: nota de Obsidian «2bajocero - Agencia de contenidos IA» (46 requisitos).
+Base: rama `cwp-8.0` (8.0.4). Fuente de requisitos: nota de Obsidian «2bajocero - Agencia de [[contenidos]] IA» (46 requisitos).
 Decisión del usuario: **Subacuático deja de ser una empresa aparte y pasa a ser el vertical V3 (buceo) de 2bajocero**; lo aprendido en Subacuático es la base de los demás verticales.
 V4 empleo (Empleo Público Claro), V5 ahorro (Gasto Bajo Cero) y V6 ia (Cognition Workers), decididos el 8-11-2026; se instalan con el mismo kit-base
 
@@ -141,4 +141,10 @@ Requisitos 4, 9, 12, 13, 18, 22, 23, 25, 26, 28 (informe), 29, 31, 39, 44, 45 y 
 
 **Skills de ideación por vertical (8-11-2026, paquete 0.3.0):** cada departamento trae en `conocimiento_departamentos/<vertical>/skills/` sus propias SK-INVESTIGAR-TEMAS, SK-PUNTUAR-IDEA, SK-MANTENER-BACKLOG y SK-VIGILAR-TENDENCIAS (fuentes RSS y oficiales verificadas, calendario, mezcla, formatos, rúbrica ponderada sobre 100 con puertas eliminatorias y caducidad); sustituyen a la versión genérica del kit con el mismo id. Las áreas de skills cuelgan de la marca de cada departamento (`pymetodica/`, `pausa-util/`, `subacuatico/`, `empleo-publico-claro/`, `gasto-bajo-cero/`, `cognition-workers/`). La instalación de un `.cwpkg` descubre en vivo los esquemas de las tools MCP.
 
-**Backlog sin Google Sheets (8-11-2026, paquete 0.4.0):** decisión de Israel: los backlogs de todos los departamentos de 2bajocero viven en la BD de MCP-CONTENIDOS, nada de Sheets. El MCP añade código legible por departamento (`contenidos_configurar`, prefijo en KB-MARCA), estado `borrador`, `pieza_actualizar`, `backlog_listar`/`backlog_resumen` y registros (emision, compromiso, metrica, conclusion, radar). Kit-base y skills de los 6 departamentos reescritos; MCP-SHEETS fuera del paquete; seguimiento del SOP-01 desde `backlog_listar`. Detalle en `docs/contenidos.md` y KB-BACKLOG 3.0.
+**Backlog sin Google Sheets (8-11-2026, paquete 0.4.0):** decisión de Israel: los backlogs de todos los departamentos de 2bajocero viven en la BD de [[MCP-CONTENIDOS]], nada de Sheets. El MCP añade código legible por departamento (`contenidos_configurar`, prefijo en KB-MARCA), estado `borrador`, `pieza_actualizar`, `backlog_listar`/`backlog_resumen` y registros (emision, compromiso, metrica, conclusion, radar). Kit-base y skills de los 6 departamentos reescritos; MCP-SHEETS fuera del paquete; seguimiento del [[SOP-01]] desde `backlog_listar`. Detalle en `docs/contenidos.md` y KB-BACKLOG 3.0.
+
+## Notas relacionadas
+- [[SECURITY_MODEL]]
+- [[cwp-5.0]]
+- [[descubrimiento-transformacion]]
+- [[multiempresa]]

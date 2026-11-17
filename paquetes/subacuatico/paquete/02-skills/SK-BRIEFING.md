@@ -47,3 +47,13 @@ Cuando un agente autorizado (DW-01, DW-13) necesite: redacta el brief completo d
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[DW-01-estratega-contenidos-seo]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[SK-INVESTIGACION-SEO]]
+- [[SK-REDACTAR-COMUNICACION]]
+- [[SK-RESUMIR-PROYECTO]]
+- [[SK-VIGILANCIA-ACTUALIDAD]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

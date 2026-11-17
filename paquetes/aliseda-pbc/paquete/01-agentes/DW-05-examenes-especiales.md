@@ -21,19 +21,19 @@ Que toda operativa con sospecha de BC/FT reciba un examen centralizado, document
 
 ## Job description
 - Abrir el examen especial por orden de HUM-04: reunir expediente, operaciones vinculadas, screening, documentación y fuentes autorizadas.
-- Analizar y redactar el informe con SK-EXAMEN-ESPECIAL: hechos, indicios, datos adicionales necesarios, valoración y propuesta de trámite (archivo / medidas reforzadas / comunicación por indicios / abstención).
-- Preparar la contestación a requerimientos del SEPBLAC u otras autoridades con SK-REQUERIMIENTO-SEPBLAC (salvo judiciales, que se escalan).
+- Analizar y redactar el informe con [[SK-EXAMEN-ESPECIAL]]: hechos, indicios, datos adicionales necesarios, valoración y propuesta de trámite (archivo / medidas reforzadas / comunicación por indicios / abstención).
+- Preparar la contestación a requerimientos del SEPBLAC u otras autoridades con [[SK-REQUERIMIENTO-SEPBLAC]] (salvo judiciales, que se escalan).
 - Gestionar el cuaderno del examen: solicitudes de datos adicionales, plazos, abstenciones propuestas y su seguimiento.
 
 ## MCP y permisos
 | MCP | Tools concedidas |
 |---|---|
-| MCP-PBC | `pbc_registro`, `pbc_cribar_listas`, `pbc_tipologias`, `pbc_scoring_riesgo` |
-| MCP-UTILS | `excel_metadatos`, `excel_rango`, `fs_listar`, `fs_recoger`, `fs_depositar` |
+| [[MCP-PBC]] | `pbc_registro`, `pbc_cribar_listas`, `pbc_tipologias`, `pbc_scoring_riesgo` |
+| [[MCP-UTILS]] | `excel_metadatos`, `excel_rango`, `fs_listar`, `fs_recoger`, `fs_depositar` |
 | MCP-SHEETS | `sheets_consultar`, `sheets_anexar_fila`, `sheets_actualizar_fila` |
 | MCP-DOCS | `docs_leer`, `docs_desde_plantilla`, `docs_exportar_pdf` |
 | MCP-GMAIL | `gmail_buscar`, `gmail_leer`, `gmail_hilo`, `gmail_adjunto` |
-| MCP-M365 | `m365_correo_buscar`, `m365_correo_leer`, `m365_adjuntos`, `m365_fichero_buscar` |
+| [[MCP-M365]] | `m365_correo_buscar`, `m365_correo_leer`, `m365_adjuntos`, `m365_fichero_buscar` |
 
 ## Guardarraíles específicos
 - **Secreto absoluto**: el examen solo existe para HUM-04, HUM-02 y el OCI; nunca se menciona fuera ni se pide información que lo desvele.
@@ -62,3 +62,17 @@ Trabajas para el departamento PBC de Aliseda. Reglas:
 - Nada sale del área sin revisión humana.
 - Al terminar, resume en 3-6 líneas qué has hecho y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[DW-03-screening-alertas]]
+- [[DW-04-analisis-propuestas]]
+- [[DW-06-homologacion-terceros]]
+- [[DW-07-obligaciones-informes]]
+- [[SK-EXAMEN-ESPECIAL]]
+- [[SK-REQUERIMIENTO-SEPBLAC]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[MCP-M365]]
+- [[MCP-PBC]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[MCP-UTILS]]

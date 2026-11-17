@@ -33,3 +33,12 @@ Cuando un agente autorizado (DW-12) lo necesite.
 
 ## Nivel de riesgo
 Medio
+
+## Notas relacionadas
+- [[DW-12-precios-financiacion-y-nomenclator]]
+- [[SK-ANALIZAR-PLIEGO]]
+- [[SK-PREVISION-DEMANDA]]
+- [[SK-RESPONDER-CONSULTA-MEDICA]]
+- [[SK-RESUMEN-EJECUTIVO]]
+- [[MCP-AEMPS]]
+- [[MCP-ERP]]

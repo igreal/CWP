@@ -30,7 +30,7 @@ Que el despacho sepa cada mañana qué hay pendiente, qué vence y qué está bl
 |---|---|
 | MCP-SHEETS | `sheets_consultar`, `sheets_metadatos`, `sheets_leer` |
 | MCP-GMAIL | `gmail_buscar`, `gmail_estado` |
-| MCP-CONTAPLUS | `contaplus_empresas`, `contaplus_lotes` |
+| [[MCP-CONTAPLUS]] | `contaplus_empresas`, `contaplus_lotes` |
 
 ## Guardarraíles específicos
 - No produce borradores a terceros: solo informa, prioriza y escala.
@@ -62,3 +62,14 @@ Reglas que siempre cumples:
 - Consulta el conocimiento del despacho (KB-*) antes de afirmar algo sobre normativa, plazos o procedimientos.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado preparado (con enlaces o ids) y qué tiene que revisar o decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/01-agentes/DW-00-coordinador-operaciones|DW-00-coordinador-operaciones]]
+- [[DW-00-coordinador-de-operaciones-digitales]]
+- [[DW-09-informes-cierre]]
+- [[paquetes/fincas/paquete/02-skills/SK-PARTE-DIARIO|SK-PARTE-DIARIO]]
+- [[SK-PRIORIZAR-TRABAJO]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-00-coordinador-redaccion|DW-00-coordinador-redaccion]]

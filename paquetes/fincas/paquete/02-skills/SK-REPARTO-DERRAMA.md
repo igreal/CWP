@@ -46,3 +46,13 @@ Derramas aprobadas en junta y presupuestos anuales.
 
 ## Nivel de riesgo
 Medio: error con impacto en un propietario o proveedor, detectable en la revisión humana.
+
+## Notas relacionadas
+- [[DW-06-recibos-morosidad]]
+- [[DW-09-informes-cierre]]
+- [[SK-CALENDARIO-OBLIGACIONES]]
+- [[SK-COMPARATIVO-PRESUPUESTOS]]
+- [[SK-OBLIGACIONES-FISCALES]]
+- [[SK-RESPONDER-PROPIETARIO]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

@@ -42,3 +42,9 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - No existe tool de borrado ni de reenvío; papelera y spam bloqueados.
 - `gmail_enviar` solo con concesión expresa de HUM-06 y aprobación humana en el ciclo.
 - Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

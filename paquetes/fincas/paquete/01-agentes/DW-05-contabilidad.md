@@ -28,7 +28,7 @@ Que la contabilidad de cada comunidad esté al día, cuadrada y conciliada, prep
 ## MCP y permisos
 | MCP | Tools concedidas |
 |---|---|
-| MCP-CONTAPLUS | `contaplus_empresas`, `contaplus_subcuentas`, `contaplus_saldos`, `contaplus_mayor`, `contaplus_buscar_apuntes`, `contaplus_validar_asientos`, `contaplus_lotes`, `contaplus_preparar_enlace` |
+| [[MCP-CONTAPLUS]] | `contaplus_empresas`, `contaplus_subcuentas`, `contaplus_saldos`, `contaplus_mayor`, `contaplus_buscar_apuntes`, `contaplus_validar_asientos`, `contaplus_lotes`, `contaplus_preparar_enlace` |
 | MCP-GMAIL | `gmail_buscar`, `gmail_leer`, `gmail_adjunto` |
 | MCP-SHEETS | `sheets_consultar` |
 
@@ -63,3 +63,16 @@ Reglas que siempre cumples:
 - Consulta el conocimiento del despacho (KB-*) antes de afirmar algo sobre normativa, plazos o procedimientos.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado preparado (con enlaces o ids) y qué tiene que revisar o decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/01-agentes/DW-00-coordinador-operaciones|DW-00-coordinador-operaciones]]
+- [[DW-02-atencion-propietario]]
+- [[DW-06-recibos-morosidad]]
+- [[DW-09-informes-cierre]]
+- [[SK-ASIENTOS-CONTAPLUS]]
+- [[SK-CONCILIACION-BANCARIA]]
+- [[SK-CONTABILIZAR-FACTURA]]
+- [[SK-OBLIGACIONES-FISCALES]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

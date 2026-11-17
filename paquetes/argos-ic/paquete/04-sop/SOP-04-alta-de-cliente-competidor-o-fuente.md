@@ -33,7 +33,7 @@ pasos:
   autonomia_objetivo: 3
 ---
 
-# SOP-04 · Alta de cliente, competidor o fuente
+# [[SOP-04]] · Alta de cliente, competidor o fuente
 
 Ampliar el universo vigilado.
 
@@ -54,3 +54,11 @@ flowchart LR
   licitud --> configuracion
   configuracion --> linea_base
 ```
+
+## Notas relacionadas
+- [[DW-00-coordinador-inteligencia]]
+- [[DW-22-cumplimiento-fuentes]]
+- [[SOP-05-hip-tesis-y-predicciones]]
+- [[SOP-07-wargaming]]
+- [[SOP-08-listas-de-distribuci-n-y-bajas]]
+- [[SOP-09-cumplimiento-de-fuentes-y-contenidos]]

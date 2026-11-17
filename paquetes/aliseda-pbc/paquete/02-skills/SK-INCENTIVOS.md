@@ -38,3 +38,11 @@ En lotes de incentivos o propuestas individuales.
 
 ## Nivel de riesgo
 Medio.
+
+## Notas relacionadas
+- [[DW-04-analisis-propuestas]]
+- [[DW-06-homologacion-terceros]]
+- [[SK-ANALIZAR-PROPUESTA]]
+- [[SK-GESTION-ALERTAS]]
+- [[SK-HOMOLOGACION-TERCEROS]]
+- [[MCP-PBC]]

@@ -43,3 +43,12 @@ Cuando un agente autorizado (DW-05) necesite: corrige y mejora imágenes: inpain
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-05-director-arte-sintetico]]
+- [[SK-ESQUEMA-PUNTO-INMERSION]]
+- [[SK-GENERAR-IMAGEN]]
+- [[SK-GENERAR-VIDEO]]
+- [[SK-QA-VISUAL-IA]]
+- [[MCP-COMFYUI]]
+- [[MCP-DAM]]

@@ -32,7 +32,15 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 - DW-04 · Verificador Científico y de Seguridad
 
 ## Skills que lo utilizan
-SK-INVESTIGAR-PUNTO-INMERSION, SK-INVESTIGAR-DESTINO, SK-DATOS-OCEANOGRAFICOS
+[[SK-INVESTIGAR-PUNTO-INMERSION]], [[SK-INVESTIGAR-DESTINO]], [[SK-DATOS-OCEANOGRAFICOS]]
 
 ## Seguridad
 - Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+
+## Notas relacionadas
+- [[DW-02-investigador-documentalista]]
+- [[DW-04-verificador-cientifico-seguridad]]
+- [[MCP-BIODIVERSIDAD]]
+- [[MCP-GEO]]
+- [[MCP-NEWSLETTER]]
+- [[MCP-WEB]]

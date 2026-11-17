@@ -19,3 +19,9 @@ Recibe el canal de quejas; resuelve consultas operativas (recibos, documentos, e
 
 ## Reglas
 Las quejas formales las responde siempre el director técnico; nunca admite culpa ni cuantía sin revisión; escala cualquier amenaza legal.
+
+## Notas relacionadas
+- [[DW-04-cotizacion-comparada]]
+- [[DW-08-siniestros]]
+- [[atencion-quejas]]
+- [[P09-quejas-y-atencion-al-cliente]]

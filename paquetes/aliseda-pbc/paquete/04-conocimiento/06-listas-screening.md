@@ -37,3 +37,9 @@ ambito: todos los agentes
 
 - Contraste por nombre completo, fecha de nacimiento, nacionalidad, tipología de lista y rol.
 - Descarte solo con evidencia documental; duda → positivo provisional hasta decisión humana.
+
+## Notas relacionadas
+- [[DW-03-screening-alertas]]
+- [[SK-GESTION-ALERTAS]]
+- [[SK-SCREENING-LISTAS]]
+- [[02-manual-pbc]]

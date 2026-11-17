@@ -44,3 +44,11 @@ Cuando hay datos suficientes (≥ 7 días).
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto público.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-CONCLUSIONES|SK-CONCLUSIONES]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-07-responsable-analitica|DW-07-responsable-analitica]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-INFORME-RENDIMIENTO|SK-INFORME-RENDIMIENTO]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-METRICAS-DIARIAS|SK-METRICAS-DIARIAS]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PUNTUAR-IDEA|SK-PUNTUAR-IDEA]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

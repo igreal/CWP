@@ -45,3 +45,11 @@ Tras el parte diario o cuando entra una urgencia.
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto en terceros.
+
+## Notas relacionadas
+- [[SK-PRIORIZAR-TAREAS]]
+- [[paquetes/fincas/paquete/01-agentes/DW-00-coordinador-operaciones|DW-00-coordinador-operaciones]]
+- [[SK-HOMOLOGAR-PROVEEDOR]]
+- [[paquetes/fincas/paquete/02-skills/SK-PARTE-DIARIO|SK-PARTE-DIARIO]]
+- [[SK-REGISTRAR-INCIDENCIA]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

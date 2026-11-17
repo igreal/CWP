@@ -43,3 +43,13 @@ Cuando un agente autorizado (DW-10) necesite: responde y modera comentarios y me
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-10-publicacion-comunidad]]
+- [[SK-MODERAR-RESENAS]]
+- [[SK-PROGRAMAR-REDES]]
+- [[SK-PUBLICAR-CMS]]
+- [[SK-REDACTAR-ARTICULO]]
+- [[MCP-CMS]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-REDES]]

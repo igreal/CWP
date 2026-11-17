@@ -9,14 +9,14 @@ ambito: todos los agentes
 
 # Orquestación
 
-## Flujo de una propuesta (SOP-02)
+## Flujo de una propuesta ([[SOP-02]])
 
 1. **Entrada**: comunicación de negocio clasificada por DW-01, lote de operaciones (Excel) en la carpeta del área o encargo directo.
 2. **Admisión (DW-02)**: identificación formal, titular real, checklist documental (Anexo II), clasificación de riesgo del cliente (EBR).
 3. **Screening (DW-03)**: cribado de intervinientes contra listas de sanciones, terrorismo, PRP y jurisdicciones; alertas gestionadas o escaladas.
 4. **Análisis (DW-04)**: tipologías de la línea, medio de pago, scoring de la operación y dictamen propuesto (aceptada · pendiente_documentacion · rechazada) registrado con `pbc_registro`.
 5. **Decisión**: HUM-03 aprueba el dictamen (riesgo alto/PRP: HUM-01 y/o HUM-02). El rechazo lo comunica una persona, nunca el agente.
-6. **Si hay sospecha**: DW-05 abre examen especial (SOP-04) con secreto reforzado.
+6. **Si hay sospecha**: DW-05 abre examen especial ([[SOP-04]]) con secreto reforzado.
 
 ## Flujo de alerta sospechosa (SOP-04)
 
@@ -46,3 +46,9 @@ detección (DW-01 correo, DW-03 screening, DW-04 propuesta, empleado, requerimie
 - **Periódico**: cribado periódico de intervinientes, informes, calendario de obligaciones.
 
 DW-00 vigila las colas, reasigna y avisa a HUM-02 de los atascos.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[SOP-02-admision-y-propuesta]]
+- [[SOP-04-examen-especial]]

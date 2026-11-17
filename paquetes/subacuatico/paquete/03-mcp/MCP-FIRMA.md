@@ -33,8 +33,17 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 - DW-14 · Comercial y Partnerships
 
 ## Skills que lo utilizan
-SK-CONSENTIMIENTO-IMAGEN-VOZ, SK-ONBOARDING-CLIENTE
+[[SK-CONSENTIMIENTO-IMAGEN-VOZ]], [[SK-ONBOARDING-CLIENTE]]
 
 ## Seguridad
 - La empresa firma solo por HUM-01.
 - Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+
+## Notas relacionadas
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-FIRMA|MCP-FIRMA]]
+- [[DW-09-cumplimiento-procedencia-derechos]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[DW-14-comercial-partnerships]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-ANALITICA|MCP-ANALITICA]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-EMAIL|MCP-EMAIL]]
+- [[MCP-WEB]]

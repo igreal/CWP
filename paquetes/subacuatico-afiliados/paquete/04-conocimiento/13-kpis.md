@@ -47,3 +47,9 @@ ambito: todos los agentes
 ## Agentes y coste (HUM-06)
 
 Coste de IA por pieza (LLM + imagen + Veo + voz), mensajes del bus retenidos por guardarraíles, ciclos fallidos, aprobaciones pendientes > 24 h.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/04-conocimiento/13-kpis|13-kpis]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-ANALITICA|MCP-ANALITICA]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/02-backlog|02-backlog]]
+- [[paquetes/subacuatico/paquete/04-conocimiento/10-kpis|10-kpis]]

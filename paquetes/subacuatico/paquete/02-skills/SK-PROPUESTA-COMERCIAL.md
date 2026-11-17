@@ -43,3 +43,12 @@ Cuando un agente autorizado (DW-14) necesite: prepara propuestas con catálogo, 
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[DW-14-comercial-partnerships]]
+- [[SK-COPY-REDES]]
+- [[SK-MEDIA-KIT]]
+- [[SK-NEWSLETTER]]
+- [[SK-ONBOARDING-CLIENTE]]
+- [[MCP-ODOO]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

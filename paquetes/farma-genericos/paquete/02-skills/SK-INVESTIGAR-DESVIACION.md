@@ -35,3 +35,13 @@ Cuando un agente autorizado (DW-04) lo necesite.
 
 ## Nivel de riesgo
 Alto
+
+## Notas relacionadas
+- [[DW-04-desviaciones-y-capa]]
+- [[SK-EVALUAR-CAMBIO]]
+- [[SK-INVESTIGAR-OOS]]
+- [[SK-PROPONER-CAPA]]
+- [[SK-REVISAR-REGISTRO-LOTE]]
+- [[MCP-ERP]]
+- [[MCP-LIMS]]
+- [[MCP-QMS]]

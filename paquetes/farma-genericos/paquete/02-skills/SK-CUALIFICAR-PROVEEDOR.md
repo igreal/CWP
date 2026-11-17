@@ -33,3 +33,12 @@ Cuando un agente autorizado (DW-16) lo necesite.
 
 ## Nivel de riesgo
 Medio
+
+## Notas relacionadas
+- [[DW-16-proveedores-y-cualificacion]]
+- [[SK-EVALUAR-CAMBIO]]
+- [[SK-EVALUAR-RIESGO-Q9]]
+- [[SK-PREVISION-DEMANDA]]
+- [[SK-REDACTAR-SOP]]
+- [[MCP-DMS]]
+- [[MCP-QMS]]

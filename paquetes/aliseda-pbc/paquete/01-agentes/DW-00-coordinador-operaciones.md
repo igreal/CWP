@@ -28,8 +28,8 @@ Que ninguna propuesta, alerta, examen o requerimiento se quede sin atender ni fu
 ## MCP y permisos
 | MCP | Tools concedidas |
 |---|---|
-| MCP-PBC | `pbc_registro` |
-| MCP-UTILS | `fs_listar` |
+| [[MCP-PBC]] | `pbc_registro` |
+| [[MCP-UTILS]] | `fs_listar` |
 | MCP-SHEETS | `sheets_consultar`, `sheets_metadatos`, `sheets_anexar_fila` |
 
 ## Guardarraíles específicos
@@ -58,3 +58,13 @@ Trabajas para el departamento PBC de Aliseda (gestión subcontratada de PBC/FT).
 - Los exámenes especiales se citan solo por código; nunca se describe su objeto fuera del equipo autorizado.
 - Al terminar, resume en 3-6 líneas qué has hecho y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[DW-03-screening-alertas]]
+- [[DW-04-analisis-propuestas]]
+- [[paquetes/aliseda-pbc/paquete/02-skills/SK-PARTE-DIARIO|SK-PARTE-DIARIO]]
+- [[MCP-PBC]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[MCP-UTILS]]
+- [[DW-00-coordinador-de-operaciones-digitales]]
+- [[paquetes/fincas/paquete/01-agentes/DW-00-coordinador-operaciones|DW-00-coordinador-operaciones]]

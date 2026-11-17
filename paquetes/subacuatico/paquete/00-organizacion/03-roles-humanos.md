@@ -42,7 +42,7 @@ Los humanos no producen en serie: **definen criterio, aprueban, firman, responde
 
 - Administra CWP, el nodo ZGX (Ollama, ComfyUI), los MCP y la seguridad.
 - Supervisa DW-00 y DW-09. Aprueba nuevos modelos generativos (licencia de uso comercial incluida), cambios de *prompts*, skills y permisos.
-- Responsable del inventario de sistemas de IA, de la conformidad con el art. 50 (marcado y etiquetado), de protección de datos y del procedimiento de retirada de contenidos.
+- Responsable del inventario de sistemas de IA, de la conformidad con el art. 50 (marcado y etiquetado), de protección de datos y del procedimiento de retirada de [[contenidos]].
 
 ## HUM-06 · Panel Científico-Técnico (colaboradores externos)
 
@@ -63,3 +63,9 @@ Fotógrafos y videógrafos subacuáticos, centros de buceo colaboradores y model
 | HUM-04 | HUM-01 | — |
 | HUM-05 | Soporte técnico externo | Sin cambios de permisos ni modelos |
 | HUM-06 | Segundo colaborador del panel | — |
+
+## Notas relacionadas
+- [[paquetes/farma-genericos/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]
+- [[paquetes/subacuatico/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/subacuatico/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/subacuatico/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]

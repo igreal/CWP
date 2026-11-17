@@ -30,3 +30,15 @@ SOPs, registros maestros, informes y certificados.
 
 ## Seguridad
 - Toda llamada queda en la auditoría de CWP.
+
+## Notas relacionadas
+- [[DW-02-redactor-de-dossier-ctd]]
+- [[DW-05-revision-de-registros-de-lote]]
+- [[DW-07-documentacion-gxp-y-sops]]
+- [[DW-11-licitaciones-hospitalarias]]
+- [[DW-15-integridad-de-datos-y-auditoria-de-ia]]
+- [[DW-16-proveedores-y-cualificacion]]
+- [[MCP-QMS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-RIM]]
+- [[MCP-SAFETY]]

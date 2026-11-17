@@ -33,7 +33,15 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 - DW-11 · Rendimiento y Paid Media
 
 ## Skills que lo utilizan
-SK-PLAN-EDITORIAL, SK-INVESTIGACION-SEO, SK-SEO-ONPAGE, SK-INFORME-RENDIMIENTO
+[[SK-PLAN-EDITORIAL]], [[SK-INVESTIGACION-SEO]], SK-SEO-ONPAGE, SK-INFORME-RENDIMIENTO
 
 ## Seguridad
 - Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+
+## Notas relacionadas
+- [[DW-01-estratega-contenidos-seo]]
+- [[DW-11-rendimiento-paid-media]]
+- [[MCP-ADS]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-ANALITICA|MCP-ANALITICA]]
+- [[MCP-CMS]]
+- [[MCP-NEWSLETTER]]

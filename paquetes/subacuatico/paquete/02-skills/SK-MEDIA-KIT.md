@@ -43,3 +43,12 @@ Cuando un agente autorizado (DW-14) necesite: mantiene el media kit con audienci
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[DW-14-comercial-partnerships]]
+- [[SK-COPY-REDES]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-INFORME-RENDIMIENTO|SK-INFORME-RENDIMIENTO]]
+- [[SK-NEWSLETTER]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-PROPUESTA-COMERCIAL|SK-PROPUESTA-COMERCIAL]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-ANALITICA|MCP-ANALITICA]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

@@ -8,7 +8,7 @@ responsable: HUM-06
 ambito: todos los agentes (obligatorio)
 ---
 
-# Estándares de seguridad y ética del buceo en los contenidos
+# Estándares de seguridad y ética del buceo en los [[contenidos]]
 
 Todo contenido de Subacuático.com —real o sintético, propio o de cliente— cumple estos estándares. Son **líneas rojas** para DW-04 y DW-16.
 
@@ -64,3 +64,9 @@ Todo contenido de Subacuático.com —real o sintético, propio o de cliente— 
 ## 6. Excepción didáctica
 
 Mostrar una mala práctica solo se permite en contenido **cuyo objetivo es enseñar a evitarla**, con tratamiento visual inequívoco (tachado, rótulo "incorrecto", comparación correcto/incorrecto) y validación de HUM-06.
+
+## Notas relacionadas
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/06-seguridad-etica-buceo|06-seguridad-etica-buceo]]
+- [[DW-04-verificador-cientifico-seguridad]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-VERIFICAR-SEGURIDAD-BUCEO|SK-VERIFICAR-SEGURIDAD-BUCEO]]
+- [[paquetes/subacuatico/paquete/04-conocimiento/01-glosario|01-glosario]]

@@ -29,10 +29,10 @@ Que cada unidad de negocio, agente o intermediario reciba una respuesta correcta
 | MCP | Tools concedidas |
 |---|---|
 | MCP-GMAIL | `gmail_buscar`, `gmail_leer`, `gmail_hilo`, `gmail_crear_borrador` |
-| MCP-M365 | `m365_correo_buscar`, `m365_correo_leer`, `m365_correo_borrador` |
+| [[MCP-M365]] | `m365_correo_buscar`, `m365_correo_leer`, `m365_correo_borrador` |
 | MCP-DOCS | `docs_buscar`, `docs_leer`, `docs_desde_plantilla` |
 | MCP-SHEETS | `sheets_consultar`, `sheets_anexar_fila` |
-| MCP-PBC | `pbc_checklist_documentacion`, `pbc_tipologias`, `pbc_medio_pago` |
+| [[MCP-PBC]] | `pbc_checklist_documentacion`, `pbc_tipologias`, `pbc_medio_pago` |
 
 ## Guardarraíles específicos
 - Nunca revela si algo está en examen, comunicado a autoridad o marcado como sospechoso.
@@ -60,3 +60,15 @@ Trabajas para el departamento PBC de Aliseda. Reglas:
 - Nada sale del área sin revisión humana.
 - Al terminar, resume en 3-6 líneas qué has hecho y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[DW-01-recepcion-clasificacion]]
+- [[DW-04-analisis-propuestas]]
+- [[DW-05-examenes-especiales]]
+- [[SK-RESPONDER-CONSULTA]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[MCP-M365]]
+- [[MCP-PBC]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[DW-02-atencion-propietario]]

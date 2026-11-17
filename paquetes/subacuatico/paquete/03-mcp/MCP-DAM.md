@@ -45,9 +45,26 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 - DW-16 · Control de Calidad Visual
 
 ## Skills que lo utilizan
-SK-VERIFICAR-ESPECIES, SK-VERIFICAR-SEGURIDAD-BUCEO, SK-GENERAR-IMAGEN, SK-EDICION-IMAGEN, SK-ILUSTRACION-CIENTIFICA-TECNICA, SK-ESQUEMA-PUNTO-INMERSION, SK-PRODUCTO-EN-ESCENA, SK-AVATAR-CONSISTENTE, SK-STORYBOARD, SK-GENERAR-VIDEO, SK-MONTAJE-VIDEO, SK-LOCUCION-SINTETICA, SK-MUSICA-Y-SONIDO, SK-PROCEDENCIA-C2PA, SK-REVISION-DERECHOS, SK-CONSENTIMIENTO-IMAGEN-VOZ, SK-QA-VISUAL-IA, SK-QA-MARCA, SK-PUBLICAR-CMS, SK-PROGRAMAR-REDES, SK-CATALOGAR-ACTIVO, SK-LICENCIAR-STOCK, SK-ONBOARDING-CLIENTE
+[[SK-VERIFICAR-ESPECIES]], SK-VERIFICAR-SEGURIDAD-BUCEO, [[SK-GENERAR-IMAGEN]], [[SK-EDICION-IMAGEN]], [[SK-ILUSTRACION-CIENTIFICA-TECNICA]], [[SK-ESQUEMA-PUNTO-INMERSION]], [[SK-PRODUCTO-EN-ESCENA]], [[SK-AVATAR-CONSISTENTE]], [[SK-STORYBOARD]], [[SK-GENERAR-VIDEO]], [[SK-MONTAJE-VIDEO]], [[SK-LOCUCION-SINTETICA]], [[SK-MUSICA-Y-SONIDO]], [[SK-PROCEDENCIA-C2PA]], [[SK-REVISION-DERECHOS]], [[SK-CONSENTIMIENTO-IMAGEN-VOZ]], [[SK-QA-VISUAL-IA]], [[SK-QA-MARCA]], [[SK-PUBLICAR-CMS]], [[SK-PROGRAMAR-REDES]], [[SK-CATALOGAR-ACTIVO]], [[SK-LICENCIAR-STOCK]], [[SK-ONBOARDING-CLIENTE]]
 
 ## Seguridad
 - Borrado solo humano.
 - Entregas y publicación solo de la versión marcada.
 - Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+
+## Notas relacionadas
+- [[DW-02-investigador-documentalista]]
+- [[DW-03-redactor-editorial]]
+- [[DW-04-verificador-cientifico-seguridad]]
+- [[DW-05-director-arte-sintetico]]
+- [[DW-06-productor-video-animacion]]
+- [[DW-07-voz-audio]]
+- [[DW-09-cumplimiento-procedencia-derechos]]
+- [[DW-10-publicacion-comunidad]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[DW-15-gestor-activos]]
+- [[DW-16-control-calidad-visual]]
+- [[MCP-COMFYUI]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-FIRMA|MCP-FIRMA]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

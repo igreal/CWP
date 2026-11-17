@@ -81,7 +81,7 @@ seguimiento:
   bloqueo_horas: 48
 ---
 
-# SOP-01 · Boletín semanal de inteligencia
+# [[SOP-01]] · Boletín semanal de inteligencia
 
 Salida principal: del barrido al email en la lista de distribución.
 
@@ -121,3 +121,17 @@ flowchart LR
   cumplimiento --> aprobacion
   aprobacion --> envio
 ```
+
+## Notas relacionadas
+- [[DW-01-vigia-web]]
+- [[DW-08-vigia-mercado]]
+- [[DW-11-analista-sectorial]]
+- [[DW-12-analista-hipotesis]]
+- [[DW-13-abogado-del-diablo]]
+- [[DW-18-editor-jefe-boletin]]
+- [[DW-22-cumplimiento-fuentes]]
+- [[DW-23-verificador-procedencia]]
+- [[SOP-02-alerta-flash]]
+- [[SOP-05-hip-tesis-y-predicciones]]
+- [[SOP-06-resoluci-n-de-predicciones-y-track-record]]
+- [[SOP-10-informe-trimestral-y-due-diligence-comercial]]

@@ -35,3 +35,13 @@ Cuando un agente autorizado (DW-08, DW-09, DW-13) lo necesite.
 
 ## Nivel de riesgo
 Alto
+
+## Notas relacionadas
+- [[DW-08-recepcion-de-casos-de-farmacovigilancia]]
+- [[DW-09-vigilancia-de-literatura-cientifica]]
+- [[DW-13-informacion-medica]]
+- [[SK-CODIFICAR-MEDDRA]]
+- [[SK-CRIBADO-LITERATURA]]
+- [[SK-RESPONDER-CONSULTA-MEDICA]]
+- [[MCP-SAFETY]]
+- [[SOP-04]]

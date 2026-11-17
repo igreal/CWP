@@ -47,3 +47,17 @@ Para todos los programas salvo Amazon, el texto enlaza a `https://www.subacuatic
 ## Ingresos
 
 HUM-05 descarga cada mes (día 3) los informes CSV de cada red a `afiliados/informes/` con el nombre `<programa>-<AAAA-MM>.csv`. DW-08 los importa (`af_importar_ingresos`) y DW-07 incorpora la comisión por pieza a la pestaña Métricas y al informe mensual.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/conocimiento_departamentos/buceo/conocimiento/08-afiliacion-programas|08-afiliacion-programas]]
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-01-director-creativo|DW-01-director-creativo]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-03-redactor|DW-03-redactor]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-05-responsable-calidad|DW-05-responsable-calidad]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-06-responsable-publicacion|DW-06-responsable-publicacion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-07-responsable-analitica|DW-07-responsable-analitica]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-08-gestor-afiliacion|DW-08-gestor-afiliacion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-09-alianzas-patrocinios|DW-09-alianzas-patrocinios]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-AFILIADOS|MCP-AFILIADOS]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/09-afiliacion-playbook|09-afiliacion-playbook]]

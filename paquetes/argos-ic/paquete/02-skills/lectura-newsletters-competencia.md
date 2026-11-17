@@ -28,3 +28,10 @@ guardrails:
 
 **Guardarraíles:**
 - Solo newsletters públicas a las que la empresa se suscribió con su identidad real.
+
+## Notas relacionadas
+- [[DW-07-vigia-medios]]
+- [[gestion-bajas]]
+- [[triaje-senales]]
+- [[wargame]]
+- [[KB-FUE-01-catalogo-fuentes]]

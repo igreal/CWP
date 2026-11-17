@@ -59,3 +59,13 @@ Hay entre 1 y 10 filas nuevas en Radar con Señal "tendencia" y URL, y se ha env
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto público.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/conocimiento_departamentos/ahorro/skills/SK-INVESTIGAR-TEMAS|SK-INVESTIGAR-TEMAS]]
+- [[paquetes/2bajocero/conocimiento_departamentos/ahorro/skills/SK-MANTENER-BACKLOG|SK-MANTENER-BACKLOG]]
+- [[paquetes/2bajocero/conocimiento_departamentos/ahorro/skills/SK-PUNTUAR-IDEA|SK-PUNTUAR-IDEA]]
+- [[DW-12-vigia-tendencias]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-VIGILAR-TENDENCIAS|SK-VIGILAR-TENDENCIAS]]
+- [[MCP-CONTENIDOS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-INVESTIGACION|MCP-INVESTIGACION]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-YOUTUBE|MCP-YOUTUBE]]

@@ -20,3 +20,9 @@ ambito: todos los agentes
 | Pendientes de documentación > 15 días | ≤ 5 % |
 | Cifras de informes trazables al registro | 100 % |
 | Dictámenes/decisiones con evidencia documental | 100 % |
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/01-agentes/DW-00-coordinador-operaciones|DW-00-coordinador-operaciones]]
+- [[DW-02-admision-mdd]]
+- [[DW-04-analisis-propuestas]]
+- [[12-kpis]]

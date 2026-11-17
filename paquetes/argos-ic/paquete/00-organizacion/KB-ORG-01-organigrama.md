@@ -28,3 +28,9 @@ flowchart TB
 | U-SIM | Simulación y estrategia | HUM-03 | `#b45309` | DW-16, DW-17 |
 | U-ENT | Entrega y difusión | HUM-01 | `#be123c` | DW-18, DW-19, DW-20, DW-21 |
 | U-CUM | Cumplimiento y procedencia | HUM-06 | `#475569` | DW-22, DW-23 |
+
+## Notas relacionadas
+- [[KB-ORG-03-mapa-agentes]]
+- [[KB-ORG-04-mcp-tools]]
+- [[KB-ORG-05-canales]]
+- [[paquetes/argos-ic/paquete/07-implantacion/01-hoja-de-ruta|01-hoja-de-ruta]]

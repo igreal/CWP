@@ -33,3 +33,11 @@ Cuando un agente autorizado (DW-03) lo necesite.
 
 ## Nivel de riesgo
 Alto
+
+## Notas relacionadas
+- [[DW-03-variaciones-y-ciclo-de-vida]]
+- [[SK-CODIFICAR-MEDDRA]]
+- [[SK-REDACTAR-MODULO-CTD]]
+- [[SK-VERIFICAR-COHERENCIA-DOSSIER]]
+- [[paquetes/farma-genericos/paquete/02-skills/SK-VIGILANCIA-NORMATIVA|SK-VIGILANCIA-NORMATIVA]]
+- [[MCP-RIM]]

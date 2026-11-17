@@ -46,3 +46,12 @@ Según el calendario fiscal (`KB-FISCALIDAD`).
 
 ## Nivel de riesgo
 Alto: impacto económico o legal (plazos, deudas, acuerdos); revisión humana obligatoria y doble comprobación.
+
+## Notas relacionadas
+- [[DW-05-contabilidad]]
+- [[SK-CERTIFICADO-DEUDA]]
+- [[SK-CONTROL-MOROSIDAD]]
+- [[SK-LIQUIDACION-EJERCICIO]]
+- [[SK-NOTIFICAR-ACUERDOS]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

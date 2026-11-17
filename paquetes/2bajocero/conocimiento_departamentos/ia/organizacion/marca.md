@@ -25,3 +25,9 @@ ambito: todos los agentes
   - Clonar la voz o la imagen de personas reales sin permiso.
 - Cumplimiento: capacidades y precios de herramientas con fecha de prueba y enlace; referencias al Reglamento de IA y al RGPD con enlace oficial; contenido generado con IA etiquetado; afiliación y patrocinio siempre declarados (KB-NORMATIVA-PUBLICIDAD); toda pieza pública tiene un aprobador humano identificado.
 - Ingresos: B2B (talleres, implantación de agentes con CWP, consultoría), cursos y plantillas de flujos, afiliación a software de IA y patrocinios.
+
+## Notas relacionadas
+- [[kit-base-generico]]
+- [[paquetes/2bajocero/conocimiento_departamentos/ia/conocimiento/06-seguridad-etica|06-seguridad-etica]]
+- [[paquetes/2bajocero/conocimiento_departamentos/ia/organizacion/01-empresa|01-empresa]]
+- [[paquetes/2bajocero/conocimiento_departamentos/pymes/organizacion/marca|marca]]

@@ -28,3 +28,10 @@ guardrails:
 
 **Guardarraíles:**
 - No cambia configuración.
+
+## Notas relacionadas
+- [[DW-10-calidad-dato]]
+- [[barrido-fuente]]
+- [[coordinacion-ciclo-inteligencia]]
+- [[respuesta-lectores]]
+- [[revision-cumplimiento]]

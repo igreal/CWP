@@ -22,3 +22,10 @@ Medición, histórico y conclusiones para el Director Creativo.
 | 6 | Informe semanal y mensual a la dirección | DW-07 | SK-INFORME-RENDIMIENTO | Informe | Lunes / día 4 |
 
 Sin conclusiones con menos de 7 días de datos (hipótesis).
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-07-responsable-analitica|DW-07-responsable-analitica]]
+- [[paquetes/2bajocero/kit-base/paquete/05-procedimientos/SOP-09-analitica|SOP-09-analitica]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-07-responsable-analitica|DW-07-responsable-analitica]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-CONCLUSIONES|SK-CONCLUSIONES]]
+- [[paquetes/subacuatico-afiliados/paquete/05-procedimientos/SOP-02-ideacion-backlog|SOP-02-ideacion-backlog]]

@@ -27,7 +27,7 @@ A diario, después de puntuar; y siempre que la reserva de Pendiente baje de 10.
 1. backlog_resumen: ideas_listas (Pendiente) y días cubiertos con piezas Planificado de los próximos 10 días; backlog_listar(estado="idea,borrador", orden="fecha") para ver la reserva.
 2. Caducidad: las ideas ligadas a una fecha caducan pasada la fecha; las prácticas guiadas no caducan, pero se revisan si cambia la evidencia. Marca Descartado (con motivo) o convierte en «Actualización» las caducadas.
 3. Mezcla del mes: 40 % prácticas guiadas breves (respiración, pausas, sueño), 30 % evidencia explicada (mito frente a evidencia, con fuente), 30 % hábitos y entorno (trabajo, pantallas, cuidados). Si un bloque se desvía más de 10 puntos, prioriza ideas del bloque que falta.
-4. Series: agrupa ideas que comparten formato o pilar en series reconocibles (por ejemplo, «Pausa de 60 segundos», «Mito o evidencia», «Noche tranquila»); con MCP-CONTENIDOS, serie_listar y asigna la serie.
+4. Series: agrupa ideas que comparten formato o pilar en series reconocibles (por ejemplo, «Pausa de 60 segundos», «Mito o evidencia», «Noche tranquila»); con [[MCP-CONTENIDOS]], serie_listar y asigna la serie.
 5. Código: lo asigna pieza_crear (PAU-<año>-nnnn, «Prefijo de piezas» de KB-MARCA); no lo calcules. Si responde que falta el prefijo, contenidos_configurar(prefijo="PAU") y repite.
 6. pieza_crear con los campos de ideación de KB-BACKLOG: titulo (título propuesto), formato (tipo de pieza), estado "idea" (Pendiente), prioridad, responsable "DW-02", serie_id y datos_json con tema, categoria (pilar), palabra_clave, intencion, afiliacion, programas, fuente (señales con URL) y notas (nota, ángulo, ganchos y caducidad).
 7. Guarda la nota y el desglose de SK-PUNTUAR-IDEA en datos.puntuacion (en el datos_json del alta o con pieza_actualizar).
@@ -56,3 +56,11 @@ Hay al menos 10 ideas Pendiente de Pausa Útil, 10 días cubiertos con Planifica
 
 ## Nivel de riesgo
 Medio: puede llegar al público si las revisiones posteriores no lo detectan.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/conocimiento_departamentos/bienestar/skills/SK-INVESTIGAR-TEMAS|SK-INVESTIGAR-TEMAS]]
+- [[paquetes/2bajocero/conocimiento_departamentos/bienestar/skills/SK-PUNTUAR-IDEA|SK-PUNTUAR-IDEA]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-01-director-creativo|DW-01-director-creativo]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-MANTENER-BACKLOG|SK-MANTENER-BACKLOG]]
+- [[MCP-CONTENIDOS]]
+- [[paquetes/2bajocero/kit-base/paquete/04-conocimiento/02-backlog|02-backlog]]

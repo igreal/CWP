@@ -36,3 +36,9 @@ Un servidor nuevo es un fichero en `servers/` con `FastMCP` y su servicio en `do
 pip install -r requirements.txt
 python -m pytest tests -q
 ```
+
+## Notas relacionadas
+- [[plataforma-saas]]
+- [[paquetes/fincas/paquete/00-organizacion/06-arquitectura-tecnica|06-arquitectura-tecnica]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/07-implantacion/01-puesta-en-marcha|01-puesta-en-marcha]]

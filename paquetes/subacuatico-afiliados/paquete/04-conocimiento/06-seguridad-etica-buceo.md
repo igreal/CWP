@@ -62,3 +62,9 @@ Subacuático influye en decisiones que afectan a la seguridad de las personas y 
 ## 4. Conservación de evidencias
 
 `revision.md`, `ia.json` y `creditos.json` se conservan en la carpeta de la pieza mientras la pieza esté publicada y 3 años después de retirarla.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/conocimiento_departamentos/buceo/conocimiento/06-seguridad-etica-buceo|06-seguridad-etica-buceo]]
+- [[paquetes/2bajocero/conocimiento_departamentos/buceo/organizacion/marca|marca]]
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[05-estandares-seguridad-etica-buceo]]

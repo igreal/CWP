@@ -48,3 +48,12 @@ Reparaciones sin proveedor con contrato, obras, renovación de contratos.
 
 ## Nivel de riesgo
 Medio: error con impacto en un propietario o proveedor, detectable en la revisión humana.
+
+## Notas relacionadas
+- [[DW-07-proveedores-presupuestos]]
+- [[SK-COMPARATIVO-PRESUPUESTOS]]
+- [[SK-COMUNICADO-VECINOS]]
+- [[SK-GESTIONAR-INCIDENCIA]]
+- [[SK-HOMOLOGAR-PROVEEDOR]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

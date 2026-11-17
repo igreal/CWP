@@ -68,3 +68,9 @@ Tono cercano y ejecutivo. Resumen al principio, decisiones que necesitamos de é
 ## Proveedores
 
 Petición concreta: comunidad, dirección, contacto para el acceso, descripción, fotos, plazo deseado, referencia `INC-…` o `PRE-…` que debe figurar en su presupuesto y factura, y datos de facturación de la comunidad (nombre y CIF).
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/fincas/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[13-proteccion-datos-y-diligencia]]
+- [[paquetes/fincas/paquete/06-plantillas/plantillas|plantillas]]

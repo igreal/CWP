@@ -8,7 +8,7 @@ propietario: DW-03
 aprobador: HUM-05
 ---
 
-# SOP-02 · Gestión de incidencias y siniestros
+# [[SOP-02]] · Gestión de incidencias y siniestros
 
 Desde el aviso hasta el cierre confirmado con quien avisó, con parte a la aseguradora cuando proceda.
 
@@ -26,3 +26,10 @@ Desde el aviso hasta el cierre confirmado con quien avisó, con parte a la asegu
 | 10 | Resolución y confirmación; cierre | DW-03 | Estado Cerrada | 7 días tras resolver |
 
 Riesgo para personas o bienes: primero la seguridad (112, empresa conservadora 24 h) y después el registro.
+
+## Notas relacionadas
+- [[DW-03-incidencias-siniestros]]
+- [[SK-GESTIONAR-INCIDENCIA]]
+- [[SK-REGISTRAR-INCIDENCIA]]
+- [[SOP-10-contratacion-proveedor]]
+- [[paquetes/fincas/paquete/06-plantillas/plantillas|plantillas]]

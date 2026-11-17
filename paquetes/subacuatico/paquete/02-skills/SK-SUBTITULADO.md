@@ -45,3 +45,13 @@ Cuando un agente autorizado (DW-06, DW-07, DW-08) necesite: genera y sincroniza 
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[DW-06-productor-video-animacion]]
+- [[DW-07-voz-audio]]
+- [[DW-08-localizacion]]
+- [[SK-GENERAR-VIDEO]]
+- [[SK-MONTAJE-VIDEO]]
+- [[SK-STORYBOARD]]
+- [[SK-TRADUCIR-ADAPTAR]]
+- [[MCP-RENDER]]

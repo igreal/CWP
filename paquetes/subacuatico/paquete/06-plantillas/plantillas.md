@@ -96,3 +96,15 @@ Revocable en cualquier momento escribiendo a {{email}}; la revocación impide nu
 ## TPL-08 · Primer contacto con clientes (agencia)
 
 > Hola {{nombre}}, soy el asistente digital de la agencia de Subacuático.com. Coordino tu proyecto junto a {{responsable_humano}}, que supervisa todo lo que te entregamos. Puedes pedir hablar con {{responsable_humano}} cuando quieras.
+
+## Notas relacionadas
+- [[paquetes/subacuatico/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[DW-03-redactor-editorial]]
+- [[DW-06-productor-video-animacion]]
+- [[DW-09-cumplimiento-procedencia-derechos]]
+- [[DW-10-publicacion-comunidad]]
+- [[DW-11-rendimiento-paid-media]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[05-estandares-seguridad-etica-buceo]]
+- [[08-tipos-de-pieza]]
+- [[SOP-02-pieza-visual-sintetica]]

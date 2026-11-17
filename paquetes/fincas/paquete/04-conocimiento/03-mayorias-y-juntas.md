@@ -48,3 +48,12 @@ Para celebrar la junta en primera convocatoria deben concurrir la **mayoría de 
 ## Ejemplo
 
 Comunidad de 24 propietarios (100 % cuotas). Asisten 14 (61 %). Acuerdo de accesibilidad (mayoría simple del total): a favor 11 propietarios con 48 % → no alcanza la mayoría de propietarios (se necesitan 13 de 24) ni la de cuotas (más del 50 %) sobre el total. Resultado: **no aprobado** con los presentes; al ser un acuerdo del 17.2 en el que computan los ausentes (17.8), queda pendiente de los 30 días. ⚠ confirmar criterio de cómputo con HUM-07 cuando el resultado dependa de los ausentes.
+
+## Notas relacionadas
+- [[DW-04-juntas-actas]]
+- [[DW-07-proveedores-presupuestos]]
+- [[DW-09-informes-cierre]]
+- [[SK-CALCULAR-MAYORIAS]]
+- [[paquetes/fincas/paquete/04-conocimiento/01-glosario|01-glosario]]
+- [[02-normativa-lph]]
+- [[SOP-03-juntas]]

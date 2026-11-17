@@ -29,3 +29,9 @@ Enfoque basado en riesgo del informe de autoevaluación anual: calificación de 
 - **Bajo** → medidas normales; simplificadas solo en los supuestos que el manual permite.
 
 La calificación se recoge en el registro y se revisa con el seguimiento continuo; los datos de cada ejercicio alimentan la autoevaluación (riesgo inherente → controles → riesgo residual → plan de mejora).
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[SK-CLASIFICAR-RIESGO]]
+- [[02-manual-pbc]]
+- [[04-tipologias]]

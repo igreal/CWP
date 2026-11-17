@@ -15,7 +15,7 @@ Departamento que presta la **gestión subcontratada de prevención de blanqueo d
 
 Un equipo humano decide, firma y responde ante el OCI, el Consejo y el SEPBLAC; los **Digital Workers** hacen el trabajo de análisis y documentación: admisión y diligencia debida, screening contra listas, análisis de propuestas (REOs, NPL, alquileres, Excent, incentivos), exámenes especiales, homologación de terceros, informes anuales y consultas de negocio.
 
-Conector de dominio propio **MCP-PBC** (scoring EBR, cribado de listas, registro de operaciones, checklists de diligencia debida, tipologías, medios de pago) junto a Excel/ficheros, Google Sheets/Docs, Gmail y Microsoft 365.
+Conector de dominio propio **[[MCP-PBC]]** (scoring EBR, cribado de listas, registro de operaciones, checklists de diligencia debida, tipologías, medios de pago) junto a Excel/ficheros, Google Sheets/Docs, Gmail y Microsoft 365.
 
 ## Estructura
 
@@ -35,3 +35,9 @@ Conector de dominio propio **MCP-PBC** (scoring EBR, cribado de listas, registro
 - IDs estables: `DW-nn` agentes, `HUM-nn` roles humanos, `SK-*` skills, `MCP-*` conectores, `KB-*` conocimiento, `SOP-nn` procedimientos.
 - Todos los agentes arrancan en **N1 (propone)**: ninguna decisión sustantiva de PBC/FT se ejecuta sin validación humana. Las comunicaciones al SEPBLAC las firma el Representante.
 - Contenido normativo basado en el manual V15 y los informes del área; verificar vigencia normativa antes de uso productivo.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]
+- [[01-normativa]]
+- [[paquetes/aliseda-pbc/paquete/07-implantacion/01-puesta-en-marcha|01-puesta-en-marcha]]

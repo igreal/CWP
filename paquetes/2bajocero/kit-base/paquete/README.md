@@ -9,7 +9,7 @@ estado: listo para importación
 idioma: es-ES
 ---
 
-# Medio de contenidos 2bajocero — kit base de un vertical
+# Medio de [[contenidos]] 2bajocero — kit base de un vertical
 
 Kit común que instala cada departamento-vertical de 2bajocero: un medio digital en español que publica en web, YouTube, Instagram, TikTok, Facebook y Telegram y vive de productos propios, B2B, afiliación y compromisos con marcas. Una **empresa híbrida**: puestos humanos que deciden, aprueban y responden, y trece **Digital Workers (DW)** que ejecutan el proceso de publicación de punta a punta y se coordinan por el bus de mensajería de CWP. La marca, el público, las fuentes, los pilares y las skills de ideación de cada vertical están en el conocimiento propio de su departamento (KB-MARCA, KB-ORG-01 y sus skills): este kit no nombra ningún vertical.
 
@@ -36,3 +36,9 @@ Sistemas conectados por MCP: contenidos (piezas, cuentas y publicaciones por dep
 - Autonomía `N0`–`N3` (`KB-ORG-04`). Los agentes trabajan solos hasta «Revisado»; **publicar, contraer compromisos con marcas y responder en público requiere aprobación humana** (HITL), y el MCP de contenidos bloquea la publicación sin QA, etiqueta de IA y aprobación.
 - Skills propias del departamento: `conocimiento_departamentos/<vertical>/skills/SK-*.md` sustituyen a la skill del kit con el mismo id.
 - Lo marcado `⚠ verificar` (comisiones, cookies, umbrales legales) se confirma antes de usarlo.
+
+## Notas relacionadas
+- [[plan-2bajocero]]
+- [[paquetes/2bajocero/kit-base/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/2bajocero/kit-base/paquete/07-implantacion/01-puesta-en-marcha|01-puesta-en-marcha]]
+- [[03-checklist-importacion]]

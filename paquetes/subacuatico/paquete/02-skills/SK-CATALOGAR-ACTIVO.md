@@ -45,3 +45,12 @@ Cuando un agente autorizado (DW-15) necesite: cataloga cualquier activo con orig
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[DW-15-gestor-activos]]
+- [[SK-LICENCIAR-STOCK]]
+- [[SK-PROCEDENCIA-C2PA]]
+- [[SK-STORYBOARD]]
+- [[SK-TRADUCIR-ADAPTAR]]
+- [[MCP-BIODIVERSIDAD]]
+- [[MCP-DAM]]

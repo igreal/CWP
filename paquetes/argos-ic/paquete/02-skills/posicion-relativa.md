@@ -26,3 +26,10 @@ guardrails:
 
 **Guardarraíles:**
 - Solo agregados, nunca clientes ni contactos concretos.
+
+## Notas relacionadas
+- [[DW-15-posicion-interna]]
+- [[analisis-semanal-sector]]
+- [[deep-dive-trimestral]]
+- [[lectura-newsletters-competencia]]
+- [[respuesta-lectores]]

@@ -47,3 +47,14 @@ Solo con aprobación de HUM-03 y HUM-01.
 
 ## Nivel de riesgo
 Alto: efecto público, legal o económico inmediato; requiere aprobación humana.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-06-responsable-publicacion|DW-06-responsable-publicacion]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-PROGRAMAR-BLOG|SK-PROGRAMAR-BLOG]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-META|MCP-META]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-TIKTOK|MCP-TIKTOK]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-YOUTUBE|MCP-YOUTUBE]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PROGRAMAR-TIKTOK|SK-PROGRAMAR-TIKTOK]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-RETIRAR-CORREGIR|SK-RETIRAR-CORREGIR]]
+- [[paquetes/subacuatico-afiliados/paquete/05-procedimientos/SOP-10-retirada-correccion|SOP-10-retirada-correccion]]

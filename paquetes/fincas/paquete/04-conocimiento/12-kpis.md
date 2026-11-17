@@ -26,3 +26,11 @@ ambito: DW-00, DW-09; HUM-01
 | Certificados | Certificados de deuda en plazo | 100 % ≤ 7 días naturales | Comunicaciones |
 | Cumplimiento | Obligaciones vencidas sin gestionar | 0 | Calendario |
 | Presidentes | Informe mensual enviado | 100 % antes del día 10 | Comunicaciones |
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/fincas/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/fincas/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[paquetes/fincas/paquete/01-agentes/DW-00-coordinador-operaciones|DW-00-coordinador-operaciones]]
+- [[DW-02-atencion-propietario]]
+- [[DW-09-informes-cierre]]

@@ -45,3 +45,9 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - Toda generación con IA se registra en `ia.json` y marca la pieza como contenido con IA.
 - Los prompts visuales llevan las reglas de seguridad y estilo del departamento, sin marcas ni textos salvo autorización.
 - Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-TIKTOK|MCP-TIKTOK]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-MEDIA|MCP-MEDIA]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

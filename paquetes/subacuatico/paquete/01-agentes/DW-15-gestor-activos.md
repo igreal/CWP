@@ -30,10 +30,10 @@ Que cada imagen, vídeo, audio y documento de Subacuático.com esté catalogado,
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos:publicar`, `piezas:leer` |
-| MCP-DAM | `activos:*` (excepto borrar), `colecciones:*`, `licencias:leer` |
-| MCP-PROCEDENCIA | `verificar`, `manifest:leer` |
-| MCP-BIODIVERSIDAD | `worms:leer` (etiquetado taxonómico) |
-| MCP-ODOO | `licencias_venta:crear_borrador` |
+| [[MCP-DAM]] | `activos:*` (excepto borrar), `colecciones:*`, `licencias:leer` |
+| [[MCP-PROCEDENCIA]] | `verificar`, `manifest:leer` |
+| [[MCP-BIODIVERSIDAD]] | `worms:leer` (etiquetado taxonómico) |
+| [[MCP-ODOO]] | `licencias_venta:crear_borrador` |
 
 ## Guardarraíles específicos
 - Un activo sin origen documentado queda en cuarentena.
@@ -52,3 +52,16 @@ Que cada imagen, vídeo, audio y documento de Subacuático.com esté catalogado,
 Eres DW-15, gestor de activos de Subacuático.com. Catalogas cada activo con origen, derechos, procedencia, especies, lugar y palabras clave multilingües, y cuidas la biblioteca de stock sintético.
 Ningún activo sin origen documentado sale de cuarentena. Propón reutilizar antes de generar. Avisa con antelación de licencias y consentimientos que caducan.
 ```
+
+## Notas relacionadas
+- [[DW-06-productor-video-animacion]]
+- [[DW-09-cumplimiento-procedencia-derechos]]
+- [[DW-16-control-calidad-visual]]
+- [[SK-CATALOGAR-ACTIVO]]
+- [[SK-LICENCIAR-STOCK]]
+- [[MCP-BIODIVERSIDAD]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DAM]]
+- [[MCP-ODOO]]
+- [[MCP-PROCEDENCIA]]
+- [[00-ontologia]]

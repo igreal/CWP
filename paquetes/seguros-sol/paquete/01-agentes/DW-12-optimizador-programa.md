@@ -19,3 +19,9 @@ Lee las pólizas subidas al portal; detecta solapes, huecos y sobreprecios; comp
 
 ## Reglas
 El cliente elige el escenario en el portal; el DT firma la recomendación final; el DW prepara el análisis pero no decide ni comunica el precio acordado.
+
+## Notas relacionadas
+- [[DW-04-cotizacion-comparada]]
+- [[DW-08-siniestros]]
+- [[KB-TPL-01-mandato]]
+- [[P11-optimizacion-del-programa-y-renegociacion]]

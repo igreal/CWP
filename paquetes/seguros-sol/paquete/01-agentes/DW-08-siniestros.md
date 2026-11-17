@@ -19,3 +19,9 @@ Recibe el siniestro por portal, email o WhatsApp; lo abre con la aseguradora; pi
 
 ## Reglas
 Si el siniestro pasa de 6.000 € o hay daños personales, lo lleva un humano; el DW lo prepara, acompaña y documenta pero no decide.
+
+## Notas relacionadas
+- [[DW-09-quejas-atencion]]
+- [[DW-12-optimizador-programa]]
+- [[apertura-siniestro]]
+- [[P08-siniestros-apertura-seguimiento-y-cierre]]

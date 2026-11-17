@@ -17,3 +17,10 @@ ambito: DW-00
 | `icsr` | Farmacovigilancia | DW-08 | HUM-04 | N1 | — |
 | `oferta` | Comercial | DW-11 · DW-10 | HUM-06 | N1 | — |
 | `sop` | Calidad | DW-07 | HUM-02 | N2 | — |
+
+## Notas relacionadas
+- [[paquetes/farma-genericos/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/farma-genericos/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[DW-00-coordinador-de-operaciones-digitales]]
+- [[14-tipos-de-expediente]]
+- [[08-tipos-de-pieza]]

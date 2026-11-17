@@ -32,8 +32,17 @@ Los *scopes* concretos de cada agente están en su ficha (sección *MCP y permis
 - DW-14 · Comercial y Partnerships
 
 ## Skills que lo utilizan
-SK-PLAN-EDITORIAL, SK-INFORME-RENDIMIENTO, SK-MEDIA-KIT
+[[SK-PLAN-EDITORIAL]], SK-INFORME-RENDIMIENTO, [[SK-MEDIA-KIT]]
 
 ## Seguridad
 - Sin datos personales.
 - Toda llamada se registra en la auditoría de CWP con `agente_id`, `tarea_id`, `pieza_id`, parámetros (con datos sensibles enmascarados) y resultado.
+
+## Notas relacionadas
+- [[DW-01-estratega-contenidos-seo]]
+- [[DW-11-rendimiento-paid-media]]
+- [[DW-14-comercial-partnerships]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-FIRMA|MCP-FIRMA]]
+- [[MCP-NEWSLETTER]]
+- [[MCP-SEO]]
+- [[MCP-WEB]]

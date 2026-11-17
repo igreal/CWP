@@ -8,7 +8,7 @@ propietario: DW-03
 aprobador: HUM-08
 ---
 
-# SOP-03 · Screening y gestión de alertas
+# [[SOP-03]] · Screening y gestión de alertas
 
 | # | Paso | Quién | Salida | Plazo |
 |---|---|---|---|---|
@@ -18,3 +18,10 @@ aprobador: HUM-08
 | 4 | Cierre del descarte | HUM-08 | Alerta cerrada | — |
 | 5 | Positivo/dudoso → urgente a DW-05 y HUM-08 | DW-03 | Escalado | Inmediato |
 | 6 | Actualización de la pestaña Alertas y registro | DW-03 | Trazabilidad | — |
+
+## Notas relacionadas
+- [[DW-03-screening-alertas]]
+- [[SK-GESTION-ALERTAS]]
+- [[SK-SCREENING-LISTAS]]
+- [[06-listas-screening]]
+- [[SOP-02-incidencias-y-siniestros]]

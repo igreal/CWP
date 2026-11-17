@@ -51,3 +51,9 @@ Se cargan **desactivadas**. Actívalas por fases (Organización → Agentes → 
 ## 5. Paso a modo público
 
 Solo cuando IMP-02 lo indique y con autorización de HUM-01: `SUBACUATICO_MODO_PUBLICACION=publico` en `.env.mac`, `./cwp-mac.sh up`, y pedir a DW-06 que reprograme lo retenido (`ig_reprogramar`, `tt_reprogramar`, `wp_programar`, `yt_actualizar_video`).
+
+## Notas relacionadas
+- [[plataforma-saas]]
+- [[subacuatico]]
+- [[paquetes/2bajocero/kit-base/paquete/07-implantacion/01-puesta-en-marcha|01-puesta-en-marcha]]
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/06-arquitectura-tecnica|06-arquitectura-tecnica]]

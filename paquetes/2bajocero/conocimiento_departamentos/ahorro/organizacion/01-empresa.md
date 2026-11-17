@@ -34,3 +34,9 @@ precios y tarifas con fecha y fuente (CNMC, comercializadora, BOE); comisiones d
 
 ## Ingresos
 afiliación a comparadores y comercializadoras (pago por contrato), afiliación de productos de hogar, plantillas de presupuesto doméstico, patrocinios y acuerdos B2B.
+
+## Notas relacionadas
+- [[kit-base-generico]]
+- [[paquetes/2bajocero/conocimiento_departamentos/ahorro/conocimiento/06-seguridad-etica|06-seguridad-etica]]
+- [[paquetes/2bajocero/conocimiento_departamentos/ahorro/organizacion/marca|marca]]
+- [[paquetes/2bajocero/conocimiento_departamentos/ahorro/skills/SK-INVESTIGAR-TEMAS|SK-INVESTIGAR-TEMAS]]

@@ -47,3 +47,14 @@ Prepara y publica, con aprobación, respuestas a comentarios.
 
 ## Nivel de riesgo
 Alto: efecto público, legal o económico inmediato; requiere aprobación humana.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-10-comunidad|DW-10-comunidad]]
+- [[MCP-CONTENIDOS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-META|MCP-META]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-YOUTUBE|MCP-YOUTUBE]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-MODERAR-RESPONDER|SK-MODERAR-RESPONDER]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PROGRAMAR-BLOG|SK-PROGRAMAR-BLOG]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PROGRAMAR-INSTAGRAM|SK-PROGRAMAR-INSTAGRAM]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PROGRAMAR-YOUTUBE|SK-PROGRAMAR-YOUTUBE]]

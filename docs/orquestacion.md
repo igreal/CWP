@@ -61,3 +61,9 @@ externo siguen necesitando aprobación.
 
 Procesos del mapa ejecutables: lanzar un SOP como expediente con un encargo por paso y su puesto
 responsable, y que el coordinador (DW-00) abra expedientes a partir del correo entrante.
+
+## Notas relacionadas
+- [[descubrimiento-transformacion]]
+- [[mensajeria]]
+- [[spider]]
+- [[paquetes/farma-genericos/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]

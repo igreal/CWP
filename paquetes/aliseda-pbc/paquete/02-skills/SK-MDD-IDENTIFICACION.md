@@ -42,3 +42,13 @@ En toda admisión de cliente o interviniente.
 
 ## Nivel de riesgo
 Alto: admisión errónea expone a la entidad a BC/FT y a sanción.
+
+## Notas relacionadas
+- [[DW-02-admision-mdd]]
+- [[SK-CLASIFICAR-RIESGO]]
+- [[SK-HOMOLOGACION-TERCEROS]]
+- [[SK-TITULAR-REAL]]
+- [[MCP-PBC]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[MCP-UTILS]]
+- [[05-documentacion]]

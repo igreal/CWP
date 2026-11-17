@@ -106,3 +106,9 @@ R = realiza · A = aprueba · C = consultado · I = informado
 | Licencia de *stock* sintético | DW-15 | DW-09 | HUM-02 | DW-17 | — |
 | Retirada de contenido (reclamación) | DW-09 | — | HUM-05 (+ HUM-01) | DW-10 | Reclamante |
 | Presupuestos y facturas | DW-17 | — | HUM-01 | DW-13, DW-14 | — |
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DAM]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

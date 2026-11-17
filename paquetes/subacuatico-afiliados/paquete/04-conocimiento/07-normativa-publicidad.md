@@ -58,3 +58,17 @@ Revisada a 13/10/2026. No es asesoramiento jurídico: lo marcado `⚠ verificar`
 ## 6. Protección de datos
 
 Comentarios, correos de marcas y analítica: RGPD y LOPDGDD. Base: interés legítimo para responder y gestionar relaciones comerciales; GA4 con banner de consentimiento en la web (responsabilidad de HUM-06). Los agentes no exportan datos personales fuera de los sistemas autorizados.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/04-conocimiento/07-normativa-publicidad|07-normativa-publicidad]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-03-redactor|DW-03-redactor]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-04-disenador-video|DW-04-disenador-video]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-05-responsable-calidad|DW-05-responsable-calidad]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-06-responsable-publicacion|DW-06-responsable-publicacion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-08-gestor-afiliacion|DW-08-gestor-afiliacion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-09-alianzas-patrocinios|DW-09-alianzas-patrocinios]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-10-comunidad|DW-10-comunidad]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-11-verificador-seguridad|DW-11-verificador-seguridad]]
+- [[paquetes/subacuatico/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[02-normativa-marco]]
+- [[paquetes/subacuatico/paquete/04-conocimiento/09-politicas|09-politicas]]

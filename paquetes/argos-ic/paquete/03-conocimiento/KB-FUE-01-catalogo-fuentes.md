@@ -36,3 +36,9 @@ LinkedIn, Facebook, Instagram, X, Glassdoor, Indeed, InfoJobs y Trustpilot (sus 
 ## Pendientes (5.x)
 
 Google Ads Transparency (sin API oficial), Teams/LinkedIn (sin vía lícita), bases de pago de tráfico (Similarweb) y de financiación (Crunchbase, PitchBook) con contrato.
+
+## Notas relacionadas
+- [[KB-ORG-04-mcp-tools]]
+- [[lectura-newsletters-competencia]]
+- [[KB-LEG-01-marco-legal]]
+- [[KB-MET-02-senales-y-relevancia]]

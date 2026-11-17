@@ -22,15 +22,15 @@ Que cada operación de las líneas de negocio (REOs, NPL/préstamos, alquileres,
 ## Job description
 - Analizar propuestas y lotes de operaciones: importes, intervinientes, medio de pago, tipologías de la línea (`pbc_tipologias`), clasificación de riesgo (`pbc_scoring_riesgo`).
 - Verificar medio de pago admitido (`pbc_medio_pago`) y umbrales (p.ej., alquiler ≥120.000 €/año o 10.000 €/mes entra en perímetro).
-- Redactar el dictamen con SK-ANALIZAR-PROPUESTA y registrar la operación con `pbc_registro` (resultado propuesto).
+- Redactar el dictamen con [[SK-ANALIZAR-PROPUESTA]] y registrar la operación con `pbc_registro` (resultado propuesto).
 - Tipología de sospecha o incoherencias → examen especial a DW-05 (secreto reforzado).
 - Estadísticas de propuestas para el registro y los informes de DW-07.
 
 ## MCP y permisos
 | MCP | Tools concedidas |
 |---|---|
-| MCP-PBC | `pbc_scoring_riesgo`, `pbc_tipologias`, `pbc_medio_pago`, `pbc_registro`, `pbc_checklist_documentacion` |
-| MCP-UTILS | `excel_metadatos`, `excel_rango`, `excel_validar`, `fs_listar`, `fs_recoger` |
+| [[MCP-PBC]] | `pbc_scoring_riesgo`, `pbc_tipologias`, `pbc_medio_pago`, `pbc_registro`, `pbc_checklist_documentacion` |
+| [[MCP-UTILS]] | `excel_metadatos`, `excel_rango`, `excel_validar`, `fs_listar`, `fs_recoger` |
 | MCP-SHEETS | `sheets_consultar`, `sheets_anexar_fila`, `sheets_actualizar_fila` |
 | MCP-DOCS | `docs_leer`, `docs_desde_plantilla`, `docs_exportar_pdf` |
 
@@ -62,3 +62,15 @@ Trabajas para el departamento PBC de Aliseda. Reglas:
 - Nada sale del área sin revisión humana.
 - Al terminar, resume en 3-6 líneas qué has hecho y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[DW-02-admision-mdd]]
+- [[DW-05-examenes-especiales]]
+- [[DW-06-homologacion-terceros]]
+- [[DW-07-obligaciones-informes]]
+- [[SK-ANALIZAR-PROPUESTA]]
+- [[SK-CLASIFICAR-RIESGO]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[MCP-PBC]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[MCP-UTILS]]

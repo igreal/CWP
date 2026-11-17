@@ -42,3 +42,11 @@ En caso de duda, **se comunica** a la aseguradora (es gratuito y protege los pla
 4. Cierre: indemnización cobrada (DW-05 contabiliza) o reparación terminada y conforme; incidencia a «Cerrada».
 
 Revisión semanal de siniestros abiertos > 30 días por DW-03, con recordatorio a la aseguradora.
+
+## Notas relacionadas
+- [[DW-03-incidencias-siniestros]]
+- [[DW-08-cumplimiento-calendario]]
+- [[SK-PARTE-SINIESTRO]]
+- [[paquetes/fincas/paquete/04-conocimiento/01-glosario|01-glosario]]
+- [[07-mantenimiento-e-inspecciones]]
+- [[paquetes/fincas/paquete/06-plantillas/plantillas|plantillas]]

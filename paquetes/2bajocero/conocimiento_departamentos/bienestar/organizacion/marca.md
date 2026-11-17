@@ -23,3 +23,9 @@ ambito: todos los agentes
   - Inventar testimonios o casos.
 - Cumplimiento: aviso fijo «Contenido divulgativo; no sustituye la atención de un profesional de la salud.»; ante señales de crisis en contenido o comentarios: indicar el 024 (línea de atención a la conducta suicida) y el 112, y escalar de inmediato a una persona; fuentes: organismos sanitarios y revisiones científicas; afiliación, patrocinio e IA siempre declarados; aprobador humano identificado en cada pieza.
 - Ingresos: productos digitales (guías, programas de 21 días), afiliación a libros y apps, patrocinios y bienestar laboral B2B.
+
+## Notas relacionadas
+- [[kit-base-generico]]
+- [[paquetes/2bajocero/conocimiento_departamentos/bienestar/conocimiento/06-seguridad-etica|06-seguridad-etica]]
+- [[paquetes/2bajocero/conocimiento_departamentos/bienestar/organizacion/01-empresa|01-empresa]]
+- [[paquetes/2bajocero/conocimiento_departamentos/bienestar/skills/SK-INVESTIGAR-TEMAS|SK-INVESTIGAR-TEMAS]]

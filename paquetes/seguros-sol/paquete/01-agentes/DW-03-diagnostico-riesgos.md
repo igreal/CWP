@@ -19,3 +19,9 @@ Lee la ficha del cliente (CIF, CNAE, convenio, plantilla); propone el mapa de ri
 
 ## Reglas
 El test de necesidades se documenta siempre; lo revisa el comercial si hay flotas o colectivos; nunca cierra la recomendación sin datos mínimos.
+
+## Notas relacionadas
+- [[DW-02-cualificacion-leads]]
+- [[DW-10-documentacion-erp]]
+- [[test-necesidades-idd]]
+- [[P02-diagnostico-de-riesgos-y-test-de-necesidades]]

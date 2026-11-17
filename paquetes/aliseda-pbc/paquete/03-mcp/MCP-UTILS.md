@@ -32,3 +32,9 @@ Leer y escribir los Excels de operaciones, carteras e incentivos, y gestionar lo
 | `fs_recoger` | Recoger un fichero | No | read |
 | `fs_renombrar` | Renombrar un fichero | Sí | write |
 | `fs_sanear_nombre` | Sanear un nombre de fichero | No | read |
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[MCP-M365]]
+- [[MCP-PBC]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

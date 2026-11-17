@@ -42,3 +42,11 @@ Cuando un agente autorizado (DW-04) necesite: comprueba que la pieza transmite y
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-04-verificador-cientifico-seguridad]]
+- [[SK-REVISION-PUBLICIDAD]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-VERIFICAR-HECHOS|SK-VERIFICAR-HECHOS]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-VERIFICAR-SEGURIDAD-BUCEO|SK-VERIFICAR-SEGURIDAD-BUCEO]]
+- [[SK-VIGILANCIA-ACTUALIDAD]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

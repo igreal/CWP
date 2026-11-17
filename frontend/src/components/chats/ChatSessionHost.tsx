@@ -15,10 +15,13 @@ export function ChatSessionHost({
   sessionId,
   agents,
   onSessionLoaded,
+  active = true,
 }: {
   sessionId: string;
   agents: ConsultableAgent[] | null;
   onSessionLoaded?: (session: ChatSession) => void;
+  /** true cuando su pestaña es la visible: el cuadro de texto recibe el foco. */
+  active?: boolean;
 }) {
   const { updateTab } = useChatTabs();
   const [session, setSession] = useState<ChatSession | null>(null);
@@ -100,6 +103,7 @@ export function ChatSessionHost({
       onResetSession={handleReset}
       resetting={resetting}
       variant="page"
+      autoFocus={active}
     />
   );
 }

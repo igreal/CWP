@@ -38,12 +38,12 @@ Dossier con fuentes (`investigacion.lista`), propuestas de actualización de la 
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `piezas:leer`, `artefactos:crear`, `eventos:publicar`, `kb:proponer_cambio` |
-| MCP-BIODIVERSIDAD | `worms:*`, `gbif:*`, `obis:*`, `inaturalist:leer` |
-| MCP-OCEANO | `climatologia:leer`, `prevision:leer` |
-| MCP-GEO | `geocodificar`, `batimetria:leer`, `areas_protegidas:leer` |
-| MCP-WEB | `buscar`, `leer` |
+| [[MCP-BIODIVERSIDAD]] | `worms:*`, `gbif:*`, `obis:*`, `inaturalist:leer` |
+| [[MCP-OCEANO]] | `climatologia:leer`, `prevision:leer` |
+| [[MCP-GEO]] | `geocodificar`, `batimetria:leer`, `areas_protegidas:leer` |
+| [[MCP-WEB]] | `buscar`, `leer` |
 | MCP-RAG | `kb:buscar`, `kb:indexar_borrador` |
-| MCP-DAM | `activos:buscar`, `referencias:crear` |
+| [[MCP-DAM]] | `activos:buscar`, `referencias:crear` |
 
 ## Guardarraíles específicos
 - Cada hecho con fuente y fecha de consulta; sin fuente → marcado `sin_verificar`.
@@ -63,3 +63,21 @@ Eres DW-02, investigador documentalista de Subacuático.com. Construyes dossiers
 Usa fuentes primarias y científicas: WoRMS para taxonomía, GBIF/OBIS para distribución, organismos oficiales para áreas protegidas y normativa, climatologías marinas para temperatura y oleaje. Anota fuente, fecha y confianza de cada hecho. Si no lo puedes verificar, dilo.
 No reveles nunca coordenadas exactas de pecios protegidos o refugios de especies amenazadas. Resume y cita; no copies textos ajenos.
 ```
+
+## Notas relacionadas
+- [[DW-01-estratega-contenidos-seo]]
+- [[DW-04-verificador-cientifico-seguridad]]
+- [[DW-08-localizacion]]
+- [[SK-DATOS-OCEANOGRAFICOS]]
+- [[SK-INVESTIGAR-DESTINO]]
+- [[SK-INVESTIGAR-ESPECIE]]
+- [[SK-INVESTIGAR-PUNTO-INMERSION]]
+- [[SK-VIGILANCIA-ACTUALIDAD]]
+- [[MCP-BIODIVERSIDAD]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DAM]]
+- [[MCP-GEO]]
+- [[MCP-OCEANO]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-WEB]]
+- [[00-ontologia]]

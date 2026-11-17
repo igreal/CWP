@@ -28,3 +28,10 @@ guardrails:
 
 **Guardarraíles:**
 - Objeta, no bloquea.
+
+## Notas relacionadas
+- [[DW-12-analista-hipotesis]]
+- [[DW-13-abogado-del-diablo]]
+- [[ach-hipotesis]]
+- [[verificacion-procedencia]]
+- [[KB-MET-01-metodo-inteligencia]]

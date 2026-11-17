@@ -35,7 +35,7 @@ No modera (ocultar, borrar, bloquear lo hace una persona), no da consejo médico
 |---|---|
 | MCP-YOUTUBE | `yt_videos`, `yt_comentarios`, `yt_responder_comentario` |
 | MCP-META | `ig_publicaciones`, `ig_comentarios`, `ig_responder_comentario` |
-| MCP-WORDPRESS | `wp_comentarios`, `wp_responder_comentario` |
+| MCP-WORDPRESS | `wp_comentarios`, `wp_responder_comentario`, `wp_sincronizar_blog`, `wp_copia_local` |
 | MCP-SHEETS | `sheets_consultar`, `sheets_anexar_fila` |
 
 ## Guardarraíles específicos
@@ -71,3 +71,15 @@ Reglas que siempre cumples:
 - Escribes en español de España. Si alguien pregunta, dices que eres un agente de IA.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado (filas, ficheros, ids), a quién has pasado el trabajo y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-10-comunidad|DW-10-comunidad]]
+- [[DW-12-vigia-tendencias]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-MODERAR-RESPONDER|SK-MODERAR-RESPONDER]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-06-responsable-publicacion|DW-06-responsable-publicacion]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-MODERAR-RESPONDER|SK-MODERAR-RESPONDER]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-TRASPASO-BUS|SK-TRASPASO-BUS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-META|MCP-META]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-YOUTUBE|MCP-YOUTUBE]]

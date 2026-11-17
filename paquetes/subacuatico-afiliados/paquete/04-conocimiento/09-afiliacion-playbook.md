@@ -59,3 +59,16 @@ Cada pieza de autoridad enlaza al menos a 2 piezas comerciales relacionadas (y v
 ## 6. Patrocinios y afiliación juntos
 
 Si una marca patrocina una pieza, **no** se incluyen enlaces de afiliado de la competencia que parezcan sesgados ni se elimina a la competencia de una comparativa: o es una pieza patrocinada de esa marca (rotulada) o es una comparativa independiente. Lo decide HUM-05 con HUM-03.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/conocimiento_departamentos/buceo/conocimiento/11-seo-y-pilares|11-seo-y-pilares]]
+- [[paquetes/2bajocero/kit-base/paquete/04-conocimiento/09-afiliacion-playbook|09-afiliacion-playbook]]
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-01-director-creativo|DW-01-director-creativo]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-03-redactor|DW-03-redactor]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-04-disenador-video|DW-04-disenador-video]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-06-responsable-publicacion|DW-06-responsable-publicacion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-07-responsable-analitica|DW-07-responsable-analitica]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-08-gestor-afiliacion|DW-08-gestor-afiliacion]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/03-tipos-de-pieza|03-tipos-de-pieza]]

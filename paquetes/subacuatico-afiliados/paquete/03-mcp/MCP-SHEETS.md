@@ -41,3 +41,9 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - Las filas se localizan por su ID (`SUB-AAAA-nnnn`); `sheets_actualizar_fila` falla si hay 0 o más de una coincidencia.
 - Los agentes escriben `hoja="backlog"` (alias), nunca ids sueltos.
 - Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-TIKTOK|MCP-TIKTOK]]

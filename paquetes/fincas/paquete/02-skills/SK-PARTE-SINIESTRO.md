@@ -50,3 +50,13 @@ Daños que pueden estar cubiertos por la póliza (`KB-SEGUROS` §2).
 
 ## Nivel de riesgo
 Alto: impacto económico o legal (plazos, deudas, acuerdos); revisión humana obligatoria y doble comprobación.
+
+## Notas relacionadas
+- [[DW-03-incidencias-siniestros]]
+- [[SK-CONTROL-MOROSIDAD]]
+- [[SK-GESTIONAR-INCIDENCIA]]
+- [[SK-NOTIFICAR-ACUERDOS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[08-seguros-y-siniestros]]

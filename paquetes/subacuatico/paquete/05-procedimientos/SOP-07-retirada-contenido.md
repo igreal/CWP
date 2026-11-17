@@ -8,7 +8,7 @@ propietario: DW-09
 aprobador: HUM-05 (+ HUM-01)
 ---
 
-# SOP-07 · Reclamaciones y retirada
+# [[SOP-07]] · Reclamaciones y retirada
 
 | # | Paso | Plazo |
 |---|---|---|
@@ -21,3 +21,10 @@ aprobador: HUM-05 (+ HUM-01)
 | 7 | Causa raíz: ¿qué etapa falló? ⇒ ajuste de skill/agente y, si procede, degradación de nivel | < 1 semana |
 
 Errores factuales corregidos: nota de corrección visible con fecha en la pieza.
+
+## Notas relacionadas
+- [[SOP-01]]
+- [[paquetes/subacuatico/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[DW-09-cumplimiento-procedencia-derechos]]
+- [[SK-CONSENTIMIENTO-IMAGEN-VOZ]]
+- [[SK-RETIRADA-CONTENIDO]]

@@ -19,3 +19,10 @@ aprobador: HUM-03
 | 5 | Verificación de coherencia del dossier | DW-02 | Informe de coherencia | 22 días |
 | 6 | Aprobación y firma del envío | HUM-03 | Solicitud presentada | 25 días |
 | 7 | Seguimiento y respuesta a requerimientos | DW-03 | Borrador de respuesta | Según agencia |
+
+## Notas relacionadas
+- [[SOP-02-admision-y-propuesta]]
+- [[DW-03-variaciones-y-ciclo-de-vida]]
+- [[SOP-01]]
+- [[SOP-05]]
+- [[SOP-06]]

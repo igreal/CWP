@@ -46,3 +46,9 @@ estado: borrador
 ## Validación automática (realizada al generar el paquete)
 
 Todo ID referenciado existe; toda skill la usa al menos un agente; todo MCP requerido por una skill está concedido al agente que la usa.
+
+## Notas relacionadas
+- [[DW-00-coordinador-de-operaciones-digitales]]
+- [[paquetes/fincas/paquete/07-implantacion/01-puesta-en-marcha|01-puesta-en-marcha]]
+- [[importacion-eiac]]
+- [[paquetes/subacuatico/paquete/07-implantacion/01-hoja-de-ruta|01-hoja-de-ruta]]

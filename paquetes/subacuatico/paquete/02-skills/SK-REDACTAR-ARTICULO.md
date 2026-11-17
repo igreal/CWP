@@ -48,3 +48,12 @@ Cuando un agente autorizado (DW-03) necesite: escribe artículos, guías, report
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-03-redactor-editorial]]
+- [[SK-FICHA-ESPECIE]]
+- [[SK-FICHA-PUNTO-INMERSION]]
+- [[SK-GESTION-COMUNIDAD]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-GUION-VIDEO|SK-GUION-VIDEO]]
+- [[MCP-CMS]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

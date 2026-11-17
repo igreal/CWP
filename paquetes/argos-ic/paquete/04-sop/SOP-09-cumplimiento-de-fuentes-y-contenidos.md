@@ -26,7 +26,7 @@ pasos:
   autonomia_objetivo: 0
 ---
 
-# SOP-09 · Cumplimiento de fuentes y contenidos
+# SOP-09 · Cumplimiento de fuentes y [[contenidos]]
 
 Licitud de la inteligencia.
 
@@ -44,3 +44,10 @@ flowchart LR
   fuente --> dudas
   boletin --> dudas
 ```
+
+## Notas relacionadas
+- [[DW-22-cumplimiento-fuentes]]
+- [[SOP-01-bolet-n-semanal-de-inteligencia]]
+- [[SOP-04-alta-de-cliente-competidor-o-fuente]]
+- [[SOP-06-resoluci-n-de-predicciones-y-track-record]]
+- [[SOP-08-listas-de-distribuci-n-y-bajas]]

@@ -43,3 +43,14 @@ Cierre del ejercicio (memoria y autoevaluación anuales) y estadísticas mensual
 
 ## Nivel de riesgo
 Medio.
+
+## Notas relacionadas
+- [[DW-07-obligaciones-informes]]
+- [[paquetes/aliseda-pbc/paquete/02-skills/SK-PARTE-DIARIO|SK-PARTE-DIARIO]]
+- [[SK-PLAN-FORMACION]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[MCP-PBC]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[MCP-UTILS]]
+- [[08-memoria-2025]]
+- [[paquetes/aliseda-pbc/paquete/06-plantillas/plantillas|plantillas]]

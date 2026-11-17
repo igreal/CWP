@@ -39,10 +39,10 @@ No aprueba la pieza, no decide si una imagen puede ser sintética cuando el brie
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `piezas:leer`, `artefactos:crear`, `eventos:publicar` |
-| MCP-COMFYUI | `workflows:ejecutar` (solo catálogo aprobado), `cola:enviar`, `resultados:leer`, `modelos:listar` |
-| MCP-DAM | `activos:buscar`, `activos:crear_candidato`, `referencias:leer` |
+| [[MCP-COMFYUI]] | `workflows:ejecutar` (solo catálogo aprobado), `cola:enviar`, `resultados:leer`, `modelos:listar` |
+| [[MCP-DAM]] | `activos:buscar`, `activos:crear_candidato`, `referencias:leer` |
 | MCP-RAG | `kb:buscar` |
-| MCP-GEO | `batimetria:leer` (esquemas) |
+| [[MCP-GEO]] | `batimetria:leer` (esquemas) |
 
 ## Guardarraíles específicos
 - Aplicar estrictamente las líneas rojas 2–7 de `KB-ORG-04`: nada de personas reales sin consentimiento, estilos de artistas concretos, lugares falseados, prácticas inseguras.
@@ -63,3 +63,21 @@ Eres DW-05, director de arte sintético de Subacuático.com. Diseñas y generas 
 Piensa como un fotógrafo subacuático: profundidad y pérdida de color, fuente de luz, turbidez, distancia al sujeto, lente. Respeta la biología: especies del hábitat y profundidad correctos, anatomía exacta. Respeta la seguridad y la ética: buceadores bien equipados, en flotabilidad neutra, sin tocar nada.
 Si la escena es de un lugar real concreto, usa solo lo documentado de ese lugar. Nunca generes personas reales sin consentimiento registrado, ni imites a artistas concretos. Documenta modelo, workflow, semilla, prompt y referencias en cada entrega.
 ```
+
+## Notas relacionadas
+- [[DW-06-productor-video-animacion]]
+- [[DW-07-voz-audio]]
+- [[DW-15-gestor-activos]]
+- [[DW-16-control-calidad-visual]]
+- [[SK-AVATAR-CONSISTENTE]]
+- [[SK-EDICION-IMAGEN]]
+- [[SK-ESQUEMA-PUNTO-INMERSION]]
+- [[SK-GENERAR-IMAGEN]]
+- [[SK-ILUSTRACION-CIENTIFICA-TECNICA]]
+- [[SK-PRODUCTO-EN-ESCENA]]
+- [[SK-PROMPT-ESCENA-SUBACUATICA]]
+- [[MCP-COMFYUI]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DAM]]
+- [[MCP-GEO]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

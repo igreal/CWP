@@ -97,3 +97,9 @@ Skills: resolucion-entidades. Sigue su flujo y su criterio de terminado.
 Canales: publicas en —; escuchas senales.corporativo.
 Escribes en español, claro y breve, como un analista de inteligencia: hecho, lectura, implicación.
 ```
+
+## Notas relacionadas
+- [[DW-02-vigia-corporativo]]
+- [[DW-10-calidad-dato]]
+- [[DW-15-posicion-interna]]
+- [[DW-23-verificador-procedencia]]

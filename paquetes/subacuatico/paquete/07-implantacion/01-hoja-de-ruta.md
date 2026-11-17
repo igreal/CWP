@@ -15,7 +15,7 @@ Principio: **ningún agente publica ni entrega antes de haber demostrado en somb
 - Importar el paquete en CWP (`03-checklist-importacion.md`).
 - Catálogo inicial de modelos y *workflows* de ComfyUI con licencias verificadas (HUM-05 + HUM-02).
 - MCP fase 1: CWP-CORE, RAG, COMFYUI, DAM, PROCEDENCIA, BIODIVERSIDAD, WEB, GEO, OCEANO.
-- Base de conocimiento: guías, normativa, semillas de puntos y especies; ingestión del archivo actual de subacuatico.com.
+- Base de conocimiento: guías, normativa, semillas de puntos y especies; ingestión del archivo actual de [[subacuatico]].com.
 - **Juego de regresión**: 30 escenas de referencia (mediterráneo, atlántico, canario, macro, pecio, buzo en parada de seguridad…) con criterios de QA; 20 artículos existentes para comparar.
 - Convenio con el panel HUM-06.
 - **Puerta**: el servicio de procedencia firma y verifica el 100 % de los activos de prueba.
@@ -55,3 +55,9 @@ Principio: **ningún agente publica ni entrega antes de haber demostrado en somb
 | Pendiente | Directrices de transparencia de la Comisión | Revisar etiquetas y excepción editorial |
 | En tramitación | Ley española de buen uso y gobernanza de la IA | Régimen sancionador nacional |
 | 1/01/2027 | Verifactu obligatorio para la sociedad | DW-17 / Odoo |
+
+## Notas relacionadas
+- [[paquetes/subacuatico/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/subacuatico/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[02-normativa-marco]]
+- [[02-configuracion-modelos-gpu]]

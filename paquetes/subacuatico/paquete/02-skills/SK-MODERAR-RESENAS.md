@@ -41,3 +41,11 @@ Cuando un agente autorizado (DW-12) necesite: modera reseñas de centros con cri
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-12-directorio-centros]]
+- [[SK-FICHA-CENTRO-BUCEO]]
+- [[SK-GESTION-COMUNIDAD]]
+- [[SK-PUBLICAR-CMS]]
+- [[SK-REDACTAR-ARTICULO]]
+- [[MCP-CMS]]

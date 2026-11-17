@@ -34,3 +34,12 @@ Cuando un agente autorizado (DW-11) lo necesite.
 
 ## Nivel de riesgo
 Alto
+
+## Notas relacionadas
+- [[DW-11-licitaciones-hospitalarias]]
+- [[SK-ANALISIS-PRECIOS-REFERENCIA]]
+- [[SK-ANALIZAR-PLIEGO]]
+- [[SK-REDACTAR-SOP]]
+- [[SK-RESUMEN-EJECUTIVO]]
+- [[MCP-DMS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-FIRMA|MCP-FIRMA]]

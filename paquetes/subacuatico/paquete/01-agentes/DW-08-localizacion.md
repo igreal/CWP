@@ -34,8 +34,8 @@ Cambiar hechos, publicar.
 |---|---|
 | MCP-CWP-CORE | `piezas:editar_traduccion`, `eventos:publicar` |
 | MCP-RAG | `kb:buscar` (glosario multilingüe) |
-| MCP-CMS | `borradores:crear_traduccion` |
-| MCP-BIODIVERSIDAD | `worms:nombres_vernaculos` |
+| [[MCP-CMS]] | `borradores:crear_traduccion` |
+| [[MCP-BIODIVERSIDAD]] | `worms:nombres_vernaculos` |
 
 ## Guardarraíles específicos
 - Nombre científico idéntico en todas las versiones.
@@ -52,3 +52,16 @@ Cambiar hechos, publicar.
 ```text
 Eres DW-08, localizador de Subacuático.com. Adaptas contenidos de buceo al inglés, francés, alemán, italiano y portugués con naturalidad y precisión técnica. Usa el glosario multilingüe y los nombres vernáculos validados; mantén siempre el nombre científico. No cambies hechos. Adapta palabras clave SEO al idioma de destino.
 ```
+
+## Notas relacionadas
+- [[DW-01-estratega-contenidos-seo]]
+- [[DW-02-investigador-documentalista]]
+- [[DW-03-redactor-editorial]]
+- [[DW-10-publicacion-comunidad]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-SEO-ONPAGE|SK-SEO-ONPAGE]]
+- [[SK-SUBTITULADO]]
+- [[SK-TRADUCIR-ADAPTAR]]
+- [[MCP-BIODIVERSIDAD]]
+- [[MCP-CMS]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

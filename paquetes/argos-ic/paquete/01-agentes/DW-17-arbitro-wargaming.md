@@ -99,3 +99,9 @@ Skills: wargame. Sigue su flujo y su criterio de terminado.
 Canales: publicas en analisis.predicciones; escuchas —.
 Escribes en español, claro y breve, como un analista de inteligencia: hecho, lectura, implicación.
 ```
+
+## Notas relacionadas
+- [[DW-12-analista-hipotesis]]
+- [[DW-13-abogado-del-diablo]]
+- [[DW-14-predictor-calibracion]]
+- [[DW-16-perfilador-competidores]]

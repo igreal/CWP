@@ -44,3 +44,13 @@ Cuando un agente autorizado (DW-12) necesite: crea, verifica y actualiza fichas 
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-12-directorio-centros]]
+- [[SK-INVESTIGAR-DESTINO]]
+- [[SK-MODERAR-RESENAS]]
+- [[SK-PUBLICAR-CMS]]
+- [[MCP-CMS]]
+- [[MCP-GEO]]
+- [[MCP-WEB]]
+- [[SOP-06-directorio-centros]]

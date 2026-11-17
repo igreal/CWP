@@ -44,3 +44,13 @@ Cuando un agente autorizado (DW-05) necesite: dibuja perfiles y mapas ilustrados
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-05-director-arte-sintetico]]
+- [[SK-EDICION-IMAGEN]]
+- [[SK-GENERAR-IMAGEN]]
+- [[SK-INVESTIGAR-PUNTO-INMERSION]]
+- [[SK-PROMPT-ESCENA-SUBACUATICA]]
+- [[MCP-COMFYUI]]
+- [[MCP-DAM]]
+- [[MCP-GEO]]

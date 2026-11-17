@@ -29,7 +29,7 @@ seguimiento:
   ref_regex: 'SUB-\d{4}-\d{4}'
 ---
 
-# SOP-01 · Proceso de publicación de Subacuático (de la idea a la analítica)
+# [[SOP-01]] · Proceso de publicación de Subacuático (de la idea a la analítica)
 
 Circuito completo de una pieza, tal como lo define «01 Proceso de Publicación de Subacuatico». Cada fase la ejecuta un agente y la supervisa una persona; los traspasos van por el bus de mensajería y el estado vive en BacklogSubacuatico.
 
@@ -46,5 +46,12 @@ Circuito completo de una pieza, tal como lo define «01 Proceso de Publicación 
 | 9 | Programar cada pieza en cada plataforma; marcar Publicado | DW-06 | SK-PROGRAMAR-BLOG, SK-PROGRAMAR-YOUTUBE, SK-PROGRAMAR-INSTAGRAM, SK-PROGRAMAR-TIKTOK | IDs y URLs en el backlog | Tras la aprobación |
 | 10 | Revisar métricas, guardar el histórico y pasar conclusiones al Director Creativo | DW-07 | SK-METRICAS-DIARIAS, SK-CONCLUSIONES | Métricas + Conclusiones | Diario 07:00 |
 
-Ninguna fase se salta. Una pieza Devuelto vuelve a Pendiente de Revisión cuando se corrige. Máximo 2 devoluciones por pieza: la tercera decisión es de HUM-03 (SOP-07). La duración de los vídeos se corrige en la locución (DW-03), no remontando; los enlaces rotos los resuelve DW-08.
+Ninguna fase se salta. Una pieza Devuelto vuelve a Pendiente de Revisión cuando se corrige. Máximo 2 devoluciones por pieza: la tercera decisión es de HUM-03 ([[SOP-07]]). La duración de los vídeos se corrige en la locución (DW-03), no remontando; los enlaces rotos los resuelve DW-08.
 Con el modo de publicación en privado, el paso de programar deja todo preparado pero nada visible.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/05-procedimientos/SOP-01-proceso-publicacion|SOP-01-proceso-publicacion]]
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-00-coordinador-redaccion|DW-00-coordinador-redaccion]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/02-backlog|02-backlog]]
+- [[paquetes/subacuatico-afiliados/paquete/05-procedimientos/SOP-08-publicacion|SOP-08-publicacion]]

@@ -35,3 +35,13 @@ Cuando un agente autorizado (DW-02, DW-03) lo necesite.
 
 ## Nivel de riesgo
 Alto
+
+## Notas relacionadas
+- [[DW-02-redactor-de-dossier-ctd]]
+- [[DW-03-variaciones-y-ciclo-de-vida]]
+- [[SK-CLASIFICAR-VARIACION]]
+- [[SK-REDACTAR-SOP]]
+- [[SK-VERIFICAR-COHERENCIA-DOSSIER]]
+- [[paquetes/farma-genericos/paquete/02-skills/SK-VIGILANCIA-NORMATIVA|SK-VIGILANCIA-NORMATIVA]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-RIM]]

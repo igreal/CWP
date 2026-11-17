@@ -46,3 +46,9 @@ area: inteligencia/
 | subida de precios + campaña de ads de valor + cambio de mensaje | giro a margen o a segmento alto |
 | quejas de atención al alza + ofertas de soporte + caída de rating | crisis operativa explotable |
 | adjudicaciones públicas repetidas en un CPV | especialización sectorial |
+
+## Notas relacionadas
+- [[KB-ORG-05-canales]]
+- [[triaje-senales]]
+- [[KB-FUE-01-catalogo-fuentes]]
+- [[KB-OPS-01-configuracion-cliente]]

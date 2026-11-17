@@ -57,9 +57,9 @@ export function ConstelacionPage() {
     return () => window.clearInterval(id);
   }, [load]);
 
-  const nodes: { slug: string; nombre: string; estado: string; icono?: string | null }[] =
+  const nodes: { slug: string; nombre: string; estado: string; icono?: string | null; sonny?: string | null }[] =
     (panel?.agentes ?? []).filter((a: AgentPanelItem) => !isMiniyo(a)).map((a) => ({
-      slug: a.slug, nombre: a.nombre, estado: a.estado, icono: a.icono,
+      slug: a.slug, nombre: a.nombre, estado: a.estado, icono: a.icono, sonny: a.sonny,
     }));
 
   const msgs = horas >= 24 ? (grafo?.mensajes ?? [])

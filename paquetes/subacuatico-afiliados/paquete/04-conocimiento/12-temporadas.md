@@ -37,3 +37,13 @@ Orientativo: DW-11 verifica las temporadas de fauna de cada destino antes de pub
 | Septiembre-octubre | Cruceros de otoño-invierno (Mar Rojo, Maldivas), fotografía submarina |
 | Noviembre | **Black Friday / Cyber Monday**: comparativas actualizadas 3-4 semanas antes |
 | Diciembre | Regalos para buceadores (publicar a mediados de noviembre) |
+
+## Notas relacionadas
+- [[paquetes/2bajocero/conocimiento_departamentos/buceo/conocimiento/11-seo-y-pilares|11-seo-y-pilares]]
+- [[paquetes/2bajocero/conocimiento_departamentos/buceo/conocimiento/12-temporadas|12-temporadas]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-01-director-creativo|DW-01-director-creativo]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-08-gestor-afiliacion|DW-08-gestor-afiliacion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-11-verificador-seguridad|DW-11-verificador-seguridad]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/09-afiliacion-playbook|09-afiliacion-playbook]]
+- [[06-puntos-especies-referencia]]

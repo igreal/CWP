@@ -48,3 +48,12 @@ Cuando un agente autorizado (DW-00) necesite: convierte un brief en una pieza pl
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[SK-PRIORIZAR-TAREAS]]
+- [[DW-00-coordinador-produccion]]
+- [[SK-BRIEFING]]
+- [[SK-GENERAR-VIDEO]]
+- [[SK-QA-VISUAL-IA]]
+- [[MCP-COMFYUI]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]

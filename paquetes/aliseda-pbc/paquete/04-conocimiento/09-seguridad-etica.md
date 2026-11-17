@@ -25,3 +25,9 @@ ambito: todos los agentes
 - Ninguna presión comercial modifica un análisis o un dictamen; se documenta y escala.
 - Los agentes no deciden: proponen. Cualquier resultado comunicado sin validación humana es una infracción grave.
 - Ante la duda: abstenerse, documentar y escalar. En PBC la prudencia protege a la entidad y a las personas.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/06-arquitectura-tecnica|06-arquitectura-tecnica]]
+- [[01-normativa]]

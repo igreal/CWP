@@ -33,3 +33,11 @@ Cuando un agente autorizado (DW-15) lo necesite.
 
 ## Nivel de riesgo
 Medio
+
+## Notas relacionadas
+- [[DW-15-integridad-de-datos-y-auditoria-de-ia]]
+- [[SK-PARTE-OPERATIVO]]
+- [[SK-PRIORIZAR-TAREAS]]
+- [[SK-REDACTAR-SOP]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[05-integridad-gxp-seguridad-paciente]]

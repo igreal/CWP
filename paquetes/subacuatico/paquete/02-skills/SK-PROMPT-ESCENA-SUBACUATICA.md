@@ -47,3 +47,12 @@ Cuando un agente autorizado (DW-05) necesite: convierte una necesidad visual en 
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-05-director-arte-sintetico]]
+- [[SK-ESQUEMA-PUNTO-INMERSION]]
+- [[SK-GENERAR-IMAGEN]]
+- [[SK-PRODUCTO-EN-ESCENA]]
+- [[MCP-COMFYUI]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[04-guia-visual-sintetica]]

@@ -49,3 +49,14 @@ Solicitud de vendedor, comprador o notaría; plazo legal de 7 días naturales.
 
 ## Nivel de riesgo
 Alto: impacto económico o legal (plazos, deudas, acuerdos); revisión humana obligatoria y doble comprobación.
+
+## Notas relacionadas
+- [[DW-02-atencion-propietario]]
+- [[DW-06-recibos-morosidad]]
+- [[SK-CONTROL-MOROSIDAD]]
+- [[SK-LIQUIDACION-EJERCICIO]]
+- [[SK-RECLAMACION-DEUDA]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[SOP-08-certificado-deuda]]

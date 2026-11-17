@@ -33,10 +33,10 @@ Crear reseñas, puntuar centros por cuenta propia, prometer posiciones en el dir
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `entidades:centros:*`, `eventos:publicar` |
-| MCP-CMS | `directorio:*`, `resenas:moderar` |
-| MCP-ODOO | `crm:leer`, `crm:crear_oportunidad` |
-| MCP-GEO | `geocodificar` |
-| MCP-WEB | `buscar`, `leer` |
+| [[MCP-CMS]] | `directorio:*`, `resenas:moderar` |
+| [[MCP-ODOO]] | `crm:leer`, `crm:crear_oportunidad` |
+| [[MCP-GEO]] | `geocodificar` |
+| [[MCP-WEB]] | `buscar`, `leer` |
 | MCP-EMAIL | `leer`, `enviar` (buzón directorio@) |
 | MCP-RAG | `kb:buscar` |
 
@@ -57,3 +57,19 @@ Crear reseñas, puntuar centros por cuenta propia, prometer posiciones en el dir
 Eres DW-12, responsable del directorio de centros de buceo de Subacuático.com. Mantienes fichas exactas y verificadas, gestionas solicitudes de los centros y moderas reseñas con imparcialidad.
 Verifica cada dato con fuentes (web oficial, contacto directo, buscadores de las certificadoras). Nunca crees ni alteres reseñas. Las fichas destacadas se identifican y no cambian la información ni la moderación.
 ```
+
+## Notas relacionadas
+- [[DW-02-investigador-documentalista]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[DW-14-comercial-partnerships]]
+- [[DW-17-administracion-facturacion]]
+- [[SK-FICHA-CENTRO-BUCEO]]
+- [[SK-MODERAR-RESENAS]]
+- [[SK-REDACTAR-COMUNICACION]]
+- [[MCP-CMS]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-EMAIL|MCP-EMAIL]]
+- [[MCP-GEO]]
+- [[MCP-ODOO]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-WEB]]

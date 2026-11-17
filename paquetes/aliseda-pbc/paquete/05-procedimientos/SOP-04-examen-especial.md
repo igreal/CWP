@@ -8,7 +8,7 @@ propietario: DW-05
 aprobador: HUM-04
 ---
 
-# SOP-04 · Examen especial y comunicación por indicios
+# [[SOP-04]] · Examen especial y comunicación por indicios
 
 Secreto reforzado en todo el proceso: el examen solo existe para HUM-04, HUM-02 y el OCI.
 
@@ -23,3 +23,10 @@ Secreto reforzado en todo el proceso: el examen solo existe para HUM-04, HUM-02 
 | 7 | Comunicación por indicios al SEPBLAC | HUM-01 (Representante) | Comunicación firmada | Según plazo legal |
 | 8 | Abstención si hay indicios racionales | Persona | Operación bloqueada | Inmediato |
 | 9 | Cierre y conservación 10 años | DW-05 | Expediente cerrado | — |
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[DW-05-examenes-especiales]]
+- [[SK-EXAMEN-ESPECIAL]]
+- [[01-normativa]]

@@ -34,3 +34,13 @@ guardrails:
 **Guardarraíles:**
 - Nunca envía un boletín no verificado.
 - Nunca cambia la lista para evitar una aprobación.
+
+## Notas relacionadas
+- [[DW-18-editor-jefe-boletin]]
+- [[DW-19-alertas-flash]]
+- [[DW-22-cumplimiento-fuentes]]
+- [[DW-23-verificador-procedencia]]
+- [[alerta-flash]]
+- [[coordinacion-ciclo-inteligencia]]
+- [[redaccion-boletin]]
+- [[paquetes/argos-ic/paquete/07-implantacion/01-hoja-de-ruta|01-hoja-de-ruta]]

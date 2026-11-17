@@ -95,3 +95,9 @@ R = realiza · A = aprueba · C = consultado · I = informado
 | Informe al presidente | DW-09 | HUM-03 | DW-06, DW-03, DW-08 | Presidente |
 | Liquidación del ejercicio y presupuesto | DW-09 | HUM-03 → junta | DW-05 | Propietarios |
 | Solicitud de derechos RGPD | DW-02 | HUM-06 | HUM-07 | — |
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]
+- [[paquetes/fincas/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[14-tipos-de-expediente]]
+- [[paquetes/subacuatico/paquete/00-organizacion/02-organigrama|02-organigrama]]

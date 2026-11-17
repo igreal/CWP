@@ -8,7 +8,7 @@ propietario: DW-08
 aprobador: HUM-05
 ---
 
-# SOP-04 · Afiliación de una pieza
+# [[SOP-04]] · Afiliación de una pieza
 
 Selección de productos y servicios, enlaces con seguimiento y divulgaciones.
 
@@ -22,3 +22,10 @@ Selección de productos y servicios, enlaces con seguimiento y divulgaciones.
 | 6 | Guardar ficha-afiliacion.md y pasar a Redacción | DW-08 | SK-TRASPASO-BUS | Ficha + mensaje a DW-03 | ≤ 12 h |
 
 Amazon: enlace directo con tracking ID por canal; sin precios.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-08-gestor-afiliacion|DW-08-gestor-afiliacion]]
+- [[paquetes/2bajocero/kit-base/paquete/05-procedimientos/SOP-04-afiliacion-pieza|SOP-04-afiliacion-pieza]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-08-gestor-afiliacion|DW-08-gestor-afiliacion]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-FICHA-AFILIACION|SK-FICHA-AFILIACION]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-AFILIADOS|MCP-AFILIADOS]]

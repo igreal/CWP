@@ -47,3 +47,15 @@ Cuando un agente autorizado (DW-11, DW-14) necesite: elabora cuadros de mando e 
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[DW-11-rendimiento-paid-media]]
+- [[DW-14-comercial-partnerships]]
+- [[SK-CAMPANA-PAGO]]
+- [[SK-MEDIA-KIT]]
+- [[SK-PLAN-EDITORIAL]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-PROPUESTA-COMERCIAL|SK-PROPUESTA-COMERCIAL]]
+- [[MCP-ADS]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-ANALITICA|MCP-ANALITICA]]
+- [[MCP-REDES]]
+- [[MCP-SEO]]

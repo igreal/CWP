@@ -43,3 +43,12 @@ Cuando un agente autorizado (DW-15) necesite: prepara colecciones de stock sint√
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisi√≥n.
+
+## Notas relacionadas
+- [[DW-15-gestor-activos]]
+- [[SK-CATALOGAR-ACTIVO]]
+- [[SK-FACTURAR-COBRAR]]
+- [[SK-QA-VISUAL-IA]]
+- [[MCP-DAM]]
+- [[MCP-ODOO]]
+- [[SOP-08-colaboradores-y-stock]]

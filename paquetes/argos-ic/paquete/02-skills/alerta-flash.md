@@ -29,3 +29,11 @@ guardrails:
 
 **Guardarraíles:**
 - Máximo 3 al día por lista.
+
+## Notas relacionadas
+- [[DW-19-alertas-flash]]
+- [[DW-23-verificador-procedencia]]
+- [[envio-boletin]]
+- [[triaje-senales]]
+- [[verificacion-procedencia]]
+- [[SOP-02-alerta-flash]]

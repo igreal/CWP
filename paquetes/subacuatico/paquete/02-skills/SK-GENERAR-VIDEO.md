@@ -43,3 +43,12 @@ Cuando un agente autorizado (DW-06) necesite: genera planos de vídeo o animacio
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-06-productor-video-animacion]]
+- [[SK-EDICION-IMAGEN]]
+- [[SK-GENERAR-IMAGEN]]
+- [[SK-MONTAJE-VIDEO]]
+- [[SK-STORYBOARD]]
+- [[MCP-COMFYUI]]
+- [[MCP-DAM]]

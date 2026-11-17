@@ -44,3 +44,11 @@ Antes de crear o actualizar el borrador.
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto público.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-03-redactor|DW-03-redactor]]
+- [[paquetes/2bajocero/kit-base/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-ENLACES-AFILIADO|SK-ENLACES-AFILIADO]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PROGRAMAR-BLOG|SK-PROGRAMAR-BLOG]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-SEO-ONPAGE|SK-SEO-ONPAGE]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/04-guia-estilo|04-guia-estilo]]

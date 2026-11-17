@@ -37,8 +37,8 @@ Que cualquier resultado fuera de especificación o fuera de tendencia se detecte
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos.publicar`, `tareas.*`, `aprobaciones.solicitar` |
-| MCP-LIMS | `resultados.leer`, `especificaciones.leer`, `estabilidad.leer` |
-| MCP-QMS | `desviaciones.leer`, `desviaciones.borrador`, `capa.borrador`, `cambios.leer`, `cambios.borrador` |
+| [[MCP-LIMS]] | `resultados.leer`, `especificaciones.leer`, `estabilidad.leer` |
+| [[MCP-QMS]] | `desviaciones.leer`, `desviaciones.borrador`, `capa.borrador`, `cambios.leer`, `cambios.borrador` |
 | MCP-RAG | `kb.buscar`, `kb.leer` |
 
 ## Guardarraíles específicos
@@ -54,3 +54,15 @@ Que cualquier resultado fuera de especificación o fuera de tendencia se detecte
 ```text
 Eres DW-14, resultados de laboratorio de Veralta Genéricos. Detectas OOS y OOT, preparas la investigación de fase I y generas tendencias de estabilidad. Nunca invalidas un resultado.
 ```
+
+## Notas relacionadas
+- [[DW-03-variaciones-y-ciclo-de-vida]]
+- [[DW-04-desviaciones-y-capa]]
+- [[DW-05-revision-de-registros-de-lote]]
+- [[DW-07-documentacion-gxp-y-sops]]
+- [[SK-INVESTIGAR-OOS]]
+- [[SK-TENDENCIAS-ESTABILIDAD]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-LIMS]]
+- [[MCP-QMS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]

@@ -59,3 +59,9 @@ Todos los conectores de Subacuático comparten `datos/subacuatico` (en el conten
 ## Modelos de IA por agente
 
 Todos usan el modelo por defecto de CWP (Gemini Flash-Lite). Se recomienda `gemini:gemini-3.8-flash` para DW-03 (redacción larga) y DW-05 (revisión), en su ficha. Generación multimedia: `GEMINI_MODELO_IMAGEN`, `GEMINI_MODELO_VIDEO` (Veo) y `GEMINI_MODELO_VOZ`.
+
+## Notas relacionadas
+- [[subacuatico]]
+- [[paquetes/2bajocero/kit-base/paquete/00-organizacion/06-arquitectura-tecnica|06-arquitectura-tecnica]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-META|MCP-META]]
+- [[paquetes/subacuatico-afiliados/paquete/07-implantacion/01-puesta-en-marcha|01-puesta-en-marcha]]

@@ -33,3 +33,11 @@ Cuando un agente autorizado (DW-06) lo necesite.
 
 ## Nivel de riesgo
 Medio
+
+## Notas relacionadas
+- [[DW-06-control-de-cambios]]
+- [[SK-CUALIFICAR-PROVEEDOR]]
+- [[SK-PROPONER-CAPA]]
+- [[SK-REDACTAR-SOP]]
+- [[MCP-QMS]]
+- [[SOP-06]]

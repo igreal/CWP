@@ -30,3 +30,9 @@ Registro maestro del área en Google Sheets: pestañas `Intervinientes`, `Expedi
 | `sheets_actualizar_fila` | Actualizar una fila | Sí | write |
 | `sheets_escribir_rango` | Escribir un rango | Sí | write |
 | `sheets_crear` | Crear una hoja de cálculo | Sí | write |
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[MCP-M365]]
+- [[MCP-UTILS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

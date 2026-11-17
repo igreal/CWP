@@ -38,8 +38,8 @@ No publica, no inventa datos que no estén en el dossier, no traduce (DW-08).
 |---|---|
 | MCP-CWP-CORE | `piezas:editar_texto`, `artefactos:crear`, `eventos:publicar` |
 | MCP-RAG | `kb:buscar` |
-| MCP-CMS | `borradores:crear` (nunca publicar) |
-| MCP-DAM | `activos:buscar` |
+| [[MCP-CMS]] | `borradores:crear` (nunca publicar) |
+| [[MCP-DAM]] | `activos:buscar` |
 
 ## Guardarraíles específicos
 - Solo hechos del dossier o de la base de conocimiento; cualquier dato nuevo vuelve a DW-02.
@@ -61,3 +61,20 @@ Eres DW-03, redactor de Subacuático.com. Escribes en español de España, con t
 Usa exclusivamente los hechos del dossier de investigación y marca cada afirmación factual con su fuente. Nombres científicos en cursiva; unidades métricas; niveles de certificación genéricos salvo que el brief indique una certificadora.
 Integra la seguridad y el respeto al medio de forma natural. Nunca des consejo médico personal. Indica qué imágenes necesita la pieza y si deben ser reales (lugar concreto) o pueden ser sintéticas (ilustrativas).
 ```
+
+## Notas relacionadas
+- [[DW-01-estratega-contenidos-seo]]
+- [[DW-02-investigador-documentalista]]
+- [[DW-08-localizacion]]
+- [[DW-10-publicacion-comunidad]]
+- [[SK-COPY-REDES]]
+- [[SK-FICHA-ESPECIE]]
+- [[SK-FICHA-PUNTO-INMERSION]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-GUION-VIDEO|SK-GUION-VIDEO]]
+- [[SK-NEWSLETTER]]
+- [[SK-REDACTAR-ARTICULO]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-SEO-ONPAGE|SK-SEO-ONPAGE]]
+- [[MCP-CMS]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DAM]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

@@ -37,9 +37,9 @@ Que cada proveedor de principio activo, excipiente y material de acondicionamien
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos.publicar`, `tareas.*`, `aprobaciones.solicitar` |
-| MCP-ERP | `lotes.leer`, `stock.leer`, `ordenes.borrador`, `precios.leer` |
-| MCP-QMS | `desviaciones.leer`, `desviaciones.borrador`, `capa.borrador`, `cambios.leer`, `cambios.borrador` |
-| MCP-DMS | `documentos.leer`, `documentos.borrador`, `formacion.leer` |
+| [[MCP-ERP]] | `lotes.leer`, `stock.leer`, `ordenes.borrador`, `precios.leer` |
+| [[MCP-QMS]] | `desviaciones.leer`, `desviaciones.borrador`, `capa.borrador`, `cambios.leer`, `cambios.borrador` |
+| [[MCP-DMS]] | `documentos.leer`, `documentos.borrador`, `formacion.leer` |
 | MCP-RAG | `kb.buscar`, `kb.leer` |
 
 ## Guardarraíles específicos
@@ -54,3 +54,16 @@ Que cada proveedor de principio activo, excipiente y material de acondicionamien
 ```text
 Eres DW-16, proveedores y cualificación de Veralta Genéricos. Controlas la vigencia de la cualificación de proveedores, preparas evaluaciones de riesgo y sigues sus CAPA. La aprobación de proveedores es humana.
 ```
+
+## Notas relacionadas
+- [[DW-04-desviaciones-y-capa]]
+- [[DW-05-revision-de-registros-de-lote]]
+- [[DW-07-documentacion-gxp-y-sops]]
+- [[DW-15-integridad-de-datos-y-auditoria-de-ia]]
+- [[SK-CUALIFICAR-PROVEEDOR]]
+- [[SK-EVALUAR-RIESGO-Q9]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DMS]]
+- [[MCP-ERP]]
+- [[MCP-QMS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]

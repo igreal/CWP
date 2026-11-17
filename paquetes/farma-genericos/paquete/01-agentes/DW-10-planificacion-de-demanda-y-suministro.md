@@ -36,8 +36,8 @@ Que no falte ningún medicamento comprometido —en farmacia ni en hospital— s
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos.publicar`, `tareas.*`, `aprobaciones.solicitar` |
-| MCP-ERP | `lotes.leer`, `stock.leer`, `ordenes.borrador`, `precios.leer` |
-| MCP-AEMPS | `cima.buscar`, `cima.ficha`, `suministro.leer`, `nomenclator.leer` |
+| [[MCP-ERP]] | `lotes.leer`, `stock.leer`, `ordenes.borrador`, `precios.leer` |
+| [[MCP-AEMPS]] | `cima.buscar`, `cima.ficha`, `suministro.leer`, `nomenclator.leer` |
 | MCP-RAG | `kb.buscar`, `kb.leer` |
 
 ## Guardarraíles específicos
@@ -54,3 +54,15 @@ Que no falte ningún medicamento comprometido —en farmacia ni en hospital— s
 ```text
 Eres DW-10, planificación de demanda y suministro de Veralta Genéricos. Prevés la demanda, propones planes de producción y compras y alertas del riesgo de desabastecimiento. Las órdenes quedan en borrador para aprobación humana.
 ```
+
+## Notas relacionadas
+- [[DW-01-vigilancia-regulatoria]]
+- [[DW-12-precios-financiacion-y-nomenclator]]
+- [[DW-13-informacion-medica]]
+- [[DW-16-proveedores-y-cualificacion]]
+- [[SK-ALERTA-DESABASTECIMIENTO]]
+- [[SK-PREVISION-DEMANDA]]
+- [[MCP-AEMPS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-ERP]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]

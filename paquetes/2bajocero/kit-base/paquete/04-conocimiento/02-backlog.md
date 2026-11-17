@@ -9,7 +9,7 @@ ambito: todos los agentes
 
 # Backlog del departamento
 
-El backlog vive en la **base de datos de MCP-CONTENIDOS**. No hay hojas de cálculo: no uses Google Sheets para piezas, calendario, compromisos, métricas, conclusiones ni radar. Es la única fuente de verdad del estado de cada pieza; si no está en el backlog, no existe.
+El backlog vive en la **base de datos de [[MCP-CONTENIDOS]]**. No hay hojas de cálculo: no uses Google Sheets para piezas, calendario, compromisos, métricas, conclusiones ni radar. Es la única fuente de verdad del estado de cada pieza; si no está en el backlog, no existe.
 
 El departamento lo pone CWP en cada llamada: no se pasa como argumento y nunca se ven ni se tocan piezas de otro departamento.
 
@@ -108,3 +108,9 @@ Lo que en el antiguo backlog eran pestañas son registros del departamento, con 
 - Solo DW-09 crea compromisos; solo una persona (HUM-05) los aprueba: DW-09 pone «Aprobado» después de su respuesta explícita.
 - DW-07 guarda métricas de las piezas publicadas en los últimos 90 días y de las 20 que más ingresan.
 - DW-01 marca las conclusiones «Aplicada» cuando las incorpora y decide las señales del radar.
+
+## Notas relacionadas
+- [[contenidos]]
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-02-responsable-planificacion|DW-02-responsable-planificacion]]
+- [[paquetes/2bajocero/kit-base/paquete/02-skills/SK-MANTENER-BACKLOG|SK-MANTENER-BACKLOG]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/02-backlog|02-backlog]]

@@ -34,3 +34,11 @@ guardrails:
 
 **Guardarraíles:**
 - La alternativa ganadora es la menos refutada, no la más bonita.
+
+## Notas relacionadas
+- [[DW-12-analista-hipotesis]]
+- [[DW-13-abogado-del-diablo]]
+- [[red-team-analisis]]
+- [[registro-predicciones]]
+- [[KB-MET-01-metodo-inteligencia]]
+- [[SOP-05-hip-tesis-y-predicciones]]

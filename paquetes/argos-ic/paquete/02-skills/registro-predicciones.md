@@ -28,3 +28,10 @@ guardrails:
 
 **Guardarraíles:**
 - Nada de predicciones irresolubles o sin fecha.
+
+## Notas relacionadas
+- [[DW-12-analista-hipotesis]]
+- [[redaccion-boletin]]
+- [[verificacion-procedencia]]
+- [[wargame]]
+- [[KB-MET-01-metodo-inteligencia]]

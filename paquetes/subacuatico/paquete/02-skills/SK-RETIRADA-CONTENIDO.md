@@ -14,7 +14,7 @@ mcp_opcionales: []
 # SK-RETIRADA-CONTENIDO · Retirada de contenido
 
 ## Descripción
-Gestiona reclamaciones y retiradas según SOP-07.
+Gestiona reclamaciones y retiradas según [[SOP-07]].
 
 ## Cuándo usarla
 Cuando un agente autorizado (DW-09) necesite: gestiona reclamaciones y retiradas según SOP-07.
@@ -45,3 +45,14 @@ Cuando un agente autorizado (DW-09) necesite: gestiona reclamaciones y retiradas
 
 ## Nivel de riesgo
 Alto: posible efecto frente a terceros (audiencia, clientes, titulares de derechos, seguridad de buceadores); exige verificación (DW-04), cumplimiento (DW-09) y aprobación humana antes de publicar o entregar.
+
+## Notas relacionadas
+- [[DW-09-cumplimiento-procedencia-derechos]]
+- [[SK-CAMPANA-PAGO]]
+- [[SK-CONSENTIMIENTO-IMAGEN-VOZ]]
+- [[SK-REVISION-DERECHOS]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-VERIFICAR-HECHOS|SK-VERIFICAR-HECHOS]]
+- [[MCP-CMS]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-EMAIL|MCP-EMAIL]]
+- [[MCP-REDES]]

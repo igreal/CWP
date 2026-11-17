@@ -60,3 +60,14 @@ Gestión de inversión publicitaria: 15 % de la inversión (mínimo 300 €/mes)
 - El patrocinio nunca compra opinión: las reglas de independencia se anexan al contrato.
 - Rondas de cambios: 2 incluidas; adicionales, 15 % del precio de la pieza.
 - Descuentos de hasta 10 % por DW-14; más, HUM-01.
+
+## Notas relacionadas
+- [[11-catalogo-servicios]]
+- [[paquetes/subacuatico/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[DW-11-rendimiento-paid-media]]
+- [[DW-12-directorio-centros]]
+- [[DW-13-ejecutivo-cuentas]]
+- [[DW-14-comercial-partnerships]]
+- [[DW-17-administracion-facturacion]]
+- [[SOP-04-onboarding-cliente]]
+- [[SOP-06-directorio-centros]]

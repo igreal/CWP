@@ -44,3 +44,9 @@ Cartera objetivo de 60–90 comunidades con **5 personas internas + asesoría ju
 ## Sedes
 
 Oficina principal en Valladolid y atención en Madrid. Horario de atención: lunes a viernes de 9:00 a 14:00 y de 16:30 a 19:00; urgencias fuera de horario por el teléfono de guardia.
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]
+- [[paquetes/fincas/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[paquetes/fincas/paquete/04-conocimiento/01-glosario|01-glosario]]
+- [[11-catalogo-servicios]]

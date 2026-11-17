@@ -43,3 +43,11 @@ Cuando un agente autorizado (DW-03) necesite: redacta la ficha estandarizada de 
 
 ## Nivel de riesgo
 Medio: error con impacto en el cliente, detectable en revisión.
+
+## Notas relacionadas
+- [[DW-03-redactor-editorial]]
+- [[SK-FICHA-PUNTO-INMERSION]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-GUION-VIDEO|SK-GUION-VIDEO]]
+- [[SK-ILUSTRACION-CIENTIFICA-TECNICA]]
+- [[SK-INVESTIGAR-ESPECIE]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

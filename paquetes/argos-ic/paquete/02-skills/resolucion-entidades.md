@@ -29,3 +29,10 @@ guardrails:
 
 **Guardarraíles:**
 - Solo organizaciones, productos, marcas y organismos.
+
+## Notas relacionadas
+- [[DW-09-resolucion-entidades]]
+- [[gestion-bajas]]
+- [[registro-predicciones]]
+- [[resolucion-predicciones]]
+- [[SOP-03-recolecci-n-diaria]]

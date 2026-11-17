@@ -24,3 +24,10 @@ Selección de proveedor con tres presupuestos comparables y decisión por quien 
 | 8 | Encargo y seguimiento | HUM-05 | Encargo | — |
 
 El despacho no recibe comisiones de proveedores; cualquier relación con un proveedor se declara.
+
+## Notas relacionadas
+- [[DW-07-proveedores-presupuestos]]
+- [[SK-COMPARATIVO-PRESUPUESTOS]]
+- [[SK-SOLICITAR-PRESUPUESTOS]]
+- [[SOP-02-incidencias-y-siniestros]]
+- [[SOP-04-morosidad]]

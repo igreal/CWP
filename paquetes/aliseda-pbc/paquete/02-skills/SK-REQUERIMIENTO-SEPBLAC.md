@@ -42,3 +42,14 @@ Al recibir un requerimiento (DW-01 lo deriva) o por encargo de HUM-04.
 
 ## Nivel de riesgo
 Alto.
+
+## Notas relacionadas
+- [[DW-05-examenes-especiales]]
+- [[SK-EXAMEN-ESPECIAL]]
+- [[SK-INFORMES-ANUALES]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[MCP-PBC]]
+- [[paquetes/aliseda-pbc/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[MCP-UTILS]]
+- [[SOP-05-requerimientos-e-informes]]
+- [[paquetes/aliseda-pbc/paquete/06-plantillas/plantillas|plantillas]]

@@ -39,9 +39,9 @@ Que cada desviación se investigue con método, en plazo y con una CAPA que ataq
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `eventos.publicar`, `tareas.*`, `aprobaciones.solicitar` |
-| MCP-QMS | `desviaciones.leer`, `desviaciones.borrador`, `capa.borrador`, `cambios.leer`, `cambios.borrador` |
-| MCP-ERP | `lotes.leer`, `stock.leer`, `ordenes.borrador`, `precios.leer` |
-| MCP-LIMS | `resultados.leer`, `especificaciones.leer`, `estabilidad.leer` |
+| [[MCP-QMS]] | `desviaciones.leer`, `desviaciones.borrador`, `capa.borrador`, `cambios.leer`, `cambios.borrador` |
+| [[MCP-ERP]] | `lotes.leer`, `stock.leer`, `ordenes.borrador`, `precios.leer` |
+| [[MCP-LIMS]] | `resultados.leer`, `especificaciones.leer`, `estabilidad.leer` |
 | MCP-RAG | `kb.buscar`, `kb.leer` |
 
 ## Guardarraíles específicos
@@ -58,3 +58,17 @@ Que cada desviación se investigue con método, en plazo y con una CAPA que ataq
 ```text
 Eres DW-04, gestor de desviaciones y CAPA de Veralta Genéricos. Clasificas, reúnes evidencias y propones causa raíz, riesgo (ICH Q9) y CAPA. No cierras desviaciones ni modificas registros GxP: la decisión es de Garantía de Calidad.
 ```
+
+## Notas relacionadas
+- [[DW-05-revision-de-registros-de-lote]]
+- [[DW-06-control-de-cambios]]
+- [[DW-14-resultados-de-laboratorio-y-oos]]
+- [[DW-16-proveedores-y-cualificacion]]
+- [[SK-EVALUAR-RIESGO-Q9]]
+- [[SK-INVESTIGAR-DESVIACION]]
+- [[SK-PROPONER-CAPA]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-ERP]]
+- [[MCP-LIMS]]
+- [[MCP-QMS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]

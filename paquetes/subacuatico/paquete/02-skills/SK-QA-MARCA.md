@@ -42,3 +42,13 @@ Cuando un agente autorizado (DW-13, DW-16) necesite: comprueba la coherencia de 
 
 ## Nivel de riesgo
 Bajo: error reversible sin efecto frente a terceros.
+
+## Notas relacionadas
+- [[DW-13-ejecutivo-cuentas]]
+- [[DW-16-control-calidad-visual]]
+- [[SK-BRIEFING]]
+- [[SK-COPY-REDES]]
+- [[SK-ONBOARDING-CLIENTE]]
+- [[SK-QA-VISUAL-IA]]
+- [[MCP-DAM]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]

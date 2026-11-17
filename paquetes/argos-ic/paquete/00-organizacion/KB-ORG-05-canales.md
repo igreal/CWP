@@ -19,3 +19,9 @@
 | entrega.boletin | Borradores, revisiones y envíos del boletín | DW-00, DW-11, DW-18, DW-20, DW-21 | DW-13, DW-18, DW-20, DW-22, DW-23 | no |
 | entrega.alertas | Alertas flash | DW-19 | DW-22, DW-23 | no |
 | cumplimiento.revision | Vistos buenos y reparos | DW-10, DW-22, DW-23 | DW-00, DW-18 | no |
+
+## Notas relacionadas
+- [[00-analisis-empresa]]
+- [[KB-ORG-01-organigrama]]
+- [[KB-ORG-03-mapa-agentes]]
+- [[KB-ORG-04-mcp-tools]]

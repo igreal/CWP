@@ -40,7 +40,7 @@ pasos:
   autonomia_objetivo: 3
 ---
 
-# SOP-02 · Alerta flash
+# [[SOP-02]] · Alerta flash
 
 Movimiento crítico que no puede esperar al boletín.
 
@@ -64,3 +64,13 @@ flowchart LR
   procedencia --> aprobacion
   aprobacion --> envio
 ```
+
+## Notas relacionadas
+- [[DW-01-vigia-web]]
+- [[DW-08-vigia-mercado]]
+- [[DW-19-alertas-flash]]
+- [[DW-23-verificador-procedencia]]
+- [[SOP-01-bolet-n-semanal-de-inteligencia]]
+- [[SOP-06-resoluci-n-de-predicciones-y-track-record]]
+- [[SOP-08-listas-de-distribuci-n-y-bajas]]
+- [[SOP-10-informe-trimestral-y-due-diligence-comercial]]

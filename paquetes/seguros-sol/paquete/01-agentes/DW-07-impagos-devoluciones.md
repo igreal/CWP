@@ -19,3 +19,9 @@ Lee los recibos pendientes y devueltos en Odoo; manda el primer y segundo aviso 
 
 ## Reglas
 El comercial llama a partir del segundo aviso; no cancela pólizas por impago sin confirmación humana; cuentas de clientes siempre separadas.
+
+## Notas relacionadas
+- [[DW-01-captacion-leads]]
+- [[DW-02-cualificacion-leads]]
+- [[DW-06-renovaciones-cartera]]
+- [[P07-recibos-impagados-y-devoluciones]]

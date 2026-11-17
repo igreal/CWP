@@ -18,3 +18,10 @@ aprobador: HUM-02
 | 4 | Aprobación del cambio | HUM-02 | Cambio aprobado | 10 días |
 | 5 | Implantación y seguimiento de acciones | DW-06 | Acciones cerradas | Según plan |
 | 6 | Cierre efectivo | HUM-02 | Cambio cerrado | — |
+
+## Notas relacionadas
+- [[DW-06-control-de-cambios]]
+- [[SK-EVALUAR-CAMBIO]]
+- [[SOP-01]]
+- [[SOP-03]]
+- [[SOP-08-certificado-deuda]]

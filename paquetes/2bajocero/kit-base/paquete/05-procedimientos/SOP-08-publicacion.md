@@ -23,3 +23,10 @@ De Revisado a Publicado, siempre con aprobación humana.
 | 7 | Vigilar colas y reintentar fallos | DW-06 | SK-PROGRAMAR-INSTAGRAM, SK-PROGRAMAR-TIKTOK | Colas OK | Diario |
 
 El modo privado es un guardarraíl técnico: con él activo nada se hace público.
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-06-responsable-publicacion|DW-06-responsable-publicacion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-06-responsable-publicacion|DW-06-responsable-publicacion]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PROGRAMAR-BLOG|SK-PROGRAMAR-BLOG]]
+- [[paquetes/subacuatico-afiliados/paquete/05-procedimientos/SOP-01-proceso-publicacion|SOP-01-proceso-publicacion]]
+- [[paquetes/subacuatico-afiliados/paquete/05-procedimientos/SOP-08-publicacion|SOP-08-publicacion]]

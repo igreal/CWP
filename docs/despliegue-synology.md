@@ -62,3 +62,9 @@ Tarea programada DSM (diaria, root): `/volume1/docker/cwp/cwp-nas.sh backup` + H
 4. Si algo va mal: `git reset --hard <commit anterior>` + `./cwp-nas.sh up`; si la migración tocó datos, restaurar `backups/cwp-*.sql`.
 - Nunca editar código en el NAS (rompe el `git pull --ff-only`). Config solo en `.env.nas` (no versionado).
 - Cambios en `.env.nas`: `./cwp-nas.sh up` (recrea contenedores). Cambios en `paquetes/`: son de solo lectura en el backend, basta `up` + recarga del paquete.
+
+## Notas relacionadas
+- [[SECURITY_MODEL]]
+- [[cwp-5.0]]
+- [[mac-nube]]
+- [[plataforma-saas]]

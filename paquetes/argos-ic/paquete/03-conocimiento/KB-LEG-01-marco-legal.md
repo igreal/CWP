@@ -23,3 +23,9 @@ Resumen operativo; las dudas van a HUM-06. No es asesoramiento jurídico.
 ## Línea roja
 
 Si para obtener un dato hace falta mentir, entrar donde no se está invitado o que alguien rompa un deber de confidencialidad, no se obtiene.
+
+## Notas relacionadas
+- [[00-analisis-empresa]]
+- [[DW-22-cumplimiento-fuentes]]
+- [[revision-cumplimiento]]
+- [[KB-FUE-01-catalogo-fuentes]]

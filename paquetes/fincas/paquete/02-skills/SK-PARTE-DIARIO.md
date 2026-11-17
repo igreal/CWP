@@ -49,3 +49,13 @@ Cada día laborable a primera hora y los lunes (versión semanal con KPIs).
 
 ## Nivel de riesgo
 Bajo: error interno, se corrige sin impacto en terceros.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/02-skills/SK-PARTE-DIARIO|SK-PARTE-DIARIO]]
+- [[paquetes/fincas/paquete/01-agentes/DW-00-coordinador-operaciones|DW-00-coordinador-operaciones]]
+- [[SK-HOMOLOGAR-PROVEEDOR]]
+- [[SK-PRIORIZAR-TRABAJO]]
+- [[SK-REGISTRAR-INCIDENCIA]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

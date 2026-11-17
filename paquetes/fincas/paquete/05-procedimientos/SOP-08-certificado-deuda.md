@@ -22,3 +22,10 @@ Emisión del certificado en el plazo legal de 7 días naturales.
 | 6 | Entrega al solicitante | HUM-04 | Envío | ≤ 7 días naturales |
 
 El despacho responde de la exactitud del certificado.
+
+## Notas relacionadas
+- [[SOP-06]]
+- [[DW-06-recibos-morosidad]]
+- [[SK-CERTIFICADO-DEUDA]]
+- [[06-morosidad-y-reclamacion]]
+- [[SOP-03-juntas]]

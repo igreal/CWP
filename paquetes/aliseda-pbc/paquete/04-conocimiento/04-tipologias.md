@@ -53,3 +53,9 @@ Señales de alerta por línea de negocio (guías SEPBLAC/GAFI y experiencia del 
 - Coincidencia positiva en listas de sanciones, terrorismo o PRP.
 - Cambios inexplicados de domicilio, cuenta o intervinientes en la recta final.
 - Presión para evitar pasos del procedimiento o acelerar sin justificación.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[02-manual-pbc]]
+- [[03-modelo-riesgo]]
+- [[07-lineas-negocio]]

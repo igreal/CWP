@@ -62,7 +62,7 @@ Entregables profundos para dirección o fondos.
 |---|---|---|---|---|---|
 | 1 | Encargo | HUM-05 | — (humano) | perfiles | N0 |
 | 2 | Perfiles y posición | DW-16 | `perfil-doctrina-competidor` | analisis | N3 |
-| 3 | Análisis y wargame | DW-11 | `analisis-semanal-sector` | redaccion | N3 |
+| 3 | Análisis y [[wargame]] | DW-11 | `analisis-semanal-sector` | redaccion | N3 |
 | 4 | Redacción tipo deep_dive/dd | DW-18 | `deep-dive-trimestral` | procedencia | N3 |
 | 5 | Verificación | DW-23 | `verificacion-procedencia` | aprobacion | N3 |
 | 6 | Aprobación | HUM-01 | — (humano) | envio | N0 |
@@ -84,3 +84,13 @@ flowchart LR
   procedencia --> aprobacion
   aprobacion --> envio
 ```
+
+## Notas relacionadas
+- [[DW-11-analista-sectorial]]
+- [[DW-16-perfilador-competidores]]
+- [[DW-18-editor-jefe-boletin]]
+- [[DW-23-verificador-procedencia]]
+- [[SOP-01-bolet-n-semanal-de-inteligencia]]
+- [[SOP-02-alerta-flash]]
+- [[SOP-06-resoluci-n-de-predicciones-y-track-record]]
+- [[SOP-07-wargaming]]

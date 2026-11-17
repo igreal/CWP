@@ -33,3 +33,11 @@ Cuando un agente autorizado (DW-04) lo necesite.
 
 ## Nivel de riesgo
 Medio
+
+## Notas relacionadas
+- [[DW-04-desviaciones-y-capa]]
+- [[SK-CUALIFICAR-PROVEEDOR]]
+- [[SK-EVALUAR-CAMBIO]]
+- [[SK-INVESTIGAR-DESVIACION]]
+- [[SK-REDACTAR-SOP]]
+- [[MCP-QMS]]

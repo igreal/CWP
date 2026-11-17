@@ -18,7 +18,7 @@ ambito: todos los agentes
 
 ## 2. Contenido sintético
 
-- Declaración pública en subacuatico.com ("Cómo usamos la IA") mantenida por HUM-05.
+- Declaración pública en [[subacuatico]].com ("Cómo usamos la IA") mantenida por HUM-05.
 - Todo activo sintético lleva marcado técnico; la etiqueta visible sigue `KB-ORG-04 §3.2` y `KB-TIPOS-PIEZA`.
 - La fotografía real se acredita; su edición más allá de lo básico se declara.
 - Clientes: el contrato traslada la obligación de mantener el marcado y etiquetar al publicar.
@@ -26,7 +26,7 @@ ambito: todos los agentes
 ## 3. Comunidad
 
 - Normas publicadas: respeto, nada de acoso, spam, datos personales ajenos ni promoción de prácticas peligrosas.
-- Moderación proporcional; se ocultan/eliminan solo contenidos que incumplen las normas.
+- Moderación proporcional; se ocultan/eliminan solo [[contenidos]] que incumplen las normas.
 - Las críticas legítimas no se borran.
 - Fotos de lectores: se republican solo con permiso expreso y crédito.
 - Crisis: ninguna respuesta pública sin indicación humana.
@@ -47,10 +47,16 @@ ambito: todos los agentes
 
 - Solo modelos, LoRAs, música, voces, fuentes tipográficas y metraje con licencia registrada.
 - Reserva de derechos de minería de textos y datos de subacuatico.com declarada en el sitio (⚠ decisión HUM-01/HUM-05).
-- Reclamaciones de derechos: respuesta en < 48 h (SOP-07).
+- Reclamaciones de derechos: respuesta en < 48 h ([[SOP-07]]).
 
 ## 7. Uso de IA
 
 - Inventario de sistemas (18 DW, modelos, workflows) mantenido por HUM-05.
 - Transparencia en conversaciones (art. 50).
 - Alfabetización en IA del equipo y colaboradores.
+
+## Notas relacionadas
+- [[paquetes/subacuatico/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[DW-09-cumplimiento-procedencia-derechos]]
+- [[DW-10-publicacion-comunidad]]
+- [[02-normativa-marco]]

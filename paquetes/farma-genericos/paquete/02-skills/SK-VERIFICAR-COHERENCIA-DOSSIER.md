@@ -33,3 +33,12 @@ Cuando un agente autorizado (DW-02) lo necesite.
 
 ## Nivel de riesgo
 Medio
+
+## Notas relacionadas
+- [[DW-02-redactor-de-dossier-ctd]]
+- [[SK-CLASIFICAR-VARIACION]]
+- [[SK-CUALIFICAR-PROVEEDOR]]
+- [[SK-REDACTAR-MODULO-CTD]]
+- [[SK-REDACTAR-SOP]]
+- [[MCP-DMS]]
+- [[MCP-RIM]]

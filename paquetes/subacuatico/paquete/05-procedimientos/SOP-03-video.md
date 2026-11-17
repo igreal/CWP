@@ -8,7 +8,7 @@ propietario: DW-06
 aprobador: HUM-02 (+ HUM-03 en medio, + HUM-06 en formativo)
 ---
 
-# SOP-03 · Vídeo y animación
+# [[SOP-03]] · Vídeo y animación
 
 | # | Paso | Quién |
 |---|---|---|
@@ -25,3 +25,10 @@ aprobador: HUM-02 (+ HUM-03 en medio, + HUM-06 en formativo)
 | 11 | Aprobación | HUM-02 (+ HUM-03 / HUM-06) |
 | 12 | Versiones por idioma (subtítulos/doblaje) y formatos | DW-08 / DW-07 / DW-06 |
 | 13 | Publicación con etiqueta nativa de plataforma o entrega | DW-10 / DW-13 |
+
+## Notas relacionadas
+- [[DW-06-productor-video-animacion]]
+- [[paquetes/subacuatico/paquete/02-skills/SK-GUION-VIDEO|SK-GUION-VIDEO]]
+- [[SK-MONTAJE-VIDEO]]
+- [[08-tipos-de-pieza]]
+- [[SOP-02-pieza-visual-sintetica]]

@@ -32,3 +32,11 @@ Cuando un agente autorizado (DW-08) lo necesite.
 
 ## Nivel de riesgo
 Medio
+
+## Notas relacionadas
+- [[DW-08-recepcion-de-casos-de-farmacovigilancia]]
+- [[SK-CRIBADO-LITERATURA]]
+- [[SK-PREVISION-DEMANDA]]
+- [[SK-TENDENCIAS-ESTABILIDAD]]
+- [[SK-TRIAJE-ICSR]]
+- [[MCP-SAFETY]]

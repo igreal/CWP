@@ -43,3 +43,9 @@ Los permisos concretos de cada agente (qué tools) están en su ficha, sección 
 - La numeración de asientos continúa la del diario y la de los lotes pendientes.
 - El diseño de registro de SUENLACE.DAT debe validarse con una importación de prueba en la versión de ContaPlus del despacho antes del primer uso real.
 - Toda llamada queda en la auditoría de CWP con agente, ciclo, parámetros y resultado.
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/00-organizacion/06-arquitectura-tecnica|06-arquitectura-tecnica]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

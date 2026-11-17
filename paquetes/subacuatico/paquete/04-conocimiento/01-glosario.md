@@ -62,3 +62,9 @@ ambito: todos los agentes
 | **Deepfake** | Contenido sintético o manipulado que se parece a personas, objetos, lugares o hechos reales y que puede parecer auténtico |
 | **Etiqueta visible** | Aviso perceptible por el público de que el contenido es generado o manipulado por IA |
 | **Candidato / marcado** | Estados del activo: generado sin revisar / aprobado con procedencia aplicada |
+
+## Notas relacionadas
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/01-glosario|01-glosario]]
+- [[04-guia-visual-sintetica]]
+- [[05-estandares-seguridad-etica-buceo]]
+- [[06-puntos-especies-referencia]]

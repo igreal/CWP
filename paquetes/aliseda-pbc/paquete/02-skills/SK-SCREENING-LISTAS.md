@@ -42,3 +42,12 @@ Nueva cartera, alta de interviniente, ejecución de operación, cribado periódi
 
 ## Nivel de riesgo
 Alto.
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/06-arquitectura-tecnica|06-arquitectura-tecnica]]
+- [[DW-03-screening-alertas]]
+- [[SK-GESTION-ALERTAS]]
+- [[MCP-PBC]]
+- [[MCP-UTILS]]
+- [[06-listas-screening]]
+- [[SOP-03-screening-y-alertas]]

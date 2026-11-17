@@ -24,3 +24,10 @@ Búsqueda bibliográfica para farmacovigilancia.
 
 ## Seguridad
 - Toda llamada queda en la auditoría de CWP.
+
+## Notas relacionadas
+- [[DW-09-vigilancia-de-literatura-cientifica]]
+- [[MCP-LIMS]]
+- [[paquetes/farma-genericos/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-RIM]]
+- [[MCP-SAFETY]]

@@ -29,3 +29,10 @@ guardrails:
 
 **Guardarraíles:**
 - Sin evidencia no hay rasgo.
+
+## Notas relacionadas
+- [[DW-16-perfilador-competidores]]
+- [[analisis-semanal-sector]]
+- [[battlecards]]
+- [[deep-dive-trimestral]]
+- [[respuesta-lectores]]

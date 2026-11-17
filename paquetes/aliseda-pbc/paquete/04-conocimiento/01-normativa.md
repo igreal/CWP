@@ -31,3 +31,9 @@ ambito: todos los agentes
 | Secreto | No revelar que se ha analizado o comunicado nada (arts. 32-33) |
 | Conservación | Documentos de clientes/operaciones y de los órganos de control: 10 años |
 | Organización | OCI, Representante ante SEPBLAC, manual, PAC, formación, controles internos y examen de experto externo |
+
+## Notas relacionadas
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/aliseda-pbc/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[02-manual-pbc]]
+- [[SOP-04-examen-especial]]

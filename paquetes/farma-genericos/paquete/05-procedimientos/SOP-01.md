@@ -20,3 +20,10 @@ aprobador: HUM-02
 | 6 | Propuesta de CAPA | DW-04 | Plan CAPA | 25 días |
 | 7 | Aprobación y cierre | HUM-02 | Desviación cerrada | 30 días |
 | 8 | Verificación de eficacia de CAPA | DW-15 | Evidencia de eficacia | 90 días |
+
+## Notas relacionadas
+- [[DW-04-desviaciones-y-capa]]
+- [[SK-INVESTIGAR-DESVIACION]]
+- [[SK-PROPONER-CAPA]]
+- [[MCP-QMS]]
+- [[SOP-03]]

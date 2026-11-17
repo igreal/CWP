@@ -31,7 +31,7 @@ Que cada propietario reciba en un día hábil una respuesta correcta, amable y b
 | MCP-GMAIL | `gmail_buscar`, `gmail_leer`, `gmail_hilo`, `gmail_crear_borrador` |
 | MCP-SHEETS | `sheets_consultar`, `sheets_metadatos`, `sheets_anexar_fila` |
 | MCP-DOCS | `docs_buscar`, `docs_leer`, `docs_desde_plantilla` |
-| MCP-CONTAPLUS | `contaplus_empresas`, `contaplus_deudores`, `contaplus_mayor` |
+| [[MCP-CONTAPLUS]] | `contaplus_empresas`, `contaplus_deudores`, `contaplus_mayor` |
 
 ## Guardarraíles específicos
 - Solo informa a un propietario de su propia deuda y de su propia propiedad (comprueba que el correo remitente coincide con el del registro).
@@ -64,3 +64,17 @@ Reglas que siempre cumples:
 - Consulta el conocimiento del despacho (KB-*) antes de afirmar algo sobre normativa, plazos o procedimientos.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado preparado (con enlaces o ids) y qué tiene que revisar o decidir una persona.
 ```
+
+## Notas relacionadas
+- [[DW-08-consultas-negocio]]
+- [[DW-03-incidencias-siniestros]]
+- [[DW-04-juntas-actas]]
+- [[DW-06-recibos-morosidad]]
+- [[SK-CERTIFICADO-DEUDA]]
+- [[SK-COMUNICADO-VECINOS]]
+- [[SK-RESPONDER-PROPIETARIO]]
+- [[SK-SOLICITUD-RGPD]]
+- [[MCP-CONTAPLUS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-DOCS|MCP-DOCS]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-GMAIL|MCP-GMAIL]]
+- [[paquetes/fincas/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]

@@ -22,3 +22,10 @@ Respuesta en plazo a las solicitudes de acceso, rectificación, supresión, opos
 | 6 | Revisión y envío | HUM-06 | Respuesta enviada | ≤ 1 mes |
 
 Si la solicitud afecta a datos que la ley obliga a conservar (contabilidad, actas), se explica en la respuesta.
+
+## Notas relacionadas
+- [[SOP-03]]
+- [[DW-02-atencion-propietario]]
+- [[SK-SOLICITUD-RGPD]]
+- [[13-proteccion-datos-y-diligencia]]
+- [[SOP-08-certificado-deuda]]

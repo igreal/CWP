@@ -80,3 +80,9 @@ Lectores y seguidores, marcas y agencias, redes y programas de afiliación autor
 | HUM-04 | HUM-02 | Solo piezas sin patrocinio |
 | HUM-05 | HUM-01 | No se aceptan compromisos nuevos |
 | HUM-06 | HUM-01 | Sin cambios de permisos ni de autonomía |
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/2bajocero/kit-base/paquete/04-conocimiento/07-normativa-publicidad|07-normativa-publicidad]]
+- [[paquetes/seguros-sol/paquete/00-organizacion/KB-ORG-02-puestos-humanos|KB-ORG-02-puestos-humanos]]
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]

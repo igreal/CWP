@@ -45,3 +45,9 @@ Todos los puestos internos están asignados a `Israel <igreal@gmail.com>` y, si 
 1. **Google**: crear el cliente OAuth y autorizar (ver `paquete/07-implantacion/01-puesta-en-marcha.md`).
 2. **ContaPlus real**: sustituir `datos/contaplus/empresas/` por la carpeta de datos de ContaPlus, rellenar `empresas.json` (código → comunidad) y validar una importación de prueba de SUENLACE.DAT en tu versión de ContaPlus.
 3. **Honorarios** (`KB-SERVICIOS`) y datos reales del despacho (teléfono, correo, horario).
+
+## Notas relacionadas
+- [[cwp-5.0]]
+- [[paquetes/fincas/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/fincas/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]
+- [[paquetes/fincas/paquete/07-implantacion/01-puesta-en-marcha|01-puesta-en-marcha]]

@@ -75,8 +75,8 @@ Cada activo aprobado entra al DAM (DW-15) con su procedencia.
 | `cumplimiento.superado` / `cumplimiento.veto` | DW-09 | CWP (aprobación) / autor | Pedir aprobación / corregir |
 | `aprobacion.concedida` | CWP (humano) | DW-08, DW-10, DW-13, DW-15 | Localizar, publicar, entregar, archivar |
 | `pieza.publicada` | DW-10 | DW-11, DW-12 | Medir, enlazar |
-| `comentario.recibido` | MCP-REDES / MCP-CMS | DW-10 | Responder o escalar |
-| `reclamacion.recibida` | DW-10 / MCP-EMAIL | DW-09 | Procedimiento de retirada (SOP-07) |
+| `comentario.recibido` | [[MCP-REDES]] / [[MCP-CMS]] | DW-10 | Responder o escalar |
+| `reclamacion.recibida` | DW-10 / MCP-EMAIL | DW-09 | Procedimiento de retirada ([[SOP-07]]) |
 | `cliente.alta` | DW-13 | DW-00, DW-17, DW-01 | Plan, facturación, estrategia |
 | `centro.actualizacion` | DW-12 | DW-02, DW-03 | Actualizar fichas relacionadas |
 | `metricas.semanales` | DW-11 | DW-01, DW-00, HUM-04 | Ajustar plan |
@@ -102,3 +102,9 @@ El nodo ZGX comparte memoria unificada entre **Ollama** (modelo de lenguaje, `OL
 | 20:00–08:00 | Lotes pesados: vídeo, *upscaling*, variantes masivas, doblaje |
 
 Cuando un trabajo de vídeo necesita la memoria, DW-00 pide la descarga temporal del modelo de lenguaje (`keep_alive: 0`) y lo recarga al terminar. Detalle en `07-implantacion/02-configuracion-modelos-gpu.md`.
+
+## Notas relacionadas
+- [[paquetes/fincas/paquete/00-organizacion/05-orquestacion|05-orquestacion]]
+- [[DW-00-coordinador-produccion]]
+- [[SOP-01-pieza-editorial]]
+- [[02-configuracion-modelos-gpu]]

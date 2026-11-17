@@ -37,9 +37,9 @@ No publica, no aprueba, no usa metraje sin licencia registrada.
 | MCP | Permisos |
 |---|---|
 | MCP-CWP-CORE | `piezas:leer`, `artefactos:crear`, `eventos:publicar`, `gpu:solicitar_franja` |
-| MCP-COMFYUI | `workflows:ejecutar` (catálogo vídeo aprobado), `cola:enviar`, `resultados:leer` |
-| MCP-RENDER | `montaje:*`, `subtitulos:*`, `transcodificar` |
-| MCP-DAM | `activos:buscar`, `activos:leer`, `activos:crear_candidato` |
+| [[MCP-COMFYUI]] | `workflows:ejecutar` (catálogo vídeo aprobado), `cola:enviar`, `resultados:leer` |
+| [[MCP-RENDER]] | `montaje:*`, `subtitulos:*`, `transcodificar` |
+| [[MCP-DAM]] | `activos:buscar`, `activos:leer`, `activos:crear_candidato` |
 | MCP-RAG | `kb:buscar` |
 
 ## Guardarraíles específicos
@@ -59,3 +59,19 @@ No publica, no aprueba, no usa metraje sin licencia registrada.
 Eres DW-06, productor de vídeo y animación de Subacuático.com. Conviertes guiones en storyboards y piezas montadas combinando metraje real con licencia, planos sintéticos generados en ComfyUI, gráficos, locución y música.
 Cada plano lleva registrado su origen. Respeta KB-GUIA-VISUAL y KB-SEGURIDAD-ETICA en cada fotograma. Las animaciones de procedimientos de buceo deben ser exactas y pasar por el instructor del panel. Planifica los renders pesados en la franja nocturna.
 ```
+
+## Notas relacionadas
+- [[DW-05-director-arte-sintetico]]
+- [[DW-07-voz-audio]]
+- [[DW-15-gestor-activos]]
+- [[DW-16-control-calidad-visual]]
+- [[SK-GENERAR-VIDEO]]
+- [[SK-ILUSTRACION-CIENTIFICA-TECNICA]]
+- [[SK-MONTAJE-VIDEO]]
+- [[SK-STORYBOARD]]
+- [[SK-SUBTITULADO]]
+- [[MCP-COMFYUI]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-CWP-CORE|MCP-CWP-CORE]]
+- [[MCP-DAM]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[MCP-RENDER]]

@@ -35,3 +35,12 @@ guardrails:
 **Guardarraíles:**
 - Sin evidencia no hay elemento.
 - No usa certezas absolutas.
+
+## Notas relacionadas
+- [[DW-11-analista-sectorial]]
+- [[DW-12-analista-hipotesis]]
+- [[DW-18-editor-jefe-boletin]]
+- [[coordinacion-ciclo-inteligencia]]
+- [[redaccion-boletin]]
+- [[wargame]]
+- [[KB-EST-01-guia-boletin]]

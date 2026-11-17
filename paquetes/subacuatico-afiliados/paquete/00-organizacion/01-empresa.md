@@ -51,7 +51,7 @@ La pieza rentable tiene **intención comercial** (comparativas, «mejores X para
 
 | Canal | Cuenta | Rol en el negocio |
 |---|---|---|
-| Blog | www.subacuatico.com (WordPress) | Donde se convierte: SEO, enlaces de afiliado, comparativas |
+| Blog | www.[[subacuatico]].com (WordPress) | Donde se convierte: SEO, enlaces de afiliado, comparativas |
 | YouTube | Canal Subacuático (vídeos de ~3 min y Shorts) | Descubrimiento y confianza; enlaces en descripción |
 | Instagram | @subacuatico_web (reels, carruseles) | Comunidad e inspiración; enlace en la bio |
 | TikTok | Subacuático (vídeos verticales de 30 s) | Alcance joven y aspirantes |
@@ -65,3 +65,9 @@ La pieza rentable tiene **intención comercial** (comparativas, «mejores X para
 ## Sedes
 
 Operación remota (Valladolid y Madrid). La plataforma CWP corre en el Mac de la dirección con modelos en la nube; los datos de trabajo quedan en `datos/subacuatico`.
+
+## Notas relacionadas
+- [[valores]]
+- [[paquetes/2bajocero/conocimiento_departamentos/buceo/organizacion/01-empresa|01-empresa]]
+- [[paquetes/2bajocero/conocimiento_departamentos/buceo/organizacion/marca|marca]]
+- [[paquetes/subacuatico-afiliados/paquete/04-conocimiento/09-afiliacion-playbook|09-afiliacion-playbook]]

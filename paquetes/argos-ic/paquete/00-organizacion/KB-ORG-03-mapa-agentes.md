@@ -26,3 +26,9 @@
 | DW-21 | Atención a Lectores | U-ENT | HUM-05 | N3 → N4 | claro |
 | DW-22 | Cumplimiento de Fuentes y Privacidad | U-CUM | HUM-06 | N2 → N2 | complicado |
 | DW-23 | Verificador de Procedencia | U-CUM | HUM-01 | N2 → N3 | complicado |
+
+## Notas relacionadas
+- [[00-analisis-empresa]]
+- [[KB-ORG-01-organigrama]]
+- [[paquetes/argos-ic/paquete/00-organizacion/KB-ORG-02-puestos-humanos|KB-ORG-02-puestos-humanos]]
+- [[KB-ORG-05-canales]]

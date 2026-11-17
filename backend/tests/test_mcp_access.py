@@ -45,6 +45,15 @@ def test_access_none_blocks_all():
     assert access_allows_tool(None, "tool-1", {"tool-1"}) is False
 
 
+def test_access_full_allows_all_classified_tools():
+    assert access_allows_tool("full", "tool-1", set(), governance="read") is True
+    assert access_allows_tool("full", "tool-1", set(), governance="write") is True
+    assert access_allows_tool("full", "tool-1", set(), governance="external") is True
+    # Sin clasificar y legado siguen fail-closed también para «full».
+    assert access_allows_tool("full", "tool-1", set(), governance="") is False
+    assert access_allows_tool("full", "tool-1", set(), governance="legacy") is False
+
+
 def test_access_custom_uses_allowlist():
     assert access_allows_tool("custom", "tool-1", {"tool-1"}) is True
     assert access_allows_tool("custom", "tool-2", {"tool-1"}) is False

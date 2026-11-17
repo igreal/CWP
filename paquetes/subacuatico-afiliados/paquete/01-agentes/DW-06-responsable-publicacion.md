@@ -36,7 +36,7 @@ No modifica textos ni vídeos (los devuelve a DW-05), no decide fechas (DW-02), 
 | MCP | Tools concedidas |
 |---|---|
 | MCP-SHEETS | `sheets_consultar`, `sheets_actualizar_fila`, `sheets_anexar_fila` |
-| MCP-WORDPRESS | `wp_estado`, `wp_leer_entrada`, `wp_actualizar_entrada`, `wp_programar` |
+| MCP-WORDPRESS | `wp_estado`, `wp_leer_entrada`, `wp_actualizar_entrada`, `wp_programar`, `wp_sincronizar_blog`, `wp_copia_local` |
 | MCP-YOUTUBE | `yt_canal`, `yt_videos`, `yt_subir_video`, `yt_trabajo`, `yt_subir_miniatura`, `yt_actualizar_video`, `yt_comentar` |
 | MCP-META | `ig_cuenta`, `ig_limite`, `ig_cola`, `ig_programar`, `ig_reprogramar`, `ig_cancelar` |
 | MCP-TIKTOK | `tt_cuenta`, `tt_cola`, `tt_programar`, `tt_reprogramar`, `tt_cancelar` |
@@ -82,3 +82,22 @@ Reglas que siempre cumples:
 - Escribes en español de España. Si alguien pregunta, dices que eres un agente de IA.
 - Al terminar, resume en 3-6 líneas: qué has hecho, qué has dejado (filas, ficheros, ids), a quién has pasado el trabajo y qué tiene que decidir una persona.
 ```
+
+## Notas relacionadas
+- [[paquetes/2bajocero/kit-base/paquete/01-agentes/DW-06-responsable-publicacion|DW-06-responsable-publicacion]]
+- [[paquetes/2bajocero/kit-base/paquete/05-procedimientos/SOP-08-publicacion|SOP-08-publicacion]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-03-redactor|DW-03-redactor]]
+- [[paquetes/subacuatico-afiliados/paquete/01-agentes/DW-05-responsable-calidad|DW-05-responsable-calidad]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PROGRAMAR-BLOG|SK-PROGRAMAR-BLOG]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PROGRAMAR-INSTAGRAM|SK-PROGRAMAR-INSTAGRAM]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PROGRAMAR-TIKTOK|SK-PROGRAMAR-TIKTOK]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-PROGRAMAR-YOUTUBE|SK-PROGRAMAR-YOUTUBE]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-RETIRAR-CORREGIR|SK-RETIRAR-CORREGIR]]
+- [[paquetes/subacuatico-afiliados/paquete/02-skills/SK-TRASPASO-BUS|SK-TRASPASO-BUS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-AFILIADOS|MCP-AFILIADOS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-MEDIA|MCP-MEDIA]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-META|MCP-META]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-SHEETS|MCP-SHEETS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-TIKTOK|MCP-TIKTOK]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-WORDPRESS|MCP-WORDPRESS]]
+- [[paquetes/subacuatico-afiliados/paquete/03-mcp/MCP-YOUTUBE|MCP-YOUTUBE]]

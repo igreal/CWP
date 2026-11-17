@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from app.core.mcp_access import (
     MCP_ACCESS_ALL,
     MCP_ACCESS_CUSTOM,
+    MCP_ACCESS_FULL,
     MCP_ACCESS_NONE,
     access_allows_tool,
     normalize_access_level,
@@ -22,7 +23,7 @@ def normalize_agent_access_level(value: str | None, *, default: str = MCP_ACCESS
     normalized = (value or default).strip().lower()
     if normalized == "read":
         return MCP_ACCESS_ALL
-    if normalized in (MCP_ACCESS_NONE, MCP_ACCESS_ALL, MCP_ACCESS_CUSTOM):
+    if normalized in (MCP_ACCESS_NONE, MCP_ACCESS_ALL, MCP_ACCESS_FULL, MCP_ACCESS_CUSTOM):
         return normalized
     return default
 

@@ -8,7 +8,7 @@ propietario: DW-06
 aprobador: HUM-03
 ---
 
-# SOP-04 · Control y reclamación de la morosidad
+# [[SOP-04]] · Control y reclamación de la morosidad
 
 Detección semanal, recordatorios, requerimiento previo con propuesta de acuerdo y reclamación del art. 21 LPH.
 
@@ -26,3 +26,10 @@ Detección semanal, recordatorios, requerimiento previo con propuesta de acuerdo
 | 10 | Seguimiento del acuerdo de pago o del procedimiento | DW-06 | Fase actualizada | Semanal |
 
 La deuda solo se comunica al deudor. No se aceptan aplazamientos sin HUM-03.
+
+## Notas relacionadas
+- [[DW-06-recibos-morosidad]]
+- [[SK-CONTROL-MOROSIDAD]]
+- [[SK-RECLAMACION-DEUDA]]
+- [[06-morosidad-y-reclamacion]]
+- [[14-tipos-de-expediente]]
