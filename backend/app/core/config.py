@@ -158,6 +158,11 @@ class Settings(BaseSettings):
     CWP_DEFAULT_MAX_CONCURRENT_AGENTS: int = 3
     CWP_DEFAULT_DAILY_LLM_BUDGET_CENTS: int = 0  # 0 = sin límite
     CWP_WORKER_HEARTBEAT_FILE: str = "/tmp/cwp-worker.heartbeat"
+    # CWP10 G5: observabilidad opt-in. Las trazas van al collector local del
+    # stack (Tempo); el collector hace fanout OTLP al stack del cliente si existe.
+    OTEL_ENABLED: bool = False
+    OTEL_EXPORTER_OTLP_ENDPOINT: str = "http://otel-collector:4318"
+    OTEL_SERVICE_NAME: str = "cwp-backend"
     # Paquetes .cwpkg: almacén y clave de firma (HMAC-SHA256) de Cognition Workers
     CWP_PACKAGES_STORE: str = "/app/datos/paquetes"
     CWP_PACKAGE_SIGNING_KEY: str = ""

@@ -13,6 +13,7 @@ import { CapacidadesPage } from './pages/CapacidadesPage';
 import { ConocimientoPage } from './pages/ConocimientoPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { CicloVidaPage } from './pages/CicloVidaPage';
+import { GobiernoPage } from './pages/GobiernoPage';
 import { InboxPage } from './pages/InboxPage';
 import { ChatsPage } from './pages/ChatsPage';
 import { RunPage } from './pages/RunPage';
@@ -132,6 +133,7 @@ export default function App() {
             <Route path="mcps" element={<TabGuard tab="mcps"><McpsPage /></TabGuard>} />
             <Route path="conocimiento" element={<TabGuard tab="conocimiento"><ConocimientoPage /></TabGuard>} />
             <Route path="usuarios" element={<TabGuard tab="usuarios"><UsuariosPage /></TabGuard>} />
+            <Route path="gobierno" element={<TabGuard tab="gobierno"><GobiernoPage /></TabGuard>} />
             <Route path="config" element={<TabGuard tab="config"><ConfigPage /></TabGuard>} />
             <Route path="empresa" element={<TabGuard tab="config"><EmpresaPage /></TabGuard>} />
             <Route path="plataforma" element={<PlataformaPage />} />

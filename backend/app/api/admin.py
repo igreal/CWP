@@ -459,6 +459,16 @@ def update_user(
         _set_tenant_access(db, current_user, user, data.is_active)
     if data.locale is not None:
         user.locale = data.locale
+    if data.manager_id is not None:
+        if data.manager_id:
+            validate_uuid(data.manager_id, "manager_id")
+            if data.manager_id == str(user.id):
+                raise HTTPException(status_code=400, detail="Un usuario no puede ser su propio responsable")
+            if not db.query(User).filter(User.id == data.manager_id).first():
+                raise HTTPException(status_code=400, detail="Responsable no válido")
+            user.manager_id = data.manager_id
+        else:
+            user.manager_id = None
 
     user.updated_at = datetime.now(timezone.utc)
     db.commit()

@@ -19,6 +19,7 @@ logger = get_logger(__name__)
 
 SYSTEM_ROLE_SUPER_ADMIN = "super_admin"
 SYSTEM_ROLE_ADMIN = "admin"
+SYSTEM_ROLE_KEY_USER = "key_user"
 SYSTEM_ROLE_OPERADOR = "operador"
 SYSTEM_ROLE_AUDITOR = "auditor"
 # Nombre persistido hasta la migración 007 / ensure al arrancar.
@@ -27,6 +28,7 @@ _LEGACY_ROLE_OPERADOR = "operador_npl"
 SYSTEM_ROLE_DESCRIPTIONS = {
     SYSTEM_ROLE_SUPER_ADMIN: "Super administrador con todos los permisos",
     SYSTEM_ROLE_ADMIN: "Administrador de plataforma CWP",
+    SYSTEM_ROLE_KEY_USER: "Key user — crea agentes, los asigna a su equipo y firma en 1ª línea",
     SYSTEM_ROLE_OPERADOR: "Operador — inbox y consulta al agente",
     SYSTEM_ROLE_AUDITOR: "Auditor — supervisión y audit trail (solo lectura)",
 }
@@ -48,6 +50,20 @@ def system_role_permission_names(role_name: str) -> frozenset[str]:
         return frozenset(all_view | all_edit | {LEGACY_PROMOTE_USERS})
     if role_name == SYSTEM_ROLE_ADMIN:
         return frozenset(all_view | all_edit)
+    if role_name == SYSTEM_ROLE_KEY_USER:
+        # G17: crea agentes y los asigna a su equipo; supervisa ciclo de vida
+        # y costes de su subárbol. Sin usuarios, config ni integraciones.
+        view = {
+            page_view_permission_name(v)
+            for v in ("inbox", "organigrama", "procesos", "dashboard",
+                      "ciclo-vida", "auditoria", "mensajeria",
+                      "agentes", "capacidades", "mcps", "conocimiento")
+        }
+        edit = {
+            page_edit_permission_name(v)
+            for v in ("inbox", "ciclo-vida", "agentes", "capacidades", "conocimiento")
+        }
+        return frozenset(view | edit)
     if role_name == SYSTEM_ROLE_OPERADOR:
         return frozenset(
             {

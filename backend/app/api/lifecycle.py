@@ -145,6 +145,9 @@ def promote(slug: str, data: PromoteIn, db: Session = Depends(get_db),
     except LifecycleError as e:
         raise _err(e)
     db.commit()
+    if gate is None:  # empresa con gates en opt-out: avance directo
+        return {"gate_id": None, "state": "opt-out", "to_stage": data.to_stage,
+                "prerequisites": [], "required_lines": []}
     return {
         "gate_id": str(gate.id), "state": gate.state,
         "to_stage": gate.to_stage,

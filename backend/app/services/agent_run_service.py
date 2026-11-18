@@ -124,6 +124,14 @@ def create_run(
     db.add(run)
     db.flush()
 
+    # CWP10 G8: lectura forzada de instrucciones — el agente acusa la release
+    # activa en cada run; un cambio de release (nuevo hash) genera un ack nuevo.
+    try:
+        from app.services.governance_service import ensure_ack
+        ensure_ack(db, str(agent.id), "agent", str(agent.id))
+    except Exception:  # noqa: BLE001 — el ack nunca tumba el arranque del run
+        pass
+
     if initial_files:
         from app.services.run_file_service import file_ref, save_run_file
 

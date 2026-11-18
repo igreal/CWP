@@ -195,6 +195,18 @@ def record_llm_usage(
     price = resolve_price(db, deployment, at=when)
     cost = compute_cost(usage, price) if price is not None else None
 
+    # G10: tipo fijo USD→EUR por empresa (tenant_governance.eur_per_usd)
+    cost_eur = None
+    if cost is not None:
+        try:
+            from app.core.tenancy import current_tenant_id
+            from app.services.governance_service import get_governance
+            tid = current_tenant_id()
+            if tid:
+                cost_eur = round(cost * get_governance(db, tid).eur_per_usd, 8)
+        except Exception:  # noqa: BLE001 — la conversión nunca tumba el registro
+            cost_eur = None
+
     event = LlmUsageEvent(
         agent_id=str(agent_id) if agent_id else None,
         user_id=str(user_id) if user_id else None,
@@ -212,6 +224,7 @@ def record_llm_usage(
         finish_reason=extract_finish_reason(response),
         request_id=extract_request_id(response),
         estimated_cost=cost,
+        cost_eur=cost_eur,
         currency=price.currency if price is not None else None,
         price_version_id=str(price.id) if price is not None else None,
         dry_run=bool(dry_run),

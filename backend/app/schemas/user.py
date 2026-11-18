@@ -100,6 +100,7 @@ class UserAdminUpdate(BaseModel):
     avatar_url: Optional[str] = None
     bio: Optional[str] = Field(None, max_length=500)
     background_image: Optional[str] = Field(None, max_length=50)
+    manager_id: Optional[str] = None  # CWP10 G17: responsable del equipo (key user)
     
     @validator('avatar_url')
     def validate_avatar_size(cls, v):
@@ -166,6 +167,7 @@ class UserOut(BaseModel):
     password_reset_required: bool
     created_at: datetime
     last_login_at: Optional[datetime]
+    manager_id: Optional[str] = None
     
     class Config:
         from_attributes = True

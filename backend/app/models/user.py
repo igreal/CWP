@@ -42,10 +42,13 @@ class User(Base):
     disabled_by = Column(GUID(), ForeignKey("users.id"), nullable=True)
     
     is_superadmin = Column(Boolean, default=False, nullable=False)
+    # CWP10 G17: jerarquía de equipo — el key user supervisa a sus subordinados
+    manager_id = Column(GUID(), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     deleted_at = Column(DateTime(timezone=True), nullable=True)
     
     # Relaciones
-    disabled_by_user = relationship("User", remote_side=[id])
+    disabled_by_user = relationship("User", remote_side=[id], foreign_keys=[disabled_by])
+    manager = relationship("User", remote_side=[id], foreign_keys=[manager_id])
 
     # ── Rol en la empresa actual (multiempresa) ──────────────────────────────
     # El rol ya no vive en el usuario: un usuario puede pertenecer a varias empresas

@@ -36,6 +36,7 @@ const PAGE_SECTION: Record<string, string> = {
   mcps: 'plataforma',
   conocimiento: 'plataforma',
   usuarios: 'sistema',
+  gobierno: 'sistema',
   config: 'sistema',
 };
 

@@ -74,6 +74,7 @@ export const CWP_NAV = [
       { id: 'usuarios', label: 'Usuarios y roles', path: '/app/usuarios', icon: GroupIcon },
       { id: 'departamentos', label: 'Departamentos y marca', path: '/app/departamentos', icon: ApartmentIcon },
       { id: 'empresa', label: 'Empresa y suscripción', path: '/app/empresa', icon: BusinessIcon },
+      { id: 'gobierno', label: 'Gobierno', path: '/app/gobierno', icon: AccountTreeIcon },
       { id: 'config', label: 'Ajustes', path: '/app/config', icon: SettingsIcon },
     ],
   },

@@ -51,6 +51,7 @@ PAGE_PERMISSION_DEFS: Tuple[PagePermissionDef, ...] = (
     _page("mcps", "plataforma", "cwp.menu.mcps"),
     _page("conocimiento", "plataforma", "cwp.menu.conocimiento"),
     _page("usuarios", "sistema", "cwp.menu.usuarios"),
+    _page("gobierno", "sistema", "cwp.menu.gobierno"),
     _page("config", "sistema", "cwp.menu.config"),
 )
 

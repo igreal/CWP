@@ -63,6 +63,16 @@ services:
       - mcp_utils_data:/data/utils-fs
     command: ["python", "servers/utils_server.py"]
 
+  mcp-insight:
+    # CWP10 G7: predicciones materializadas por el worker, servidas a agentes
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_INSIGHT_PORT: 8135
+      CWP_API: http://backend:8000
+      CWP_INTERNAL_TOKEN: ${CWP_INTERNAL_TOKEN:?Define CWP_INTERNAL_TOKEN en .env (32+ caracteres)}
+    command: ["python", "servers/insight_server.py"]
+
   # Conectores del despacho (paquetes/fincas). Google: OAuth de usuario en ./datos/google
   # (credentials.json + token.json + recursos.json). ContaPlus: datos en ./datos/contaplus.
   mcp-gmail:
@@ -415,6 +425,12 @@ services:
       RUNS_DEFAULT_MAX_TURNS: ${RUNS_DEFAULT_MAX_TURNS:-30}
       CYCLE_TOOL_RESULT_MAX_CHARS: ${CYCLE_TOOL_RESULT_MAX_CHARS:-80000}
       RUNS_CLOSE_GRACE_HOURS: ${RUNS_CLOSE_GRACE_HOURS:-72}
+      # CWP10 G5: observabilidad opt-in → collector local → Tempo (+fanout cliente)
+      OTEL_ENABLED: ${OTEL_ENABLED:-false}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}
+      # CWP10 G14: vault embebido del stack (provider hashicorp); local-fernet si vacío
+      VAULT_ADDR: ${VAULT_ADDR:-http://vault:8200}
+      VAULT_TOKEN: ${VAULT_TOKEN:-cwp-dev-root}
       KNOWLEDGE_READ_MAX_CHARS: ${KNOWLEDGE_READ_MAX_CHARS:-20000}
       # Ficheros de ciclos y conocimiento en disco (ciclos/ y knowledge/).
       CWP_INTERNAL_TOKEN: ${CWP_INTERNAL_TOKEN:?Define CWP_INTERNAL_TOKEN en .env (32+ caracteres)}
@@ -513,6 +529,42 @@ services:
     depends_on:
       - backend
 
+  vault:
+    # CWP10 G14: vault embebido del stack (modo dev en PRE; en PRO montar config/file backend)
+    image: hashicorp/vault:1.18
+    restart: unless-stopped
+    cap_add:
+      - IPC_LOCK
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_TOKEN:-cwp-dev-root}
+      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
+    ports:
+      - "127.0.0.1:${VAULT_PORT:-8210}:8200"
+
+  tempo:
+    image: grafana/tempo:2.6.1
+    restart: unless-stopped
+    profiles: ["observability"]
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./deploy/tempo.yaml:/etc/tempo.yaml:ro
+      - tempo_data:/var/tempo
+    ports:
+      - "127.0.0.1:${TEMPO_PORT:-3200}:3200"
+
+  otel-collector:
+    image: otel/opentelemetry-collector:0.113.0
+    restart: unless-stopped
+    profiles: ["observability"]
+    command: ["--config=/etc/otel-collector.yaml"]
+    volumes:
+      - ./deploy/otel-collector.yaml:/etc/otel-collector.yaml:ro
+    depends_on:
+      - tempo
+    ports:
+      - "127.0.0.1:${OTEL_GRPC_PORT:-4317}:4317"
+      - "127.0.0.1:${OTEL_HTTP_PORT:-4318}:4318"
+
   odoo-db:
     image: postgres:16-alpine
     container_name: cwp-odoo-db-1
@@ -550,3 +602,4 @@ volumes:
   cwp_files:
   mcp_utils_data:
   comfyui_models:
+  tempo_data:

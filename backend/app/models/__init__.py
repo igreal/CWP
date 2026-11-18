@@ -23,6 +23,8 @@ from app.models.tenant import Tenant, TenantMembership, Plan, LlmProvider, Tenan
 from app.models.department import Department
 from app.models.package import PackageRelease, PackageLicense, PackageInstall, McpCatalogEntry
 from app.models.lifecycle import AgentLifecycle, AgentRelease, ReleaseGate, ReleaseSignature
+from app.models.governance import (AgentDependency, EvalCase, EvalDataset, EvalRun,
+                                   InstructionAck, InsightSnapshot, TenantGovernance)
 from app.models.org import OrgUnit, OrgPosition, OrgPerson, OrgPersonAgent, OrgProcess, OrgProcessStep
 
 __all__ = [
@@ -37,6 +39,13 @@ __all__ = [
     "AgentRelease",
     "ReleaseGate",
     "ReleaseSignature",
+    "TenantGovernance",
+    "EvalDataset",
+    "EvalCase",
+    "EvalRun",
+    "InstructionAck",
+    "AgentDependency",
+    "InsightSnapshot",
     "Permission",
     "RolePermission",
     "Agent",

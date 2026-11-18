@@ -22,6 +22,7 @@ CWP_TABS_ALL = [
     "mcps",
     "conocimiento",
     "usuarios",
+    "gobierno",
     "config",
 ]
 

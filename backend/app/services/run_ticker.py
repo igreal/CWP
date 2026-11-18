@@ -22,6 +22,9 @@ _stop = threading.Event()
 PURGE_EVERY_SECONDS = 3600
 _last_purge_at = 0.0
 
+GOVERNANCE_EVERY_SECONDS = 300
+_last_governance_at = 0.0
+
 
 def _tick_once() -> int:
     """CWP 5.0: barrido por departamento (cada uno en su contexto: aislamiento y RLS),
@@ -31,10 +34,13 @@ def _tick_once() -> int:
     from app.services import runtime_quota as Q
     from app.services.tenant_service import run_for_each_tenant
 
-    global _last_purge_at
+    global _last_purge_at, _last_governance_at
     purge = time.monotonic() - _last_purge_at >= PURGE_EVERY_SECONDS
     if purge:
         _last_purge_at = time.monotonic()
+    governance_tick = time.monotonic() - _last_governance_at >= GOVERNANCE_EVERY_SECONDS
+    if governance_tick:
+        _last_governance_at = time.monotonic()
     total = {"woken": 0}
 
     def _budget(db, tid) -> None:
@@ -45,6 +51,26 @@ def _tick_once() -> int:
             logger.warning("Fallo revisando la cuota de IA", extra_data={"error": str(exc)})
 
     run_for_each_tenant(_budget)
+
+    if governance_tick:
+        def _governance(db, tid) -> None:
+            """CWP10: risk_score vivo → bloqueo (G9), insights materializados
+            (G7) y grafo de dependencias desde el bus (G12)."""
+            from app.services import governance_service as gsvc
+            try:
+                gov = gsvc.get_governance(db, tid)
+                blocked = gsvc.recompute_risk_scores(db, gov.risk_threshold)
+                gsvc.materialize_insights(db)
+                gsvc.detect_dependencies(db)
+                db.commit()
+                if blocked:
+                    logger.warning("Releases bloqueadas por risk_score",
+                                   extra_data={"agents": blocked})
+            except Exception as exc:  # noqa: BLE001
+                db.rollback()
+                logger.warning("Fallo en el job de gobernanza", extra_data={"error": str(exc)})
+
+        run_for_each_tenant(_governance)
 
     def _one(db, tid, did) -> None:
         _, _, paused = Q.limits(tid)
@@ -85,7 +111,7 @@ def _tick_once() -> int:
     run_for_each_department(_one, order=Q.fair_order)
 
     if purge:
-        def _purge(db, _tid) -> None:
+        def _purge(db, tid) -> None:
             try:
                 from app.services.discovery.pipeline import purge_retention
 
@@ -94,6 +120,18 @@ def _tick_once() -> int:
             except Exception as exc:  # noqa: BLE001
                 db.rollback()
                 logger.warning("Fallo en la retención de Spider", extra_data={"error": str(exc)})
+            try:
+                # CWP10 G4: retención de evidencia configurable por empresa
+                from app.services import governance_service as gsvc
+                days = gsvc.get_governance(db, tid).evidence_retention_days
+                n = gsvc.purge_evidence(db, days)
+                db.commit()
+                if n:
+                    logger.info("Evidencia purgada por retención",
+                                extra_data={"dias": days, "eventos": n})
+            except Exception as exc:  # noqa: BLE001
+                db.rollback()
+                logger.warning("Fallo en la retención de evidencia", extra_data={"error": str(exc)})
             _purge_files(db)
 
         run_for_each_tenant(_purge)

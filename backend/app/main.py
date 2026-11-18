@@ -13,7 +13,8 @@ from app.core.logger import get_logger
 from app.api import auth, admin, access, platform, inbox, audit, runs, knowledge, org
 from app.api import cases, integrations, public, scheduled, superadmin, tenant_admin
 from app.api import bandeja, discovery, messaging, departments, packages, generator
-from app.api import documents, workspace_db, setup, web_internal, lifecycle
+from app.api import documents, workspace_db, setup, web_internal, lifecycle, governance
+from app.api.internal_governance import internal as internal_governance
 
 logger = get_logger(__name__)
 limiter = Limiter(key_func=get_remote_address)
@@ -49,6 +50,10 @@ app = FastAPI(
     docs_url="/docs" if settings.APP_SECURITY_MODE != "production" else None,
     redoc_url="/redoc" if settings.APP_SECURITY_MODE != "production" else None,
 )
+
+# CWP10 G5: observabilidad opt-in (no-op si OTEL_ENABLED=false)
+from app.core.otel import init_otel
+init_otel(app)
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
@@ -139,4 +144,6 @@ app.include_router(documents.internal, prefix="/api/internal/documentos", tags=[
 app.include_router(workspace_db.internal, prefix="/api/internal/db", tags=["workspace db · agentes"])
 app.include_router(setup.router, prefix="/api/setup", tags=["onboarding"])
 app.include_router(lifecycle.router, prefix="/api/lifecycle", tags=["ciclo de vida"])
+app.include_router(governance.router, prefix="/api/gobierno", tags=["gobernanza"])
+app.include_router(internal_governance, prefix="/api/internal/gobierno", tags=["interno:gobernanza"])
 app.include_router(web_internal.internal, prefix="/api/internal/web", tags=["sitio web · agentes"])

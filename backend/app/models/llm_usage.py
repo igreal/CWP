@@ -54,6 +54,7 @@ class LlmUsageEvent(DepartmentScoped, TenantScoped, Base):
     finish_reason = Column(String(40), nullable=True)
     request_id = Column(String(120), nullable=True)
     estimated_cost = Column(Numeric(18, 8), nullable=True)
+    cost_eur = Column(Numeric(18, 8), nullable=True)  # G10: tipo fijo USD→EUR por empresa
     currency = Column(String(3), nullable=True)
     price_version_id = Column(GUID(), ForeignKey("llm_price_versions.id", ondelete="SET NULL"), nullable=True)
     dry_run = Column(Boolean, nullable=False, default=False)

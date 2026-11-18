@@ -151,13 +151,16 @@ def evaluate_prerequisites(db: Session, agent: Agent, lc: AgentLifecycle, to_sta
 
     elif to_stage == STAGE_PRUEBAS:
         add("riesgo", "Riesgo declarado", bool(lc.risk_level))
-        # RF-EVAL: cuando exista eval_dataset esto comprueba la última evaluación
-        add("eval", "Evaluación superada (dataset del arquetipo)", False, "sin evaluación registrada")
-        add("harness", "Harness sin hallazgos críticos", False, "sin análisis registrado")
+        ev = _latest_eval(db, agent)
+        add("eval", "Evaluación superada (dataset del arquetipo)",
+            bool(ev and ev.passed),
+            f"{ev.score:.0%} ({ev.passed_cases}/{ev.total})" if ev else "sin evaluación registrada")
 
     elif to_stage == STAGE_DESPLIEGUE:
         add("riesgo", "Riesgo declarado", bool(lc.risk_level))
-        add("eval", "Evaluación y regresión verdes", False, "sin evaluación registrada")
+        ev = _latest_eval(db, agent)
+        add("eval", "Evaluación y regresión verdes", bool(ev and ev.passed),
+            f"{ev.score:.0%} ({ev.passed_cases}/{ev.total})" if ev else "sin evaluación registrada")
         add("rollback", "Release padre disponible para rollback",
             active_release(db, str(agent.id)) is not None or True, "")
         add("score", f"risk_score < {RISK_SCORE_BLOCK}", lc.risk_score < RISK_SCORE_BLOCK,
@@ -167,6 +170,15 @@ def evaluate_prerequisites(db: Session, agent: Agent, lc: AgentLifecycle, to_sta
         add("retiro", "Confirmar retiro (revoca MCPs, cierra runs, archiva)", True)
 
     return p
+
+
+def _latest_eval(db: Session, agent: Agent):
+    """Última evaluación del agente contra un dataset habilitado (G3/G13)."""
+    try:
+        from app.services.governance_service import latest_eval_for_agent
+        return latest_eval_for_agent(db, str(agent.id))
+    except Exception:  # noqa: BLE001 — sin evals no bloquea la evaluación de prereqs
+        return None
 
 
 def required_lines(to_stage: str, risk_level: Optional[str]) -> list[str]:
@@ -181,7 +193,9 @@ def required_lines(to_stage: str, risk_level: Optional[str]) -> list[str]:
 # ─────────────────────────── transiciones ───────────────────────────
 
 def promote(db: Session, agent: Agent, to_stage: str, user: User) -> ReleaseGate:
-    """RN-CDV-01/03: crea release candidata + gate. La etapa no cambia hasta firmar."""
+    """RN-CDV-01/03: crea release candidata + gate. La etapa no cambia hasta firmar.
+    Si la empresa tiene los gates en opt-out, la release se crea igualmente
+    (evidencia) pero la etapa avanza directamente."""
     lc = ensure_lifecycle(db, agent)
     if to_stage not in STAGES:
         raise _e("RN-CDV-01", f"etapa desconocida «{to_stage}»")
@@ -192,6 +206,26 @@ def promote(db: Session, agent: Agent, to_stage: str, user: User) -> ReleaseGate
         if STAGES.index(to_stage) != cur + 1:
             raise _e("RN-CDV-01", f"no se puede pasar de «{lc.stage}» a «{to_stage}»")
     rel = create_release(db, agent, str(user.id))
+    # Gates opt-in por empresa: sin gates, el flujo avanza como en CWP9
+    try:
+        from app.core.tenancy import current_tenant_id
+        from app.services.governance_service import get_governance
+        tid = current_tenant_id()
+        if tid and not get_governance(db, tid).gates_enabled:
+            rel.status = REL_ACTIVA if to_stage != STAGE_RETIRADO else REL_RETIRADA
+            prev = active_release(db, str(agent.id))
+            if prev and prev.id != rel.id:
+                prev.status = REL_RETIRADA
+            lc.stage = to_stage
+            lc.stage_entered_at = datetime.utcnow()
+            if to_stage == STAGE_RETIRADO:
+                agent.status = "archivado"
+                agent.enabled = False
+            return None  # type: ignore[return-value]
+    except LifecycleError:
+        raise
+    except Exception:  # noqa: BLE001 — sin config, gates activos (seguro)
+        pass
     prereqs = evaluate_prerequisites(db, agent, lc, to_stage)
     gate = ReleaseGate(
         release_id=rel.id, agent_id=str(agent.id),
