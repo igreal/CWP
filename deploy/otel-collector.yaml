@@ -1,0 +1,28 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  batch: {}
+
+exporters:
+  # Local siempre: Tempo del stack (decisión híbrida)
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+  # Fanout opcional al backend del cliente (rellenar por despliegue):
+  # otlphttp/cliente:
+  #   endpoint: https://otlp.cliente.example
+  #   headers: {api-key: ${CLIENTE_OTLP_KEY}}
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlp/tempo]
