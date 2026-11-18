@@ -1,0 +1,82 @@
+/* CWP · Sonny: animaciones (portadas de la demo «Sonny · CWP»). */
+.sonny{--sonny-ink: currentColor;--sonny-soft: color-mix(in srgb, var(--sonny-ink) 45%, transparent);--sonny-red: #ff6a00;--sonny-pink: #f2a2a2;--sonny-grey: color-mix(in srgb, currentColor 32%, transparent);--sonny-light: #7fb8ea;--sonny-gold: #E8B400;display:inline-block;overflow:visible;flex:none}
+.sonny *{transform-box:view-box}
+.sonny--animated .sonny-figure{animation:sonny-breathe 3.6s ease-in-out infinite}
+.sonny--animated.sonny--working .sonny-figure{animation-duration:1.2s}
+.sonny--animated.sonny--off .sonny-figure,.sonny--animated.sonny--queued .sonny-figure{animation:none}
+@keyframes sonny-breathe{50%{transform:translateY(.35px)}
+}
+.sonny--animated .sonny-face{animation:sonny-pop .22s ease-out;transform-origin:15.5px 13px}
+@keyframes sonny-pop{0%{opacity:0;transform:scale(.82)}
+}
+.sonny--animated .sonny-heart{animation:sonny-beat 1.8s ease-in-out infinite}
+.sonny--animated.sonny--waiting .sonny-heart{animation-duration:.9s;filter:drop-shadow(0 0 .8px var(--sonny-red))}
+.sonny--animated.sonny--celebrate .sonny-heart{animation-duration:.6s}
+.sonny--animated.sonny--off .sonny-heart{animation-duration:4s;opacity:.6}
+@keyframes sonny-beat{0%,40%,to{transform:scale(1)}
+12%{transform:scale(1.22)}
+24%{transform:scale(1.05)}
+}
+.sonny--animated.sonny--working .sonny-ring{animation:sonny-scan 1.4s linear infinite;animation-delay:calc(var(--d) * -1.4s)}
+.sonny--animated.sonny--thinking .sonny-ring{animation:sonny-scan 2.6s linear infinite;animation-delay:calc(var(--d) * -2.6s)}
+@keyframes sonny-scan{0%,70%,to{opacity:1}
+85%{opacity:.2}
+}
+.sonny--animated.sonny--alert .sonny-figure{animation:sonny-shake 2.4s ease-in-out infinite}
+@keyframes sonny-shake{0%,18%,to{transform:translate(0)}
+3%,11%{transform:translate(-.6px)}
+7%,15%{transform:translate(.6px)}
+}
+.sonny--off{opacity:.85}
+.sonny--animated .sonny-fx{animation-delay:calc(var(--d) * -1.6s)}
+.sonny--animated .sonny-fx--sparkle,.sonny--animated .sonny-fx--glint{animation:sonny-twinkle 1.6s ease-in-out infinite;animation-delay:calc(var(--d) * -1.6s);transform-box:fill-box;transform-origin:center}
+@keyframes sonny-twinkle{0%,to{opacity:0;transform:scale(.4)}
+40%{opacity:1;transform:scale(1.2)}
+}
+.sonny--animated .sonny-fx--tear{animation:sonny-fall 1.3s linear infinite;animation-delay:calc(var(--d) * -1.3s)}
+@keyframes sonny-fall{0%{transform:translateY(-1px);opacity:1}
+to{transform:translateY(3px);opacity:0}
+}
+.sonny--animated .sonny-fx--zzz{animation:sonny-rise 2.8s ease-in infinite;animation-delay:calc(var(--d) * -2.8s)}
+@keyframes sonny-rise{0%{transform:translateY(1px);opacity:0}
+30%{opacity:1}
+to{transform:translate(1px,-2px);opacity:0}
+}
+.sonny--animated .sonny-fx--think{animation:sonny-dots 1.2s ease-in-out infinite;animation-delay:calc(var(--d) * .4s)}
+@keyframes sonny-dots{0%,60%,to{opacity:.15}
+30%{opacity:1}
+}
+.sonny--animated .sonny-fx--queue{animation:sonny-hop 1.2s ease-in-out infinite;animation-delay:calc(var(--d) * .3s)}
+@keyframes sonny-hop{0%,to{transform:translateY(0)}
+30%{transform:translateY(-1px)}
+}
+.sonny--animated .sonny-fx--sweat{animation:sonny-fall 1.8s ease-in infinite}
+.sonny--animated .sonny-fx--question{animation:sonny-hop 1.6s ease-in-out infinite}
+.sonny-badge{display:inline-flex;align-items:center;gap:.4em;line-height:1}
+.sonny-badge__label{font-size:.8em}
+.sonny-badge--waiting .sonny-badge__label,.sonny-badge--alert .sonny-badge__label{color:#d32f2f}
+.sonny--still *,.sonny--still{animation:none!important}
+@media (prefers-reduced-motion: reduce){.sonny *,.sonny-flow *{animation:none!important;transition:none!important}
+}
+.sonny-live{--live-run: #2f7de1;--live-block: #d32f2f;--live-done: #2e9d5b;--live-wait: color-mix(in srgb, currentColor 35%, transparent)}
+.sonny-step-halo{stroke-width:2;stroke:transparent;transition:stroke .4s}
+.sonny-step-halo--en_ejecucion{stroke:var(--live-run);animation:live-glow 1.8s ease-in-out infinite}
+.sonny-step-halo--bloqueado{stroke:var(--live-block);stroke-dasharray:5 4;animation:live-march .9s linear infinite}
+.sonny-step-halo--hecho{stroke:var(--live-done);animation:live-pop .5s ease-out}
+.sonny-step-halo--pendiente{stroke:var(--live-wait);stroke-dasharray:2 4}
+.sonny-step-halo--cuello{stroke-width:3.5}
+@keyframes live-glow{50%{stroke-opacity:.25}
+}
+@keyframes live-march{to{stroke-dashoffset:-9}
+}
+@keyframes live-pop{0%{stroke-width:8;stroke-opacity:0}
+}
+.sonny-flow__track{stroke:color-mix(in srgb,var(--live-run) 22%,transparent);stroke-width:2}
+.sonny-flow__dot{fill:var(--live-run)}
+.sonny-flow--bloqueado .sonny-flow__track{stroke:var(--live-block);stroke-dasharray:3 5;opacity:.6}
+.sonny-token__dot{fill:var(--live-run);stroke:var(--sonny-surface, #fff);stroke-width:1.5}
+.sonny-on-step{transition:transform .8s cubic-bezier(.3,0,.2,1);cursor:default}
+.sonny-on-step[role=button]{cursor:pointer}
+@media (prefers-reduced-motion: reduce){.sonny-live *{animation:none!important;transition:none!important}
+}
+
