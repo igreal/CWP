@@ -1,24 +1,18 @@
-# Notas del proyecto CWP10
-
-## Origen
-Implementación **desde cero** de la especificación unificada
-(`Obsidian Vault/CWP10.md`). No comparte código con CWP9 — es una plataforma nueva.
-
-## Regla de datos
-La plataforma arranca **limpia**: sin empresas, usuarios ni agentes de ejemplo.
-El primer arranque muestra el wizard `/setup`. No añadir seeds ni fixtures.
-
-## Motor agnóstico
-El motor no conoce procesos de negocio concretos: semántica de dominio vive en
-skills/knowledge/arquetipos por empresa. Igual que en CWP9.
+# Notas del proyecto
 
 ## Entornos
-- PRE/local: `docker compose up -d` en el Mac (puertos 5450/8210/8000/5180).
-- Profile `observability`: otel-collector + Tempo + Prometheus + Grafana.
-- PRO: aún no definido; preservar siempre volúmenes y datos.
 
-## Pendientes conocidos
-- RF-EVAL (suites, harness, regresión) — prereqs stub en lifecycle.
-- RF-ML (mcp-insight) — endpoint stub + job worker sin implementar.
-- Motor de ejecución de ciclos (runs, tools MCP reales, chat) — no implementado.
-- Grafo de dependencias (RF-IMPACT) y exportación de evidencia.
+- **Entorno de PRE**: despliegue local del MacBook (Docker Desktop / `./cwp-mac.sh`).
+- **Entorno de PRO**: NAS. Tratar con máximo cuidado: antes de reiniciar, reconstruir o borrar recursos, confirmar la acción y preservar datos/volúmenes. Nada de comandos destructivos ni cambios no solicitados en PRO.
+
+## Flujo de trabajo PRE → PRO
+
+- Trabajar siempre en PRE salvo que el usuario pida explícitamente desplegar en PRO.
+- PRE y PRO deben estar alineados: al desplegar, llevar el mismo código (misma rama/commit) y la misma configuración funcional.
+- En PRO nunca se pierden datos en un despliegue: preservar volúmenes, base de datos, integraciones y datos de empresa. Antes de cualquier despliegue en PRO, hacer backup de BD/datos cuando proceda y no ejecutar `down -v` ni borrados.
+
+## Notas relacionadas
+- [[SECURITY_MODEL]]
+- [[plan-2bajocero]]
+- [[despliegue-synology]]
+- [[mac-nube]]

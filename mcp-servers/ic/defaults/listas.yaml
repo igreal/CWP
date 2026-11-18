@@ -1,0 +1,27 @@
+# Listas de distribución del boletín. Solo las editan personas.
+# Ningún agente puede añadir destinatarios; solo registrar bajas pedidas por el propio destinatario.
+listas:
+  direccion:
+    nombre: "Comité de dirección"
+    descripcion: "Boletín semanal, informe trimestral y alertas críticas"
+    tipos: [semanal, deep_dive, flash, dd]
+    destinatarios:
+      - {email: direccion@cliente-ejemplo.es, nombre: "Dirección general"}
+    revisores:
+      - {email: inteligencia@cliente-ejemplo.es, nombre: "Director de inteligencia"}
+  comercial:
+    nombre: "Equipo comercial"
+    descripcion: "Boletín semanal con battlecards y alertas de clientes en riesgo"
+    tipos: [semanal, flash]
+    # Lista en una hoja de Google (columnas: email, nombre, rol, activo)
+    fuente: {tipo: sheets, spreadsheet_id: "PON_AQUI_EL_ID", hoja: "comercial", rango: "A:D"}
+    revisores:
+      - {email: inteligencia@cliente-ejemplo.es, nombre: "Director de inteligencia"}
+  alertas:
+    nombre: "Alertas"
+    descripcion: "Solo alertas flash"
+    tipos: [flash]
+    destinatarios:
+      - {email: alertas@cliente-ejemplo.es, nombre: "Guardia"}
+    revisores:
+      - {email: inteligencia@cliente-ejemplo.es, nombre: "Director de inteligencia"}

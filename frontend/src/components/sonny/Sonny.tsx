@@ -8,7 +8,7 @@
  */
 import { useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from 'react';
 import { Box, type SxProps, type Theme } from '@mui/material';
-import { colors } from '../../theme/palette';
+import { colors } from '../../theme/designTokens';
 import {
   GEO,
   MOODS,

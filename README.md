@@ -38,3 +38,18 @@ deploy/    otel-collector (fanout híbrida: Tempo local + OTLP cliente) · tempo
 - Delegación acotada: agente ⊆ accesos del humano que lo crea
 - Toda interacción muestra tokens + acumulado del mes en € (USD→€ fijo por empresa)
 - Gates opt-in por empresa; retención 1 mes..7 años; vault embebido por defecto
+
+---
+
+## Estado actual (rebase sobre CWP9)
+
+CWP10 = código CWP9 completo + capa de gobierno CWP10. Arranque PRE:
+
+```bash
+cp .env.example .env   # o usar el .env generado (secrets ya creados)
+docker compose -f docker-compose.yml -f docker-compose.mac.yml up -d postgres redis backend worker frontend
+```
+
+- Frontend: http://localhost:5179 · API: http://localhost:8003
+- BD limpia: sin empresas/usuarios/agentes → wizard primer superadmin → `/api/setup` crea la primera empresa
+- Cambios CWP10 ya aplicados: `CWP_DEFAULT_TENANT` vacío permitido, fallback monoempresa en middleware, bootstrap sin roles, `status=active` en setup, paleta naranja (#ff6a00) en designTokens + Sonny

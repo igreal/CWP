@@ -1,9 +1,11 @@
 /**
- * Logotipo CWP en matriz de puntos, dibujado como SVG en línea (portado de CWP9).
- * Punto de marca en naranja CWP10.
+ * Logotipo CWP en matriz de puntos, dibujado como SVG en línea.
+ *
+ * Va dentro del bundle (no depende de /assets/…): se ve igual con Vite, con
+ * nginx o detrás de un proxy con subruta, y no hace ninguna petición extra.
  */
 import { Box, SxProps, Theme } from '@mui/material';
-import { colors } from '../theme/palette';
+import { brandAssets, colors } from '../theme/designTokens';
 
 /** Glifos 5×7: X = punto encendido. */
 const GLYPHS: Record<string, string[]> = {
@@ -46,22 +48,23 @@ interface CwpLogoProps {
   height?: number;
   /** Solo la «C» con el punto (favicon, espacios reducidos). */
   markOnly?: boolean;
-  /** Color de los puntos; por defecto el texto principal. */
+  /** Color de los puntos; por defecto el texto principal del tema. */
   color?: string;
   sx?: SxProps<Theme>;
 }
 
-export function CwpLogo({ height = 26, markOnly = false, color = colors.text.primary, sx }: CwpLogoProps) {
+export function CwpLogo({ height = 26, markOnly = false, color = colors.logo.main, sx }: CwpLogoProps) {
   const { dots, cols } = markOnly ? MARK : WORDMARK;
-  const accentCol = cols + 1;
-  const width = (accentCol + 1) * PITCH;
+  // Hueco de una columna y el punto rojo arriba a la derecha.
+  const redCol = cols + 1;
+  const width = (redCol + 1) * PITCH;
   const viewHeight = 7 * PITCH;
 
   return (
     <Box
       component="svg"
       role="img"
-      aria-label="CWP"
+      aria-label={brandAssets.productName}
       viewBox={`0 0 ${width} ${viewHeight}`}
       sx={{ height, width: (height * width) / viewHeight, display: 'block', flexShrink: 0, ...sx }}
     >
@@ -70,7 +73,7 @@ export function CwpLogo({ height = 26, markOnly = false, color = colors.text.pri
           <circle key={`${d.x}-${d.y}`} cx={d.x * PITCH + PITCH / 2} cy={d.y * PITCH + PITCH / 2} r={RADIUS} />
         ))}
       </g>
-      <circle cx={accentCol * PITCH + PITCH / 2} cy={PITCH / 2} r={RADIUS * 1.15} fill={colors.accent.main} />
+      <circle cx={redCol * PITCH + PITCH / 2} cy={PITCH / 2} r={RADIUS * 1.15} fill={colors.logo.dot} />
     </Box>
   );
 }

@@ -1,6 +1,8 @@
 import { ReactNode } from 'react';
 import { Box, Typography, useMediaQuery, useTheme } from '@mui/material';
-import { colors } from '../theme/palette';
+import { authPaperPaddingSx } from '../theme/surfaceStyles';
+import { ThemeMenuButton } from './ThemeMenuButton';
+import { brandAssets, colors, overlay, typography } from '../theme/designTokens';
 import { CwpLogo } from './CwpLogo';
 import { Sonny, type SonnyMood } from './sonny/Sonny';
 
@@ -11,16 +13,16 @@ interface AuthSplitLayoutProps {
 }
 
 const monoLabelSx = {
-  fontFamily: '"SF Mono", "Menlo", monospace',
+  fontFamily: typography.fontFamilyMono,
   fontSize: '11px',
   letterSpacing: '0.1em',
   textTransform: 'uppercase' as const,
-  color: colors.sidebar.textDim,
+  color: colors.text.disabled,
 };
 
 /**
- * Acceso CWP10: panel de marca (matriz de puntos, negro #111111) + formulario.
- * Portado del layout de CWP9 con la paleta naranja.
+ * Acceso: panel de marca (matriz de puntos, negro OLED) + formulario.
+ * La textura de puntos es el único ornamento; el resto es tipografía.
  */
 export function AuthSplitLayout({ children, sonnyMood = 'disponible' }: AuthSplitLayoutProps) {
   const theme = useTheme();
@@ -32,7 +34,7 @@ export function AuthSplitLayout({ children, sonnyMood = 'disponible' }: AuthSpli
         minHeight: '100vh',
         display: 'grid',
         gridTemplateColumns: { xs: '1fr', md: '1.15fr 1fr' },
-        bgcolor: colors.surface.paper,
+        bgcolor: colors.background.default,
       }}
     >
       {isDesktop && (
@@ -40,9 +42,8 @@ export function AuthSplitLayout({ children, sonnyMood = 'disponible' }: AuthSpli
           sx={{
             position: 'relative',
             minHeight: '100vh',
-            borderRight: '1px solid rgba(255,178,107,0.18)',
-            bgcolor: colors.sidebar.bg,
-            backgroundImage: `radial-gradient(rgba(255,178,107,0.10) 1px, transparent 1.2px)`,
+            borderRight: `1px solid ${colors.border.subtle}`,
+            backgroundImage: `radial-gradient(${overlay(0.09)} 1px, transparent 1.2px)`,
             backgroundSize: '16px 16px',
             display: 'flex',
             flexDirection: 'column',
@@ -52,35 +53,36 @@ export function AuthSplitLayout({ children, sonnyMood = 'disponible' }: AuthSpli
         >
           <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Sonny mood="disponible" size={22} color={colors.accent.light} />
-              <Typography sx={monoLabelSx}>Cognition Workers</Typography>
+              <Sonny mood="disponible" size={22} />
+              <Typography sx={monoLabelSx}>{brandAssets.companyName}</Typography>
             </Box>
             <Typography sx={monoLabelSx}>ON-PREM · IA LOCAL</Typography>
           </Box>
 
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6, alignSelf: 'flex-start', pr: 8, py: 4 }}>
-            <Sonny mood={sonnyMood} size={128} color={colors.surface.warm} sx={{ ml: '-6px' }} />
-            <CwpLogo height={88} color={colors.surface.warm} />
-            <Typography
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6, bgcolor: colors.background.default, alignSelf: 'flex-start', pr: 8, py: 4 }}>
+            <Sonny mood={sonnyMood} size={128} sx={{ ml: '-6px' }} />
+            <CwpLogo height={88} />
+            {brandAssets.productLongName && <Typography
               component="h1"
               sx={{
+                fontFamily: typography.fontFamily,
                 fontWeight: 300,
                 fontSize: { md: '2.25rem', lg: '2.75rem' },
                 lineHeight: 1.1,
                 letterSpacing: '-0.01em',
-                color: colors.surface.warm,
+                color: colors.text.primary,
                 maxWidth: 520,
               }}
             >
-              Cognition Workers Platform
-            </Typography>
-            <Typography sx={{ fontSize: '17px', lineHeight: 1.55, color: 'rgba(255,241,227,0.72)', maxWidth: 460 }}>
-              Digital workers con gobierno de ciclo de vida: cada agente, cada release, cada firma.
+              {brandAssets.productLongName}
+            </Typography>}
+            <Typography sx={{ fontSize: '17px', lineHeight: 1.55, color: colors.text.secondary, maxWidth: 460 }}>
+              Tu empresa híbrida: empleados y digital workers maximizando productividad, seguridad y soberanía.
             </Typography>
           </Box>
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: colors.semantic.ok }} />
+            <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: colors.success.main }} />
             <Typography sx={monoLabelSx}>Tus datos no salen de tu infraestructura</Typography>
           </Box>
         </Box>
@@ -93,21 +95,24 @@ export function AuthSplitLayout({ children, sonnyMood = 'disponible' }: AuthSpli
           justifyContent: 'center',
           p: { xs: 2, md: 6 },
           minHeight: '100vh',
-          bgcolor: colors.surface.warm,
+          position: 'relative',
         }}
       >
+        <Box sx={{ position: 'absolute', top: 16, right: 16 }}>
+          <ThemeMenuButton />
+        </Box>
         <Box
           sx={{
             width: '100%',
             maxWidth: 420,
-            border: '1px solid rgba(58,58,58,0.12)',
+            border: `1px solid ${colors.border.subtle}`,
             borderRadius: '12px',
-            bgcolor: colors.surface.paper,
+            bgcolor: colors.background.default,
           }}
         >
-          <Box sx={{ p: { xs: 4, md: 6 }, display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <Box sx={{ ...authPaperPaddingSx() }}>
             {!isDesktop && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 6 }}>
                 <Sonny mood={sonnyMood} size={40} />
                 <CwpLogo height={28} />
               </Box>

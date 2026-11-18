@@ -1,84 +1,552 @@
+name: cwp10
+
+# CWP · Cognition Workers Platform — despliegue on-prem (ZGX · ARM64 / GB10)
+#
+#   postgres   PostgreSQL 16 (solo loopback)
+#   redis      caché, sesiones y rate limit
+#   backend    API FastAPI + motor de agentes (gunicorn)
+#   frontend   consola compilada servida por nginx (proxy /api → backend)
+#   mcp-utils  conector MCP transversal (Excel + ficheros en sandbox)
+#   mcp-gmail / mcp-sheets / mcp-docs / mcp-contaplus  conectores del despacho (datos en ./datos)
+#   mcp-m365 / mcp-jira  conectores de CWP Spider para los digital workers (credenciales por empresa)
+#   mcp-wordpress … mcp-investigacion  conectores de Subacuático (datos en ./datos/subacuatico)
+#
+# CWP 3.0 Spider: la araña corre dentro del backend (ticker); las carpetas de red que debe leer
+# se montan en solo lectura en ./datos/spider → /data/spider (SPIDER_FS_ROOT).
+#
+# LLM: Ollama del stack (~/stack-llm) vía su API OpenAI-compatible.
+# Todas las imágenes son multi-arquitectura; nada depende de amd64 ni de Azure.
+#
+# Arranque:   cp .env.example .env && ./cwp.sh up
+# Desarrollo: ./cwp.sh dev   (añade docker-compose.dev.yml: recarga en caliente)
+
 services:
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: cwp
-      POSTGRES_PASSWORD: cwp
-      POSTGRES_DB: cwp10
+      POSTGRES_USER: ${POSTGRES_USER:-cwp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cwp}
+      POSTGRES_DB: ${POSTGRES_DB:-cwp}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
-    ports: ["5450:5432"]
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cwp -d cwp10"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
       retries: 20
 
-  vault:
-    image: hashicorp/vault:1.18
-    cap_add: [IPC_LOCK]
-    environment:
-      VAULT_DEV_ROOT_TOKEN_ID: dev-root-token
-      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
-    command: server -dev
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6385}:6379"
     volumes:
-      - vaultdata:/vault/file
-    ports: ["8210:8200"]
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  mcp-utils:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_UTILS_PORT: 8105
+      UTILS_FS_ROOT: /data/utils-fs
+      CWP_DOCS_API: http://backend:8000/api/internal/documentos
+      CWP_INTERNAL_TOKEN: ${CWP_INTERNAL_TOKEN:?Define CWP_INTERNAL_TOKEN en .env (32+ caracteres)}
+    volumes:
+      - mcp_utils_data:/data/utils-fs
+    command: ["python", "servers/utils_server.py"]
+
+  # Conectores del despacho (paquetes/fincas). Google: OAuth de usuario en ./datos/google
+  # (credentials.json + token.json + recursos.json). ContaPlus: datos en ./datos/contaplus.
+  mcp-gmail:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: &mcp_google_env
+      MCP_GMAIL_PORT: 8110
+      MCP_SHEETS_PORT: 8111
+      MCP_DOCS_PORT: 8112
+      GOOGLE_AUTH_DIR: /data/google
+      GOOGLE_OAUTH_PORT: 8765
+      TZ: Europe/Madrid
+    volumes:
+      - ./datos/google:/data/google
+    command: ["python", "servers/gmail_server.py"]
+
+  mcp-sheets:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: *mcp_google_env
+    volumes:
+      - ./datos/google:/data/google
+    command: ["python", "servers/sheets_server.py"]
+
+  mcp-docs:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: *mcp_google_env
+    volumes:
+      - ./datos/google:/data/google
+    command: ["python", "servers/docs_server.py"]
+
+  mcp-contaplus:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_CONTAPLUS_PORT: 8113
+      CONTAPLUS_DIR: /data/contaplus
+      CONTAPLUS_DIGITOS: ${CONTAPLUS_DIGITOS:-8}
+      CONTAPLUS_ENLACE_PTA: ${CONTAPLUS_ENLACE_PTA:-0}
+      TZ: Europe/Madrid
+    volumes:
+      - ./datos/contaplus:/data/contaplus
+    command: ["python", "servers/contaplus_server.py"]
+
+  # Odoo ERP/CRM por empresa (credenciales cifradas en tenant_integrations, provider=odoo)
+  mcp-odoo:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_ODOO_PORT: 8125
+      ODOO_URL: ${ODOO_URL:-http://odoo:8069}
+      ODOO_DB: ${ODOO_DB:-odoo}
+      TZ: Europe/Madrid
+    command: ["python", "servers/odoo_server.py"]
+
+  # Sitio web de la empresa — nginx sirve el volumen; el agente de
+  # comunicación publica ficheros vía /api/internal/web (mismo volumen montado en backend)
+  web:
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - cwp_website:/usr/share/nginx/html:ro
+      - ./website:/data/website-src:ro
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+  # Buzón corporativo por empresa (IMAP/SMTP) — credenciales en tenant_integrations (provider=email)
+  mcp-email:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_EMAIL_PORT: 8127
+      TZ: Europe/Madrid
+    command: ["python", "servers/email_server.py"]
+
+  # Higgsfield (vídeo/imagen IA) — credenciales por empresa en tenant_integrations (provider=higgsfield)
+  mcp-higgsfield:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_HIGGSFIELD_PORT: 8130
+      TZ: Europe/Madrid
+    command: ["python", "servers/higgsfield_server.py"]
+
+  # Devin Cloud (sesiones SWE) — credenciales por empresa en tenant_integrations (provider=devin)
+  mcp-devin:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_DEVIN_PORT: 8126
+      DEVIN_API_URL: ${DEVIN_API_URL:-https://api.devin.ai}
+      TZ: Europe/Madrid
+    command: ["python", "servers/devin_server.py"]
+
+  # CWP Spider: Microsoft 365 y Jira para los digital workers (token y URL los inyecta CWP por empresa)
+  mcp-m365:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_M365_PORT: 8114
+      TZ: Europe/Madrid
+    command: ["python", "servers/m365_server.py"]
+
+  mcp-jira:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_JIRA_PORT: 8115
+      TZ: Europe/Madrid
+    command: ["python", "servers/jira_server.py"]
+
+  # Subacuático (paquetes/subacuatico-afiliados): blog, redes, analítica, afiliación y estudio de medios.
+  # Datos en ./datos/subacuatico (piezas, credenciales de Instagram/TikTok, afiliados, colas).
+  # SUBACUATICO_MODO_PUBLICACION=privado (por defecto) impide publicar: ver docs/subacuatico.md.
+  mcp-wordpress:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: &mcp_sub_env
+      MCP_WORDPRESS_PORT: 8120
+      MCP_YOUTUBE_PORT: 8121
+      MCP_META_PORT: 8122
+      MCP_TIKTOK_PORT: 8123
+      MCP_ANALITICA_PORT: 8124
+      MCP_AFILIADOS_PORT: 8125
+      MCP_MEDIA_PORT: 8126
+      MCP_INVESTIGACION_PORT: 8127
+      MCP_IMAGENES_PORT: 8128
+      COMFYUI_URL: http://comfyui:8188
+      IMAGEN_DIR: /data/imagenes
+      SUBACUATICO_DIR: /data/subacuatico
+      # Histórico de publicación (wp_/ig_/tt_/yt_sincronizar_historico) → BD de MCP-CONTENIDOS
+      CONTENIDOS_DIR: /data/contenidos
+      # Id del departamento dueño del blog de WP_URL (el único que lo sincroniza)
+      WP_DEPARTAMENTO: ${WP_DEPARTAMENTO:-}
+      SUBACUATICO_MODO_PUBLICACION: ${SUBACUATICO_MODO_PUBLICACION:-privado}
+      WP_URL: ${WP_URL:-}
+      WP_USER: ${WP_USER:-}
+      WP_APP_PASSWORD: ${WP_APP_PASSWORD:-}
+      WP_REDIRECTION_GROUP: ${WP_REDIRECTION_GROUP:-1}
+      GOOGLE_AUTH_DIR: /data/google
+      GOOGLE_OAUTH_PORT: 8765
+      YOUTUBE_CHANNEL_ID: ${YOUTUBE_CHANNEL_ID:-}
+      GA4_PROPERTY_ID: ${GA4_PROPERTY_ID:-}
+      GSC_SITE: ${GSC_SITE:-}
+      GA4_EVENTO_AFILIADO: ${GA4_EVENTO_AFILIADO:-click}
+      TIKTOK_CLIENT_KEY: ${TIKTOK_CLIENT_KEY:-}
+      TIKTOK_CLIENT_SECRET: ${TIKTOK_CLIENT_SECRET:-}
+      TIKTOK_REDIRECT_URI: ${TIKTOK_REDIRECT_URI:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODELO_IMAGEN: ${GEMINI_MODELO_IMAGEN:-gemini-nano-banana-2.1}
+      GEMINI_MODELO_VIDEO: ${GEMINI_MODELO_VIDEO:-veo-3.1-generate-preview}
+      GEMINI_MODELO_VOZ: ${GEMINI_MODELO_VOZ:-gemini-3.8-flash-tts}
+      PEXELS_API_KEY: ${PEXELS_API_KEY:-}
+      BRAVE_API_KEY: ${BRAVE_API_KEY:-}
+      INV_FUENTES_RSS: ${INV_FUENTES_RSS:-}
+      TZ: Europe/Madrid
+    volumes:
+      - ./datos/subacuatico:/data/subacuatico
+      - ./datos/contenidos:/data/contenidos
+    command: ["python", "servers/wordpress_server.py"]
+
+  mcp-youtube:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      <<: *mcp_sub_env
+      GOOGLE_PERFIL: medios
+    volumes:
+      - ./datos/subacuatico:/data/subacuatico
+      - ./datos/contenidos:/data/contenidos
+      - ./datos/google:/data/google
+    command: ["python", "servers/youtube_server.py"]
+
+  mcp-meta:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: *mcp_sub_env
+    volumes:
+      - ./datos/subacuatico:/data/subacuatico
+      - ./datos/contenidos:/data/contenidos
+    command: ["python", "servers/meta_server.py"]
+
+  mcp-tiktok:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: *mcp_sub_env
+    volumes:
+      - ./datos/subacuatico:/data/subacuatico
+      - ./datos/contenidos:/data/contenidos
+    command: ["python", "servers/tiktok_server.py"]
+
+  mcp-contenidos:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_CONTENIDOS_PORT: 8128
+      CONTENIDOS_DIR: /data/contenidos
+      TZ: Europe/Madrid
+    volumes:
+      - ./datos/contenidos:/data/contenidos
+    command: ["python", "servers/contenidos_server.py"]
+
+  mcp-analitica:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      <<: *mcp_sub_env
+      GOOGLE_PERFIL: medios
+    volumes:
+      - ./datos/google:/data/google
+    command: ["python", "servers/analitica_server.py"]
+
+  mcp-afiliados:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: *mcp_sub_env
+    volumes:
+      - ./datos/subacuatico:/data/subacuatico
+    command: ["python", "servers/afiliados_server.py"]
+
+  mcp-media:
+    build:
+      context: ./mcp-servers
+      dockerfile: Dockerfile.media
+    restart: unless-stopped
+    environment: *mcp_sub_env
+    volumes:
+      - ./datos/subacuatico:/data/subacuatico
+    command: ["python", "servers/media_server.py"]
+
+  # Aliseda · departamento PBC (paquetes/aliseda-pbc): scoring EBR, cribado de listas,
+  # registro de operaciones y checklists de diligencia debida. Datos en ./datos/pbc
+  mcp-pbc:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_PBC_PORT: 8116
+      PBC_DATA_DIR: /data/pbc
+      TZ: Europe/Madrid
+    volumes:
+      - ./datos/pbc:/data/pbc
+    command: ["python", "servers/pbc_server.py"]
+
+  mcp-investigacion:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: *mcp_sub_env
+    command: ["python", "servers/investigacion_server.py"]
+
+  # Motor local de imagen: ComfyUI + FLUX.1-schnell sobre la GPU del host (CDI).
+  # Checkpoint en volumen `comfyui_models` (se descarga una vez); PNGs en ./datos/imagenes.
+  # UI local opcional en http://localhost:8188 · API interna para mcp-imagenes.
+  comfyui:
+    build:
+      context: ./mcp-servers
+      dockerfile: Dockerfile.comfyui
+    restart: unless-stopped
+    devices:
+      - "nvidia.com/gpu=all"
+    environment:
+      COMFYUI_PORT: 8188
+      IMAGEN_CKPT_FILE: ${IMAGEN_CKPT_FILE:-flux1-schnell-fp8.safetensors}
+      IMAGEN_CKPT_URL: ${IMAGEN_CKPT_URL:-https://huggingface.co/Comfy-Org/flux1-schnell/resolve/main/flux1-schnell-fp8.safetensors}
+      IMAGEN_OUTPUT_DIR: /data/imagenes
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - comfyui_models:/app/ComfyUI/models
+      - ./datos/imagenes:/data/imagenes
+    ports:
+      - "127.0.0.1:${COMFYUI_UI_PORT:-8188}:8188"
+
+  # MCP que expone ComfyUI a los agentes de CWP: generar, listar, estado.
+  mcp-imagenes:
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment: *mcp_sub_env
+    volumes:
+      - ./datos/imagenes:/data/imagenes
+    depends_on:
+      - comfyui
+    command: ["python", "servers/imagenes_server.py"]
 
   backend:
-    build: ./backend
-    environment:
-      DATABASE_URL: postgresql+psycopg://cwp:cwp@postgres:5432/cwp10
-      JWT_SECRET: dev-cwp10-secret-cambiar
-      CWP_SECRETS_KEY: dev-cwp10-secrets-key-cambiar-32chars
-      VAULT_PROVIDER: hashicorp-vault
-      VAULT_ADDR: http://vault:8200
-      VAULT_TOKEN: dev-root-token
-      OTEL_ENABLED: "false"
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
-    ports: ["8000:8000"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    extra_hosts:
+      # Ollama (y MCP que corran en el host) se alcanzan por aquí.
+      - "host.docker.internal:host-gateway"
+    environment: &backend_env
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-cwp}:${POSTGRES_PASSWORD:-cwp}@postgres:5432/${POSTGRES_DB:-cwp}
+      REDIS_URL: redis://redis:6379/0
+      REDIS_USE_ENTRA_ID: "0"
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env (32+ caracteres)}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-15}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      APP_SECURITY_MODE: ${APP_SECURITY_MODE:-development}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://127.0.0.1:5179,http://localhost:5179}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://127.0.0.1:5179}
+      PUBLIC_BACKEND_BASE_URL: ${PUBLIC_BACKEND_BASE_URL:-http://127.0.0.1:8003}
+      MICROSOFT_OAUTH_ENABLED: ${MICROSOFT_OAUTH_ENABLED:-false}
+      CWP_ORG_NAME: ${CWP_ORG_NAME:-Cognition Workers}
+      CWP_DEV_RELOAD: ${CWP_DEV_RELOAD:-0}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+      CWP_ADMIN_EMAIL: ${CWP_ADMIN_EMAIL:-admin@cognitionworkers.com}
+      CWP_ADMIN_PASSWORD: ${CWP_ADMIN_PASSWORD:-CwpAdmin2026#}
+      CWP_SEED_DEMO_USERS: ${CWP_SEED_DEMO_USERS:-1}
+      CWP_SEED_CICLO_ENSAYO: ${CWP_SEED_CICLO_ENSAYO:-1}
+      CWP_SYNC_MCP_LOCAL: ${CWP_SYNC_MCP_LOCAL:-1}
+      CWP_SEED_ORG_DEMO: ${CWP_SEED_ORG_DEMO:-1}
+      # LLM local (Ollama)
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-ollama}
+      LLM_MODEL: ${LLM_MODEL:-gpt-oss:120b}
+      LLM_REQUEST_TIMEOUT_S: ${LLM_REQUEST_TIMEOUT_S:-600}
+      # Solo si LLM_PROVIDER=cloud (CWP 3.1: Gemini / Qwen / OpenRouter, sin modelo local)
+      LLM_DEFAULT_REF: ${LLM_DEFAULT_REF:-gemini:gemini-3.1-flash-lite}
+      LLM_FALLBACK_REF: ${LLM_FALLBACK_REF:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      QWEN_API_KEY: ${QWEN_API_KEY:-}
+      QWEN_BASE_URL: ${QWEN_BASE_URL:-https://dashscope-intl.aliyuncs.com/compatible-mode/v1}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT:-low}
+      QWEN_ENABLE_THINKING: ${QWEN_ENABLE_THINKING:-false}
+      # Solo si LLM_PROVIDER=azure
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      AZURE_OPENAI_DEPLOYMENT: ${AZURE_OPENAI_DEPLOYMENT:-gpt-4.1-mini}
+      AZURE_OPENAI_API_VERSION: ${AZURE_OPENAI_API_VERSION:-2024-10-21}
+      # MCP: los conectores del compose se alcanzan por nombre de servicio.
+      MCP_LIVE_ENABLED: ${MCP_LIVE_ENABLED:-true}
+      MCP_DEFAULT_HOST: ${MCP_DEFAULT_HOST:-mcp-utils}
+      MCP_SSE_CONNECT_TIMEOUT_S: ${MCP_SSE_CONNECT_TIMEOUT_S:-15}
+      MCP_SSE_READ_TIMEOUT_S: ${MCP_SSE_READ_TIMEOUT_S:-120}
+      MCP_TOOL_CACHE_ENABLED: ${MCP_TOOL_CACHE_ENABLED:-true}
+      MCP_TOOL_CACHE_TTL_SECONDS: ${MCP_TOOL_CACHE_TTL_SECONDS:-900}
+      CHAT_LLM_ENABLED: ${CHAT_LLM_ENABLED:-true}
+      CHAT_LLM_MAX_TOOL_ROUNDS: ${CHAT_LLM_MAX_TOOL_ROUNDS:-5}
+      BUS_THREAD_TOKEN_BUDGET: ${BUS_THREAD_TOKEN_BUDGET:-300000}
+      BUS_MAX_THREAD_MESSAGES: ${BUS_MAX_THREAD_MESSAGES:-40}
+      BUS_MAX_HOPS: ${BUS_MAX_HOPS:-8}
+      CHAT_LLM_MAX_TOOLS_PER_ROUND: ${CHAT_LLM_MAX_TOOLS_PER_ROUND:-8}
+      CHAT_LLM_MAX_TOKENS: ${CHAT_LLM_MAX_TOKENS:-4000}
+      CHAT_LLM_TOOL_RESULT_MAX_CHARS: ${CHAT_LLM_TOOL_RESULT_MAX_CHARS:-16000}
+      RUNS_MAX_ROUNDS_PER_ADVANCE: ${RUNS_MAX_ROUNDS_PER_ADVANCE:-20}
+      RUNS_DEFAULT_MAX_TURNS: ${RUNS_DEFAULT_MAX_TURNS:-30}
+      CYCLE_TOOL_RESULT_MAX_CHARS: ${CYCLE_TOOL_RESULT_MAX_CHARS:-80000}
+      RUNS_CLOSE_GRACE_HOURS: ${RUNS_CLOSE_GRACE_HOURS:-72}
+      KNOWLEDGE_READ_MAX_CHARS: ${KNOWLEDGE_READ_MAX_CHARS:-20000}
+      # Ficheros de ciclos y conocimiento en disco (ciclos/ y knowledge/).
+      CWP_INTERNAL_TOKEN: ${CWP_INTERNAL_TOKEN:?Define CWP_INTERNAL_TOKEN en .env (32+ caracteres)}
+      LOCAL_STORAGE_ROOT: /data/cwp
+      # Multiempresa (plataforma). Sin CWP_BASE_DOMAIN funciona como una sola empresa.
+      CWP_DEFAULT_TENANT: ${CWP_DEFAULT_TENANT-}
+      CWP_BASE_DOMAIN: ${CWP_BASE_DOMAIN:-}
+      CWP_SECRETS_KEY: ${CWP_SECRETS_KEY:-}
+      PLATFORM_BASE_URL: ${PLATFORM_BASE_URL:-}
+      PUBLIC_SIGNUP_ENABLED: ${PUBLIC_SIGNUP_ENABLED:-false}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+      GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      TIKTOK_CLIENT_KEY: ${TIKTOK_CLIENT_KEY:-}
+      TIKTOK_CLIENT_SECRET: ${TIKTOK_CLIENT_SECRET:-}
+      TIKTOK_REDIRECT_URI: ${TIKTOK_REDIRECT_URI:-}
+      CONTAPLUS_DATA_ROOT: /data/contaplus
+      CWP_PACKAGES_DIR: /app/paquetes
+      # CWP Spider
+      SPIDER_ENABLED: ${SPIDER_ENABLED:-true}
+      SPIDER_SYNC_INTERVAL_S: ${SPIDER_SYNC_INTERVAL_S:-900}
+      SPIDER_FS_ROOT: /data/spider
+      SPIDER_LLM_CLASSIFY: ${SPIDER_LLM_CLASSIFY:-true}
+      SPIDER_MIN_ACTORS: ${SPIDER_MIN_ACTORS:-5}
+      CWP_SEED_SPIDER_DEMO: ${CWP_SEED_SPIDER_DEMO:-0}
+      # CWP 5.0 · runtime 24/7: el ticker de los agentes vive en el servicio «worker»
+      RUNS_TICKER_ENABLED: "false"
+      CWP_DEFAULT_MAX_CONCURRENT_AGENTS: ${CWP_DEFAULT_MAX_CONCURRENT_AGENTS:-3}
+      CWP_DEFAULT_DAILY_LLM_BUDGET_CENTS: ${CWP_DEFAULT_DAILY_LLM_BUDGET_CENTS:-0}
+      # CWP 5.0 · paquetes .cwpkg (almacén en el volumen de ficheros y firma de Cognition Workers)
+      CWP_PACKAGES_STORE: /data/cwp/paquetes
+      CWP_PACKAGE_SIGNING_KEY: ${CWP_PACKAGE_SIGNING_KEY:-}
+      CWP_PACKAGE_REQUIRE_SIGNATURE: ${CWP_PACKAGE_REQUIRE_SIGNATURE:-false}
+      CWP_PACKAGE_MAX_MB: ${CWP_PACKAGE_MAX_MB:-50}
+    ports:
+      - "${BACKEND_PORT:-8003}:8000"
+    volumes:
+      - cwp_files:/data/cwp
+      - cwp_website:/data/website
+      - ./datos/contaplus:/data/contaplus
+      - ./paquetes:/app/paquetes:ro
+      - ./datos/spider:/data/spider:ro
     depends_on:
-      postgres: {condition: service_healthy}
-      vault: {condition: service_started}
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mcp-utils:
+        condition: service_started
+
+  # CWP 5.0 · runtime 24/7: todos los agentes de todas las empresas y departamentos trabajan
+  # siempre, haya o no alguien conectado (ciclos, programadas, colas continuas, eventos MCP,
+  # expedientes y mensajería). Misma imagen y configuración que el backend, sin puerto.
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      <<: *backend_env
+      RUNS_TICKER_ENABLED: "true"
+      RUNS_TICKER_INTERVAL_S: ${RUNS_TICKER_INTERVAL_S:-30}
+    entrypoint: ["python", "-m", "app.worker"]
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.worker", "health"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    volumes:
+      - cwp_files:/data/cwp
+      - cwp_website:/data/website
+      - ./datos/contaplus:/data/contaplus
+      - ./paquetes:/app/paquetes:ro
+      - ./datos/spider:/data/spider:ro
+    depends_on:
+      backend:
+        condition: service_started
+      redis:
+        condition: service_healthy
 
   frontend:
-    build: ./frontend
-    ports: ["5180:5180"]
-    depends_on: [backend]
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile.prod
+      args:
+        VITE_DEMO_MODE: ${VITE_DEMO_MODE:-false}
+        VITE_APP_VERSION: ${VITE_APP_VERSION:-0.3}
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-5179}:80"
+    depends_on:
+      - backend
 
-  otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.105.0
-    profiles: ["observability"]
-    command: ["--config=/etc/otel/config.yaml"]
-    volumes:
-      - ./deploy/otel-collector.yaml:/etc/otel/config.yaml
-    ports: ["4318:4318"]
-
-  tempo:
-    image: grafana/tempo:2.5.0
-    profiles: ["observability"]
-    command: ["-config.file=/etc/tempo.yaml"]
-    volumes:
-      - ./deploy/tempo.yaml:/etc/tempo.yaml
-      - tempodata:/var/tempo
-    ports: ["3200:3200"]
-
-  prometheus:
-    image: prom/prometheus:v2.53.0
-    profiles: ["observability"]
-    volumes: [promdata:/prometheus]
-    ports: ["9091:9090"]
-
-  grafana:
-    image: grafana/grafana:10.4.3
-    profiles: ["observability"]
+  odoo-db:
+    image: postgres:16-alpine
+    container_name: cwp-odoo-db-1
+    restart: unless-stopped
     environment:
-      GF_AUTH_ANONYMOUS_ENABLED: "true"
-      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
-    ports: ["3001:3000"]
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${ODOO_DB_PASSWORD:-odoo}
+    volumes:
+      - odoo_db_data:/var/lib/postgresql/data
+
+  odoo:
+    image: odoo:19
+    container_name: cwp-odoo-1
+    restart: unless-stopped
+    depends_on:
+      - odoo-db
+    environment:
+      HOST: odoo-db
+      USER: odoo
+      PASSWORD: ${ODOO_DB_PASSWORD:-odoo}
+    ports:
+      - "127.0.0.1:${ODOO_PORT:-8069}:8069"
+    volumes:
+      - odoo_data:/var/lib/odoo
+      - ./odoo/addons:/mnt/extra-addons
+    command: --proxy-mode
 
 volumes:
-  pgdata:
-  vaultdata:
-  tempodata:
-  promdata:
+  cwp_website:
+  odoo_db_data:
+  odoo_data:
+  postgres_data:
+  redis_data:
+  cwp_files:
+  mcp_utils_data:
+  comfyui_models:

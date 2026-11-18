@@ -1,0 +1,25 @@
+mcp:
+  - id: mcp-odoo
+    puerto: 8069
+    url: http://odoo:8069/
+    descripcion: ERP de la correduría: clientes, pólizas, recibos, siniestros, comisiones y CRM
+  - id: mcp-tarificador
+    puerto: 8160
+    url: http://mcp-tarificador:8160/sse
+    descripcion: Tarificación multicompañía de RC, multirriesgo y ciber
+  - id: mcp-eiac
+    puerto: 8161
+    url: http://mcp-eiac:8161/sse
+    descripcion: Ficheros estándar EIAC de las aseguradoras (recibos, siniestros, cartera)
+  - id: mcp-firma
+    puerto: 8162
+    url: http://mcp-firma:8162/sse
+    descripcion: Firma electrónica de solicitud, IPID y mandato
+  - id: mcp-pagos
+    puerto: 8163
+    url: http://mcp-pagos:8163/sse
+    descripcion: Cobro por domiciliación SEPA o tarjeta (cuentas separadas)
+  - id: mcp-whatsapp
+    puerto: 8164
+    url: http://mcp-whatsapp:8164/sse
+    descripcion: Atención y apertura de siniestros por WhatsApp

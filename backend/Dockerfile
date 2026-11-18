@@ -1,7 +1,20 @@
-FROM python:3.12-slim
+# Multi-arquitectura (ARM64 en el ZGX / GB10, amd64 en CI).
+# PostgreSQL vía psycopg (wheel binaria): sin ODBC ni repos de Microsoft.
+FROM python:3.11-slim-bookworm
+
 WORKDIR /app
-COPY requirements.txt .
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY app ./app
+
+COPY VERSION .
+COPY backend/ .
+
+RUN chmod +x /app/entrypoint.sh && sed -i 's/\r$//' /app/entrypoint.sh \
+    && mkdir -p /data/cwp
+
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+ENTRYPOINT ["bash", "/app/entrypoint.sh"]

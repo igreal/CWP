@@ -1,0 +1,46 @@
+# CWP 5.0 en Synology DSM 7.2 (DS724+, x86_64) — se usa SOLO a través de ./cwp-nas.sh
+#
+#   docker compose --env-file .env.nas -f docker-compose.yml -f docker-compose.nas.yml ...
+#
+# Con -f explícitos NO se carga docker-compose.override.yml (red stack-llm del ZGX).
+# IA en la nube (Gemini/Qwen/OpenRouter), sin Ollama.
+# Publicación: consola en 127.0.0.1:${FRONTEND_PORT}; el proxy inverso de DSM la expone por HTTPS
+# (https://cwp.nostromo2122.synology.me → http://localhost:5179). Backend solo en loopback.
+# Guía: docs/despliegue-synology.md
+
+services:
+  backend:
+    environment:
+      LLM_PROVIDER: cloud
+      LLM_REQUEST_TIMEOUT_S: ${LLM_REQUEST_TIMEOUT_S:-120}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-3}
+      TZ: Europe/Madrid
+    logging: &logs
+      driver: json-file
+      options: { max-size: "20m", max-file: "3" }
+
+  worker:
+    environment:
+      LLM_PROVIDER: cloud
+      LLM_REQUEST_TIMEOUT_S: ${LLM_REQUEST_TIMEOUT_S:-120}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
+      TZ: Europe/Madrid
+    logging: *logs
+
+  frontend:
+    logging: *logs
+
+  postgres:
+    logging: *logs
+
+  redis:
+    logging: *logs
+
+  # El NAS no tiene GPU NVIDIA: comfyui (FLUX) y su MCP no se construyen ni arrancan.
+  # Si algún día hubiera GPU: dc --profile gpu up -d comfyui mcp-imagenes
+  comfyui:
+    profiles: ["gpu"]
+
+  mcp-imagenes:
+    profiles: ["gpu"]

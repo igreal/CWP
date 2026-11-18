@@ -1,0 +1,190 @@
+/* Tipografías servidas desde la propia instalación (sin Google Fonts: nada sale del servidor). */
+@import '@fontsource/space-grotesk/300.css';
+@import '@fontsource/space-grotesk/400.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-mono/400.css';
+@import '@fontsource/space-mono/700.css';
+@import '@fontsource/doto/700.css';
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+::selection {
+  background: #ffffff;
+  color: #000000;
+}
+
+:root {
+  color-scheme: dark;
+  --cwp-fs-micro: 11px;
+  --cwp-fs-caption: 12px;
+  --cwp-fs-body: 14px;
+  --cwp-fs-subtitle: 16px;
+  --cwp-fs-title: 18px;
+  --cwp-fs-page: 22px;
+  --cwp-fs-heading: 28px;
+  --cwp-fs-display: 32px;
+  --cwp-lh-body: 1.6;
+}
+
+body {
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-weight: 400;
+  font-size: var(--cwp-fs-body);
+  line-height: var(--cwp-lh-body);
+  color: #e8e8e8;
+  background-color: #000000;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #262626;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3a3a3a;
+}
+
+/* ── Tema claro (html[data-theme="light"], ver theme/themeMode.ts) ── */
+html[data-theme='light'] {
+  color-scheme: light;
+}
+html[data-theme='light'] body {
+  color: #161616;
+  background-color: #f4f4f2;
+}
+html[data-theme='light'] ::selection {
+  background: #111111;
+  color: #ffffff;
+}
+html[data-theme='light'] ::-webkit-scrollbar-track {
+  background: #f4f4f2;
+}
+html[data-theme='light'] ::-webkit-scrollbar-thumb {
+  background: #c9c9c5;
+}
+html[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a4;
+}
+
+/* ── Motion layer (CWP Nova) ─────────────────────────────────────
+   Keyframes compartidos: entradas de página, paneles, chats y
+   gráficos. Todo se desactiva con prefers-reduced-motion.         */
+
+@keyframes cwp-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cwp-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cwp-slide-in-right {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes cwp-slide-in-left {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes cwp-scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes cwp-shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+@keyframes cwp-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes cwp-typing-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+@keyframes cwp-chart-draw {
+  from { stroke-dashoffset: var(--cwp-draw-len, 1200); }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes cwp-chart-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cwp-bar-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes cwp-pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(215, 25, 33, 0.35); }
+  70% { box-shadow: 0 0 0 8px rgba(215, 25, 33, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(215, 25, 33, 0); }
+}
+
+/* Entrada de página: la aplican los shells de contenido. */
+.cwp-page-enter {
+  animation: cwp-fade-up 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Indicador «escribiendo»: tres puntos rebotando. */
+.cwp-typing {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.cwp-typing i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: cwp-typing-dot 1.1s ease-in-out infinite;
+}
+.cwp-typing i:nth-child(2) { animation-delay: 0.15s; }
+.cwp-typing i:nth-child(3) { animation-delay: 0.3s; }
+
+/* Esqueleto brillante para cargas. */
+.cwp-skeleton {
+  background: linear-gradient(90deg, rgba(127, 127, 127, 0.10) 25%, rgba(127, 127, 127, 0.22) 50%, rgba(127, 127, 127, 0.10) 75%);
+  background-size: 200% 100%;
+  animation: cwp-shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

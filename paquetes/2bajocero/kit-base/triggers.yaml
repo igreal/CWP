@@ -1,0 +1,23 @@
+# Tareas programadas de los agentes del departamento (cron, zona Europe/Madrid).
+# Se guardan en la ficha del agente; se activan por fases (paquete/07-implantacion/02-hoja-de-ruta.md)
+# desde la consola o con `activar_triggers: true` en config.yaml.
+- {id: TRG-DW07-METRICAS,       agent: DW-07, cron: "0 7 * * *",     task: "Métricas diarias de todas las plataformas, histórico en los registros «metrica» y conclusiones (SK-METRICAS-DIARIAS, SK-CONCLUSIONES)."}
+- {id: TRG-DW01-BACKLOG,        agent: DW-01, cron: "30 7 * * *",    task: "Mantener el backlog con ≥ 10 días planificables y ≥ 10 ideas Pendiente; aplicar las conclusiones nuevas de analítica (SOP-02)."}
+- {id: TRG-DW09-CORREO,         agent: DW-09, cron: "15 8 * * 1-5",  task: "Revisar el correo de marcas y redes de afiliación y registrar propuestas como registros «compromiso» (SOP-11)."}
+- {id: TRG-DW00-PARTE,          agent: DW-00, cron: "45 8 * * *",    task: "Parte diario de producción para HUM-02 (SK-PARTE-PRODUCCION)."}
+- {id: TRG-DW02-PLANIFICAR,     agent: DW-02, cron: "0 9 * * *",     task: "Planificar las piezas Pendiente y los compromisos aprobados en los próximos 14 días (SOP-03)."}
+- {id: TRG-DW03-BARRIDO,        agent: DW-03, cron: "30 9 * * *",    task: "Redactar las piezas Planificado o Devuelto cuyo Responsable actual sea DW-03 y que no hayas recibido por mensaje (SOP-05)."}
+- {id: TRG-DW04-BARRIDO,        agent: DW-04, cron: "0 11 * * *",    task: "Producir imágenes y vídeos de las piezas cuyo Responsable actual sea DW-04 y que no hayas recibido por mensaje (SOP-06)."}
+- {id: TRG-DW05-BARRIDO,        agent: DW-05, cron: "0 13 * * *",    task: "Revisar las piezas en Pendiente de Revisión que no te hayan llegado por el canal revision (SOP-07)."}
+- {id: TRG-DW06-PUBLICAR,       agent: DW-06, cron: "0 16 * * *",    task: "Preparar y pedir aprobación de la programación de las piezas en Revisado que no te hayan llegado por el canal publicacion (SOP-08)."}
+- {id: TRG-DW06-VIGILAR,        agent: DW-06, cron: "30 21 * * *",   task: "Comprobar colas de Instagram y TikTok, subidas de YouTube y entradas programadas; reintentar o escalar fallos."}
+- {id: TRG-DW06-HISTORICO,      agent: DW-06, cron: "15 6 * * *",    task: "Sincroniza el histórico de publicación (wp_, ig_, tt_ e yt_sincronizar_historico, incremental), espera con historico_estado a que terminen y revisa historico_resumen: errores, programadas de hoy y comentarios sin responder. Avisa a HUM-04 (notificar_usuario tipo «fallo») solo si hay errores de publicación o de sincronización."}
+- {id: TRG-DW10-COMUNIDAD-1,    agent: DW-10, cron: "0 12 * * *",    task: "Comentarios sin responder en blog, YouTube e Instagram (SK-MODERAR-RESPONDER)."}
+- {id: TRG-DW10-COMUNIDAD-2,    agent: DW-10, cron: "0 20 * * *",    task: "Comentarios sin responder en blog, YouTube e Instagram (SK-MODERAR-RESPONDER)."}
+- {id: TRG-DW00-BLOQUEOS,       agent: DW-00, cron: "0 17 * * 1-5",  task: "Barrido de piezas atascadas > 24 h y mensajes sin respuesta; reclamar o escalar (SK-DESBLOQUEAR)."}
+- {id: TRG-DW01-RADAR,          agent: DW-01, cron: "30 9 * * 1",    task: "Investigación semanal en profundidad: temporadas próximas, competencia, Search Console y oportunidades de afiliación (SK-INVESTIGAR-TEMAS)."}
+- {id: TRG-DW07-SEMANAL,        agent: DW-07, cron: "0 10 * * 1",    task: "Informe semanal de rendimiento para HUM-01 y HUM-02 (SK-INFORME-RENDIMIENTO)."}
+- {id: TRG-DW08-ENLACES,        agent: DW-08, cron: "0 10 * * 2",    task: "Comprobar la salud de todos los enlaces de afiliado y proponer sustitutos (SK-SALUD-ENLACES)."}
+- {id: TRG-DW08-INGRESOS,       agent: DW-08, cron: "0 10 4 * *",    task: "Importar los informes de ingresos del mes y atribuirlos a pieza y canal (SK-INGRESOS-AFILIACION)."}
+- {id: TRG-DW07-MENSUAL,        agent: DW-07, cron: "0 12 4 * *",    task: "Informe mensual de audiencia e ingresos por pieza, canal y programa (SK-INFORME-RENDIMIENTO)."}
+- {id: TRG-DW12-RADAR,          agent: DW-12, cron: "0 8 * * 1",     task: "Radar semanal de cuentas referentes y tendencias (SK-VIGILAR-TENDENCIAS)."}

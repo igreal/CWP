@@ -1,0 +1,54 @@
+# CWP como plataforma online multiempresa (SaaS).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.saas.yml --env-file .env.saas up -d --build
+#
+# Añade Caddy (HTTPS automático por subdominio con on-demand TLS) delante de la consola,
+# cierra los puertos directos del backend y la consola, y pone el backend en producción.
+# Cada empresa entra por https://<empresa>.<CWP_BASE_DOMAIN>; la web de alta en https://<CWP_BASE_DOMAIN>/alta.
+# Guía: docs/plataforma-saas.md
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      CWP_BASE_DOMAIN: ${CWP_BASE_DOMAIN:?Define CWP_BASE_DOMAIN (p. ej. cwp.tudominio.com)}
+      ACME_EMAIL: ${ACME_EMAIL:?Define ACME_EMAIL para Let's Encrypt}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - backend
+
+  backend:
+    ports: !reset []
+    environment:
+      ENVIRONMENT: production
+      APP_SECURITY_MODE: ${APP_SECURITY_MODE:-production}
+      CWP_BASE_DOMAIN: ${CWP_BASE_DOMAIN}
+      PLATFORM_BASE_URL: https://${CWP_BASE_DOMAIN}
+      CWP_RESERVED_SUBDOMAINS: ${CWP_RESERVED_SUBDOMAINS:-www,app,api,admin,panel,static,mail,status,docs}
+      FRONTEND_BASE_URL: https://${CWP_BASE_DOMAIN}
+      PUBLIC_BACKEND_BASE_URL: https://${CWP_BASE_DOMAIN}
+      ALLOWED_ORIGINS: https://${CWP_BASE_DOMAIN}
+      # En la plataforma la empresa se decide solo por el subdominio.
+      CWP_ALLOW_TENANT_HEADER: "false"
+      CWP_SECRETS_KEY: ${CWP_SECRETS_KEY:?Define CWP_SECRETS_KEY (cifra las claves de IA y los tokens de Google)}
+      PUBLIC_SIGNUP_ENABLED: ${PUBLIC_SIGNUP_ENABLED:-true}
+      CWP_SEED_DEMO_USERS: "0"
+      CWP_SEED_CICLO_ENSAYO: "0"
+      CWP_SEED_ORG_DEMO: "0"
+      CWP_SYNC_MCP_LOCAL: ${CWP_SYNC_MCP_LOCAL:-1}
+
+  frontend:
+    ports: !reset []
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,8 +1,81 @@
+# Dependencias
 node_modules/
-dist/
+**/node_modules/
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+.eggs/
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# Variables de entorno y secretos
 .env
-datos/
+.env.*
+!.env.example
+!.env.*.example
+
+# Build frontend
+dist/
+build/
+.vite/
+
+# Datos locales y artefactos de despliegue
+data/
+deploy-output.json
+vm-secrets.json
+*.local.ps1
+
+# Contexto operativo local (no subir al repo)
+.local/
+
+# Salidas de scripts de prueba / sondeo
+*-test-output.json
+*-probe.json
+schema-probe.json
+mcp-test-output.json
+
+# Logs y temporales
+*.log
+*.tmp
+.cache/
+
+# IDE y SO
+.vscode/
+.idea/
+*.swp
+*.swo
 .DS_Store
-.obsidian/
+Thumbs.db
+desktop.ini
+
+# Credenciales y datos locales de los MCP (Google OAuth, ContaPlus)
+datos/
+backups/
+
+# Local
+_para_borrar/
+.cursor/
+dump.rdb
+paquetes-cwpkg/dist/
+
+# CWP 5.0: ficheros de trabajo de la migración
+.cwp-5.0.patch
+.cwp5-src.tgz
+.cwp-5.0.md5
+.cwp-5.0.bundle
+.cwp-marca.patch
+.cwp-marca.md5
+.env.ic

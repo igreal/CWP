@@ -1,0 +1,95 @@
+# =============================================================================
+# Mapeo entidades del paquete  ->  tablas/columnas de CWP
+# -----------------------------------------------------------------------------
+# Por defecto apunta al esquema de referencia `cwp` (schema.sql).
+# Si tu CWP ya tiene sus propias tablas, ejecuta primero:
+#     python cwp_load.py introspect
+# y ajusta aquí `table` y `columns` (campo_canónico: columna_real).
+#  - Pon `table: null` para no cargar una entidad.
+#  - Quita una línea de `columns` para no cargar ese campo.
+#  - Los tipos se adaptan solos (jsonb/json, text, arrays, vector, boolean).
+# =============================================================================
+
+entities:
+
+  organization:
+    table: cwp.organizations
+    key: id
+    columns: {id: id, name: name, description: description, version: version, active: active, metadata: metadata}
+
+  human_role:
+    table: cwp.human_roles
+    key: id
+    columns: {id: id, org_id: org_id, name: name, description: description, assigned_user: assigned_user, external: external, metadata: metadata}
+
+  mcp_server:
+    table: cwp.mcp_servers
+    key: id
+    columns: {id: id, org_id: org_id, name: name, origin: origin, endpoint: endpoint, status: status,
+              requires_approval: requires_approval, tools: tools, content_md: content_md, version: version}
+
+  skill:
+    table: cwp.skills
+    key: id
+    columns: {id: id, org_id: org_id, name: name, category: category, risk: risk,
+              required_mcps: required_mcps, optional_mcps: optional_mcps, content_md: content_md, version: version}
+
+  agent:
+    table: cwp.agents
+    key: id
+    columns: {id: id, org_id: org_id, name: name, alias: alias, area: area, supervisor_role_id: supervisor_role_id,
+              autonomy_max: autonomy_max, autonomy_level: autonomy_level, veto: veto, system_prompt: system_prompt,
+              instructions_md: instructions_md, knowledge: knowledge, model_profile: model_profile,
+              status: status, version: version}
+
+  agent_skill:
+    table: cwp.agent_skills
+    key: [agent_id, skill_id]
+    columns: {agent_id: agent_id, skill_id: skill_id}
+
+  agent_mcp:
+    table: cwp.agent_mcps
+    key: [agent_id, mcp_id]
+    columns: {agent_id: agent_id, mcp_id: mcp_id, scopes: scopes}
+
+  knowledge_doc:
+    table: cwp.knowledge_docs
+    key: id
+    columns: {id: id, org_id: org_id, doc_type: doc_type, title: title, collection: collection,
+              is_guardrail: is_guardrail, source_path: source_path, content_md: content_md, version: version}
+
+  knowledge_chunk:
+    table: cwp.knowledge_chunks
+    key: null            # sin clave natural: se borra por doc_id
+    parent: {field: doc_id, entity: knowledge_doc}
+    columns: {doc_id: doc_id, chunk_index: chunk_index, heading: heading, content: content, embedding: embedding}
+
+  event_subscription:
+    table: cwp.event_subscriptions
+    key: null
+    parent: {field: org_id, entity: organization}
+    columns: {org_id: org_id, event: event, publishers: publishers, subscribers: subscribers, action: action}
+
+  piece_type:
+    table: cwp.piece_types
+    key: id
+    columns: {id: id, org_id: org_id, line: line, chain: chain, approval: approval, max_autonomy: max_autonomy, label_rule: label_rule}
+
+  trigger:
+    table: cwp.triggers
+    key: id
+    columns: {id: id, org_id: org_id, agent_id: agent_id, cron: cron, timezone: timezone, task: task, enabled: enabled}
+
+# -----------------------------------------------------------------------------
+# Limpieza previa ("wipe")
+#   scope: all  -> vacía por completo las tablas mapeadas (todas las organizaciones)
+#   scope: org  -> solo borra filas de la organización indicada en config.yaml (org_id)
+#   extra_tables: tablas de ejecución de CWP que referencian agentes y deben
+#                 vaciarse antes (tareas, mensajes, ejecuciones, colas...).
+#                 Se borran en el orden indicado.  Ej.: [cwp.tasks, cwp.messages]
+# -----------------------------------------------------------------------------
+wipe:
+  scope: all
+  extra_tables: []
+  order: [trigger, event_subscription, piece_type, knowledge_chunk, knowledge_doc,
+          agent_mcp, agent_skill, agent, skill, mcp_server, human_role, organization]

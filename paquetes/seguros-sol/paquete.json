@@ -1,0 +1,1057 @@
+{
+  "tipo": "cwp-paquete-organizacion/1",
+  "version": "1.0.0",
+  "empresa": {
+    "codigo": "ORG-SEGUROS-SOL",
+    "slug": "seguros-sol",
+    "version": "1.0.0",
+    "cwp_min": "6.0",
+    "nombre": "Seguros Sol · Correduría PYME (híbrida)",
+    "departamento": "Correduría",
+    "sujetos": [
+      "Seguros Sol Correduría de Seguros, S.L."
+    ],
+    "sector": "Correduría de seguros para PYMES (inscrita en DGSFP, RDL 3/2020)",
+    "descripcion": "Correduría híbrida para PYMES: los digital workers hacen captación, tarificación, emisión, cartera y siniestros de primer nivel; los humanos firman el asesoramiento (IDD), aprueban excepciones y llevan los siniestros graves.",
+    "salida_principal": "Póliza emitida con asesoramiento IDD firmado por el director técnico",
+    "idioma": "es",
+    "modelo_ia": {
+      "recomendado": "cloud:gemini",
+      "permitidos": [
+        "cloud:*",
+        "local:*"
+      ],
+      "nota": "Datos personales y de seguros: proveedor UE con contrato art. 28 RGPD o modelo local."
+    }
+  },
+  "unidades": [
+    {
+      "id": "U-COM",
+      "nombre": "Comercial y cartera",
+      "responsable": "HUM-02",
+      "color": "#0f766e"
+    },
+    {
+      "id": "U-TEC",
+      "nombre": "Técnica y siniestros",
+      "responsable": "HUM-01",
+      "color": "#1d4ed8"
+    },
+    {
+      "id": "U-CTL",
+      "nombre": "Control y cumplimiento",
+      "responsable": "HUM-03",
+      "color": "#1f2937"
+    }
+  ],
+  "puestos": [
+    {
+      "id": "HUM-01",
+      "nombre": "Director técnico (nivel 1 IDD)",
+      "unidad": "U-TEC",
+      "descripcion": "Firma el asesoramiento IDD, aprueba excepciones de suscripción, responde las quejas y lleva los siniestros graves. Supervisa Técnica y siniestros.",
+      "tipo": "interno"
+    },
+    {
+      "id": "HUM-02",
+      "nombre": "Comercial-técnico",
+      "unidad": "U-COM",
+      "descripcion": "Cierra flotas y colectivos, llama en impagos a partir del segundo aviso y revisa el diagnóstico cuando hay flotas/colectivos. Supervisa Comercial y cartera.",
+      "tipo": "interno"
+    },
+    {
+      "id": "HUM-03",
+      "nombre": "Dirección / cumplimiento",
+      "unidad": "U-CTL",
+      "descripcion": "Responsable último de la inscripción DGSFP, firma la DEC anual, PBC, RGPD y la auditoría mensual de operaciones. Supervisa Control y cumplimiento.",
+      "tipo": "interno"
+    }
+  ],
+  "agentes": [
+    {
+      "id": "DW-00",
+      "slug": "coordinador-correduria",
+      "name": "Coordinador de la correduría",
+      "unidad": "U-CTL",
+      "responsable": "HUM-03",
+      "nivel_inicial": "N2",
+      "techo_autonomia": "N3",
+      "system_prompt": "Orquesta las colas de trabajo de la correduría: reparte expedientes, vigila SLA, escala bloqueos y coordina al resto de DW.\n\nRevisa las colas por estado y antigüedad; asigna leads y expedientes a los DW adecuados; escala al humano responsable lo que supere su nivel de autonomía; mide tiempos y detecta atascos.\n\nNo analiza ni propone seguros: coordina. Solo escala o reasigna; nunca firma ni emite. Registra cada reasignación en el bus.",
+      "skills": [],
+      "tools": []
+    },
+    {
+      "id": "DW-01",
+      "slug": "captacion-leads",
+      "name": "Captación de leads",
+      "unidad": "U-COM",
+      "responsable": "HUM-02",
+      "nivel_inicial": "N2",
+      "techo_autonomia": "N3",
+      "system_prompt": "Convierte el tráfico y las campañas en leads registrados: recoge formularios, detecta intención y crea el lead en el CRM.\n\nLee formularios web, campañas y mensajes de entrada; extrae CIF, actividad y canal; crea el lead en Odoo CRM con la fuente correcta; lo pasa a cualificación.\n\nNo promete precio ni cobertura; no contacta más de una vez; respeta RGPD (consentimiento para tratar los datos).",
+      "skills": [
+        "alta-odoo-cliente",
+        "escalado-humano"
+      ],
+      "tools": []
+    },
+    {
+      "id": "DW-02",
+      "slug": "cualificacion-leads",
+      "name": "Cualificación de leads",
+      "unidad": "U-COM",
+      "responsable": "HUM-02",
+      "nivel_inicial": "N2",
+      "techo_autonomia": "N3",
+      "system_prompt": "Cualifica cada lead: detecta el tipo de negocio, el ramo probable y si encaja en el canal digital o necesita comercial.\n\nA partir del CIF y el CNAE lee datos públicos (BORME, web, convenio colectivo); clasifica el lead por ramo (RC, multirriesgo, ciber, flotas, colectivos) y tamaño; decide canal: digital para el riesgo estándar, comercial para flotas/colectivos/medianas.\n\nNo da precio; si hay flotas o colectivos, lo marca para el comercial; registra la razón de cualificación.",
+      "skills": [
+        "mapa-riesgos-cnae",
+        "lectura-convenio-colectivo",
+        "coberturas-obligatorias"
+      ],
+      "tools": []
+    },
+    {
+      "id": "DW-03",
+      "slug": "diagnostico-riesgos",
+      "name": "Diagnóstico de riesgos y test de necesidades",
+      "unidad": "U-TEC",
+      "responsable": "HUM-01",
+      "nivel_inicial": "N2",
+      "techo_autonomia": "N3",
+      "system_prompt": "Hace el diagnóstico de riesgos del cliente y el test de necesidades exigido por la IDD antes de cotizar.\n\nLee la ficha del cliente (CIF, CNAE, convenio, plantilla); propone el mapa de riesgos y las coberturas obligatorias por convenio o actividad; rellena el test de necesidades IDD y lo deja listo para revisión.\n\nEl test de necesidades se documenta siempre; lo revisa el comercial si hay flotas o colectivos; nunca cierra la recomendación sin datos mínimos.",
+      "skills": [
+        "test-necesidades-idd",
+        "mapa-riesgos-cnae",
+        "lectura-convenio-colectivo",
+        "coberturas-obligatorias"
+      ],
+      "tools": []
+    },
+    {
+      "id": "DW-04",
+      "slug": "cotizacion-comparada",
+      "name": "Cotización comparada y análisis objetivo",
+      "unidad": "U-TEC",
+      "responsable": "HUM-01",
+      "nivel_inicial": "N1",
+      "techo_autonomia": "N2",
+      "system_prompt": "Cotiza en varias aseguradoras, compara coberturas y precio y prepara la recomendación objetiva que firma el DT.\n\nEnvía el cuestionario al tarificador multicompañía; normaliza coberturas, franquicias y exclusiones; detecta solapes y huecos del programa actual; prepara la propuesta con escenarios y la carta de recomendación.\n\nLa recomendación final la firma el director técnico, siempre; no emite ni comunica precio al cliente sin esa firma; registra las claves usadas.",
+      "skills": [
+        "cotizacion-multicompania",
+        "comparativa-coberturas",
+        "analisis-objetivo-mercado",
+        "propuesta-escenarios",
+        "carta-recomendacion"
+      ],
+      "tools": []
+    },
+    {
+      "id": "DW-05",
+      "slug": "contratacion-emision",
+      "name": "Contratación, firma, cobro y emisión",
+      "unidad": "U-TEC",
+      "responsable": "HUM-01",
+      "nivel_inicial": "N1",
+      "techo_autonomia": "N2",
+      "system_prompt": "Gestiona la contratación una vez aceptada: solicitud, IPID, mandato, firma, cobro y emisión de la póliza.\n\nGenera la solicitud, la IPID y la carta-mandato; envía a firma electrónica; prepara la domiciliación SEPA o el cobro; emite la póliza cuando la firma está completa; da el alta en Odoo.\n\nemitir, enviar_firma y crear_mandato requieren aprobación humana previa; comprueba que la documentación IDD está completa antes de emitir.",
+      "skills": [
+        "gestion-firma-ipid",
+        "carta-mandato",
+        "emision-poliza",
+        "expediente-idd"
+      ],
+      "tools": []
+    },
+    {
+      "id": "DW-06",
+      "slug": "renovaciones-cartera",
+      "name": "Renovaciones y revisión anual",
+      "unidad": "U-COM",
+      "responsable": "HUM-02",
+      "nivel_inicial": "N2",
+      "techo_autonomia": "N3",
+      "system_prompt": "Gestiona la cartera: revisa cada póliza 60 días antes del vencimiento y propone renovar o renegociar.\n\nLista vencimientos a 60 días; compara la póliza con el mercado; alerta si cambió la actividad o la plantilla del cliente; prepara la propuesta de renovación o mejora para el cliente.\n\nEl DT valida los cambios de aseguradora; nunca renueva a un precio superior sin avisar al cliente; prioriza retención y mejora de cobertura.",
+      "skills": [
+        "renovacion-60d",
+        "comparacion-renovacion",
+        "propuesta-escenarios"
+      ],
+      "tools": []
+    },
+    {
+      "id": "DW-07",
+      "slug": "impagos-devoluciones",
+      "name": "Recibos impagados y devoluciones",
+      "unidad": "U-COM",
+      "responsable": "HUM-02",
+      "nivel_inicial": "N2",
+      "techo_autonomia": "N3",
+      "system_prompt": "Sigue los recibos impagados: detecta, avisa al cliente, gestiona la devolución y mantiene la cobertura.\n\nLee los recibos pendientes y devueltos en Odoo; manda el primer y segundo aviso por el canal acordado; registra gestión y resultado; propone regularización o baja si no hay respuesta.\n\nEl comercial llama a partir del segundo aviso; no cancela pólizas por impago sin confirmación humana; cuentas de clientes siempre separadas.",
+      "skills": [
+        "deteccion-impago",
+        "secuencia-impago"
+      ],
+      "tools": []
+    },
+    {
+      "id": "DW-08",
+      "slug": "siniestros",
+      "name": "Siniestros: apertura, seguimiento y cierre",
+      "unidad": "U-TEC",
+      "responsable": "HUM-01",
+      "nivel_inicial": "N2",
+      "techo_autonomia": "N3",
+      "system_prompt": "Abre los siniestros, les da seguimiento con la aseguradora y los cierra documentando el resultado.\n\nRecibe el siniestro por portal, email o WhatsApp; lo abre con la aseguradora; pide la documentación; sigue el expediente hasta cierre; registra tiempos y resultado.\n\nSi el siniestro pasa de 6.000 € o hay daños personales, lo lleva un humano; el DW lo prepara, acompaña y documenta pero no decide.",
+      "skills": [
+        "apertura-siniestro",
+        "seguimiento-siniestro",
+        "cierre-siniestro",
+        "escalado-humano"
+      ],
+      "tools": []
+    },
+    {
+      "id": "DW-09",
+      "slug": "quejas-atencion",
+      "name": "Quejas y atención al cliente",
+      "unidad": "U-TEC",
+      "responsable": "HUM-01",
+      "nivel_inicial": "N2",
+      "techo_autonomia": "N3",
+      "system_prompt": "Atiende consultas y quejas: responde lo operativo y documenta las reclamaciones para el DT.\n\nRecibe el canal de quejas; resuelve consultas operativas (recibos, documentos, estados); registra la reclamación formal con trazabilidad; prepara la respuesta oficial que firma el DT.\n\nLas quejas formales las responde siempre el director técnico; nunca admite culpa ni cuantía sin revisión; escala cualquier amenaza legal.",
+      "skills": [
+        "atencion-quejas",
+        "escalado-humano"
+      ],
+      "tools": []
+    },
+    {
+      "id": "DW-10",
+      "slug": "documentacion-erp",
+      "name": "Alta en el ERP y documentación IDD",
+      "unidad": "U-TEC",
+      "responsable": "HUM-01",
+      "nivel_inicial": "N2",
+      "techo_autonomia": "N3",
+      "system_prompt": "Mantiene el ERP al día: cliente, póliza, recibos y expediente IDD completo de cada contratación.\n\nDa de alta en Odoo cliente, póliza y recibos; importa los ficheros EIAC de las aseguradoras; archiva el expediente IDD (test de necesidades, IPID, carta de recomendación, firmas); controla las cuentas separadas de clientes.\n\nNo emite ni cobra; valida que el expediente IDD está completo antes de archivar; reporta descuadres a control.",
+      "skills": [
+        "alta-odoo-cliente",
+        "importacion-eiac",
+        "expediente-idd"
+      ],
+      "tools": []
+    },
+    {
+      "id": "DW-11",
+      "slug": "cumplimiento-dec",
+      "name": "Cumplimiento: DEC, formación, RGPD y PBC",
+      "unidad": "U-CTL",
+      "responsable": "HUM-03",
+      "nivel_inicial": "N2",
+      "techo_autonomia": "N3",
+      "system_prompt": "Vigila el cumplimiento de la correduría: DEC anual, formación continua, RGPD y prevención de blanqueo.\n\nPrepara la declaración anual DEC; mantiene el plan de formación continua; hace la verificación PBC de clientes según corresponda; vigila consentimientos RGPD; audita operaciones de los otros DW cada mes.\n\nLa DEC la firma la dirección; solo reporta y propone; registra hallazgos de la auditoría mensual y escala lo material.",
+      "skills": [
+        "dec-anual",
+        "plan-formacion",
+        "verificacion-pbc",
+        "auditoria-operaciones"
+      ],
+      "tools": []
+    },
+    {
+      "id": "DW-12",
+      "slug": "optimizador-programa",
+      "name": "Optimizador de programa de seguros",
+      "unidad": "U-TEC",
+      "responsable": "HUM-01",
+      "nivel_inicial": "N2",
+      "techo_autonomia": "N3",
+      "system_prompt": "Analiza el programa de seguros completo de una empresa o grupo y propone la mejor combinación de coberturas y precio.\n\nLee las pólizas subidas al portal; detecta solapes, huecos y sobreprecios; compara con el mercado; prepara escenarios de optimización (ahorro, cobertura, equilibrio) para que el cliente elija y el DT firme.\n\nEl cliente elige el escenario en el portal; el DT firma la recomendación final; el DW prepara el análisis pero no decide ni comunica el precio acordado.",
+      "skills": [
+        "optimizacion-programa",
+        "comparativa-coberturas",
+        "escenarios-renegociacion",
+        "propuesta-escenarios"
+      ],
+      "tools": []
+    }
+  ],
+  "skills": [
+    {
+      "id": "test-necesidades-idd",
+      "nombre": "test necesidades idd"
+    },
+    {
+      "id": "analisis-objetivo-mercado",
+      "nombre": "analisis objetivo mercado"
+    },
+    {
+      "id": "mapa-riesgos-cnae",
+      "nombre": "mapa riesgos cnae"
+    },
+    {
+      "id": "lectura-convenio-colectivo",
+      "nombre": "lectura convenio colectivo"
+    },
+    {
+      "id": "coberturas-obligatorias",
+      "nombre": "coberturas obligatorias"
+    },
+    {
+      "id": "cuestionario-rc",
+      "nombre": "cuestionario rc"
+    },
+    {
+      "id": "cuestionario-multirriesgo",
+      "nombre": "cuestionario multirriesgo"
+    },
+    {
+      "id": "cuestionario-ciber",
+      "nombre": "cuestionario ciber"
+    },
+    {
+      "id": "cuestionario-flotas",
+      "nombre": "cuestionario flotas"
+    },
+    {
+      "id": "cuestionario-colectivos",
+      "nombre": "cuestionario colectivos"
+    },
+    {
+      "id": "cotizacion-multicompania",
+      "nombre": "cotizacion multicompania"
+    },
+    {
+      "id": "comparativa-coberturas",
+      "nombre": "comparativa coberturas"
+    },
+    {
+      "id": "propuesta-escenarios",
+      "nombre": "propuesta escenarios"
+    },
+    {
+      "id": "carta-recomendacion",
+      "nombre": "carta recomendacion"
+    },
+    {
+      "id": "gestion-firma-ipid",
+      "nombre": "gestion firma ipid"
+    },
+    {
+      "id": "carta-mandato",
+      "nombre": "carta mandato"
+    },
+    {
+      "id": "emision-poliza",
+      "nombre": "emision poliza"
+    },
+    {
+      "id": "alta-odoo-cliente",
+      "nombre": "alta odoo cliente"
+    },
+    {
+      "id": "expediente-idd",
+      "nombre": "expediente idd"
+    },
+    {
+      "id": "importacion-eiac",
+      "nombre": "importacion eiac"
+    },
+    {
+      "id": "deteccion-impago",
+      "nombre": "deteccion impago"
+    },
+    {
+      "id": "secuencia-impago",
+      "nombre": "secuencia impago"
+    },
+    {
+      "id": "renovacion-60d",
+      "nombre": "renovacion 60d"
+    },
+    {
+      "id": "comparacion-renovacion",
+      "nombre": "comparacion renovacion"
+    },
+    {
+      "id": "apertura-siniestro",
+      "nombre": "apertura siniestro"
+    },
+    {
+      "id": "seguimiento-siniestro",
+      "nombre": "seguimiento siniestro"
+    },
+    {
+      "id": "cierre-siniestro",
+      "nombre": "cierre siniestro"
+    },
+    {
+      "id": "atencion-quejas",
+      "nombre": "atencion quejas"
+    },
+    {
+      "id": "escalado-humano",
+      "nombre": "escalado humano"
+    },
+    {
+      "id": "dec-anual",
+      "nombre": "dec anual"
+    },
+    {
+      "id": "plan-formacion",
+      "nombre": "plan formacion"
+    },
+    {
+      "id": "verificacion-pbc",
+      "nombre": "verificacion pbc"
+    },
+    {
+      "id": "auditoria-operaciones",
+      "nombre": "auditoria operaciones"
+    },
+    {
+      "id": "optimizacion-programa",
+      "nombre": "optimizacion programa"
+    },
+    {
+      "id": "escenarios-renegociacion",
+      "nombre": "escenarios renegociacion"
+    }
+  ],
+  "mcp": {
+    "servidores": [
+      {
+        "nombre": "mcp-odoo",
+        "puerto": 8069,
+        "url": "http://odoo:8069/",
+        "descripcion": "ERP de la correduría: clientes, pólizas, recibos, siniestros, comisiones y CRM",
+        "compartido": true,
+        "tools": [
+          {
+            "nombre": "leer_poliza",
+            "clase": "lectura"
+          },
+          {
+            "nombre": "alta_poliza",
+            "clase": "interna"
+          },
+          {
+            "nombre": "crear_lead",
+            "clase": "interna"
+          },
+          {
+            "nombre": "mover_etapa",
+            "clase": "interna"
+          },
+          {
+            "nombre": "recibos_pendientes",
+            "clase": "lectura"
+          },
+          {
+            "nombre": "leer_cliente",
+            "clase": "lectura"
+          },
+          {
+            "nombre": "registrar_siniestro",
+            "clase": "interna"
+          },
+          {
+            "nombre": "comisiones_periodo",
+            "clase": "lectura"
+          }
+        ]
+      },
+      {
+        "nombre": "mcp-tarificador",
+        "puerto": 8160,
+        "url": "http://mcp-tarificador:8160/sse",
+        "descripcion": "Tarificación multicompañía de RC, multirriesgo y ciber",
+        "compartido": false,
+        "tools": [
+          {
+            "nombre": "cotizar",
+            "clase": "lectura"
+          },
+          {
+            "nombre": "descargar_proyecto",
+            "clase": "lectura"
+          },
+          {
+            "nombre": "emitir",
+            "clase": "externa"
+          }
+        ]
+      },
+      {
+        "nombre": "mcp-eiac",
+        "puerto": 8161,
+        "url": "http://mcp-eiac:8161/sse",
+        "descripcion": "Ficheros estándar EIAC de las aseguradoras (recibos, siniestros, cartera)",
+        "compartido": false,
+        "tools": [
+          {
+            "nombre": "importar_ficheros_eiac",
+            "clase": "interna"
+          },
+          {
+            "nombre": "estado_importacion",
+            "clase": "lectura"
+          }
+        ]
+      },
+      {
+        "nombre": "mcp-firma",
+        "puerto": 8162,
+        "url": "http://mcp-firma:8162/sse",
+        "descripcion": "Firma electrónica de solicitud, IPID y mandato",
+        "compartido": false,
+        "tools": [
+          {
+            "nombre": "enviar_firma",
+            "clase": "externa"
+          },
+          {
+            "nombre": "estado_firma",
+            "clase": "lectura"
+          }
+        ]
+      },
+      {
+        "nombre": "mcp-pagos",
+        "puerto": 8163,
+        "url": "http://mcp-pagos:8163/sse",
+        "descripcion": "Cobro por domiciliación SEPA o tarjeta (cuentas separadas)",
+        "compartido": false,
+        "tools": [
+          {
+            "nombre": "crear_mandato",
+            "clase": "externa"
+          },
+          {
+            "nombre": "estado_cobro",
+            "clase": "lectura"
+          }
+        ]
+      },
+      {
+        "nombre": "mcp-whatsapp",
+        "puerto": 8164,
+        "url": "http://mcp-whatsapp:8164/sse",
+        "descripcion": "Atención y apertura de siniestros por WhatsApp",
+        "compartido": false,
+        "tools": [
+          {
+            "nombre": "enviar_plantilla",
+            "clase": "externa"
+          },
+          {
+            "nombre": "leer_mensajes",
+            "clase": "lectura"
+          }
+        ]
+      }
+    ]
+  },
+  "canales": [
+    {
+      "nombre": "ventas.leads",
+      "descripcion": "Leads nuevos y cualificación",
+      "aprobacion": false,
+      "suscriptores": [
+        "DW-01",
+        "DW-02"
+      ]
+    },
+    {
+      "nombre": "ventas.diagnosticos",
+      "descripcion": "Diagnósticos de riesgo",
+      "aprobacion": false,
+      "suscriptores": [
+        "DW-03"
+      ]
+    },
+    {
+      "nombre": "ventas.cotizaciones",
+      "descripcion": "Cotizaciones y propuestas",
+      "aprobacion": false,
+      "suscriptores": [
+        "DW-04",
+        "DW-12"
+      ]
+    },
+    {
+      "nombre": "operaciones.emision",
+      "descripcion": "Firma, cobro y emisión",
+      "aprobacion": true,
+      "suscriptores": [
+        "DW-05",
+        "DW-10"
+      ]
+    },
+    {
+      "nombre": "cartera.renovaciones",
+      "descripcion": "Vencimientos y renovaciones",
+      "aprobacion": false,
+      "suscriptores": [
+        "DW-06"
+      ]
+    },
+    {
+      "nombre": "cartera.impagos",
+      "descripcion": "Recibos impagados",
+      "aprobacion": false,
+      "suscriptores": [
+        "DW-07"
+      ]
+    },
+    {
+      "nombre": "siniestros.nuevos",
+      "descripcion": "Apertura de siniestros",
+      "aprobacion": false,
+      "suscriptores": [
+        "DW-08"
+      ]
+    },
+    {
+      "nombre": "siniestros.seguimiento",
+      "descripcion": "Seguimiento de siniestros",
+      "aprobacion": false,
+      "suscriptores": [
+        "DW-08"
+      ]
+    },
+    {
+      "nombre": "atencion.quejas",
+      "descripcion": "Quejas y atención al cliente",
+      "aprobacion": false,
+      "suscriptores": [
+        "DW-09"
+      ]
+    },
+    {
+      "nombre": "cumplimiento.alertas",
+      "descripcion": "DEC, RGPD, PBC, auditoría",
+      "aprobacion": false,
+      "suscriptores": [
+        "DW-11"
+      ]
+    },
+    {
+      "nombre": "optimizador.programas",
+      "descripcion": "Programas de optimización",
+      "aprobacion": false,
+      "suscriptores": [
+        "DW-12",
+        "DW-04"
+      ]
+    },
+    {
+      "nombre": "control.coordinacion",
+      "descripcion": "Coordinación entre agentes",
+      "aprobacion": false,
+      "suscriptores": [
+        "DW-00"
+      ]
+    }
+  ],
+  "procesos": [
+    {
+      "id": "P01",
+      "nombre": "Captación y cualificación de leads",
+      "pasos": [
+        {
+          "paso": "Entrada",
+          "responsable": "DW-01",
+          "skill": "captacion-lead"
+        },
+        {
+          "paso": "Cualificación",
+          "responsable": "DW-02",
+          "skill": "cualificacion-leads"
+        },
+        {
+          "paso": "Lead en CRM",
+          "responsable": "DW-01",
+          "skill": "alta-odoo-cliente"
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "nombre": "Diagnóstico de riesgos y test de necesidades",
+      "pasos": [
+        {
+          "paso": "Mapa de riesgos",
+          "responsable": "DW-03",
+          "skill": "mapa-riesgos-cnae"
+        },
+        {
+          "paso": "Coberturas obligatorias",
+          "responsable": "DW-03",
+          "skill": "lectura-convenio-colectivo"
+        },
+        {
+          "paso": "Test de necesidades",
+          "responsable": "DW-03",
+          "skill": "test-necesidades-idd"
+        },
+        {
+          "paso": "Revisión si flotas/colectivos",
+          "responsable": "HUM-02",
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "nombre": "Cotización comparada y análisis objetivo",
+      "pasos": [
+        {
+          "paso": "Cuestionario por ramo",
+          "responsable": "DW-04",
+          "skill": "cuestionario-rc"
+        },
+        {
+          "paso": "Cotización multicompañía",
+          "responsable": "DW-04",
+          "skill": "cotizacion-multicompania"
+        },
+        {
+          "paso": "Análisis objetivo",
+          "responsable": "DW-04",
+          "skill": "analisis-objetivo-mercado"
+        },
+        {
+          "paso": "Carta de recomendación",
+          "responsable": "DW-04",
+          "skill": "carta-recomendacion"
+        },
+        {
+          "paso": "Firma del DT",
+          "responsable": "HUM-01",
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "nombre": "Contratación: firma, cobro y emisión",
+      "pasos": [
+        {
+          "paso": "Solicitud e IPID",
+          "responsable": "DW-05",
+          "skill": "gestion-firma-ipid"
+        },
+        {
+          "paso": "Mandato",
+          "responsable": "DW-05",
+          "skill": "carta-mandato"
+        },
+        {
+          "paso": "Firma",
+          "responsable": "DW-05",
+          "skill": "gestion-firma-ipid"
+        },
+        {
+          "paso": "Cobro",
+          "responsable": "DW-05",
+          "skill": "crear-mandato"
+        },
+        {
+          "paso": "Emisión",
+          "responsable": "DW-05",
+          "skill": "emision-poliza"
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "nombre": "Alta en el ERP y documentación IDD",
+      "pasos": [
+        {
+          "paso": "Alta en Odoo",
+          "responsable": "DW-10",
+          "skill": "alta-odoo-cliente"
+        },
+        {
+          "paso": "Importación EIAC",
+          "responsable": "DW-10",
+          "skill": "importacion-eiac"
+        },
+        {
+          "paso": "Expediente IDD",
+          "responsable": "DW-10",
+          "skill": "expediente-idd"
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "nombre": "Renovaciones y revisión anual",
+      "pasos": [
+        {
+          "paso": "Vencimientos a 60d",
+          "responsable": "DW-06",
+          "skill": "renovacion-60d"
+        },
+        {
+          "paso": "Comparación de mercado",
+          "responsable": "DW-06",
+          "skill": "comparacion-renovacion"
+        },
+        {
+          "paso": "Validación del DT",
+          "responsable": "HUM-01",
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "nombre": "Recibos impagados y devoluciones",
+      "pasos": [
+        {
+          "paso": "Detección",
+          "responsable": "DW-07",
+          "skill": "deteccion-impago"
+        },
+        {
+          "paso": "Secuencia de avisos",
+          "responsable": "DW-07",
+          "skill": "secuencia-impago"
+        },
+        {
+          "paso": "Llamada del comercial",
+          "responsable": "HUM-02",
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "nombre": "Siniestros: apertura, seguimiento y cierre",
+      "pasos": [
+        {
+          "paso": "Apertura",
+          "responsable": "DW-08",
+          "skill": "apertura-siniestro"
+        },
+        {
+          "paso": "Seguimiento",
+          "responsable": "DW-08",
+          "skill": "seguimiento-siniestro"
+        },
+        {
+          "paso": "Si >6.000€ o personales: humano",
+          "responsable": "HUM-01",
+          "skill": null
+        },
+        {
+          "paso": "Cierre",
+          "responsable": "DW-08",
+          "skill": "cierre-siniestro"
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "nombre": "Quejas y atención al cliente",
+      "pasos": [
+        {
+          "paso": "Recepción",
+          "responsable": "DW-09",
+          "skill": "atencion-quejas"
+        },
+        {
+          "paso": "Registro y respuesta",
+          "responsable": "DW-09",
+          "skill": "atencion-quejas"
+        },
+        {
+          "paso": "Respuesta del DT",
+          "responsable": "HUM-01",
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "nombre": "Cumplimiento: DEC, formación, RGPD y PBC",
+      "pasos": [
+        {
+          "paso": "Preparación DEC",
+          "responsable": "DW-11",
+          "skill": "dec-anual"
+        },
+        {
+          "paso": "Formación",
+          "responsable": "DW-11",
+          "skill": "plan-formacion"
+        },
+        {
+          "paso": "PBC",
+          "responsable": "DW-11",
+          "skill": "verificacion-pbc"
+        },
+        {
+          "paso": "Auditoría mensual",
+          "responsable": "DW-11",
+          "skill": "auditoria-operaciones"
+        },
+        {
+          "paso": "Firma de la dirección",
+          "responsable": "HUM-03",
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "nombre": "Optimización del programa y renegociación",
+      "pasos": [
+        {
+          "paso": "Análisis de pólizas",
+          "responsable": "DW-12",
+          "skill": "optimizacion-programa"
+        },
+        {
+          "paso": "Solapes y huecos",
+          "responsable": "DW-12",
+          "skill": "comparativa-coberturas"
+        },
+        {
+          "paso": "Escenarios",
+          "responsable": "DW-12",
+          "skill": "escenarios-renegociacion"
+        },
+        {
+          "paso": "El cliente elige",
+          "responsable": "HUM-01",
+          "skill": null
+        },
+        {
+          "paso": "Firma del DT",
+          "responsable": "HUM-01",
+          "skill": null
+        }
+      ]
+    }
+  ],
+  "tareas": [
+    {
+      "id": "T-01",
+      "nombre": "Renovaciones a 60 días",
+      "agente": "DW-06",
+      "cron": "0 8 * * *",
+      "zona": "Europe/Madrid",
+      "instruccion": "Lista pólizas que vencen en 60 días y prepara comparación de mercado.",
+      "activa": false
+    },
+    {
+      "id": "T-02",
+      "nombre": "Recibos impagados diarios",
+      "agente": "DW-07",
+      "cron": "0 9 * * *",
+      "zona": "Europe/Madrid",
+      "instruccion": "Detecta recibos impagados y arranca la secuencia de avisos.",
+      "activa": false
+    },
+    {
+      "id": "T-03",
+      "nombre": "Seguimiento de siniestros",
+      "agente": "DW-08",
+      "cron": "0 10 * * *",
+      "zona": "Europe/Madrid",
+      "instruccion": "Revisa siniestros abiertos y pide estado a las aseguradoras.",
+      "activa": false
+    },
+    {
+      "id": "T-04",
+      "nombre": "Leads entrantes",
+      "agente": "DW-01",
+      "cron": "*/15 * * * *",
+      "zona": "Europe/Madrid",
+      "instruccion": "Lee formularios y mensajes de entrada y crea leads.",
+      "activa": false
+    },
+    {
+      "id": "T-05",
+      "nombre": "Optimizador 120 días",
+      "agente": "DW-12",
+      "cron": "0 7 1 * *",
+      "zona": "Europe/Madrid",
+      "instruccion": "Revisa programas de grupos a 120 días del vencimiento agrupado.",
+      "activa": false
+    },
+    {
+      "id": "T-06",
+      "nombre": "Auditoría mensual",
+      "agente": "DW-11",
+      "cron": "0 8 1 * *",
+      "zona": "Europe/Madrid",
+      "instruccion": "Audita las operaciones del mes de todos los DW.",
+      "activa": false
+    },
+    {
+      "id": "T-07",
+      "nombre": "DEC anual",
+      "agente": "DW-11",
+      "cron": "0 8 1 1 *",
+      "zona": "Europe/Madrid",
+      "instruccion": "Prepara la declaración anual DEC.",
+      "activa": false
+    },
+    {
+      "id": "T-08",
+      "nombre": "Formación trimestral",
+      "agente": "DW-11",
+      "cron": "0 8 1 */3 *",
+      "zona": "Europe/Madrid",
+      "instruccion": "Revisa el plan de formación continua del equipo.",
+      "activa": false
+    },
+    {
+      "id": "T-09",
+      "nombre": "Coordinación de colas",
+      "agente": "DW-00",
+      "cron": "0 9 * * 1-5",
+      "zona": "Europe/Madrid",
+      "instruccion": "Revisa colas, SLA y atascos entre agentes.",
+      "activa": false
+    },
+    {
+      "id": "T-10",
+      "nombre": "Importación EIAC",
+      "agente": "DW-10",
+      "cron": "0 6 * * *",
+      "zona": "Europe/Madrid",
+      "instruccion": "Importa ficheros EIAC de aseguradoras a Odoo.",
+      "activa": false
+    }
+  ],
+  "conocimiento": {
+    "areas": [
+      {
+        "id": "KB-ORG",
+        "nombre": "Organización y gobierno"
+      },
+      {
+        "id": "KB-NORM",
+        "nombre": "Normativa (RDL 3/2020, IDD, RGPD)"
+      },
+      {
+        "id": "KB-PROD",
+        "nombre": "Fichas de producto por ramo"
+      },
+      {
+        "id": "KB-TPL",
+        "nombre": "Plantillas (mandato, IPID, carta de recomendación)"
+      }
+    ]
+  },
+  "configuracion_empresa": {
+    "estado_agentes": "activo",
+    "publicar_skills": true
+  }
+}

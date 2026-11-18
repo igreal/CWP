@@ -1,0 +1,29 @@
+# Desarrollo: recarga en caliente de API y consola.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+services:
+  backend:
+    environment:
+      CWP_DEV_RELOAD: "1"
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/scripts:/app/scripts
+      - ./backend/alembic:/app/alembic
+      - ./backend/tests:/app/tests
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      VITE_PROXY_TARGET: http://backend:8000
+      VITE_DEMO_MODE: ${VITE_DEMO_MODE:-true}
+      VITE_APP_VERSION: ${VITE_APP_VERSION:-0.3}
+    # !override: sustituye el 5179:80 de nginx por el servidor de Vite.
+    ports: !override
+      - "${FRONTEND_PORT:-5179}:5179"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+
+volumes:
+  frontend_node_modules:

@@ -1,0 +1,31 @@
+# CWP 3.1 en macOS (Apple Silicon o Intel) — se usa SOLO a través de ./cwp-mac.sh
+#
+#   docker compose --env-file .env.mac -f docker-compose.yml -f docker-compose.mac.yml ...
+#
+# Al pasar -f explícitos NO se carga docker-compose.override.yml (red stack-llm del ZGX).
+#
+# LLM en la nube (LLM_PROVIDER=cloud): Gemini y/o Qwen con clave en .env.mac. No hay Ollama
+# ni modelos locales: el Mac solo ejecuta CWP (≈3 GB de RAM para Docker son suficientes).
+
+services:
+  backend:
+    environment:
+      LLM_PROVIDER: cloud
+      # Las APIs en la nube responden en segundos: timeout corto para no bloquear ciclos.
+      LLM_REQUEST_TIMEOUT_S: ${LLM_REQUEST_TIMEOUT_S:-120}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+
+  worker:
+    environment:
+      LLM_PROVIDER: cloud
+      LLM_REQUEST_TIMEOUT_S: ${LLM_REQUEST_TIMEOUT_S:-120}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
+
+  # El Mac no tiene GPU NVIDIA: comfyui (FLUX) y su MCP no se construyen ni arrancan.
+  # Se activarían con: dc --profile gpu up -d comfyui mcp-imagenes
+  comfyui:
+    profiles: ["gpu"]
+
+  mcp-imagenes:
+    profiles: ["gpu"]

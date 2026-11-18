@@ -1,0 +1,59 @@
+paquete: ./paquete
+humanos:
+  HUM-01: Elena Ruiz <elena.ruiz@veralta.example>
+  HUM-02: Marta Solís <marta.solis@veralta.example>
+  HUM-03: Jorge Benítez <jorge.benitez@veralta.example>
+  HUM-04: Ana Lozano <ana.lozano@veralta.example>
+  HUM-05: Pablo Ortega <pablo.ortega@veralta.example>
+  HUM-06: Lucía Ferrer <lucia.ferrer@veralta.example>
+  HUM-07: Israel <igreal@gmail.com>
+  HUM-08: null
+autonomia:
+  forzar_nivel: null
+estado_agentes: detenido
+activar_triggers: false
+compilar_prompts: true
+publicar_skills: true
+modelos:
+  llm: null
+  perfiles:
+    rigor:
+      temperatura: 0.1
+      agentes:
+      - DW-02
+      - DW-03
+      - DW-04
+      - DW-05
+      - DW-06
+      - DW-08
+      - DW-14
+      - DW-15
+    redaccion:
+      temperatura: 0.4
+      agentes:
+      - DW-01
+      - DW-07
+      - DW-09
+      - DW-11
+      - DW-13
+    analisis:
+      temperatura: 0.1
+      agentes:
+      - DW-00
+      - DW-10
+      - DW-12
+      - DW-16
+mcp_endpoints:
+  MCP-CWP-CORE: null
+  MCP-RAG: null
+  MCP-EMAIL: null
+  MCP-QMS: null
+  MCP-ERP: null
+  MCP-LIMS: null
+  MCP-DMS: null
+  MCP-RIM: null
+  MCP-SAFETY: null
+  MCP-AEMPS: null
+  MCP-LITERATURA: null
+  MCP-LICITACIONES: null
+  MCP-FIRMA: null

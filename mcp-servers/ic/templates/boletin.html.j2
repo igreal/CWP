@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>{{ asunto }}</title></head>
+<body style="margin:0;padding:0;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#111827;">
+<span style="display:none;max-height:0;overflow:hidden;">{{ preheader }}</span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border-radius:8px;overflow:hidden;">
+  <tr><td style="background:{{ marca.color }};padding:20px 28px;color:#ffffff;">
+    <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.85;">{{ marca.nombre }} · {{ etiqueta_tipo }}</div>
+    <div style="font-size:22px;font-weight:bold;margin-top:6px;">{{ b.titulo }}</div>
+    <div style="font-size:13px;margin-top:6px;opacity:.9;">{{ periodo }} · {{ lista_nombre }}</div>
+  </td></tr>
+
+  <tr><td style="padding:24px 28px 8px;">
+    <div style="font-size:12px;font-weight:bold;letter-spacing:1px;color:{{ marca.color }};text-transform:uppercase;">En 60 segundos</div>
+    <ul style="padding-left:18px;margin:10px 0 0;font-size:15px;line-height:1.5;">
+    {% for r in b.resumen %}<li style="margin-bottom:6px;">{{ r }}</li>{% endfor %}
+    </ul>
+  </td></tr>
+
+  {% for s in secciones %}
+  <tr><td style="padding:20px 28px 4px;">
+    <div style="font-size:17px;font-weight:bold;border-bottom:2px solid #e5e7eb;padding-bottom:6px;">{{ s.titulo }}</div>
+  </td></tr>
+  {% for it in s.elementos %}
+  <tr><td style="padding:12px 28px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-left:4px solid {{ colores[it.prioridad] }};">
+    <tr><td style="padding:2px 0 2px 14px;">
+      <div style="font-size:15px;font-weight:bold;">{{ it.titular }}</div>
+      {% if it.probabilidad is not none %}<div style="display:inline-block;margin-top:6px;font-size:12px;background:#eef2ff;color:#3730a3;border-radius:10px;padding:2px 9px;">{{ it.expresion }} · {{ (it.probabilidad*100)|round|int }} %</div>{% endif %}
+      <div style="font-size:14px;line-height:1.55;margin-top:8px;">{{ it.lectura }}</div>
+      <div style="font-size:14px;line-height:1.55;margin-top:8px;"><b>Qué significa para nosotros:</b> {{ it.implicacion }}</div>
+      {% if it.accion %}<div style="font-size:14px;line-height:1.55;margin-top:6px;"><b>Acción recomendada:</b> {{ it.accion }}</div>{% endif %}
+      <div style="font-size:12px;color:#6b7280;margin-top:8px;">Evidencias: {% for e in it.refs %}<a href="#ev{{ e }}" style="color:#6b7280;">[{{ e }}]</a> {% endfor %}</div>
+    </td></tr></table>
+  </td></tr>
+  {% endfor %}{% endfor %}
+
+  {% if predicciones %}
+  <tr><td style="padding:20px 28px 4px;">
+    <div style="font-size:17px;font-weight:bold;border-bottom:2px solid #e5e7eb;padding-bottom:6px;">Predicciones registradas</div>
+    <table role="presentation" width="100%" cellpadding="6" cellspacing="0" style="font-size:13px;margin-top:8px;">
+    {% for p in predicciones %}<tr><td style="border-bottom:1px solid #f3f4f6;">{{ p.enunciado }}<br><span style="color:#6b7280;">Se resuelve el {{ p.fecha_limite }} · {{ p.criterio }}</span></td>
+      <td style="border-bottom:1px solid #f3f4f6;white-space:nowrap;text-align:right;">{{ p.expresion }}<br><b>{{ (p.probabilidad*100)|round|int }} %</b></td></tr>{% endfor %}
+    </table>
+  </td></tr>
+  {% endif %}
+
+  {% if track %}
+  <tr><td style="padding:16px 28px;">
+    <div style="background:#f9fafb;border-radius:6px;padding:12px 14px;font-size:13px;line-height:1.5;">
+      <b>Nuestro historial:</b> {{ track.resueltas }} predicciones resueltas, {{ track.aciertos }} {{ 'cumplida' if track.aciertos == 1 else 'cumplidas' }} · puntuación Brier {{ '%.3f'|format(track.brier)|replace('.', ',') }} (0 = perfecta, 0,25 = azar) · {{ track.abiertas }} abiertas.
+    </div>
+  </td></tr>
+  {% endif %}
+
+  <tr><td style="padding:16px 28px 8px;">
+    <div style="font-size:12px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:1px;">Fuentes</div>
+    <ol style="font-size:12px;color:#6b7280;padding-left:18px;line-height:1.5;margin:8px 0 0;">
+    {% for e in evidencias %}<li id="ev{{ loop.index }}" value="{{ loop.index }}">{{ e.fecha }} · {{ e.fuente }} · {% if e.url %}<a href="{{ e.url }}" style="color:#6b7280;">{{ e.titulo }}</a>{% else %}{{ e.titulo }}{% endif %} <span style="color:#9ca3af;">({{ e.id }})</span></li>{% endfor %}
+    </ol>
+  </td></tr>
+
+  <tr><td style="padding:16px 28px 24px;font-size:11px;color:#9ca3af;line-height:1.5;border-top:1px solid #f3f4f6;">
+    Elaborado por digital workers de {{ marca.nombre }} a partir de fuentes abiertas y revisado por {{ b.firma }} antes del envío. Las probabilidades usan lenguaje estimativo calibrado; no constituyen recomendación de inversión.<br>
+    Documento confidencial para {{ lista_nombre }}. Ref. {{ boletin_id }}.
+    {% if baja %}<br>Para dejar de recibirlo: <a href="{{ baja }}" style="color:#9ca3af;">darse de baja</a>.{% endif %}
+  </td></tr>
+</table></td></tr></table></body></html>

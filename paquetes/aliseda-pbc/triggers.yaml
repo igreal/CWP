@@ -1,0 +1,11 @@
+# Tareas programadas de los agentes (cron, zona Europe/Madrid).
+# Se guardan en la ficha del agente; se activan con `activar_triggers: true` en config.yaml
+# cuando la tasa de aceptación de borradores lo justifique (ver 07-implantacion).
+- {id: TRG-DW00-PARTE-DIARIO,    agent: DW-00, cron: "45 7 * * 1-5",  task: "Parte diario de la UPBC: operaciones analizadas, alertas abiertas, exámenes en curso, bloqueos (SK-PARTE-DIARIO)."}
+- {id: TRG-DW01-CORREO-MANANA,   agent: DW-01, cron: "30 8 * * 1-5",  task: "Clasificar las comunicaciones entrantes del área sin tratar (SOP-01)."}
+- {id: TRG-DW01-CORREO-TARDE,    agent: DW-01, cron: "30 16 * * 1-5", task: "Clasificar las comunicaciones entrantes del área sin tratar (SOP-01)."}
+- {id: TRG-DW03-ALERTAS,         agent: DW-03, cron: "0 9 * * 1-5",   task: "Revisar alertas de screening pendientes y cribado periódico de intervinientes (SOP-03)."}
+- {id: TRG-DW04-PROPUESTAS,      agent: DW-04, cron: "0 10 * * 1-5",  task: "Analizar propuestas/operaciones en cola y dejar dictámenes en borrador (SOP-02)."}
+- {id: TRG-DW05-SEGUIMIENTO,     agent: DW-05, cron: "0 11 * * 3",    task: "Seguimiento de exámenes especiales abiertos y plazos de requerimientos de autoridades."}
+- {id: TRG-DW07-CALENDARIO,      agent: DW-07, cron: "0 9 * * 1",     task: "Revisión semanal del calendario de obligaciones PBC (controles, auditoría, experto externo, informes)."}
+- {id: TRG-DW07-ESTADISTICAS,    agent: DW-07, cron: "0 10 1 * *",    task: "Estadísticas mensuales del registro de operaciones para seguimiento del OCI (pbc_registro estadisticas)."}
