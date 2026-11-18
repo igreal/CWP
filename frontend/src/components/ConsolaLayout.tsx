@@ -2,6 +2,7 @@ import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Avatar,
   Box,
+  Collapse,
   Drawer,
   IconButton,
   Menu,
@@ -10,6 +11,7 @@ import {
   Typography,
   useMediaQuery,
 } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import LogoutIcon from '@mui/icons-material/Logout';
 import MenuOpenIcon from '@mui/icons-material/MenuOpen';
 import MenuIcon from '@mui/icons-material/Menu';
@@ -31,6 +33,7 @@ import { ContextSwitcher, DepartmentBand, WorkspaceBrand } from './workspace/Wor
 
 const IS_DEMO = import.meta.env.VITE_DEMO_MODE === 'true';
 const SIDEBAR_KEY = 'cwp_sidebar_collapsed';
+const NAV_SECTIONS_KEY = 'cwp_nav_sections_collapsed';
 const RAIL_WIDTH = 64;
 const BOTTOM_NAV_H = 58;
 /** Por debajo de 900 px: topbar + navegación inferior. */
@@ -79,6 +82,26 @@ export function ConsolaLayout() {
   // Preferencias de menú por usuario (BD): favoritos + orden + colapsado.
   const [navFavs, setNavFavs] = useState<string[]>([]);
   const [navOrder, setNavOrder] = useState<string[]>([]);
+  // Grupos del menú plegados (localStorage; la sección activa siempre se abre).
+  const [closedSections, setClosedSections] = useState<string[]>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(NAV_SECTIONS_KEY) || '[]');
+      return Array.isArray(v) ? v : [];
+    } catch {
+      return [];
+    }
+  });
+  const toggleSection = (section: string) => {
+    setClosedSections((prev) => {
+      const next = prev.includes(section) ? prev.filter((s) => s !== section) : [...prev, section];
+      try {
+        localStorage.setItem(NAV_SECTIONS_KEY, JSON.stringify(next));
+      } catch {
+        // sin almacenamiento
+      }
+      return next;
+    });
+  };
   const navLoaded = useRef(false);
   const dragId = useRef<string | null>(null);
   useEffect(() => {
@@ -288,6 +311,8 @@ export function ConsolaLayout() {
             onToggleFav={toggleFav}
             onDragStart={(id) => { dragId.current = id; }}
             onDropItem={onDropItem}
+            closedSections={closedSections}
+            onToggleSection={toggleSection}
             appVersion={appVersion}
             userLabel={`${(user?.display_name || '—').toUpperCase()} · ${(user?.role_name || '—').toUpperCase()}`}
             envLabel={IS_DEMO ? 'DEMO' : 'ON-PREM'}
@@ -322,6 +347,8 @@ export function ConsolaLayout() {
               onDragStart={(id) => { dragId.current = id; }}
               onDropItem={onDropItem}
               onNavigate={() => setMobileNavOpen(false)}
+              closedSections={closedSections}
+              onToggleSection={toggleSection}
             />
           </Box>
         </Drawer>
@@ -340,6 +367,8 @@ function Sidebar({
   onToggleFav,
   onDragStart,
   onDropItem,
+  closedSections,
+  onToggleSection,
   appVersion,
   userLabel,
   envLabel,
@@ -351,6 +380,8 @@ function Sidebar({
   onToggleFav: (id: string) => void;
   onDragStart: (id: string) => void;
   onDropItem: (id: string) => void;
+  closedSections: string[];
+  onToggleSection: (section: string) => void;
   appVersion: string;
   userLabel: string;
   envLabel: string;
@@ -426,6 +457,8 @@ function Sidebar({
           onToggleFav={onToggleFav}
           onDragStart={onDragStart}
           onDropItem={onDropItem}
+          closedSections={closedSections}
+          onToggleSection={onToggleSection}
         />
       )}
 
@@ -451,6 +484,8 @@ function NavSections({
   onDragStart,
   onDropItem,
   onNavigate,
+  closedSections = [],
+  onToggleSection,
 }: {
   groups: NavGroup[];
   favItems: readonly NavItem[];
@@ -459,7 +494,10 @@ function NavSections({
   onDragStart: (id: string) => void;
   onDropItem: (id: string) => void;
   onNavigate?: () => void;
+  closedSections?: string[];
+  onToggleSection?: (section: string) => void;
 }) {
+  const location = useLocation();
   return (
     <Box component="nav" aria-label="Navegación principal" sx={{ display: 'flex', flexDirection: 'column', gap: 7, px: 6 }}>
       {favItems.length > 0 && (
@@ -484,64 +522,108 @@ function NavSections({
           ))}
         </Box>
       )}
-      {groups.map((group) => (
-        <Box key={group.section} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <Typography sx={{ ...monoLabelSx, color: colors.sidebar.textDisabled }}>{group.section}</Typography>
-          {group.items.map((item) => {
-            const fav = navFavs.includes(item.id);
-            return (
-              <Box
-                key={item.id}
-                draggable={!onNavigate}
-                onDragStart={() => onDragStart(item.id)}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={() => onDropItem(item.id)}
-                sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: -3 }}
-              >
-                <Box
-                  component={NavLink}
-                  to={item.path}
-                  onClick={onNavigate}
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 2,
-                    flex: 1,
-                    textDecoration: 'none',
-                    color: colors.sidebar.textMuted,
-                    fontSize: '15px',
-                    fontFamily: typography.fontFamily,
-                    transition: `color ${fx.duration.fast}ms ease-out`,
-                    '&::before': {
-                      content: '""',
-                      width: 4,
-                      height: 4,
-                      borderRadius: '50%',
-                      bgcolor: 'transparent',
-                      flexShrink: 0,
-                      transition: `background-color ${fx.duration.fast}ms ease-out, box-shadow ${fx.duration.base}ms ease-out`,
-                    },
-                    '&.active': { color: colors.sidebar.text },
-                    '&.active::before': { bgcolor: colors.sidebar.activeAccent, boxShadow: `0 0 8px ${colors.sidebar.activeAccent}` },
-                    '&:hover': { color: colors.sidebar.text },
-                  }}
-                >
-                  {item.label}
-                </Box>
-                <IconButton
-                  size="small"
-                  aria-label={fav ? 'Quitar de favoritos' : 'Añadir a favoritos'}
-                  onClick={(e) => { e.preventDefault(); onToggleFav(item.id); }}
-                  sx={{ p: 0.25, opacity: fav ? 1 : 0.25, color: colors.sidebar.activeAccent,
-                        '&:hover': { opacity: 1, bgcolor: 'transparent' } }}
-                >
-                  {fav ? <StarIcon sx={{ fontSize: 14 }} /> : <StarBorderIcon sx={{ fontSize: 14 }} />}
-                </IconButton>
+      {groups.map((group) => {
+        const hasActive = group.items.some((i) => location.pathname.startsWith(i.path));
+        const open = hasActive || !closedSections.includes(group.section);
+        return (
+          <Box key={group.section} sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <Box
+              component="button"
+              type="button"
+              onClick={() => onToggleSection?.(group.section)}
+              aria-expanded={open}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 1,
+                p: 0,
+                border: 'none',
+                bgcolor: 'transparent',
+                cursor: 'pointer',
+                textAlign: 'left',
+                '&:hover .nav-section-label': { color: colors.sidebar.textMuted },
+                '&:hover .nav-section-chevron': { color: colors.sidebar.textMuted },
+              }}
+            >
+              <Typography className="nav-section-label" sx={{ ...monoLabelSx, color: colors.sidebar.textDisabled, transition: `color ${fx.duration.fast}ms ease-out` }}>
+                {group.section}
+              </Typography>
+              <ExpandMoreIcon
+                className="nav-section-chevron"
+                sx={{
+                  fontSize: 15,
+                  color: colors.sidebar.textDisabled,
+                  transform: open ? 'rotate(0deg)' : 'rotate(-90deg)',
+                  transition: `transform ${fx.duration.base}ms ${fx.ease}, color ${fx.duration.fast}ms ease-out`,
+                }}
+              />
+            </Box>
+            <Collapse in={open} timeout={200}>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                {group.items.map((item) => {
+                  const fav = navFavs.includes(item.id);
+                  const Icon = item.icon;
+                  return (
+                    <Box
+                      key={item.id}
+                      draggable={!onNavigate}
+                      onDragStart={() => onDragStart(item.id)}
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={() => onDropItem(item.id)}
+                      sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: -3 }}
+                    >
+                      <Box
+                        component={NavLink}
+                        to={item.path}
+                        onClick={onNavigate}
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 2,
+                          flex: 1,
+                          textDecoration: 'none',
+                          color: colors.sidebar.textMuted,
+                          fontSize: '15px',
+                          fontFamily: typography.fontFamily,
+                          transition: `color ${fx.duration.fast}ms ease-out`,
+                          '&::before': {
+                            content: '""',
+                            width: 4,
+                            height: 4,
+                            borderRadius: '50%',
+                            bgcolor: 'transparent',
+                            flexShrink: 0,
+                            transition: `background-color ${fx.duration.fast}ms ease-out, box-shadow ${fx.duration.base}ms ease-out`,
+                          },
+                          '&.active': { color: colors.sidebar.text },
+                          '&.active::before': { bgcolor: colors.sidebar.activeAccent, boxShadow: `0 0 8px ${colors.sidebar.activeAccent}` },
+                          '&.active .nav-item-ico': { color: colors.sidebar.activeAccent },
+                          '&:hover': { color: colors.sidebar.text },
+                        }}
+                      >
+                        <Box className="nav-item-ico" sx={{ width: 18, display: 'flex', justifyContent: 'center', flexShrink: 0, color: 'inherit', transition: `color ${fx.duration.fast}ms ease-out` }}>
+                          <Icon sx={{ fontSize: 15 }} />
+                        </Box>
+                        {item.label}
+                      </Box>
+                      <IconButton
+                        size="small"
+                        aria-label={fav ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+                        onClick={(e) => { e.preventDefault(); onToggleFav(item.id); }}
+                        sx={{ p: 0.25, opacity: fav ? 1 : 0.25, color: colors.sidebar.activeAccent,
+                              '&:hover': { opacity: 1, bgcolor: 'transparent' } }}
+                      >
+                        {fav ? <StarIcon sx={{ fontSize: 14 }} /> : <StarBorderIcon sx={{ fontSize: 14 }} />}
+                      </IconButton>
+                    </Box>
+                  );
+                })}
               </Box>
-            );
-          })}
-        </Box>
-      ))}
+            </Collapse>
+          </Box>
+        );
+      })}
     </Box>
   );
 }
