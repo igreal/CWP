@@ -22,6 +22,7 @@ from app.models.platform_runtime import PlatformRuntimeSettings
 from app.models.tenant import Tenant, TenantMembership, Plan, LlmProvider, TenantIntegration, BillingEvent
 from app.models.department import Department
 from app.models.package import PackageRelease, PackageLicense, PackageInstall, McpCatalogEntry
+from app.models.lifecycle import AgentLifecycle, AgentRelease, ReleaseGate, ReleaseSignature
 from app.models.org import OrgUnit, OrgPosition, OrgPerson, OrgPersonAgent, OrgProcess, OrgProcessStep
 
 __all__ = [
@@ -32,6 +33,10 @@ __all__ = [
     "McpCatalogEntry",
     "User",
     "Role",
+    "AgentLifecycle",
+    "AgentRelease",
+    "ReleaseGate",
+    "ReleaseSignature",
     "Permission",
     "RolePermission",
     "Agent",

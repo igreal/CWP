@@ -13,7 +13,7 @@ from app.core.logger import get_logger
 from app.api import auth, admin, access, platform, inbox, audit, runs, knowledge, org
 from app.api import cases, integrations, public, scheduled, superadmin, tenant_admin
 from app.api import bandeja, discovery, messaging, departments, packages, generator
-from app.api import documents, workspace_db, setup, web_internal
+from app.api import documents, workspace_db, setup, web_internal, lifecycle
 
 logger = get_logger(__name__)
 limiter = Limiter(key_func=get_remote_address)
@@ -138,4 +138,5 @@ app.include_router(documents.router, prefix="/api/documentos", tags=["mis docume
 app.include_router(documents.internal, prefix="/api/internal/documentos", tags=["documentos · agentes"])
 app.include_router(workspace_db.internal, prefix="/api/internal/db", tags=["workspace db · agentes"])
 app.include_router(setup.router, prefix="/api/setup", tags=["onboarding"])
+app.include_router(lifecycle.router, prefix="/api/lifecycle", tags=["ciclo de vida"])
 app.include_router(web_internal.internal, prefix="/api/internal/web", tags=["sitio web · agentes"])
