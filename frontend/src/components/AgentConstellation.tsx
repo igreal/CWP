@@ -28,9 +28,9 @@ const STATE_COLOR: Record<string, string> = {
   trabajando: '#4FBF72',
   en_cola: '#E3A93B',
   esperando_persona: '#E3A93B',
-  bloqueado: '#d32f2f',
+  bloqueado: '#D71921',
   pausado: '#9A9A9A',
-  sin_saldo: '#d32f2f',
+  sin_saldo: '#D71921',
   terminado: '#8FB3E0',
   disponible: '#5E5E5E',
 };
@@ -40,8 +40,8 @@ const MSG_COLOR: Record<string, string> = {
   entregando: '#4FBF72',
   en_cola: '#E3A93B',
   pendiente_aprobacion: '#E3A93B',
-  retenido: '#d32f2f',
-  error: '#d32f2f',
+  retenido: '#D71921',
+  error: '#D71921',
 };
 
 interface Pt { x: number; y: number }

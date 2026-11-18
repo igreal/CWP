@@ -40,15 +40,15 @@ const darkColors = {
     dark: '#000000',
     contrastText: '#000000',
     /** El punto rojo: la única interrupción de la marca. */
-    dot: '#ff6a00',
+    dot: '#D71921',
     onPrimary: '#000000',
     onAccent: '#FFFFFF',
   },
 
   accent: {
-    main: '#ff6a00',
-    light: '#ffb26b',
-    dark: '#cc5500',
+    main: '#D71921',
+    light: '#FF5A5F',
+    dark: '#A8131A',
     contrastText: '#FFFFFF',
   },
 
@@ -131,9 +131,9 @@ const darkColors = {
     contrastText: '#000000',
   },
   error: {
-    main: '#ffb26b',
-    light: 'rgba(211, 47, 47, 0.14)',
-    dark: '#ff6a00',
+    main: '#FF5A5F',
+    light: 'rgba(215, 25, 33, 0.14)',
+    dark: '#D71921',
     contrastText: '#FFFFFF',
   },
   info: {
@@ -152,12 +152,12 @@ const darkColors = {
   /** Datos: primero opacidad (blanco 100/60/30), después color de estado. */
   chartPalette: [
     '#FFFFFF', 'rgba(255,255,255,0.6)', 'rgba(255,255,255,0.3)', '#4FBF72', '#E3A93B',
-    '#ffb26b', '#8FB3E0', '#9A9A9A', '#3A3A3A', '#6E6E6E',
+    '#FF5A5F', '#8FB3E0', '#9A9A9A', '#3A3A3A', '#6E6E6E',
   ] as string[],
 
   badge: {
     success: { main: '#4FBF72', light: 'rgba(79, 191, 114, 0.12)', dark: '#4FBF72', contrastText: '#000000', vibrant: '#4FBF72' },
-    error: { main: '#EF5350', light: 'rgba(239, 83, 80, 0.14)', dark: '#EF5350', contrastText: '#FFFFFF', vibrant: '#EF5350' },
+    error: { main: '#FF5A5F', light: 'rgba(215, 25, 33, 0.14)', dark: '#FF5A5F', contrastText: '#FFFFFF', vibrant: '#D71921' },
     warning: { main: '#E3A93B', light: 'rgba(227, 169, 59, 0.12)', dark: '#E3A93B', contrastText: '#000000', vibrant: '#E3A93B' },
     info: { main: '#8FB3E0', light: 'rgba(143, 179, 224, 0.12)', dark: '#8FB3E0', contrastText: '#000000', vibrant: '#8FB3E0' },
     accent: { main: 'var(--cwp-accent, #FFFFFF)', light: 'rgba(255, 255, 255, 0.08)', dark: '#FFFFFF', contrastText: '#000000', vibrant: 'var(--cwp-accent, #FFFFFF)' },
@@ -185,9 +185,9 @@ const lightColors: Palette = {
   primary: { main: '#111111', light: '#2A2A2A', dark: '#000000', contrastText: '#FFFFFF' },
   logo: {
     main: '#111111', light: '#2A2A2A', dark: '#000000', contrastText: '#FFFFFF',
-    dot: '#ff6a00', onPrimary: '#FFFFFF', onAccent: '#FFFFFF',
+    dot: '#D71921', onPrimary: '#FFFFFF', onAccent: '#FFFFFF',
   },
-  accent: { main: 'var(--cwp-accent, #ff6a00)', light: '#ffb26b', dark: '#cc5500', contrastText: '#FFFFFF' },
+  accent: { main: 'var(--cwp-accent, #D71921)', light: '#FF5A5F', dark: '#A8131A', contrastText: '#FFFFFF' },
   accentSecondary: { main: '#5E5E5E', light: '#7A7A7A', dark: '#3A3A3A', contrastText: '#FFFFFF' },
   ink: { main: '#111111', soft: '#5E5E5E' },
   text: {
@@ -200,22 +200,22 @@ const lightColors: Palette = {
   border: { subtle: '#E3E3E0', strong: '#C9C9C5' },
   background: {
     default: '#F4F4F2', paper: '#FFFFFF', secondary: '#EDEDEA', elevated: '#FFFFFF', dark: '#E8E8E5',
-    button: '#EAEAE7', crema: '#FFF1E3', cremaHover: '#FFE6D1',
+    button: '#EAEAE7', crema: '#F7F7F5', cremaHover: '#EDEDEA',
   },
   neutral: { main: '#E0E0DC', light: '#F7F7F5', dark: '#C9C9C5' },
   slate: { main: '#5E5E5E', dark: '#3A3A3A' },
   success: { main: '#2E8B4F', light: 'rgba(46, 139, 79, 0.12)', dark: '#236B3D', contrastText: '#FFFFFF' },
   warning: { main: '#B7791F', light: 'rgba(183, 121, 31, 0.14)', dark: '#8F5E16', contrastText: '#FFFFFF' },
-  error: { main: '#D32F2F', light: 'rgba(211, 47, 47, 0.10)', dark: '#B71C1C', contrastText: '#FFFFFF' },
+  error: { main: '#D71921', light: 'rgba(215, 25, 33, 0.10)', dark: '#A8131A', contrastText: '#FFFFFF' },
   info: { main: '#3E6FB0', light: 'rgba(62, 111, 176, 0.12)', dark: '#2F5689', contrastText: '#FFFFFF' },
   highlight: { yellow: '#B7791F', blue: '#3E6FB0', purple: '#5E5E5E' },
   chartPalette: [
     '#111111', 'rgba(17,17,17,0.6)', 'rgba(17,17,17,0.3)', '#2E8B4F', '#B7791F',
-    '#ff6a00', '#3E6FB0', '#7A7A7A', '#C9C9C5', '#9A9A9A',
+    '#D71921', '#3E6FB0', '#7A7A7A', '#C9C9C5', '#9A9A9A',
   ],
   badge: {
     success: { main: '#2E8B4F', light: 'rgba(46, 139, 79, 0.12)', dark: '#2E8B4F', contrastText: '#FFFFFF', vibrant: '#2E8B4F' },
-    error: { main: '#D32F2F', light: 'rgba(211, 47, 47, 0.10)', dark: '#D32F2F', contrastText: '#FFFFFF', vibrant: '#D32F2F' },
+    error: { main: '#D71921', light: 'rgba(215, 25, 33, 0.10)', dark: '#D71921', contrastText: '#FFFFFF', vibrant: '#D71921' },
     warning: { main: '#B7791F', light: 'rgba(183, 121, 31, 0.14)', dark: '#B7791F', contrastText: '#FFFFFF', vibrant: '#B7791F' },
     info: { main: '#3E6FB0', light: 'rgba(62, 111, 176, 0.12)', dark: '#3E6FB0', contrastText: '#FFFFFF', vibrant: '#3E6FB0' },
     accent: { main: '#111111', light: 'rgba(17, 17, 17, 0.06)', dark: '#111111', contrastText: '#FFFFFF', vibrant: '#111111' },
@@ -229,7 +229,7 @@ const lightColors: Palette = {
     textMuted: '#5E5E5E',
     textDisabled: '#8A8A8A',
     activeBg: 'transparent',
-    activeAccent: 'var(--cwp-accent, #ff6a00)',
+    activeAccent: 'var(--cwp-accent, #D71921)',
     hoverBg: 'rgba(0, 0, 0, 0.04)',
   },
 };
@@ -450,7 +450,7 @@ export const gradients = {
   primary: colors.background.default,
   primaryReverse: colors.background.default,
   ink: colors.background.default,
-  accent: '#ff6a00',
+  accent: '#D71921',
   accentSecondary: colors.background.secondary,
   logo: 'none',
   logoToPrimary: 'none',

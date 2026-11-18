@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CWP — Gobierno de digital workers · Todos tus agentes, bajo control</title>
+<meta name="description" content="Registro vivo, ciclo de vida con gates firmados, telemetría convertida en evidencia y coste por agente en tokens y euros. Gobierno de IA on-prem para entornos regulados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Caveat:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ───────────────────────────── tokens ───────────────────────────── */
+:root{
+  --bg:#0b0b12;
+  --surface:#1b1b3a;
+  --ink:#f4f1ea;
+  --ink-70:rgba(244,241,234,.7);
+  --ink-45:rgba(244,241,234,.45);
+  --rule:rgba(244,241,234,.07);
+  --margin:#ff4d00;
+  --accent:#ff4d00;
+  --warn:#ff9f1c;
+  --gold:#ffd166;
+  --ok:#ffd166;
+  --ease:cubic-bezier(.22,.8,.2,1);
+  --hand:'Caveat',cursive;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --sans:'Archivo',system-ui,sans-serif;
+  /* bordes orgánicos «dibujados a mano» */
+  --r-card:255px 18px 225px 18px / 18px 225px 18px 255px;
+  --r-chip:15px 225px 15px 255px / 225px 15px 255px 15px;
+  --r-btn:225px 15px 255px 15px / 15px 255px 15px 225px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:17px;
+  line-height:1.55;
+  /* cuaderno nocturno: retícula sutil + margen de libreta */
+  background-image:
+    linear-gradient(90deg, transparent 0, transparent 79px, rgba(255,77,0,.25) 79px, rgba(255,77,0,.25) 81px, transparent 81px),
+    repeating-linear-gradient(0deg, var(--rule) 0 1px, transparent 1px 28px);
+  background-size:100% 100%;
+}
+::selection{background:var(--accent);color:var(--bg)}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em;line-height:1.12}
+h1{font-size:clamp(2.4rem,5.4vw,4.1rem)}
+h2{font-weight:600;font-size:clamp(1.6rem,3vw,2.3rem)}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--gold);color:#0b0b12;padding:.5rem 1rem;z-index:100;border-radius:8px}
+.skip:focus{left:8px}
+
+/* ──────────────────────────── tipos aux ─────────────────────────── */
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-45)}
+.hand{font-family:var(--hand);font-weight:600}
+.mono{font-family:var(--mono)}
+.mut{color:var(--ink-70)}
+.dim{color:var(--ink-45)}
+.gold{color:var(--gold)}
+.acc{color:var(--accent)}
+.wrnc{color:var(--warn)}
+
+/* ──────────────────────────── header ────────────────────────────── */
+header{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;gap:2rem;
+  padding:.9rem clamp(1rem,4vw,3rem);
+  background:rgba(11,11,18,.92);
+  backdrop-filter:blur(6px);
+  border-bottom:1px dashed rgba(244,241,234,.14);
+}
+.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none}
+.brand svg{display:block}
+.brand b{font-family:var(--mono);font-size:.8rem;letter-spacing:.2em}
+nav{display:flex;gap:1.4rem;margin-left:auto}
+nav a{font-size:.85rem;color:var(--ink-70);text-decoration:none;border-bottom:1px dashed transparent;padding-bottom:2px}
+nav a:hover{color:var(--ink);border-bottom-color:var(--gold)}
+.lang{font-family:var(--mono);font-size:.75rem;background:none;border:1px dashed rgba(244,241,234,.3);color:var(--ink-70);border-radius:var(--r-chip);padding:.3rem .7rem}
+.lang:hover{color:var(--ink);border-color:var(--ink-70)}
+.btn{
+  display:inline-block;font-family:var(--mono);font-size:.82rem;font-weight:600;
+  padding:.75rem 1.4rem;border-radius:var(--r-btn);text-decoration:none;
+  transition:background .25s var(--ease),color .25s var(--ease),transform .25s var(--ease);
+  border:1.5px solid transparent;
+}
+.btn-p{background:var(--accent);color:#0b0b12}
+.btn-p:hover{background:var(--warn);color:#0b0b12;transform:translateY(-1px)}
+.btn-s{border-color:var(--ink);color:var(--ink);background:transparent}
+.btn-s:hover{border-color:var(--gold);color:var(--gold)}
+.btn[disabled]{opacity:.38;cursor:not-allowed;transform:none}
+
+main{max-width:1180px;margin:0 auto;padding:0 clamp(1rem,4vw,2.5rem)}
+section{padding:5.5rem 0 4rem}
+section+section{border-top:1px dashed rgba(244,241,234,.12)}
+
+/* ────────────────────────────── hero ────────────────────────────── */
+.hero{padding-top:6.5rem}
+.hero h1 .b2{display:block;color:var(--gold);font-style:italic}
+.hero .lead{max-width:560px;margin:1.6rem 0 2.2rem;color:var(--ink-70);font-size:1.05rem}
+.cta-row{display:flex;gap:1rem;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:4.5rem;border:1.5px solid rgba(244,241,234,.2);border-radius:var(--r-card);background:var(--surface);transform:rotate(-.2deg)}
+.kpi{padding:1.6rem 1.4rem}
+.kpi+.kpi{border-left:1px dashed rgba(244,241,234,.18)}
+.kpi .v{font-family:var(--hand);font-size:2.6rem;line-height:1;color:var(--gold)}
+.kpi .l{font-size:.8rem;color:var(--ink-70);margin-top:.4rem}
+.kpi .s{font-family:var(--mono);font-size:.65rem;color:var(--ink-45);letter-spacing:.08em}
+
+/* ────────────────────────────── cards ───────────────────────────── */
+.card{
+  background:var(--surface);
+  border:1.5px solid rgba(244,241,234,.2);
+  border-radius:var(--r-card);
+  transform:rotate(-.2deg);
+  padding:1.6rem;
+}
+.chip{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--mono);font-size:.68rem;padding:.3rem .8rem;border-radius:var(--r-chip);border:1.5px solid rgba(244,241,234,.25)}
+.chip.ok{border-color:var(--gold);color:var(--gold)}
+.chip.bad{border-color:var(--accent);color:var(--accent)}
+.chip.pend{border-color:var(--warn);color:var(--warn)}
+.chip.idle{border-color:rgba(244,241,234,.3);color:var(--ink-45)}
+
+.sec-head{display:flex;align-items:baseline;gap:1.2rem;flex-wrap:wrap;margin-bottom:.8rem}
+.sec-head h2{flex:1;min-width:200px}
+.sec-note{font-family:var(--hand);font-size:1.25rem;color:var(--accent)}
+.sec-sub{max-width:640px;color:var(--ink-70);margin-bottom:2.4rem}
+
+/* ──────────────────────────── mapa vivo ─────────────────────────── */
+.map-wrap{position:relative;border-radius:var(--r-card);background:var(--surface);border:1.5px solid rgba(244,241,234,.2);transform:rotate(-.2deg);overflow:hidden}
+.map-svg{display:block;width:100%;height:auto}
+.node{cursor:pointer}
+.node circle.halo{fill:transparent;stroke:rgba(244,241,234,.15);stroke-width:1;stroke-dasharray:3 3;transition:stroke .3s var(--ease)}
+.node:hover circle.halo{stroke:var(--gold)}
+.node.sel circle.halo{stroke:var(--accent);stroke-dasharray:none;stroke-width:1.5}
+.node text{font-family:var(--mono);font-size:9px;fill:var(--ink-70)}
+.node .dot-ok{fill:var(--gold)}
+.node .dot-warn{fill:var(--warn)}
+.node .dot-bad{fill:var(--accent)}
+.node .dot-idle{fill:rgba(244,241,234,.3)}
+.link{stroke:rgba(244,241,234,.14);stroke-dasharray:2 4}
+.anno{font-family:var(--hand);fill:var(--accent);font-size:19px}
+.anno-g{font-family:var(--hand);fill:var(--gold);font-size:16px}
+.map-detail{border-top:1px dashed rgba(244,241,234,.18);padding:1.3rem 1.6rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem}
+.map-detail .k{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-45)}
+.map-detail .v{margin-top:.2rem;font-size:.9rem}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem;font-family:var(--mono);font-size:.68rem;color:var(--ink-45)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.35rem}
+
+/* ───────────────────────────── stepper ──────────────────────────── */
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-bottom:2rem}
+.step{position:relative;padding:1rem .8rem;text-align:center;cursor:pointer;background:none;border:none;color:inherit}
+.step::before{content:"";position:absolute;top:26px;left:0;right:0;border-top:2px dashed rgba(244,241,234,.18)}
+.step:first-child::before{left:50%}
+.step:last-child::before{right:50%}
+.step .n{position:relative;z-index:1;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(244,241,234,.3);background:var(--bg);font-family:var(--mono);font-size:.8rem;color:var(--ink-45)}
+.step .t{display:block;margin-top:.5rem;font-size:.78rem;color:var(--ink-45)}
+.step.done .n{border-color:var(--gold);color:var(--gold)}
+.step.done .t{color:var(--gold)}
+.step.active .n{border-color:var(--accent);color:#0b0b12;background:var(--accent);font-weight:600}
+.step.active .t{color:var(--ink)}
+.stage-req{border-radius:var(--r-card);border:1.5px dashed rgba(244,241,234,.2);padding:1.4rem 1.6rem}
+.stage-req ul{list-style:none;margin-top:.6rem;display:grid;gap:.35rem}
+.stage-req li{padding-left:1.4rem;position:relative;color:var(--ink-70);font-size:.9rem}
+.stage-req li::before{content:"›";position:absolute;left:.3rem;color:var(--gold);font-family:var(--hand);font-size:1.1rem}
+
+/* ─────────────────────────── gate sim ───────────────────────────── */
+.gate{display:grid;grid-template-columns:1.15fr .85fr;gap:1.4rem}
+@media(max-width:860px){.gate{grid-template-columns:1fr}.steps{grid-template-columns:repeat(3,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}.kpi+.kpi{border-left:none}.kpi:nth-child(even){border-left:1px dashed rgba(244,241,234,.18)}}
+.prereq{display:flex;align-items:center;gap:.8rem;padding:.65rem 0;border-bottom:1px dashed rgba(244,241,234,.12);font-size:.9rem}
+.prereq:last-child{border:none}
+.prereq .ic{font-family:var(--mono);font-weight:600;width:1.2rem;text-align:center}
+.prereq.ok .ic{color:var(--ok)}
+.prereq.bad .ic{color:var(--accent)}
+.prereq .why{margin-left:auto;font-family:var(--mono);font-size:.62rem;color:var(--ink-45)}
+.sig{display:flex;align-items:center;gap:.7rem;padding:.55rem 0;font-size:.88rem}
+.sig .who{margin-left:auto;font-family:var(--mono);font-size:.66rem}
+.rules{margin-top:1.2rem;padding-top:1rem;border-top:1px dashed rgba(244,241,234,.15)}
+.rules li{font-family:var(--mono);font-size:.68rem;color:var(--ink-45);list-style:none;padding:.25rem 0}
+.rules li b{color:var(--warn);font-weight:500}
+.gate-actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.4rem}
+.gate-state{font-family:var(--hand);font-size:1.5rem;color:var(--warn);margin-top:1rem}
+.gate-state.signed{color:var(--gold)}
+
+/* ─────────────────────────── módulos ────────────────────────────── */
+.mod-nav{display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem}
+.mod-nav button{background:none;border:1.5px solid rgba(244,241,234,.3);color:var(--ink-70);border-radius:50%;width:38px;height:38px;font-size:1rem}
+.mod-nav button:hover{border-color:var(--gold);color:var(--gold)}
+.mod-count{font-family:var(--mono);font-size:.75rem;color:var(--ink-45)}
+.modules{overflow:hidden}
+.mod-track{display:flex;gap:1.2rem;transition:transform .6s var(--ease)}
+.mod{flex:0 0 300px}
+.mod h3{font-size:1.05rem;margin:.6rem 0 .4rem}
+.mod p{font-size:.85rem;color:var(--ink-70)}
+.mod .tag{font-family:var(--mono);font-size:.62rem;color:var(--ink-45);letter-spacing:.12em}
+
+/* ───────────────────────── trazabilidad ─────────────────────────── */
+.chain{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.link-card{flex:1;min-width:160px;background:var(--surface);border:1.5px solid rgba(244,241,234,.2);border-radius:var(--r-card);padding:1.1rem 1.2rem;transform:rotate(-.2deg)}
+.link-card .t{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-45)}
+.link-card .b{margin-top:.4rem;font-size:.92rem}
+.link-card small{display:block;margin-top:.3rem;color:var(--ink-45);font-size:.72rem}
+.chain-arrow{display:grid;place-items:center;padding:0 .5rem;font-family:var(--hand);font-size:1.6rem;color:var(--gold);transform:rotate(-6deg)}
+
+/* ─────────────────────────── normativa ──────────────────────────── */
+.norms{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+@media(max-width:860px){.norms{grid-template-columns:1fr}}
+.norm h3{font-family:var(--mono);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:.8rem}
+.norm ul{list-style:none;display:grid;gap:.5rem}
+.norm li{font-size:.85rem;color:var(--ink-70);padding-left:1.2rem;position:relative}
+.norm li::before{content:"✓";position:absolute;left:0;color:var(--gold)}
+.norm li .ref{font-family:var(--mono);font-size:.62rem;color:var(--ink-45);display:block}
+
+/* ───────────────────────────── quiz ─────────────────────────────── */
+.q{margin-bottom:1.8rem}
+.q .qt{font-weight:600;margin-bottom:.6rem}
+.q .qt .n{font-family:var(--hand);color:var(--accent);font-size:1.3rem;margin-right:.4rem}
+.opts{display:flex;gap:.7rem;flex-wrap:wrap}
+.opt{font-family:var(--mono);font-size:.74rem;padding:.55rem 1rem;border-radius:var(--r-chip);border:1.5px solid rgba(244,241,234,.25);background:transparent;color:var(--ink-70);transition:all .2s var(--ease)}
+.opt:hover{border-color:var(--ink-70)}
+.opt.sel{border-color:var(--gold);color:var(--gold);background:rgba(255,209,102,.07)}
+.quiz-out{margin-top:1.5rem;padding:1.3rem 1.6rem;border-radius:var(--r-card);border:1.5px dashed rgba(244,241,234,.25);display:none}
+.quiz-out.show{display:block}
+.quiz-out .r{font-family:var(--hand);font-size:1.9rem;color:var(--gold)}
+.quiz-out p{color:var(--ink-70);font-size:.9rem;margin-top:.3rem}
+
+/* ───────────────────────────── footer ───────────────────────────── */
+footer{border-top:1px dashed rgba(244,241,234,.14);padding:3rem clamp(1rem,4vw,3rem);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;color:var(--ink-45);font-size:.8rem}
+footer .hand{color:var(--accent);font-size:1.15rem}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido" data-i18n="skip">Saltar al contenido</a>
+
+<header>
+  <a class="brand" href="#top" aria-label="CWP">
+    <svg width="46" height="10" viewBox="0 0 46 10" aria-hidden="true">
+      <g fill="#f4f1ea">
+        <circle cx="2" cy="2" r="1.6"/><circle cx="7" cy="2" r="1.6"/><circle cx="12" cy="2" r="1.6"/>
+        <circle cx="2" cy="7" r="1.6"/><circle cx="12" cy="7" r="1.6"/>
+        <circle cx="19" cy="2" r="1.6"/><circle cx="19" cy="7" r="1.6"/><circle cx="24" cy="2" r="1.6"/><circle cx="24" cy="7" r="1.6"/><circle cx="28" cy="4.5" r="1.6"/>
+        <circle cx="34" cy="2" r="1.6"/><circle cx="39" cy="2" r="1.6"/><circle cx="43" cy="2" r="1.6"/><circle cx="34" cy="7" r="1.6"/><circle cx="39" cy="4.5" r="1.6"/>
+      </g>
+      <circle cx="43" cy="7" r="1.9" fill="#ff4d00"/>
+    </svg>
+    <b>CWP</b>
+  </a>
+  <nav>
+    <a href="#mapa" data-i18n="nav.map">Mapa</a>
+    <a href="#ciclo" data-i18n="nav.life">Ciclo de vida</a>
+    <a href="#trazabilidad" data-i18n="nav.trace">Trazabilidad</a>
+    <a href="#normativa" data-i18n="nav.norm">Normativa</a>
+    <a href="#diagnostico" data-i18n="nav.diag">Diagnóstico</a>
+  </nav>
+  <button class="lang" id="langBtn" aria-label="Idioma / Language">EN</button>
+  <a class="btn btn-p" href="#diagnostico" data-i18n="cta.demo">Pedir una demo</a>
+</header>
+
+<main id="contenido">
+<!-- ══════════════════════════ HERO ══════════════════════════ -->
+<section class="hero" id="top">
+  <p class="eyebrow" data-i18n="hero.eyebrow">CWP · Cognition Workers Platform · Gobierno de IA on-prem</p>
+  <h1 style="margin-top:1rem">
+    <span data-i18n="hero.t1">Todos tus digital workers.</span>
+    <span class="b2" data-i18n="hero.t2">Bajo control.</span>
+  </h1>
+  <p class="lead" data-i18n="hero.lead">Registro vivo, ciclo de vida con gates firmados y telemetría que se convierte en evidencia. La IA que nadie registró es riesgo que nadie firmó.</p>
+  <div class="cta-row">
+    <a class="btn btn-p" href="#diagnostico" data-i18n="cta.demo2">Pedir una demo</a>
+    <a class="btn btn-s" href="#ciclo" data-i18n="cta.life">Ver el ciclo de vida</a>
+  </div>
+  <div class="kpis" role="list" aria-label="Indicadores">
+    <div class="kpi" role="listitem"><div class="v" data-count="128">0</div><div class="l" data-i18n="kpi.1">agentes en el registro vivo</div><div class="s">REGISTRO · 6 DEPARTAMENTOS</div></div>
+    <div class="kpi" role="listitem"><div class="v"><span data-count="97">0</span>%</div><div class="l" data-i18n="kpi.2">releases con firma completa</div><div class="s">GATES · 3 LÍNEAS</div></div>
+    <div class="kpi" role="listitem"><div class="v"><span data-count="14">0</span> d</div><div class="l" data-i18n="kpi.3">de POC a producción (mediana)</div><div class="s">CICLO · ÚLTIMO TRIMESTRE</div></div>
+    <div class="kpi" role="listitem"><div class="v"><span data-count="0">0</span></div><div class="l" data-i18n="kpi.4">agentes sin owner asignado</div><div class="s">GOBIERNO · HOY</div></div>
+  </div>
+  <p class="hand" style="color:var(--gold);font-size:1.3rem;margin-top:1.6rem" data-i18n="hero.scroll">↓ desplázate, esto es la demo</p>
+</section>
+
+<!-- ══════════════════════════ MAPA VIVO ══════════════════════════ -->
+<section id="mapa">
+  <div class="sec-head"><h2 data-i18n="map.h">El mapa vivo</h2><span class="sec-note" data-i18n="map.note">cada punto, un digital worker en producción</span></div>
+  <p class="sec-sub" data-i18n="map.sub">Inventario en tiempo real: qué agentes corren, en qué área, con qué riesgo y qué release. Haz clic en un nodo: el detalle baja al panel.</p>
+  <div class="map-wrap">
+    <svg class="map-svg" id="mapSvg" viewBox="0 0 900 460" role="img" aria-label="Mapa radial de digital workers por área"></svg>
+    <div class="map-detail" id="mapDetail" aria-live="polite"></div>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--gold)"></i><span data-i18n="lg.ok">en producción · sin alertas</span></span>
+    <span><i style="background:var(--warn)"></i><span data-i18n="lg.warn">firma o evaluación pendiente</span></span>
+    <span><i style="background:var(--accent)"></i><span data-i18n="lg.bad">risk_score sobre umbral · bloqueado</span></span>
+    <span><i style="background:rgba(244,241,234,.3)"></i><span data-i18n="lg.idle">en pruebas / pausado</span></span>
+  </div>
+</section>
+
+<!-- ══════════════════════════ CICLO DE VIDA ══════════════════════════ -->
+<section id="ciclo">
+  <div class="sec-head"><h2 data-i18n="life.h">Ninguna etapa se salta</h2><span class="sec-note" data-i18n="life.note">mover una tarjeta crea un gate — no un atajo</span></div>
+  <p class="sec-sub" data-i18n="life.sub">De la definición al despliegue. Cada etapa exige sus requisitos; la promoción abre un gate con firmas, no un drag &amp; drop que se salte el control.</p>
+  <div class="steps" id="steps"></div>
+  <div class="stage-req" id="stageReq"></div>
+</section>
+
+<!-- ══════════════════════════ GATE ══════════════════════════ -->
+<section id="gate">
+  <div class="sec-head"><h2 data-i18n="gate.h">El gate, en directo</h2><span class="sec-note" data-i18n="gate.note">pruébalo: firma tú</span></div>
+  <p class="sec-sub" data-i18n="gate.sub">Release candidata <span class="mono" style="color:var(--gold)">dw-facturas · v2.4.0 → despliegue</span>. Los prerrequisitos se verifican solos; las firmas son humanas y por líneas de defensa.</p>
+  <div class="gate">
+    <div class="card">
+      <p class="eyebrow" data-i18n="gate.pre">Prerrequisitos verificados</p>
+      <div id="prereqs"></div>
+      <div class="gate-actions">
+        <button class="btn btn-s" id="fixBtn" data-i18n="gate.fix">Re-ejecutar evaluación</button>
+      </div>
+    </div>
+    <div class="card">
+      <p class="eyebrow" data-i18n="gate.sig">Firmas por línea de defensa</p>
+      <div id="sigs"></div>
+      <ul class="rules" id="rules">
+        <li><b>RN-CDV-02</b> · <span data-i18n="gate.r1">gate con prerrequisitos en rojo no es firmable</span></li>
+        <li><b>RN-CDV-04</b> · <span data-i18n="gate.r2">una persona no puede cubrir dos líneas</span></li>
+        <li><b>RN-CDV-06</b> · <span data-i18n="gate.r3">la firma se hace sobre el diff de la release</span></li>
+      </ul>
+      <div class="gate-actions">
+        <button class="btn btn-p" id="signBtn" disabled data-i18n="gate.sign">Firmar como Cumplimiento</button>
+      </div>
+      <div class="gate-state" id="gateState" data-i18n="gate.state">gate pendiente · 2 firmas restantes</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ TRAZABILIDAD ══════════════════════════ -->
+<section id="trazabilidad">
+  <div class="sec-head"><h2 data-i18n="tr.h">La telemetría se convierte en evidencia</h2></div>
+  <p class="sec-sub" data-i18n="tr.sub">Una alerta de latencia no es un log suelto: enlaza con la release que la provocó, quién la firmó y qué evaluación pasó. Esa cadena es exportable y firmable.</p>
+  <div class="chain" id="chain"></div>
+  <p class="hand" style="color:var(--accent);font-size:1.35rem;margin-top:1.4rem" data-i18n="tr.note">¿quién firmó esta versión? → aquí se ve</p>
+</section>
+
+<!-- ══════════════════════════ MÓDULOS ══════════════════════════ -->
+<section id="modulos">
+  <div class="sec-head"><h2 data-i18n="mod.h">Los módulos</h2><span class="sec-note" data-i18n="mod.note">navega con ← →</span></div>
+  <div class="mod-nav">
+    <button id="modPrev" aria-label="Anterior">←</button>
+    <button id="modNext" aria-label="Siguiente">→</button>
+    <span class="mod-count" id="modCount">1/9</span>
+  </div>
+  <div class="modules"><div class="mod-track" id="modTrack"></div></div>
+</section>
+
+<!-- ══════════════════════════ NORMATIVA ══════════════════════════ -->
+<section id="normativa">
+  <div class="sec-head"><h2 data-i18n="norm.h">Diseñado para lo regulado</h2></div>
+  <div class="norms">
+    <div class="card norm">
+      <h3>EU AI Act</h3>
+      <ul>
+        <li data-i18n="n.a1">Sistema de gestión de riesgo por agente<span class="ref">art. 9</span></li>
+        <li data-i18n="n.a2">Registro de eventos y trazas conservadas<span class="ref">art. 12 · evidencia 1 mes – 7 años</span></li>
+        <li data-i18n="n.a3">Supervisión humana: gates y firmas nominales<span class="ref">art. 14</span></li>
+        <li data-i18n="n.a4">risk_score vivo: alerta → bloqueo → re-gate<span class="ref">art. 9 + 14</span></li>
+      </ul>
+    </div>
+    <div class="card norm">
+      <h3>RGPD</h3>
+      <ul>
+        <li data-i18n="n.g1">Minimización: telemetría sin contenido de conversaciones<span class="ref">art. 5.1.c</span></li>
+        <li data-i18n="n.g2">On-prem: tus datos no salen de tu infraestructura<span class="ref">art. 32 · residencia</span></li>
+        <li data-i18n="n.g3">Secretos por referencia vault://, nunca en prompts<span class="ref">art. 32</span></li>
+        <li data-i18n="n.g4">Retención de evidencia configurable por empresa<span class="ref">art. 5.1.e</span></li>
+      </ul>
+    </div>
+    <div class="card norm">
+      <h3>ISO/IEC 42001</h3>
+      <ul>
+        <li data-i18n="n.i1">Registro de sistemas IA con owner y propósito<span class="ref">cláusula 4–6</span></li>
+        <li data-i18n="n.i2">Roles y líneas de defensa documentados<span class="ref">RACI · 3 líneas</span></li>
+        <li data-i18n="n.i3">Evaluación continua y regresión programada<span class="ref">cláusula 9</span></li>
+        <li data-i18n="n.i4">Incidentes con plazo y acción correctora<span class="ref">cláusula 10</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════ DIAGNÓSTICO ══════════════════════════ -->
+<section id="diagnostico">
+  <div class="sec-head"><h2 data-i18n="dg.h">¿Cómo de gobernada está tu IA?</h2><span class="sec-note" data-i18n="dg.note">5 preguntas · 60 segundos</span></div>
+  <div id="quiz"></div>
+  <div class="quiz-out" id="quizOut"></div>
+  <div class="cta-row" style="margin-top:2.5rem">
+    <a class="btn btn-p" href="mailto:demo@cognitionworkers.com" data-i18n="cta.demo3">Pedir una demo</a>
+    <a class="btn btn-s" href="#top" data-i18n="cta.top">Volver arriba</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div><b class="mono">CWP · Cognition Workers Platform</b><br><span data-i18n="ft.1">Gobierno de digital workers · on-prem · multiempresa</span></div>
+  <div class="hand" data-i18n="ft.2">datos ficticios — esto es la demo</div>
+  <div class="mono">v10.0.0-dev · <span data-i18n="ft.3">tus datos no salen de tu infraestructura</span></div>
+</footer>
+
+<script>
+/* ═══════════════════════ datos ficticios ═══════════════════════ */
+const AGENTS = [
+  {id:'dw-facturas',  name:'Facturas',      area:'Finanzas',    stage:'despliegue', risk:'alto',   st:'ok',   rel:'v2.4.0', owner:'M. Ferrer',   cost:'1.284 €'},
+  {id:'dw-contaplus', name:'ContaPlus Sync',area:'Finanzas',    stage:'despliegue', risk:'medio',  st:'ok',   rel:'v1.9.2', owner:'J. Osma',     cost:'942 €'},
+  {id:'dw-nominas',   name:'Nóminas',       area:'RRHH',        stage:'pruebas',    risk:'alto',   st:'idle', rel:'v0.8.1', owner:'L. Barea',    cost:'312 €'},
+  {id:'dw-onboard',   name:'Onboarding',    area:'RRHH',        stage:'despliegue', risk:'bajo',   st:'ok',   rel:'v3.1.0', owner:'L. Barea',    cost:'188 €'},
+  {id:'dw-pbc',       name:'Cribado PBC',   area:'Compliance',  stage:'despliegue', risk:'alto',   st:'bad',  rel:'v4.0.3', owner:'R. Sastre',   cost:'2.106 €'},
+  {id:'dw-kyc',       name:'KYC Docs',      area:'Compliance',  stage:'despliegue', risk:'medio',  st:'warn', rel:'v2.1.0', owner:'R. Sastre',   cost:'674 €'},
+  {id:'dw-web',       name:'Contenido Web', area:'Marketing',   stage:'despliegue', risk:'bajo',   st:'warn', rel:'v5.2.1', owner:'A. Nadal',    cost:'430 €'},
+  {id:'dw-leads',     name:'Leads CRM',     area:'Ventas',      stage:'diseno',     risk:'medio',  st:'idle', rel:'v0.3.0', owner:'P. Roig',     cost:'96 €'},
+  {id:'dw-odoo',      name:'Odoo Bridge',   area:'Operaciones', stage:'despliegue', risk:'medio',  st:'ok',   rel:'v1.4.7', owner:'J. Osma',     cost:'811 €'},
+  {id:'dw-mail',      name:'Triage Email',  area:'Operaciones', stage:'despliegue', risk:'bajo',   st:'ok',   rel:'v6.0.0', owner:'P. Roig',     cost:'1.020 €'},
+  {id:'dw-jira',      name:'Jira Reporter', area:'IT',          stage:'analisis',   risk:'bajo',   st:'idle', rel:'v0.1.2', owner:'D. Valls',    cost:'54 €'},
+  {id:'dw-miniyo',    name:'Mini-yo',       area:'Plataforma',  stage:'despliegue', risk:'bajo',   st:'ok',   rel:'v9.9.0', owner:'plataforma',  cost:'368 €'},
+];
+const AREAS = [...new Set(AGENTS.map(a=>a.area))];
+const STAGES = [
+  {k:'definicion', n:1, req:['Misión y alcance escritas','Owner humano asignado','Arquetipo elegido','Coste estimado declarado']},
+  {k:'analisis',   n:2, req:['Fuentes de datos inventariadas','Datos personales clasificados (PII)','Accesos acotados al creador','Justificación de riesgo']},
+  {k:'diseno',     n:3, req:['risk_level declarado','Grants MCP revisados','Skills y conocimiento fijados','Dataset de evaluación inicial']},
+  {k:'pruebas',    n:4, req:['Evaluación ≥ umbral del arquetipo','Harness sin hallazgos críticos','Regresión contra N-1','Lectura de instrucciones verificada']},
+  {k:'despliegue', n:5, req:['Gate firmado: negocio + cumplimiento + auditoría','Release inmutable con hash','Alertas de telemetría activadas','Plan de rollback']},
+  {k:'retirado',   n:6, req:['MCPs revocados','Runs cerrados','Evidencia archivada (retención empresa)']},
+];
+const MODULES = [
+  {t:'Registro vivo',   d:'Cada agente con owner, riesgo, versión en producción y quién la firmó. El inventario se actualiza solo.', tag:'GOV-01'},
+  {t:'Stage board',     d:'Kanban por etapas: una columna por fase, cada tarjeta con su gate, firmas y coste del mes.', tag:'GOV-02'},
+  {t:'Gates y firmas',  d:'Prerrequisitos verificados + 3 líneas de defensa. Sin rojos, sin líneas duplicadas, sobre el diff.', tag:'GOV-03'},
+  {t:'Trazabilidad',    d:'Métrica → release → firmas → evaluación → evidencia firmable. La cadena completa, exportable.', tag:'GOV-04'},
+  {t:'OpenTelemetry',   d:'Spans de dominio: ciclo, LLM, tool MCP, gate, secreto. Tempo local + fanout al stack del cliente.', tag:'OBS-05'},
+  {t:'Coste tokens + €',d:'Cada interacción muestra lo que acabas de gastar y el acumulado del mes. Presupuestos por ámbito.', tag:'FIN-06'},
+  {t:'Key Vault',       d:'Secretos por referencia vault:// con versionado y rotación. Fail-closed si no se resuelven.', tag:'SEC-07'},
+  {t:'mcp-insight',     d:'AutoML sobre métricas: forecast de cuota, anomalías, riesgo sugerido. Un MCP más, con sus grants.', tag:'ML-08'},
+  {t:'Regresión',       d:'Suites por arquetipo; cambiar una skill compartida dispara los casos de los agentes afectados.', tag:'GOV-09'},
+];
+const CHAIN = [
+  {t:'MÉTRICA',   b:'Latencia P95 +38%', s:'run #4821 · 09:41 · tempo'},
+  {t:'RUN',       b:'dw-facturas · ciclo 12', s:'trace 4f9a…e2 · 14 tools MCP'},
+  {t:'RELEASE',   b:'v2.4.0 · hash 8c3d…a1', s:'diff vs v2.3.9 firmado'},
+  {t:'FIRMAS',    b:'negocio · cumplimiento', s:'auditoría: 18 nov · pendiente entonces'},
+  {t:'EVALUACIÓN',b:'94.2% · suite finanzas-v3', s:'regresión vs N-1: +1.1pt'},
+];
+const QUIZ = [
+  {q:'¿Sabes cuántos agentes de IA corre tu empresa hoy?', o:['Ni idea','Una lista en Excel','Registro vivo al día']},
+  {q:'¿Quién aprobó la versión que tienen en producción?', o:['Nadie lo sabe','Por correo, creo','Firmas por líneas']},
+  {q:'Si un agente empieza a fallar, ¿cómo lo detectas?', o:['Me avisa un usuario','Revisión semanal','Alerta ligada a su release']},
+  {q:'¿Sabes lo que cuesta cada agente al mes?', o:['Factura única del proveedor','Estimación a ojo','Tokens y € por agente']},
+  {q:'¿Puedes demostrar a un auditor qué hizo un agente?', o:['No','Logs por ahí','Cadena de evidencia exportable']},
+];
+
+/* ═══════════════════════ i18n ═══════════════════════ */
+const I18N = {
+es:{},
+en:{
+ 'skip':'Skip to content','cta.demo':'Book a demo','cta.demo2':'Book a demo','cta.demo3':'Book a demo','cta.life':'See the lifecycle','cta.top':'Back to top',
+ 'nav.map':'Map','nav.life':'Lifecycle','nav.trace':'Traceability','nav.norm':'Compliance','nav.diag':'Check-up',
+ 'hero.eyebrow':'CWP · Cognition Workers Platform · On-prem AI governance',
+ 'hero.t1':'All your digital workers.','hero.t2':'Under control.',
+ 'hero.lead':'Live registry, lifecycle with signed gates and telemetry turned into evidence. Unregistered AI is unsigned risk.',
+ 'kpi.1':'agents in the live registry','kpi.2':'releases fully signed','kpi.3':'from POC to production (median)','kpi.4':'agents with no owner',
+ 'hero.scroll':'↓ scroll — this is the demo',
+ 'map.h':'The live map','map.note':'each dot, a digital worker in production','map.sub':'Real-time inventory: which agents run, in which area, with which risk and release. Click a node: details drop below.',
+ 'lg.ok':'in production · no alerts','lg.warn':'signature or eval pending','lg.bad':'risk_score above threshold · blocked','lg.idle':'in testing / paused',
+ 'life.h':'No stage can be skipped','life.note':'moving a card creates a gate — not a shortcut','life.sub':'From definition to deployment. Each stage demands its requirements; promotion opens a signed gate, not a drag & drop bypass.',
+ 'gate.h':'The gate, live','gate.note':'try it: you sign','gate.sub':'Candidate release dw-facturas · v2.4.0 → production. Prerequisites self-verify; signatures are human, by defense lines.',
+ 'gate.pre':'Verified prerequisites','gate.sig':'Signatures per defense line','gate.fix':'Re-run evaluation','gate.sign':'Sign as Compliance','gate.state':'gate pending · 2 signatures left',
+ 'gate.r1':'a gate with red prerequisites cannot be signed','gate.r2':'one person cannot cover two lines','gate.r3':'signing is done over the release diff',
+ 'tr.h':'Telemetry becomes evidence','tr.sub':'A latency alert is not a loose log: it links to the release that caused it, who signed it and which eval it passed. That chain is exportable and signable.','tr.note':'who signed this version? → it shows here',
+ 'mod.h':'The modules','mod.note':'browse with ← →',
+ 'norm.h':'Built for the regulated',
+ 'n.a1':'Risk management system per agent','n.a2':'Event logs and traces retained','n.a3':'Human oversight: gates and named signatures','n.a4':'Live risk_score: alert → block → re-gate',
+ 'n.g1':'Minimisation: telemetry without conversation content','n.g2':'On-prem: your data never leaves your infra','n.g3':'Secrets as vault:// refs, never in prompts','n.g4':'Evidence retention configurable per company',
+ 'n.i1':'AI system registry with owner and purpose','n.i2':'Documented roles and defense lines','n.i3':'Continuous evaluation and scheduled regression','n.i4':'Incidents with deadline and corrective action',
+ 'dg.h':'How governed is your AI?','dg.note':'5 questions · 60 seconds',
+ 'ft.1':'Digital workers governance · on-prem · multi-tenant','ft.2':'fictional data — this is the demo','ft.3':'your data never leaves your infra',
+}};
+let lang='es';
+const src={};
+document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;src[k]=el.textContent;});
+function setLang(l){lang=l;document.documentElement.lang=l;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;el.textContent=(l==='en'&&I18N.en[k])?I18N.en[k]:src[k];});
+  document.getElementById('langBtn').textContent=l==='es'?'EN':'ES';
+  renderAll();}
+document.getElementById('langBtn').addEventListener('click',()=>setLang(lang==='es'?'en':'es'));
+
+/* ═══════════════════════ helpers ═══════════════════════ */
+const $=s=>document.querySelector(s);
+const T=(es,en)=>lang==='es'?es:en;
+const STNAME={definicion:()=>T('Definición','Definition'),analisis:()=>T('Análisis','Analysis'),diseno:()=>T('Diseño','Design'),pruebas:()=>T('Pruebas','Testing'),despliegue:()=>T('Despliegue','Deployment'),retirado:()=>T('Retirado','Retired')};
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* contadores */
+function countUp(){
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const end=+el.dataset.count;
+    if(REDUCED){el.textContent=end;return;}
+    const t0=performance.now(),dur=900;
+    (function f(t){const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
+      el.textContent=Math.round(end*e);if(p<1)requestAnimationFrame(f);})(t0);
+  });
+}
+new IntersectionObserver((es,o)=>{es.forEach(e=>{if(e.isIntersecting){countUp();o.disconnect();}});},{threshold:.3}).observe(document.querySelector('.kpis'));
+
+/* ═══════════════════════ mapa radial ═══════════════════════ */
+const svg=$('#mapSvg'),NS='http://www.w3.org/2000/svg';
+const CX=450,CY=225,R1=150,R2=95;
+function el(n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;}
+function drawMap(){
+  svg.innerHTML='';
+  // anillos de libreta
+  [R2,R1].forEach(r=>svg.appendChild(el('circle',{cx:CX,cy:CY,r:r,fill:'none',stroke:'rgba(244,241,234,.08)','stroke-dasharray':'2 5'})));
+  // hub
+  const hub=el('g',{});
+  hub.appendChild(el('circle',{cx:CX,cy:CY,r:26,fill:'#0b0b12',stroke:'#ffd166','stroke-width':1.5,'stroke-dasharray':'4 3'}));
+  const ht=el('text',{x:CX,y:CY+3,'text-anchor':'middle'});ht.setAttribute('style','font-family:IBM Plex Mono;font-size:9px;fill:#ffd166');ht.textContent='CWP';
+  hub.appendChild(ht);svg.appendChild(hub);
+  // nodos: anillo exterior por posición, color por estado
+  AGENTS.forEach((a,i)=>{
+    const ang=(i/AGENTS.length)*Math.PI*2-Math.PI/2;
+    const x=CX+Math.cos(ang)*R1,y=CY+Math.sin(ang)*R1;
+    svg.appendChild(el('line',{x1:CX,y1:CY,x2:x,y2:y,class:'link'}));
+    const g=el('g',{class:'node',transform:`translate(${x},${y})`,'data-id':a.id,tabindex:0,role:'button','aria-label':a.name});
+    g.appendChild(el('circle',{class:'halo',r:22}));
+    g.appendChild(el('circle',{class:'dot-'+a.st,r:5,cy:-3}));
+    const t=el('text',{y:16,'text-anchor':'middle'});t.textContent=a.name;g.appendChild(t);
+    g.addEventListener('click',()=>selectNode(a.id));
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectNode(a.id);}});
+    svg.appendChild(g);
+  });
+  // etiquetas de área (anillo medio) — opcional: área al pasar
+  // anotaciones a mano
+  const ann=el('text',{x:CX+R1+40,y:CY-40,class:'anno',transform:'rotate(-4 '+String(CX+R1+40)+' '+String(CY-40)+')'});
+  ann.textContent=T('¿quién firmó esta versión?','who signed this release?');svg.appendChild(ann);
+  const ann2=el('text',{x:60,y:425,class:'anno-g',transform:'rotate(-2 60 425)'});
+  ann2.textContent=T('12 workers · 6 áreas · €7,7k este mes','12 workers · 6 areas · €7.7k this month');svg.appendChild(ann2);
+}
+let selId='dw-pbc';
+function selectNode(id){
+  selId=id;
+  svg.querySelectorAll('.node').forEach(n=>n.classList.toggle('sel',n.dataset.id===id));
+  const a=AGENTS.find(x=>x.id===id);
+  const stName=STNAME[a.stage]?STNAME[a.stage]():a.stage;
+  const stateTxt={ok:T('en producción · sin alertas','in production · no alerts'),warn:T('evaluación/firma pendiente','eval/signature pending'),bad:T('risk_score 0.82 > 0.70 · bloqueado, re-gate abierto','risk_score 0.82 > 0.70 · blocked, re-gate open'),idle:T('en pruebas / pausado','in testing / paused')}[a.st];
+  $('#mapDetail').innerHTML=`
+    <div><div class="k">${T('AGENTE','AGENT')}</div><div class="v">${a.name} <span class="mono dim">· ${a.id}</span></div></div>
+    <div><div class="k">${T('ETAPA','STAGE')}</div><div class="v">${stName}</div></div>
+    <div><div class="k">${T('RIESGO DECLARADO','DECLARED RISK')}</div><div class="v">${a.risk==='alto'?T('alto','high'):a.risk==='medio'?T('medio','medium'):T('bajo','low')}</div></div>
+    <div><div class="k">${T('ESTADO VIVO','LIVE STATE')}</div><div class="v" style="color:${a.st==='bad'?'var(--accent)':a.st==='warn'?'var(--warn)':a.st==='ok'?'var(--gold)':'var(--ink-45)'}">${stateTxt}</div></div>
+    <div><div class="k">RELEASE</div><div class="v mono">${a.rel}</div></div>
+    <div><div class="k">OWNER</div><div class="v">${a.owner}</div></div>
+    <div><div class="k">${T('COSTE MES','MONTHLY COST')}</div><div class="v">${a.cost} <span class="dim">· tokens+€</span></div></div>`;
+}
+
+/* ═══════════════════════ stepper ═══════════════════════ */
+let stageSel='pruebas';
+function drawSteps(){
+  const wrap=$('#steps');wrap.innerHTML='';
+  const activeIdx=STAGES.findIndex(s=>s.k===stageSel);
+  STAGES.forEach((s,i)=>{
+    const b=document.createElement('button');
+    b.className='step '+(i<activeIdx?'done':i===activeIdx?'active':'');
+    b.innerHTML=`<span class="n">${i<activeIdx?'✓':s.n}</span><span class="t">${STNAME[s.k]()}</span>`;
+    b.addEventListener('click',()=>{stageSel=s.k;drawSteps();});
+    wrap.appendChild(b);
+  });
+  const s=STAGES.find(x=>x.k===stageSel);
+  $('#stageReq').innerHTML=`<p class="eyebrow">${T('EXIGE PARA ENTRAR EN','ENTRY REQUIREMENTS FOR')} «${STNAME[s.k]()}»</p>
+    <ul>${s.req.map(r=>`<li>${r}</li>`).join('')}</ul>`;
+}
+
+/* ═══════════════════════ gate sim ═══════════════════════ */
+const gate={pre:[
+    {t:()=>T('Evaluación ≥ 92% (suite finanzas-v3)','Evaluation ≥ 92% (finance-v3 suite)'),ok:true,why:'94.2%'},
+    {t:()=>T('Harness sin hallazgos críticos','Harness: no critical findings'),ok:true,why:'0 crit · 2 menores'},
+    {t:()=>T('risk_score < 0.70','risk_score < 0.70'),ok:false,why:'0.82 · alerta OTel'},
+    {t:()=>T('Fuentes aprobadas por Compliance','Sources approved by Compliance'),ok:true,why:'4/4'},
+  ],
+  sigs:[
+    {line:()=>T('Negocio','Business'),who:'M. Ferrer',done:true},
+    {line:()=>T('Cumplimiento','Compliance'),who:'—',done:false},
+    {line:()=>T('Auditoría','Audit'),who:'—',done:false},
+  ]};
+function drawGate(){
+  const red=gate.pre.some(p=>!p.ok);
+  $('#prereqs').innerHTML=gate.pre.map(p=>`<div class="prereq ${p.ok?'ok':'bad'}"><span class="ic">${p.ok?'✓':'✗'}</span><span>${p.t()}</span><span class="why">${p.why}</span></div>`).join('');
+  $('#sigs').innerHTML=gate.sigs.map(s=>`<div class="sig"><span class="chip ${s.done?'ok':'pend'}">${s.done?'✓':'…'}</span><span>${s.line()}</span><span class="who ${s.done?'gold':'wrnc'}">${s.done?s.who:T('pendiente','pending')}</span></div>`).join('');
+  const btn=$('#signBtn');
+  btn.disabled=red||gate.sigs[1].done;
+  $('#fixBtn').style.display=red?'':'none';
+  const left=gate.sigs.filter(s=>!s.done).length;
+  const st=$('#gateState');
+  if(!left){st.textContent=T('✓ gate firmado — release v2.4.0 en producción','✓ gate signed — release v2.4.0 in production');st.classList.add('signed');}
+  else{st.textContent=T(`gate pendiente · ${left} firmas restantes`,`gate pending · ${left} signatures left`);st.classList.remove('signed');}
+}
+$('#fixBtn').addEventListener('click',()=>{
+  gate.pre[2].ok=true;gate.pre[2].why='0.61 · re-eval superada';
+  drawGate();
+});
+$('#signBtn').addEventListener('click',()=>{
+  gate.sigs[1].done=true;gate.sigs[1].who='R. Sastre';
+  // firma de auditoría simulada por segunda persona (RN-CDV-04)
+  gate.sigs[2].done=true;gate.sigs[2].who='D. Valls';
+  drawGate();
+});
+
+/* ═══════════════════════ módulos ═══════════════════════ */
+let modIdx=0;
+function drawModules(){
+  const tr=$('#modTrack');tr.innerHTML='';
+  MODULES.forEach(m=>{
+    const d=document.createElement('div');d.className='card mod';
+    d.innerHTML=`<span class="tag">${m.tag}</span><h3>${m.t}</h3><p>${m.d}</p>`;
+    tr.appendChild(d);
+  });
+  modGo(0);
+}
+function modGo(d){
+  modIdx=(modIdx+d+MODULES.length)%MODULES.length;
+  $('#modTrack').style.transform=`translateX(${-modIdx*(300+19)}px)`;
+  $('#modCount').textContent=`${modIdx+1}/${MODULES.length}`;
+}
+$('#modPrev').addEventListener('click',()=>modGo(-1));
+$('#modNext').addEventListener('click',()=>modGo(1));
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft')modGo(-1);
+  if(e.key==='ArrowRight')modGo(1);
+});
+
+/* ═══════════════════════ cadena ═══════════════════════ */
+function drawChain(){
+  const c=$('#chain');c.innerHTML='';
+  CHAIN.forEach((s,i)=>{
+    if(i){const a=document.createElement('div');a.className='chain-arrow';a.textContent='→';c.appendChild(a);}
+    const d=document.createElement('div');d.className='link-card';
+    d.innerHTML=`<div class="t">${s.t}</div><div class="b">${s.b}</div><small>${s.s}</small>`;
+    c.appendChild(d);
+  });
+}
+
+/* ═══════════════════════ quiz ═══════════════════════ */
+const answers=new Array(QUIZ.length).fill(-1);
+function drawQuiz(){
+  const w=$('#quiz');w.innerHTML='';
+  QUIZ.forEach((q,i)=>{
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML=`<div class="qt"><span class="n">${i+1}.</span>${q.q}</div>
+      <div class="opts">${q.o.map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div>`;
+    w.appendChild(d);
+  });
+  w.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+    answers[+b.dataset.q]=+b.dataset.o;
+    w.querySelectorAll(`.opt[data-q="${b.dataset.q}"]`).forEach(x=>x.classList.toggle('sel',x===b));
+    if(answers.every(a=>a>=0))showResult();
+  }));
+}
+function showResult(){
+  const pts=answers.reduce((a,b)=>a+b,0);
+  const out=$('#quizOut');
+  const [title,body]=
+    pts<=3?[T('Riesgo invisible','Invisible risk'),T('Tus agentes operan sin registro ni firmas. El primer paso: el inventario vivo — una tarde de setup.','Your agents run unregistered and unsigned. First step: the live registry — one afternoon of setup.')]
+    :pts<=7?[T('Control parcial','Partial control'),T('Tienes piezas (lista, logs, alguna aprobación) pero sin cadena: falta el gate que las una en evidencia.','You have pieces (a list, logs, some approvals) but no chain: the gate that ties them into evidence is missing.')]
+    :[T('Gobernanza madura','Mature governance'),T('Base sólida. Lo que queda: automatizar la evidencia y cerrar el bucle telemetría → release → firma.','Solid base. What remains: automate the evidence and close the telemetry → release → signature loop.')];
+  out.innerHTML=`<div class="r">${pts}/10 · ${title}</div><p>${body}</p>`;
+  out.classList.add('show');
+}
+
+/* ═══════════════════════ init ═══════════════════════ */
+function renderAll(){drawMap();selectNode(selId);drawSteps();drawGate();drawModules();drawChain();drawQuiz();}
+renderAll();
+</script>
+</body>
+</html>

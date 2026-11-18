@@ -1,5 +1,5 @@
 /* CWP · Sonny: animaciones (portadas de la demo «Sonny · CWP»). */
-.sonny{--sonny-ink: currentColor;--sonny-soft: color-mix(in srgb, var(--sonny-ink) 45%, transparent);--sonny-red: #ff6a00;--sonny-pink: #f2a2a2;--sonny-grey: color-mix(in srgb, currentColor 32%, transparent);--sonny-light: #7fb8ea;--sonny-gold: #E8B400;display:inline-block;overflow:visible;flex:none}
+.sonny{--sonny-ink: currentColor;--sonny-soft: color-mix(in srgb, var(--sonny-ink) 45%, transparent);--sonny-red: #D71921;--sonny-pink: #f2a2a2;--sonny-grey: color-mix(in srgb, currentColor 32%, transparent);--sonny-light: #7fb8ea;--sonny-gold: #E8B400;display:inline-block;overflow:visible;flex:none}
 .sonny *{transform-box:view-box}
 .sonny--animated .sonny-figure{animation:sonny-breathe 3.6s ease-in-out infinite}
 .sonny--animated.sonny--working .sonny-figure{animation-duration:1.2s}
@@ -54,11 +54,11 @@ to{transform:translate(1px,-2px);opacity:0}
 .sonny--animated .sonny-fx--question{animation:sonny-hop 1.6s ease-in-out infinite}
 .sonny-badge{display:inline-flex;align-items:center;gap:.4em;line-height:1}
 .sonny-badge__label{font-size:.8em}
-.sonny-badge--waiting .sonny-badge__label,.sonny-badge--alert .sonny-badge__label{color:#d32f2f}
+.sonny-badge--waiting .sonny-badge__label,.sonny-badge--alert .sonny-badge__label{color:#D71921}
 .sonny--still *,.sonny--still{animation:none!important}
 @media (prefers-reduced-motion: reduce){.sonny *,.sonny-flow *{animation:none!important;transition:none!important}
 }
-.sonny-live{--live-run: #2f7de1;--live-block: #d32f2f;--live-done: #2e9d5b;--live-wait: color-mix(in srgb, currentColor 35%, transparent)}
+.sonny-live{--live-run: #2f7de1;--live-block: #D71921;--live-done: #2e9d5b;--live-wait: color-mix(in srgb, currentColor 35%, transparent)}
 .sonny-step-halo{stroke-width:2;stroke:transparent;transition:stroke .4s}
 .sonny-step-halo--en_ejecucion{stroke:var(--live-run);animation:live-glow 1.8s ease-in-out infinite}
 .sonny-step-halo--bloqueado{stroke:var(--live-block);stroke-dasharray:5 4;animation:live-march .9s linear infinite}
