@@ -25,6 +25,7 @@ const PAGE_SECTION: Record<string, string> = {
   descubrimiento: 'transformacion',
   transformacion: 'transformacion',
   dashboard: 'supervision',
+  'ciclo-vida': 'supervision',
   auditoria: 'supervision',
   mensajeria: 'supervision',
   constelacion: 'trabajo',
@@ -43,7 +44,7 @@ export function normalizeViewIdFromPermission(name: string): string | null {
   if (name === 'VIEW_PLATFORM_ROLES' || name === 'EDIT_PLATFORM_ROLES') return 'usuarios';
   const match = name.match(/^(?:VIEW|EDIT)_PAGE_([A-Z0-9_]+)$/);
   if (!match) return null;
-  return match[1].toLowerCase();
+  return match[1].toLowerCase().replace(/_/g, '-');
 }
 
 export function permissionSection(name: string): string {

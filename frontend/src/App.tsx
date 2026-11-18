@@ -12,6 +12,7 @@ import { AgentesPage } from './pages/AgentesPage';
 import { CapacidadesPage } from './pages/CapacidadesPage';
 import { ConocimientoPage } from './pages/ConocimientoPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { CicloVidaPage } from './pages/CicloVidaPage';
 import { InboxPage } from './pages/InboxPage';
 import { ChatsPage } from './pages/ChatsPage';
 import { RunPage } from './pages/RunPage';
@@ -121,6 +122,7 @@ export default function App() {
             <Route path="transformacion" element={<TabGuard tab="transformacion"><TransformacionPage /></TabGuard>} />
             <Route path="transformacion/:proposalId" element={<TabGuard tab="transformacion"><TransformacionPage /></TabGuard>} />
             <Route path="dashboard" element={<TabGuard tab="dashboard"><DashboardPage /></TabGuard>} />
+            <Route path="ciclo-vida" element={<TabGuard tab="ciclo-vida"><CicloVidaPage /></TabGuard>} />
             <Route path="auditoria" element={<TabGuard tab="auditoria"><AuditoriaPage /></TabGuard>} />
             <Route path="mensajeria" element={<TabGuard tab="mensajeria"><MensajeriaPage /></TabGuard>} />
             <Route path="programadas" element={<TabGuard tab="agentes"><ProgramadasPage /></TabGuard>} />

@@ -53,6 +53,7 @@ export const CWP_NAV = [
     section: 'Supervisión',
     items: [
       { id: 'dashboard', label: 'Centro de mando', path: '/app/dashboard', icon: DashboardIcon },
+      { id: 'ciclo-vida', label: 'Ciclo de vida', path: '/app/ciclo-vida', icon: AccountTreeIcon },
       { id: 'auditoria', label: 'Auditoría', path: '/app/auditoria', icon: ManageSearchIcon },
       { id: 'programadas', label: 'Tareas programadas', path: '/app/programadas', icon: ScheduleIcon },
     ],

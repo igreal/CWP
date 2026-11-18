@@ -15,6 +15,7 @@ from app.models.user import User
 CWP_TABS_ALL = [
     "inbox",
     "dashboard",
+    "ciclo-vida",
     "auditoria",
     "agentes",
     "capacidades",
