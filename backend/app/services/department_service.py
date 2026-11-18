@@ -124,6 +124,14 @@ def get_department(db: Session, ref: str) -> Optional[Department]:
         return None
     d = db.query(Department).filter(Department.slug == ref.lower()).first()
     if d is None:
+        # db.get con un id que no es UUID aborta la transacción (invalid input
+        # syntax) y tumba el resto de la petición: solo se intenta si lo parece.
+        import uuid as _uuid
+
+        try:
+            _uuid.UUID(ref)
+        except ValueError:
+            return None
         try:
             d = db.get(Department, ref)
         except Exception:  # noqa: BLE001 — id no UUID
