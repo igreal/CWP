@@ -1,12 +1,15 @@
 /**
  * Constelación de agentes del inbox: grafo SVG compacto.
  * - Nodos: mini-fichas ~40px (Sonny + nombre), borde coloreado por estado.
+ *   Arrastrables para agruparlos (posición persistida en localStorage).
  * - Aristas tenues: miembros del mismo canal del bus (grafo permanente).
  * - Aristas animadas: mensajes recientes (24h), con dirección y color por estado.
+ *   Las aristas siguen al nodo mientras se arrastra.
  * Click en un nodo abre el chat con el agente.
  */
-import { useMemo } from 'react';
-import { Box, Typography } from '@mui/material';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Box, IconButton, Tooltip, Typography } from '@mui/material';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import { colors, typography } from '../theme/designTokens';
 import { SonnyGlyph, moodForAgent } from './sonny/Sonny';
 
@@ -44,7 +47,21 @@ const MSG_COLOR: Record<string, string> = {
   error: '#D71921',
 };
 
+const POS_KEY = 'cwp_constelacion_pos';
+const DRAG_TOLERANCE = 4;
+
 interface Pt { x: number; y: number }
+
+function loadSavedPos(): Record<string, Pt> {
+  try {
+    const raw = localStorage.getItem(POS_KEY);
+    if (!raw) return {};
+    const data = JSON.parse(raw) as Record<string, Pt>;
+    return typeof data === 'object' && data ? data : {};
+  } catch {
+    return {};
+  }
+}
 
 export function AgentConstellation({
   nodes,
@@ -61,8 +78,13 @@ export function AgentConstellation({
 }) {
   const W = 880, H = height;
   const cx = W / 2, cy = H / 2;
+  const svgRef = useRef<SVGSVGElement>(null);
+  const dragRef = useRef<{ slug: string; moved: boolean } | null>(null);
+  const [overrides, setOverrides] = useState<Record<string, Pt>>(loadSavedPos);
+  const [dragging, setDragging] = useState<string | null>(null);
 
-  const pos = useMemo(() => {
+  // Disposición base: círculo. Los arrastres guardan overrides por slug.
+  const layout = useMemo(() => {
     const m = new Map<string, Pt>();
     const n = nodes.length;
     if (!n) return m;
@@ -74,6 +96,63 @@ export function AgentConstellation({
     });
     return m;
   }, [nodes, H]);
+
+  const pos = useMemo(() => {
+    const m = new Map<string, Pt>(layout);
+    for (const [slug, p] of Object.entries(overrides)) if (m.has(slug)) m.set(slug, p);
+    return m;
+  }, [layout, overrides]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(POS_KEY, JSON.stringify(overrides));
+    } catch { /* sin persistencia */ }
+  }, [overrides]);
+
+  const toSvgPt = useCallback((clientX: number, clientY: number): Pt | null => {
+    const svg = svgRef.current;
+    if (!svg) return null;
+    const pt = svg.createSVGPoint();
+    pt.x = clientX;
+    pt.y = clientY;
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return null;
+    const p = pt.matrixTransform(ctm.inverse());
+    return { x: p.x, y: p.y };
+  }, []);
+
+  const onNodeDown = useCallback(
+    (slug: string) => (e: React.PointerEvent) => {
+      e.preventDefault();
+      dragRef.current = { slug, moved: false };
+      setDragging(slug);
+      (e.target as Element).setPointerCapture?.(e.pointerId);
+    },
+    [],
+  );
+
+  const onPointerMove = useCallback(
+    (e: React.PointerEvent) => {
+      const d = dragRef.current;
+      if (!d) return;
+      const p = toSvgPt(e.clientX, e.clientY);
+      if (!p) return;
+      const prev = pos.get(d.slug);
+      if (!d.moved && prev && Math.hypot(p.x - prev.x, p.y - prev.y) > DRAG_TOLERANCE) d.moved = true;
+      if (d.moved) setOverrides((o) => ({ ...o, [d.slug]: p }));
+    },
+    [pos, toSvgPt],
+  );
+
+  const onPointerUp = useCallback(
+    (slug: string) => () => {
+      const d = dragRef.current;
+      dragRef.current = null;
+      setDragging(null);
+      if (d && !d.moved) onAgentClick(slug); // fue click, no arrastre
+    },
+    [onAgentClick],
+  );
 
   // Aristas permanentes: cada canal enlaza sus miembros entre sí (cadena + lazo).
   const chanEdges = useMemo(() => {
@@ -104,14 +183,29 @@ export function AgentConstellation({
   };
 
   return (
-    <Box sx={{ bgcolor: colors.sidebar.bg, borderRadius: '14px', overflow: 'hidden', border: `1px solid ${colors.sidebar.border}` }}>
+    <Box sx={{ position: 'relative', bgcolor: colors.sidebar.bg, borderRadius: '14px', overflow: 'hidden', border: `1px solid ${colors.sidebar.border}` }}>
+      <Box sx={{ position: 'absolute', top: 6, right: 6, zIndex: 2 }}>
+        <Tooltip title="Reordenar en círculo">
+          <IconButton
+            size="small"
+            onClick={() => setOverrides({})}
+            aria-label="Reordenar la constelación en círculo"
+            sx={{ color: colors.sidebar.textDisabled, '&:hover': { color: colors.sidebar.text } }}
+          >
+            <RestartAltIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      </Box>
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
         width="100%"
         height={H}
         role="img"
         aria-label="Constelación de agentes"
         style={{ display: 'block' }}
+        onPointerMove={onPointerMove}
+        onPointerLeave={() => { dragRef.current = null; setDragging(null); }}
       >
         <defs>
           <marker id="arrw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
@@ -138,14 +232,17 @@ export function AgentConstellation({
           );
         })}
 
-        {/* nodos */}
-        {nodes.map((node) => {
+        {/* nodos (el que se arrastra, al final para quedar encima) */}
+        {[...nodes].sort((a, b) => (a.slug === dragging ? 1 : b.slug === dragging ? -1 : 0)).map((node) => {
           const p = pos.get(node.slug)!;
           const col = STATE_COLOR[node.estado] || STATE_COLOR.disponible;
           return (
-            <g key={node.slug} transform={`translate(${p.x} ${p.y})`} style={{ cursor: 'pointer' }}
-              onClick={() => onAgentClick(node.slug)}>
-              <circle r="34" fill={colors.sidebar.bg} stroke={col} strokeWidth="3" />
+            <g key={node.slug} transform={`translate(${p.x} ${p.y})`}
+              style={{ cursor: dragging === node.slug ? 'grabbing' : 'grab', touchAction: 'none' }}
+              onPointerDown={onNodeDown(node.slug)}
+              onPointerUp={onPointerUp(node.slug)}>
+              <circle r="34" fill={colors.sidebar.bg} stroke={col} strokeWidth="3"
+                opacity={dragging === node.slug ? 0.85 : 1} />
               <circle r="34" fill="none" stroke={col} strokeWidth="1" opacity="0.25" strokeDasharray="3 3" />
               <SonnyGlyph x={-27} y={-27} size={54} seed={node.sonny || node.slug}
                 mood={moodForAgent(node.estado)} color={colors.sidebar.text} title={node.nombre} />
@@ -168,6 +265,9 @@ export function AgentConstellation({
             <span style={{ color: c }}>●</span> {k.replace('_', ' ')}
           </Typography>
         ))}
+        <Typography component="span" sx={{ ml: 'auto', fontSize: '9px', color: colors.sidebar.textDisabled }}>
+          Arrastra los agentes para agruparlos
+        </Typography>
       </Box>
     </Box>
   );

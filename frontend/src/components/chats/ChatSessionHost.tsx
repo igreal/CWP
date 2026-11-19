@@ -101,6 +101,8 @@ export function ChatSessionHost({
         if (!a) return;
         if (a.kind === 'a2ui' && a.spec.surface) {
           openApp({ key: `app:${a.id}`, kind: 'a2ui', tool: 'a2ui', title: a.name, tool_input: {}, surface: a.spec.surface });
+        } else if (a.kind === 'html' && a.spec.html) {
+          openApp({ key: `app:${a.id}`, kind: 'html', tool: 'html', title: a.name, tool_input: {}, html: a.spec.html });
         } else if (a.spec.tool) {
           openApp({ key: `app:${a.id}`, kind: 'mcp_app', tool: a.spec.tool, server: a.spec.server, title: a.name, tool_input: a.spec.tool_input ?? {}, tool_result: null });
         }

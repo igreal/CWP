@@ -45,7 +45,8 @@ export function DepartmentAppsPage() {
     <Box sx={{ p: 3, overflow: 'auto' }}>
       <Typography variant="h5" sx={{ mb: 0.5 }}>Apps del departamento</Typography>
       <Typography sx={{ color: 'text.secondary', mb: 2, fontSize: 14 }}>
-        Pantallas guardadas desde el lienzo de un agente. Para publicarlas hace falta la firma de otra persona.
+        Pantallas y composiciones guardadas desde el lienzo de un agente. Las composiciones HTML se publican al
+        guardar; las pantallas conectadas a tools piden la firma de otra persona.
       </Typography>
       {error && <Alert severity="error" onClose={() => setError('')} sx={{ mb: 2 }}>{error}</Alert>}
       {apps.length === 0 && <Typography sx={{ color: 'text.secondary' }}>Aún no hay apps. Guarda una pantalla desde el lienzo.</Typography>}
@@ -55,7 +56,7 @@ export function DepartmentAppsPage() {
             <CardContent>
               <Typography sx={{ fontWeight: 600 }}>{a.name}</Typography>
               <Box sx={{ display: 'flex', gap: 0.5, my: 1 }}>
-                <Chip size="small" label={a.kind === 'a2ui' ? 'pantalla del agente' : 'pantalla del conector'} />
+                <Chip size="small" label={a.kind === 'a2ui' ? 'pantalla del agente' : a.kind === 'html' ? 'composición HTML' : 'pantalla del conector'} />
                 <Chip size="small" color={a.status === 'published' ? 'success' : a.status === 'pending' ? 'warning' : 'default'} label={STATUS_LABEL[a.status] ?? a.status} />
               </Box>
               {a.description && <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>{a.description}</Typography>}

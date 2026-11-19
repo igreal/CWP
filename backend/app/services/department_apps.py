@@ -18,7 +18,10 @@ from app.models.department_app import APP_DRAFT, APP_PENDING, APP_PUBLISHED, APP
 from app.models.user import User
 from app.services.workspace_service import WorkspaceError, session_tools
 
-APP_KINDS = ("mcp_app", "a2ui")
+APP_KINDS = ("mcp_app", "a2ui", "html")
+# Las composiciones HTML (artefactos vivos del lienzo) se publican al guardar:
+# son contenido autocontenido y sandboxed, sin llamadas a tools — no requieren firma.
+MAX_APP_HTML_CHARS = 2_000_000
 
 
 def app_out(a: DepartmentApp) -> dict[str, Any]:
@@ -44,6 +47,15 @@ def save_from_session(db: Session, session: ConversationSession, user: User, *, 
         if st is None or not st.tool.ui_resource_uri:
             raise WorkspaceError("La pantalla no corresponde a una tool con UI concedida en esta conversación", 403)
         clean = {"tool": tool, "server": st.server.slug, "tool_input": dict((spec or {}).get("tool_input") or {})}
+        status = APP_DRAFT
+    elif kind == "html":
+        html = str((spec or {}).get("html") or "")
+        if not html.strip():
+            raise WorkspaceError("La app HTML necesita el documento en spec.html")
+        if len(html) > MAX_APP_HTML_CHARS:
+            raise WorkspaceError(f"El documento supera {MAX_APP_HTML_CHARS} caracteres", 413)
+        clean = {"html": html}
+        status = APP_PUBLISHED
     else:
         from app.services.a2ui import A2uiError, validate_surface
 
@@ -53,8 +65,11 @@ def save_from_session(db: Session, session: ConversationSession, user: User, *, 
                                                  title=surface.get("title") or name)}
         except A2uiError as exc:
             raise WorkspaceError(f"Pantalla no válida: {exc}") from exc
+        status = APP_DRAFT
     a = DepartmentApp(agent_id=session.agent_id, name=name, description=(description or "")[:2000] or None,
-                      kind=kind, spec=clean, status=APP_DRAFT, created_by=user.id)
+                      kind=kind, spec=clean, status=status, created_by=user.id,
+                      approved_by=user.id if status == APP_PUBLISHED else None,
+                      decided_at=datetime.utcnow() if status == APP_PUBLISHED else None)
     db.add(a)
     db.flush()
     return a

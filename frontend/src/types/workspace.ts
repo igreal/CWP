@@ -56,8 +56,9 @@ export interface UiResource {
 /** Pantalla abierta en el lienzo (MCP Apps). `tool_result` null = la pantalla lo vuelve a pedir. */
 export interface OpenApp {
   key: string;
-  /** mcp_app (pantalla ui:// del MCP) o a2ui (pantalla declarativa del agente). */
-  kind?: 'mcp_app' | 'a2ui';
+  /** mcp_app (pantalla ui:// del MCP), a2ui (pantalla declarativa del agente) o html (composición viva). */
+  kind?: 'mcp_app' | 'a2ui' | 'html';
+  html?: string;
   surface?: A2uiSurfaceSpec;
   tool: string;
   server?: string;
@@ -93,8 +94,8 @@ export interface DepartmentApp {
   agent_id: string;
   name: string;
   description: string | null;
-  kind: 'mcp_app' | 'a2ui';
-  spec: { tool?: string; server?: string; tool_input?: Record<string, unknown>; surface?: A2uiSurfaceSpec };
+  kind: 'mcp_app' | 'a2ui' | 'html';
+  spec: { tool?: string; server?: string; tool_input?: Record<string, unknown>; surface?: A2uiSurfaceSpec; html?: string };
   status: 'draft' | 'pending' | 'published' | 'rejected';
   created_by: string;
   approved_by: string | null;

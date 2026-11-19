@@ -4,6 +4,7 @@
  */
 import { MutableRefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
+import BookmarkAddOutlinedIcon from '@mui/icons-material/BookmarkAddOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import EditIcon from '@mui/icons-material/Edit';
@@ -289,6 +290,19 @@ export function AgentWorkspace({
     setSelectedArtifact(null);
   };
 
+  const saveHtmlAsApp = async () => {
+    if (!currentArtifactObj) return;
+    const name = window.prompt('Nombre de la app', currentArtifactObj.title);
+    if (!name) return;
+    try {
+      const full = await apiService.getWorkspaceArtifact(sessionId, currentArtifactObj.id);
+      await apiService.createDepartmentApp({ session_id: sessionId, name, kind: 'html', spec: { html: full.content ?? '' } });
+      window.alert('Publicada en «Apps del departamento»: ya la puede abrir cualquiera del departamento.');
+    } catch {
+      window.alert('No se pudo guardar la app.');
+    }
+  };
+
   const doDelete = async () => {
     if (!currentArtifactObj) return;
     const id = currentArtifactObj.id;
@@ -353,9 +367,19 @@ export function AgentWorkspace({
         {openApps.map((app) => (
           <Box key={app.key} sx={{ display: app.key === tabValue ? 'block' : 'none' }}>
             <Box sx={{ display: 'flex', justifyContent: 'flex-end', px: 1, pt: 0.5 }}>
-              <Button size="small" onClick={() => void saveAsApp(app)}>Guardar como app del departamento</Button>
+              {app.kind !== 'html' && (
+                <Button size="small" onClick={() => void saveAsApp(app)}>Guardar como app del departamento</Button>
+              )}
             </Box>
-            {app.kind === 'a2ui' && app.surface ? (
+            {app.kind === 'html' && app.html ? (
+              <Box
+                component="iframe"
+                title={app.title}
+                sandbox="allow-scripts"
+                srcDoc={app.html}
+                sx={{ flex: 1, minHeight: 420, border: 0, m: 1.5, bgcolor: '#fff', borderRadius: 1 }}
+              />
+            ) : app.kind === 'a2ui' && app.surface ? (
               <A2uiSurface
                 surface={app.surface}
                 onAction={(name, context, userMessage) =>
@@ -431,6 +455,13 @@ export function AgentWorkspace({
                       </IconButton>
                     </Tooltip>
                   </>
+                )}
+                {currentArtifactObj.kind === 'html' && (
+                  <Tooltip title="Guardar como app del departamento (se publica al momento)">
+                    <IconButton size="small" onClick={() => void saveHtmlAsApp()} aria-label="Guardar como app del departamento">
+                      <BookmarkAddOutlinedIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
                 )}
                 <Tooltip title="Borrar el fichero">
                   <IconButton size="small" onClick={() => setDeleteAsk(true)} aria-label="Borrar el fichero">
