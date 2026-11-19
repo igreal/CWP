@@ -1,0 +1,35 @@
+---
+description: El motor de ciclos es agnóstico al dominio. Lo de un agente vive en su skill/knowledge, no en CWP ni en Utils.
+alwaysApply: true
+---
+
+# Motor agnóstico; dominio en el agente
+
+CWP orquesta ciclos. No conoce ningún proceso de negocio concreto.
+
+## Dónde va cada cosa
+
+| Capa | Qué puede saber |
+|---|---|
+| Motor (`agent_run_engine`, `cycle_briefing`, prompt de ciclo) | Tools de control, `paso:N`, claves de contexto, precondiciones, artefactos por `file_id`/`kind` |
+| Utils MCP (`excel_*`, `fs_*`) | Excel/ficheros genéricos: rango, filtro, cruzar, validar por **parámetros** (fila de cabecera, columnas, n hojas) |
+| MCP de dominio | Queries y contratos de ese sistema |
+| Skill + knowledge del agente | Formas de fichero, filas, nombres, plantillas de negocio, `done_when` (artefacto / claves) |
+
+## Prohibido en motor / Utils
+
+- Nombres de proceso o de fichero de un cliente o de un agente concreto.
+- Inyectar en el prompt de **todos** los ciclos cómo se lee un Excel concreto.
+- Inferir la fase del ciclo por «ya hay un .xlsx producto» o por un número fijo de skills.
+- Plantillas de validación con semántica de un solo agente, salvo preset **opt-in** por nombre.
+
+## Permitido
+
+- Hints de error por **forma observada** (primera fila no parece cabecera; filtro dejó 0 filas).
+- Presets de `excel_validar` invocados a propósito, descritos por estructura, no por negocio.
+
+## Si un ciclo falla
+
+Arregla la **skill** o el **knowledge**. No parchees el system prompt del motor ni el schema de las tools para ese caso.
+
+Cierre de fase = `done_when` de la skill. Sin `done_when`, el motor no infiere fase. Se edita en Skills → Cierre de fase.

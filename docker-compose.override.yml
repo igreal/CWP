@@ -1,0 +1,18 @@
+# Específico de este ZGX: une el backend a la red del stack de Ollama (~/stack-llm).
+# Ollama solo publica 11434 en 127.0.0.1, así que desde un contenedor se alcanza por
+# la red Docker (http://ollama:11434) y no por host.docker.internal.
+# `docker compose up` carga este fichero automáticamente.
+services:
+  backend:
+    networks:
+      - default
+      - stack-llm
+  worker:
+    networks:
+      - default
+      - stack-llm
+
+networks:
+  stack-llm:
+    external: true
+    name: stack-llm_default
