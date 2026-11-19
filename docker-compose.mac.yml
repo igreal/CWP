@@ -21,11 +21,3 @@ services:
       LLM_PROVIDER: cloud
       LLM_REQUEST_TIMEOUT_S: ${LLM_REQUEST_TIMEOUT_S:-120}
       LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
-
-  # El Mac no tiene GPU NVIDIA: comfyui (FLUX) y su MCP no se construyen ni arrancan.
-  # Se activarían con: dc --profile gpu up -d comfyui mcp-imagenes
-  comfyui:
-    profiles: ["gpu"]
-
-  mcp-imagenes:
-    profiles: ["gpu"]
