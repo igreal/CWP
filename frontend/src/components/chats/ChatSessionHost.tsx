@@ -78,7 +78,9 @@ export function ChatSessionHost({
       if (!last || seenAppMessages.current.has(last.id)) return;
       seenAppMessages.current.add(last.id);
       (last.content_blocks ?? []).forEach((b, idx) => {
-        if (b.type === 'mcp_app' && b.tool) {
+        if (b.type === 'a2ui' && b.surface) {
+          openApp({ key: `a2ui:${b.surface.surfaceId}`, kind: 'a2ui', tool: 'a2ui', title: b.title || 'Pantalla', tool_input: {}, surface: b.surface });
+        } else if (b.type === 'mcp_app' && b.tool) {
           openApp({
             key: `${b.tool}:${idx}:${JSON.stringify(b.tool_input ?? {})}`,
             tool: b.tool,

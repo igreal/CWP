@@ -1,6 +1,7 @@
 import { Box, Chip, Typography } from '@mui/material';
 import { colors, cwpTokens, overlay, typeScale } from '../theme/designTokens';
 import { OFFICE_EXTENSIONS, type OpenApp } from '../types/workspace';
+import type { A2uiSurfaceSpec } from '../utils/a2ui';
 
 export interface ContentBlockRow {
   label: string;
@@ -21,6 +22,7 @@ export interface ContentBlock {
   resource_uri?: string;
   tool_input?: Record<string, unknown>;
   tool_result?: Record<string, unknown> | null;
+  surface?: A2uiSurfaceSpec;
 }
 
 const ACCENT: Record<string, { border: string; title: string; bg: string }> = {
@@ -134,6 +136,15 @@ export function ChatContentBlocks({
                 />
               )}
             </Box>
+          );
+        }
+        if (block.type === 'a2ui' && block.surface) {
+          const title = block.title || 'Pantalla';
+          return (
+            <Chip key={`a2ui-${idx}`} size="small" color="primary" variant="outlined" label={`Abrir pantalla · ${title}`}
+              disabled={!onOpenApp}
+              onClick={() => onOpenApp?.({ key: `a2ui:${block.surface!.surfaceId}`, kind: 'a2ui', tool: 'a2ui', title, tool_input: {}, surface: block.surface })}
+              sx={{ mt: 0.75, mr: 0.5 }} />
           );
         }
         if (block.type === 'mcp_app' && block.tool) {

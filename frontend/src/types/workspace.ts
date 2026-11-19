@@ -1,3 +1,5 @@
+import type { A2uiSurfaceSpec } from '../utils/a2ui';
+
 export type ArtifactKind = 'markdown' | 'html' | 'sheet' | 'document' | 'presentation';
 
 export interface WorkspaceArtifact {
@@ -54,6 +56,9 @@ export interface UiResource {
 /** Pantalla abierta en el lienzo (MCP Apps). `tool_result` null = la pantalla lo vuelve a pedir. */
 export interface OpenApp {
   key: string;
+  /** mcp_app (pantalla ui:// del MCP) o a2ui (pantalla declarativa del agente). */
+  kind?: 'mcp_app' | 'a2ui';
+  surface?: A2uiSurfaceSpec;
   tool: string;
   server?: string;
   title: string;

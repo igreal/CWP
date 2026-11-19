@@ -12,6 +12,7 @@ import { ConfirmActionDialog } from './ConfirmActionDialog';
 import { McpAppFrame } from './McpAppFrame';
 import { CollabArtifactEditor } from './CollabArtifactEditor';
 import { OfficeArtifactEditor } from './OfficeArtifactEditor';
+import { A2uiSurface } from './A2uiSurface';
 
 const ARTIFACTS_TAB = '__artefactos__';
 const POLL_MS = 4000;
@@ -246,7 +247,18 @@ export function AgentWorkspace({
       <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
         {openApps.map((app) => (
           <Box key={app.key} sx={{ display: app.key === tabValue ? 'block' : 'none' }}>
-            <McpAppFrame sessionId={sessionId} app={app} requestConfirmation={requestConfirmation} onSendMessage={onSendMessage} />
+            {app.kind === 'a2ui' && app.surface ? (
+              <A2uiSurface
+                surface={app.surface}
+                onAction={(name, context, userMessage) =>
+                  onSendMessage?.(
+                    `${userMessage ? `${userMessage}\n` : ''}[Acción «${name}» en «${app.title}»] ${JSON.stringify(context)}`,
+                  )
+                }
+              />
+            ) : (
+              <McpAppFrame sessionId={sessionId} app={app} requestConfirmation={requestConfirmation} onSendMessage={onSendMessage} />
+            )}
           </Box>
         ))}
         {tabValue === ARTIFACTS_TAB && (

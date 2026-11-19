@@ -16,7 +16,10 @@ T_LISTAR = "artefacto_listar"
 T_LEER = "artefacto_leer"
 T_CREAR = "artefacto_crear"
 T_ACTUALIZAR = "artefacto_actualizar"
-WORKSPACE_TOOL_NAMES = frozenset({T_LISTAR, T_LEER, T_CREAR, T_ACTUALIZAR})
+T_PANTALLA = "pantalla_mostrar"
+WORKSPACE_TOOL_NAMES = frozenset({T_LISTAR, T_LEER, T_CREAR, T_ACTUALIZAR, T_PANTALLA})
+# Clave interna: el motor saca el bloque de la respuesta de la tool y lo añade al mensaje.
+UI_BLOCK_KEY = "_cwp_ui_block"
 
 
 def _fn(name: str, description: str, properties: dict[str, Any], required: list[str]) -> dict[str, Any]:
@@ -47,6 +50,18 @@ def build_workspace_tool_schemas() -> list[dict[str, Any]]:
              "titulo": {"type": "string"},
              "id_fichero": {"type": "string", "description": "Artefactos Office: file_id del fichero con la nueva versión."}},
             ["id_artefacto", "version_base"]),
+        _fn(T_PANTALLA, (
+            "Muestra al usuario una pantalla interactiva en el lienzo (A2UI v1.0, catálogo básico): "
+            "componentes en lista plana {id, component, …props} enlazados por id (child/children), raíz id «root». "
+            "Catálogo: Text(text; «# » al inicio para títulos; variant caption|body), Image(url https), Row/Column(children), List, Card(child), "
+            "Tabs(tabs:[{title, child}]), Modal(trigger, content), Divider, Button(child, action:{event:{name, context}}), "
+            "TextField(label, value), CheckBox, ChoicePicker(label, options:[{label, value}], value), Slider, DateTimeInput. "
+            "Valores enlazados a datos: {\"@path\": \"/ruta\"}. Cuando el usuario pulse un botón recibirás un mensaje "
+            "con el nombre del evento y su context resuelto. Para escribir en otro sistema usa luego las tools del conector."),
+            {"titulo": {"type": "string"},
+             "componentes": {"type": "array", "items": {"type": "object"}},
+             "datos": {"type": "object", "description": "Modelo de datos inicial de la pantalla."}},
+            ["titulo", "componentes"]),
     ]
 
 
@@ -93,6 +108,15 @@ def execute_workspace_tool(db: Session, name: str, args: dict[str, Any], *, sess
 
     if session is None:
         return _json({"ok": False, "error": "El lienzo solo existe dentro de una conversación."})
+    if name == T_PANTALLA:
+        from app.services.a2ui import A2uiError, a2ui_block, validate_surface
+
+        try:
+            surface = validate_surface(args.get("componentes"), args.get("datos"), title=str(args.get("titulo") or ""))
+        except A2uiError as exc:
+            return _json({"ok": False, "error": f"Pantalla no válida: {exc}"})
+        return _json({"ok": True, "pantalla": surface["surfaceId"], "componentes": len(surface["components"]),
+                      UI_BLOCK_KEY: a2ui_block(surface)})
     try:
         if name == T_LISTAR:
             items = [artifact_out(a, with_content=False) for a in list_artifacts(db, session)]
