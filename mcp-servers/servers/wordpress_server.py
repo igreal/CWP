@@ -6,7 +6,7 @@ Los artículos se crean SIEMPRE en borrador; publicar o programar es una tool ap
 borrador, el HTML se guarda también en la carpeta de la pieza (articulo.html).
 
 Gobierno recomendado en CWP:
-  read      wp_estado, wp_buscar_entradas, wp_leer_entrada, wp_taxonomias, wp_comentarios, wp_copia_local
+  read      wp_estado, wp_buscar_entradas, wp_leer_entrada, wp_mesa_editorial, wp_taxonomias, wp_comentarios, wp_copia_local
   write     wp_sincronizar_blog
   external  wp_crear_borrador, wp_actualizar_entrada, wp_subir_medio, wp_insertar_imagen, wp_programar,
             wp_crear_redireccion, wp_responder_comentario
@@ -35,6 +35,13 @@ from shared.tenant_ctx import tenant_tool
 mcp = FastMCP("WordPress", host=os.getenv("MCP_HOST", "0.0.0.0"), port=int(os.getenv("MCP_WORDPRESS_PORT", "8120")))
 
 _TAG_RE = re.compile(r"<[^>]+>")
+
+# MCP Apps (CWP10 · Agent Workspace): pantallas que sustituyen a wp-admin dentro del chat.
+MCP_APP_MIME = "text/html;profile=mcp-app"
+UI_MESA = "ui://wordpress/mesa-editorial"
+UI_ENTRADA = "ui://wordpress/entrada"
+UI_HTML = Path(__file__).resolve().parent / "ui" / "wordpress_app.html"
+ESTADOS_MESA = ("draft", "pending", "future", "publish", "private")
 
 
 def _json(data: Any) -> str:
@@ -145,7 +152,7 @@ def wp_buscar_entradas(busqueda: str = "", estado: str = "any", categoria: str =
         return _err(exc)
 
 
-@mcp.tool(name="wp_leer_entrada")
+@mcp.tool(name="wp_leer_entrada", meta={"ui": {"resourceUri": UI_ENTRADA}})
 @tenant_tool
 def wp_leer_entrada(id_entrada: int, incluir_html: bool = True) -> str:
     """Una entrada con su HTML (raw) y metadatos."""
@@ -160,6 +167,42 @@ def wp_leer_entrada(id_entrada: int, incluir_html: bool = True) -> str:
         return _json({"ok": True, "entrada": out})
     except Exception as exc:  # noqa: BLE001
         return _err(exc)
+
+
+@mcp.tool(name="wp_mesa_editorial", meta={"ui": {"resourceUri": UI_MESA}})
+@tenant_tool
+def wp_mesa_editorial(busqueda: str = "", max_resultados: int = 60) -> str:
+    """Mesa editorial del blog: entradas agrupadas por estado (borrador, pendiente, programada,
+    publicada, privada) con la pantalla para revisarlas y editarlas."""
+    try:
+        params: dict[str, Any] = {"per_page": max(1, min(int(max_resultados or 60), 100)), "status": ",".join(ESTADOS_MESA),
+                                  "context": "edit", "orderby": "modified",
+                                  "_fields": "id,status,date,modified,title,slug,link,categories,tags,featured_media"}
+        if busqueda:
+            params["search"] = busqueda
+        posts = W.call("GET", "/posts", params=params)
+        return _json(mesa_editorial(posts))
+    except Exception as exc:  # noqa: BLE001
+        return _err(exc)
+
+
+def mesa_editorial(posts: list[dict[str, Any]]) -> dict[str, Any]:
+    columnas: dict[str, list[dict[str, Any]]] = {e: [] for e in ESTADOS_MESA}
+    for p in posts:
+        r = _resumen_entrada(p)
+        r["modificada"] = p.get("modified")
+        columnas.setdefault(r["estado"] or "draft", []).append(r)
+    return {"ok": True, "total": len(posts), "modo_publicacion": S.modo_publicacion(), "columnas": columnas}
+
+
+@mcp.resource(UI_MESA, name="wp_ui_mesa_editorial", description="Pantalla Mesa editorial", mime_type=MCP_APP_MIME)
+def ui_mesa_editorial() -> str:
+    return UI_HTML.read_text(encoding="utf-8")
+
+
+@mcp.resource(UI_ENTRADA, name="wp_ui_entrada", description="Pantalla Entrada", mime_type=MCP_APP_MIME)
+def ui_entrada() -> str:
+    return UI_HTML.read_text(encoding="utf-8")
 
 
 @mcp.tool(name="wp_taxonomias")

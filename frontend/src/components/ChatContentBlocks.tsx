@@ -1,5 +1,6 @@
 import { Box, Chip, Typography } from '@mui/material';
 import { colors, cwpTokens, overlay, typeScale } from '../theme/designTokens';
+import type { OpenApp } from '../types/workspace';
 
 export interface ContentBlockRow {
   label: string;
@@ -15,6 +16,11 @@ export interface ContentBlock {
   bullets?: string[];
   file_id?: string;
   nombre?: string;
+  tool?: string;
+  server?: string;
+  resource_uri?: string;
+  tool_input?: Record<string, unknown>;
+  tool_result?: Record<string, unknown> | null;
 }
 
 const ACCENT: Record<string, { border: string; title: string; bg: string }> = {
@@ -94,9 +100,11 @@ function SectionCard({ block }: { block: ContentBlock }) {
 export function ChatContentBlocks({
   blocks,
   onDownloadFile,
+  onOpenApp,
 }: {
   blocks: ContentBlock[];
   onDownloadFile?: (fileId: string, filename: string) => void;
+  onOpenApp?: (app: OpenApp) => void;
 }) {
   if (!blocks?.length) return null;
   return (
@@ -111,6 +119,30 @@ export function ChatContentBlocks({
               label={name}
               onClick={() => onDownloadFile?.(block.file_id!, name)}
               sx={{ mt: 0.75, mr: 0.5, cursor: onDownloadFile ? 'pointer' : 'default' }}
+            />
+          );
+        }
+        if (block.type === 'mcp_app' && block.tool) {
+          const title = block.title || block.tool;
+          return (
+            <Chip
+              key={`app-${block.tool}-${idx}`}
+              size="small"
+              color="primary"
+              variant="outlined"
+              label={`Abrir pantalla · ${title}`}
+              disabled={!onOpenApp}
+              onClick={() =>
+                onOpenApp?.({
+                  key: `${block.tool}:${idx}:${JSON.stringify(block.tool_input ?? {})}`,
+                  tool: block.tool!,
+                  server: block.server,
+                  title,
+                  tool_input: block.tool_input ?? {},
+                  tool_result: block.tool_result ?? null,
+                })
+              }
+              sx={{ mt: 0.75, mr: 0.5 }}
             />
           );
         }

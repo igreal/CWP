@@ -1,4 +1,5 @@
-mcp>=1.2.0,<2.0.0
+# ≥1.30: meta en tools y recursos de FastMCP (MCP Apps, _meta.ui.resourceUri)
+mcp>=1.30.0,<2.0.0
 python-dotenv>=1.0.0
 openpyxl>=3.1,<4
 pytest>=7.4

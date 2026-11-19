@@ -1,0 +1,65 @@
+export type ArtifactKind = 'markdown' | 'html' | 'sheet' | 'document' | 'presentation';
+
+export interface WorkspaceArtifact {
+  id: string;
+  session_id: string;
+  kind: ArtifactKind;
+  title: string;
+  version: number;
+  created_by: string;
+  updated_by: string;
+  created_at: string | null;
+  updated_at: string | null;
+  content?: string;
+}
+
+export type RiskLevel = 'bajo' | 'medio' | 'alto' | 'critico';
+
+export interface WorkspaceAction {
+  id: string;
+  session_id: string;
+  origin: 'ui' | 'agent';
+  server: string;
+  tool: string;
+  arguments: Record<string, unknown>;
+  governance: string;
+  risk_level: RiskLevel;
+  risk_reasons: string[];
+  status: 'pending' | 'executed' | 'failed' | 'rejected';
+  result: Record<string, unknown> | null;
+  created_at: string | null;
+  decided_at: string | null;
+}
+
+export interface WorkspaceApp {
+  tool: string;
+  server: string;
+  server_name: string;
+  resource_uri: string;
+  title: string;
+  governance: string;
+  requires_args: boolean;
+}
+
+export interface UiResource {
+  tool: string;
+  server: string;
+  uri: string;
+  mime_type: string;
+  html: string;
+  csp?: Record<string, string[]> | null;
+}
+
+/** Pantalla abierta en el lienzo (MCP Apps). `tool_result` null = la pantalla lo vuelve a pedir. */
+export interface OpenApp {
+  key: string;
+  tool: string;
+  server?: string;
+  title: string;
+  tool_input: Record<string, unknown>;
+  tool_result?: Record<string, unknown> | null;
+}
+
+export type ToolCallOutcome =
+  | { status: 'done'; result: Record<string, unknown> }
+  | { status: 'confirmation_required'; action: WorkspaceAction };

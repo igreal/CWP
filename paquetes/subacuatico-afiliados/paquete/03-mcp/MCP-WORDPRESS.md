@@ -25,6 +25,7 @@ Blog de Subacuático: borradores de artículos, biblioteca de medios, programaci
 | `wp_estado` | Sitio, usuario conectado, modo de publicación (privado/público) y si el plugin Redirection está disponible | No | read |
 | `wp_buscar_entradas` | Entradas del blog | No | read |
 | `wp_leer_entrada` | Una entrada con su HTML (raw) y metadatos | No | read |
+| `wp_mesa_editorial` | Mesa editorial: entradas por estado, con pantalla `ui://wordpress/mesa-editorial` | No | read |
 | `wp_taxonomias` | Categorías y etiquetas más usadas del blog | No | read |
 | `wp_comentarios` | Comentarios del blog (estado: approve, hold, spam) | No | read |
 | `wp_sincronizar_blog` | Descarga todas las entradas con su estado a la copia local (`blog/entradas/<id>.json` + `blog/indice.json`) y quita lo que ya no exista | No | write |

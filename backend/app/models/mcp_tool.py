@@ -20,6 +20,8 @@ class McpTool(TenantScoped, Base):
     # Vacío = sin clasificar. Fail-closed: no se ofrece ni se ejecuta hasta
     # que alguien la marque como read / write / legacy.
     governance = Column(String(32), nullable=False, default="", server_default="")
+    # MCP Apps: pantalla ``ui://`` que el servidor declara en ``_meta.ui.resourceUri``.
+    ui_resource_uri = Column(String(300), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     server = relationship("McpServer", back_populates="tools")

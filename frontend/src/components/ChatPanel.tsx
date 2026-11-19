@@ -13,9 +13,10 @@ import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
 import CloseIcon from '@mui/icons-material/Close';
 import OpenInFullIcon from '@mui/icons-material/OpenInFull';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type MutableRefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { apiService } from '../services/api';
-import { ChatMessage, ChatSession, ChatUsage } from '../types/inbox';
+import { ChatMessage, ChatSession, ChatStreamEvent, ChatUsage } from '../types/inbox';
+import type { OpenApp } from '../types/workspace';
 import { cwpTokens } from '../constants/nav';
 import { colors, typeScale } from '../theme/designTokens';
 import { CorporateConfirmDialog } from './ui/dialog';
@@ -36,6 +37,10 @@ export interface ChatPanelProps {
   autoFocus?: boolean;
   onClose?: () => void;
   onFullscreen?: () => void;
+  /** CWP10 · lienzo: eventos del stream, abrir pantallas y enviar mensajes desde una pantalla. */
+  onStreamEvent?: (event: ChatStreamEvent) => void;
+  onOpenApp?: (app: OpenApp) => void;
+  sendRef?: MutableRefObject<((text: string) => void) | null>;
 }
 
 /** 12 345 → «12,3 mil» · 1 234 567 → «1,23 M». Pensado para leer de un vistazo. */
@@ -151,11 +156,13 @@ function ChatMessageBubble({
   session,
   isPending,
   wide,
+  onOpenApp,
 }: {
   msg: ChatMessage;
   session: ChatSession;
   isPending: boolean;
   wide: boolean;
+  onOpenApp?: (app: OpenApp) => void;
 }) {
   return (
     <Box
@@ -207,6 +214,7 @@ function ChatMessageBubble({
                 onDownloadFile={(fileId, filename) => {
                   apiService.downloadChatFile(session.id, fileId, filename).catch(() => {});
                 }}
+                onOpenApp={onOpenApp}
               />
             )}
           </>
@@ -219,6 +227,7 @@ function ChatMessageBubble({
                 onDownloadFile={(fileId, filename) => {
                   apiService.downloadChatFile(session.id, fileId, filename).catch(() => {});
                 }}
+                onOpenApp={onOpenApp}
               />
             )}
           </>
@@ -250,6 +259,9 @@ export function ChatPanel({
   autoFocus = true,
   onClose,
   onFullscreen,
+  onStreamEvent,
+  onOpenApp,
+  sendRef,
 }: ChatPanelProps) {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
@@ -330,6 +342,7 @@ export function ChatPanel({
     try {
       const result = await apiService.sendChatMessageStream(session.id, msg, (event) => {
         setActivitySteps((prev) => applyActivityStreamEvent(prev, event));
+        onStreamEvent?.(event);
         if (event.type === 'tool_start') sonny.dispatch({ type: 'tool_call', name: String(event.tool ?? '') });
         else if (event.type === 'tool_done') sonny.dispatch({ type: 'tool_result', ok: event.ok !== false });
         else if (event.type === 'llm_start') sonny.dispatch({ type: 'enviado' });
@@ -364,6 +377,15 @@ export function ChatPanel({
       setSending(false);
     }
   };
+
+  // Una pantalla del lienzo (ui/message) habla con el agente como si escribiera el usuario.
+  useEffect(() => {
+    if (!sendRef) return undefined;
+    sendRef.current = (text: string) => void handleSend(text);
+    return () => {
+      sendRef.current = null;
+    };
+  });
 
   const sonnyMood: SonnyMood = sonny.mood === 'disponible' && input.trim() ? 'escuchando' : sonny.mood;
   const sonnySeed = session.agent_sonny || session.agent_slug;
@@ -466,6 +488,7 @@ export function ChatPanel({
               session={session}
               isPending={msg.id === PENDING_USER_ID}
               wide={isPage}
+              onOpenApp={onOpenApp}
             />
           ))}
           {sending && activitySteps.length > 0 && (

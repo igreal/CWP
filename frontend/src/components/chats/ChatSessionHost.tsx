@@ -3,10 +3,13 @@
  * montada aunque la pestaña esté oculta (el stream no se corta) y
  * propaga metadatos a la tira de pestañas y al inspector.
  */
-import { useEffect, useRef, useState } from 'react';
-import { Alert, Box, CircularProgress } from '@mui/material';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, Box, CircularProgress, IconButton, Tooltip } from '@mui/material';
+import DashboardCustomizeOutlinedIcon from '@mui/icons-material/DashboardCustomizeOutlined';
 import { apiService } from '../../services/api';
-import { ChatSession, ConsultableAgent } from '../../types/inbox';
+import { ChatSession, ChatStreamEvent, ConsultableAgent } from '../../types/inbox';
+import { OpenApp } from '../../types/workspace';
+import { AgentWorkspace } from '../workspace/AgentWorkspace';
 import { errorMessage } from '../../utils/errorMessage';
 import { useChatTabs } from '../../contexts/ChatTabsContext';
 import { ChatPanel } from '../ChatPanel';
@@ -29,6 +32,54 @@ export function ChatSessionHost({
   const [loading, setLoading] = useState(true);
   const [resetting, setResetting] = useState(false);
   const loadedRef = useRef<string | null>(null);
+  // CWP10 · lienzo del agente: pantallas MCP Apps y artefactos junto a la conversación.
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  const [openApps, setOpenApps] = useState<OpenApp[]>([]);
+  const [activeKey, setActiveKey] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
+  const sendRef = useRef<((text: string) => void) | null>(null);
+  const seenAppMessages = useRef(new Set<string>());
+
+  const openApp = useCallback((app: OpenApp) => {
+    setOpenApps((prev) => (prev.some((a) => a.key === app.key) ? prev : [...prev, app]));
+    setActiveKey(app.key);
+    setWorkspaceOpen(true);
+  }, []);
+
+  const onStreamEvent = useCallback((event: ChatStreamEvent) => {
+    if (event.type === 'action_pending') {
+      setWorkspaceOpen(true);
+      setRefreshKey((k) => k + 1);
+    } else if (event.type === 'tool_done' && String(event.tool).startsWith('artefacto_')) {
+      setWorkspaceOpen(true);
+      setRefreshKey((k) => k + 1);
+    }
+  }, []);
+
+  // Al llegar la respuesta, abre en el lienzo las pantallas que trae (bloques mcp_app).
+  const handleSessionUpdate = useCallback(
+    (s: ChatSession) => {
+      setSession(s);
+      onSessionLoaded?.(s);
+      setRefreshKey((k) => k + 1);
+      const last = [...s.messages].reverse().find((m) => m.role === 'agent');
+      if (!last || seenAppMessages.current.has(last.id)) return;
+      seenAppMessages.current.add(last.id);
+      (last.content_blocks ?? []).forEach((b, idx) => {
+        if (b.type === 'mcp_app' && b.tool) {
+          openApp({
+            key: `${b.tool}:${idx}:${JSON.stringify(b.tool_input ?? {})}`,
+            tool: b.tool,
+            server: b.server,
+            title: b.title || b.tool,
+            tool_input: b.tool_input ?? {},
+            tool_result: b.tool_result ?? null,
+          });
+        }
+      });
+    },
+    [onSessionLoaded, openApp],
+  );
 
   useEffect(() => {
     if (loadedRef.current === sessionId) return;
@@ -40,6 +91,7 @@ export function ChatSessionHost({
       .getChatSession(sessionId)
       .then((s) => {
         if (cancelled) return;
+        s.messages.forEach((m) => seenAppMessages.current.add(m.id));
         setSession(s);
         updateTab(s.id, {
           agentSlug: s.agent_slug,
@@ -66,6 +118,7 @@ export function ChatSessionHost({
     setResetting(true);
     try {
       const next = await apiService.createChatSession(session.agent_slug);
+      setOpenApps([]);
       setSession(next);
       updateTab(next.id, { agentSlug: next.agent_slug, agentName: next.agent_name, agentSonny: next.agent_sonny });
       onSessionLoaded?.(next);
@@ -93,17 +146,48 @@ export function ChatSessionHost({
   if (!session) return null;
 
   return (
-    <ChatPanel
-      session={session}
-      suggestions={suggestions}
-      onSessionUpdate={(s) => {
-        setSession(s);
-        onSessionLoaded?.(s);
-      }}
-      onResetSession={handleReset}
-      resetting={resetting}
-      variant="page"
-      autoFocus={active}
-    />
+    <Box sx={{ flex: 1, minHeight: 0, display: 'flex' }}>
+      <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', position: 'relative' }}>
+        <ChatPanel
+          session={session}
+          suggestions={suggestions}
+          onSessionUpdate={handleSessionUpdate}
+          onResetSession={handleReset}
+          resetting={resetting}
+          variant="page"
+          autoFocus={active}
+          onStreamEvent={onStreamEvent}
+          onOpenApp={openApp}
+          sendRef={sendRef}
+        />
+        {!workspaceOpen && (
+          <Tooltip title="Abrir lienzo (artefactos y pantallas)">
+            <IconButton
+              size="small"
+              onClick={() => setWorkspaceOpen(true)}
+              aria-label="Abrir lienzo del agente"
+              sx={{ position: 'absolute', top: 8, right: 8 }}
+            >
+              <DashboardCustomizeOutlinedIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        )}
+      </Box>
+      {workspaceOpen && (
+        <Box sx={{ width: { xs: '100%', md: '48%' }, minWidth: { md: 420 }, flexShrink: 0, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+          <AgentWorkspace
+            sessionId={session.id}
+            openApps={openApps}
+            activeKey={activeKey}
+            onActivate={setActiveKey}
+            onOpenApp={openApp}
+            onCloseApp={(key) => setOpenApps((prev) => prev.filter((a) => a.key !== key))}
+            onClose={() => setWorkspaceOpen(false)}
+            refreshKey={refreshKey}
+            onSendMessage={(text) => sendRef.current?.(text)}
+          />
+        </Box>
+      )}
+    </Box>
   );
 }
