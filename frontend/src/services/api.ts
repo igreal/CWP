@@ -1191,7 +1191,7 @@ class ApiService {
   async updateWorkspaceArtifact(
     sessionId: string,
     artifactId: string,
-    body: { content: string; base_version: number; title?: string },
+    body: { content?: string; base_version: number; title?: string },
   ): Promise<WorkspaceArtifact> {
     const { data } = await this.api.put(`/inbox/sessions/${sessionId}/workspace/artifacts/${artifactId}`, body);
     return data;

@@ -40,6 +40,38 @@ export function ChatSessionHost({
   const sendRef = useRef<((text: string) => void) | null>(null);
   const seenAppMessages = useRef(new Set<string>());
   const [focusArtifactId, setFocusArtifactId] = useState<string | null>(null);
+  // Lienzo movible: anclado izquierda/derecha y ancho arrastrable (persistido).
+  const [dock, setDock] = useState<'left' | 'right'>(() => (localStorage.getItem('cwp_ws_dock') as 'left' | 'right') || 'right');
+  const [wsWidth, setWsWidth] = useState<number>(() => Number(localStorage.getItem('cwp_ws_width')) || 0);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const toggleDock = useCallback(() => {
+    setDock((d) => {
+      const next = d === 'right' ? 'left' : 'right';
+      localStorage.setItem('cwp_ws_dock', next);
+      return next;
+    });
+  }, []);
+
+  const startResize = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    const container = containerRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    const fromRight = localStorage.getItem('cwp_ws_dock') !== 'left';
+    const move = (ev: MouseEvent) => {
+      const px = fromRight ? rect.right - ev.clientX : ev.clientX - rect.left;
+      const w = Math.max(320, Math.min(px, rect.width * 0.75));
+      setWsWidth(w);
+      localStorage.setItem('cwp_ws_width', String(Math.round(w)));
+    };
+    const up = () => {
+      document.removeEventListener('mousemove', move);
+      document.removeEventListener('mouseup', up);
+    };
+    document.addEventListener('mousemove', move);
+    document.addEventListener('mouseup', up);
+  }, []);
 
 
   const editFile = useCallback(
@@ -175,8 +207,48 @@ export function ChatSessionHost({
   }
   if (!session) return null;
 
+  const divider = (
+    <Box
+      role="separator"
+      aria-orientation="vertical"
+      onMouseDown={startResize}
+      sx={{ width: 6, flexShrink: 0, cursor: 'col-resize', '&:hover': { bgcolor: 'action.hover' }, display: { xs: 'none', md: 'block' } }}
+    />
+  );
+
+  const workspacePane = workspaceOpen ? (
+    <Box
+      sx={{
+        width: { xs: '100%', md: wsWidth ? `${wsWidth}px` : '48%' },
+        minWidth: { md: 320 },
+        maxWidth: { md: '75%' },
+        flexShrink: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: 0,
+      }}
+    >
+      <AgentWorkspace
+        sessionId={session.id}
+        openApps={openApps}
+        activeKey={activeKey}
+        onActivate={setActiveKey}
+        onOpenApp={openApp}
+        onCloseApp={(key) => setOpenApps((prev) => prev.filter((a) => a.key !== key))}
+        onClose={() => setWorkspaceOpen(false)}
+        refreshKey={refreshKey}
+        onSendMessage={(text) => sendRef.current?.(text)}
+        focusArtifactId={focusArtifactId}
+        dock={dock}
+        onToggleDock={toggleDock}
+      />
+    </Box>
+  ) : null;
+
   return (
-    <Box sx={{ flex: 1, minHeight: 0, display: 'flex' }}>
+    <Box ref={containerRef} sx={{ flex: 1, minHeight: 0, display: 'flex' }}>
+      {dock === 'left' && workspacePane}
+      {dock === 'left' && workspaceOpen && divider}
       <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', position: 'relative' }}>
         <ChatPanel
           session={session}
@@ -204,22 +276,8 @@ export function ChatSessionHost({
           </Tooltip>
         )}
       </Box>
-      {workspaceOpen && (
-        <Box sx={{ width: { xs: '100%', md: '48%' }, minWidth: { md: 420 }, flexShrink: 0, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-          <AgentWorkspace
-            sessionId={session.id}
-            openApps={openApps}
-            activeKey={activeKey}
-            onActivate={setActiveKey}
-            onOpenApp={openApp}
-            onCloseApp={(key) => setOpenApps((prev) => prev.filter((a) => a.key !== key))}
-            onClose={() => setWorkspaceOpen(false)}
-            refreshKey={refreshKey}
-            onSendMessage={(text) => sendRef.current?.(text)}
-            focusArtifactId={focusArtifactId}
-          />
-        </Box>
-      )}
+      {dock === 'right' && workspaceOpen && divider}
+      {dock === 'right' && workspacePane}
     </Box>
   );
 }

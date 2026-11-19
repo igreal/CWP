@@ -134,7 +134,7 @@ def update_artifact(
     session: ConversationSession,
     artifact_id: str,
     *,
-    content: str,
+    content: str | None = None,
     base_version: int | None,
     author: str,
     title: str | None = None,
@@ -147,9 +147,13 @@ def update_artifact(
             409,
             {"artifact": artifact_out(a)},
         )
-    content = _check_content(content)
     if title is not None and title.strip():
         a.title = title.strip()[:200]
+    if content is None:
+        a.updated_by = author
+        a.updated_at = datetime.utcnow()
+        return a
+    content = _check_content(content)
     if content == (a.content or "") and title is None:
         return a
     a.content = content

@@ -29,7 +29,7 @@ class ArtifactCreateIn(BaseModel):
 
 
 class ArtifactUpdateIn(BaseModel):
-    content: str
+    content: str | None = None
     base_version: int | None = None
     title: str | None = None
 

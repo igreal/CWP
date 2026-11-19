@@ -162,9 +162,8 @@ function CollabSurface({
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, gap: 1, p: 1.5 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Typography sx={{ fontWeight: 600, flex: 1 }}>{artifact.title}</Typography>
         <Chip size="small" label={peers > 1 ? `${peers} editando` : 'solo tú'} />
-        <Typography sx={{ fontSize: 12, color: colors.text.secondary }}>{status}</Typography>
+        <Typography sx={{ fontSize: 12, color: colors.text.secondary, flex: 1 }}>{status}</Typography>
       </Box>
       {notice && (
         <Alert severity="info" onClose={() => setNotice('')}>

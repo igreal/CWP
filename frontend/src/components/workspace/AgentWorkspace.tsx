@@ -2,9 +2,11 @@
  * Lienzo del agente (CWP10): pantallas MCP Apps y artefactos coeditables junto a la conversación.
  * Toda escritura pasa por el diálogo único de confirmación.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Box, Button, Chip, IconButton, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
+import { MutableRefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import EditIcon from '@mui/icons-material/Edit';
+import OpenWithIcon from '@mui/icons-material/OpenWith';
 import { apiService } from '../../services/api';
 import { OFFICE_KINDS, OpenApp, WorkspaceAction, WorkspaceApp, WorkspaceArtifact } from '../../types/workspace';
 import { colors } from '../../theme/designTokens';
@@ -18,12 +20,21 @@ const ARTIFACTS_TAB = '__artefactos__';
 const POLL_MS = 4000;
 
 type Resolver = { resolve: (r: Record<string, unknown>) => void; reject: (e: Error) => void };
+export type EditorApi = { dirty: () => boolean; save: () => Promise<boolean> };
 
 function authorLabel(actor: string) {
   return actor === 'agent' ? 'agente' : 'usuario';
 }
 
-function ArtifactEditor({ sessionId, artifactId }: { sessionId: string; artifactId: string }) {
+function ArtifactEditor({
+  sessionId,
+  artifactId,
+  apiRef,
+}: {
+  sessionId: string;
+  artifactId: string;
+  apiRef?: MutableRefObject<EditorApi | null>;
+}) {
   const [artifact, setArtifact] = useState<WorkspaceArtifact | null>(null);
   const [draft, setDraft] = useState('');
   const [dirty, setDirty] = useState(false);
@@ -32,6 +43,8 @@ function ArtifactEditor({ sessionId, artifactId }: { sessionId: string; artifact
   const versionRef = useRef(0);
   const dirtyRef = useRef(false);
   dirtyRef.current = dirty;
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
 
   const load = useCallback(async () => {
     const a = await apiService.getWorkspaceArtifact(sessionId, artifactId);
@@ -41,6 +54,38 @@ function ArtifactEditor({ sessionId, artifactId }: { sessionId: string; artifact
       setDraft(a.content ?? '');
     }
   }, [sessionId, artifactId]);
+
+  const save = useCallback(async (): Promise<boolean> => {
+    try {
+      setStatus('Guardando…');
+      const a = await apiService.updateWorkspaceArtifact(sessionId, artifactId, {
+        content: draftRef.current,
+        base_version: versionRef.current,
+      });
+      versionRef.current = a.version;
+      setArtifact(a);
+      setDirty(false);
+      setStatus(`Guardado · v${a.version}`);
+      return true;
+    } catch (err) {
+      const data = (err as { response?: { status?: number; data?: { artifact?: WorkspaceArtifact } } }).response;
+      if (data?.status === 409 && data.data?.artifact) {
+        setConflict(data.data.artifact);
+        setStatus('');
+      } else setStatus('No se pudo guardar.');
+      return false;
+    }
+  }, [sessionId, artifactId]);
+  const saveRef = useRef(save);
+  saveRef.current = save;
+
+  useEffect(() => {
+    if (!apiRef) return undefined;
+    apiRef.current = { dirty: () => dirtyRef.current, save: () => saveRef.current() };
+    return () => {
+      apiRef.current = null;
+    };
+  }, [apiRef]);
 
   useEffect(() => {
     versionRef.current = 0;
@@ -53,35 +98,16 @@ function ArtifactEditor({ sessionId, artifactId }: { sessionId: string; artifact
 
   useEffect(() => {
     if (!dirty || conflict) return undefined;
-    const t = window.setTimeout(async () => {
-      try {
-        setStatus('Guardando…');
-        const a = await apiService.updateWorkspaceArtifact(sessionId, artifactId, {
-          content: draft,
-          base_version: versionRef.current,
-        });
-        versionRef.current = a.version;
-        setArtifact(a);
-        setDirty(false);
-        setStatus(`Guardado · v${a.version}`);
-      } catch (err) {
-        const data = (err as { response?: { status?: number; data?: { artifact?: WorkspaceArtifact } } }).response;
-        if (data?.status === 409 && data.data?.artifact) {
-          setConflict(data.data.artifact);
-          setStatus('');
-        } else setStatus('No se pudo guardar.');
-      }
-    }, 800);
+    const t = window.setTimeout(() => void saveRef.current(), 800);
     return () => window.clearTimeout(t);
-  }, [draft, dirty, conflict, sessionId, artifactId]);
+  }, [draft, dirty, conflict]);
 
   if (!artifact) return <Typography sx={{ p: 2, color: colors.text.secondary }}>{status || 'Cargando…'}</Typography>;
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, p: 1.5, gap: 1 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Typography sx={{ fontWeight: 600, flex: 1 }}>{artifact.title}</Typography>
         <Chip size="small" label={`v${artifact.version} · ${authorLabel(artifact.updated_by)}`} />
-        <Typography sx={{ fontSize: 12, color: colors.text.secondary }}>{status}</Typography>
+        <Typography sx={{ fontSize: 12, color: colors.text.secondary, flex: 1 }}>{status}</Typography>
       </Box>
       {conflict && (
         <Alert
@@ -130,6 +156,8 @@ export function AgentWorkspace({
   refreshKey,
   onSendMessage,
   focusArtifactId,
+  dock,
+  onToggleDock,
 }: {
   sessionId: string;
   openApps: OpenApp[];
@@ -142,6 +170,9 @@ export function AgentWorkspace({
   onSendMessage?: (text: string) => void;
   /** Artefacto a mostrar (p. ej. un Office recién abierto desde el chat). */
   focusArtifactId?: string | null;
+  /** Lado donde está el lienzo; el botón «mover» lo intercambia. */
+  dock?: 'left' | 'right';
+  onToggleDock?: () => void;
 }) {
   const [artifacts, setArtifacts] = useState<WorkspaceArtifact[]>([]);
   const [selectedArtifact, setSelectedArtifact] = useState<string | null>(null);
@@ -151,6 +182,10 @@ export function AgentWorkspace({
   const [collabDown, setCollabDown] = useState(false);
   const onCollabFallback = useCallback(() => setCollabDown(true), []);
   const resolvers = useRef(new Map<string, Resolver>());
+  const editorApi = useRef<EditorApi | null>(null);
+  const [renaming, setRenaming] = useState(false);
+  const [renameDraft, setRenameDraft] = useState('');
+  const [closeAsk, setCloseAsk] = useState(false);
 
   const refresh = useCallback(() => {
     apiService.listWorkspaceArtifacts(sessionId).then(setArtifacts).catch(() => undefined);
@@ -215,7 +250,34 @@ export function AgentWorkspace({
   };
 
   const currentArtifact = selectedArtifact ?? artifacts[0]?.id ?? null;
+  const currentArtifactObj = artifacts.find((a) => a.id === currentArtifact) ?? null;
   const tabValue = activeKey === ARTIFACTS_TAB || openApps.some((a) => a.key === activeKey) ? activeKey : ARTIFACTS_TAB;
+
+  const commitRename = async () => {
+    const t = renameDraft.trim();
+    setRenaming(false);
+    if (!t || !currentArtifactObj || t === currentArtifactObj.title) return;
+    try {
+      await apiService.updateWorkspaceArtifact(sessionId, currentArtifactObj.id, { title: t, base_version: currentArtifactObj.version });
+      refresh();
+    } catch {
+      /* si la versión quedó desfasada se conserva el título antiguo */
+    }
+  };
+
+  const closeArtifact = () => {
+    if (editorApi.current?.dirty()) {
+      setCloseAsk(true);
+      return;
+    }
+    setSelectedArtifact(null);
+  };
+
+  const doClose = async (save: boolean) => {
+    setCloseAsk(false);
+    if (save && editorApi.current && !(await editorApi.current.save())) return;
+    setSelectedArtifact(null);
+  };
 
   return (
     <Box component="aside" aria-label="Lienzo del agente" sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, borderLeft: `1px solid ${colors.border.subtle}`, bgcolor: colors.background.paper }}>
@@ -243,6 +305,13 @@ export function AgentWorkspace({
             />
           ))}
         </Tabs>
+        {onToggleDock && (
+          <Tooltip title={dock === 'left' ? 'Mover el lienzo a la derecha' : 'Mover el lienzo a la izquierda'}>
+            <IconButton size="small" onClick={onToggleDock} aria-label="Mover el lienzo de lado">
+              <OpenWithIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        )}
         <Tooltip title="Ocultar lienzo">
           <IconButton size="small" onClick={onClose} aria-label="Ocultar lienzo">
             <CloseIcon fontSize="small" />
@@ -308,13 +377,50 @@ export function AgentWorkspace({
                   ))}
               </Box>
             )}
+            {currentArtifactObj && (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, px: 1.5, pt: 1, minWidth: 0 }}>
+                {renaming ? (
+                  <TextField
+                    size="small"
+                    autoFocus
+                    fullWidth
+                    value={renameDraft}
+                    onChange={(e) => setRenameDraft(e.target.value)}
+                    onBlur={() => void commitRename()}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') void commitRename();
+                      if (e.key === 'Escape') setRenaming(false);
+                    }}
+                  />
+                ) : (
+                  <>
+                    <Typography
+                      sx={{ fontWeight: 600, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                      title={currentArtifactObj.title}
+                    >
+                      {currentArtifactObj.title}
+                    </Typography>
+                    <Tooltip title="Cambiar el nombre">
+                      <IconButton size="small" onClick={() => { setRenameDraft(currentArtifactObj.title); setRenaming(true); }} aria-label="Cambiar el nombre del artefacto">
+                        <EditIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
+                  </>
+                )}
+                <Tooltip title="Cerrar el fichero">
+                  <IconButton size="small" onClick={closeArtifact} aria-label="Cerrar el fichero">
+                    <CloseIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </Box>
+            )}
             {currentArtifact && OFFICE_KINDS.includes((artifacts.find((a) => a.id === currentArtifact)?.kind ?? '') as never) ? (
               <OfficeArtifactEditor sessionId={sessionId} artifact={artifacts.find((a) => a.id === currentArtifact)!} />
             ) : currentArtifact ? (
               !collabDown && ['markdown', 'html'].includes(artifacts.find((a) => a.id === currentArtifact)?.kind ?? '') ? (
                 <CollabArtifactEditor key={currentArtifact} sessionId={sessionId} artifactId={currentArtifact} onFallback={onCollabFallback} />
               ) : (
-                <ArtifactEditor sessionId={sessionId} artifactId={currentArtifact} />
+                <ArtifactEditor sessionId={sessionId} artifactId={currentArtifact} apiRef={editorApi} />
               )
             ) : (
               <Typography sx={{ p: 2, color: colors.text.secondary, fontSize: 14 }}>
@@ -333,6 +439,22 @@ export function AgentWorkspace({
           settle(a, null);
         }}
       />
+
+      <Dialog open={closeAsk} onClose={() => setCloseAsk(false)}>
+        <DialogTitle>Cerrar «{currentArtifactObj?.title}»</DialogTitle>
+        <DialogContent>
+          <Typography>Hay cambios sin guardar. ¿Quieres guardarlos antes de cerrar el fichero?</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setCloseAsk(false)}>Cancelar</Button>
+          <Button color="warning" onClick={() => void doClose(false)}>
+            Cerrar sin guardar
+          </Button>
+          <Button variant="contained" onClick={() => void doClose(true)}>
+            Guardar y cerrar
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

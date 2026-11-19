@@ -69,8 +69,7 @@ export function OfficeArtifactEditor({ sessionId, artifact }: { sessionId: strin
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 480, p: 1.5, gap: 1 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Typography sx={{ fontWeight: 600, flex: 1 }}>{artifact.title}</Typography>
-        <Typography sx={{ fontSize: 12, color: colors.text.secondary }}>v{artifact.version}</Typography>
+        <Typography sx={{ fontSize: 12, color: colors.text.secondary, flex: 1 }}>v{artifact.version}</Typography>
         <Button size="small" onClick={download} disabled={!artifact.file_id}>
           Descargar
         </Button>
