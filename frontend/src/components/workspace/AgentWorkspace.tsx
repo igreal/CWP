@@ -10,6 +10,7 @@ import { OpenApp, WorkspaceAction, WorkspaceApp, WorkspaceArtifact } from '../..
 import { colors } from '../../theme/designTokens';
 import { ConfirmActionDialog } from './ConfirmActionDialog';
 import { McpAppFrame } from './McpAppFrame';
+import { CollabArtifactEditor } from './CollabArtifactEditor';
 
 const ARTIFACTS_TAB = '__artefactos__';
 const POLL_MS = 4000;
@@ -141,6 +142,9 @@ export function AgentWorkspace({
   const [selectedArtifact, setSelectedArtifact] = useState<string | null>(null);
   const [apps, setApps] = useState<WorkspaceApp[]>([]);
   const [pending, setPending] = useState<WorkspaceAction[]>([]);
+  // Sin servidor de coedición (o artefactos no textuales) se usa el editor por versiones.
+  const [collabDown, setCollabDown] = useState(false);
+  const onCollabFallback = useCallback(() => setCollabDown(true), []);
   const resolvers = useRef(new Map<string, Resolver>());
 
   const refresh = useCallback(() => {
@@ -260,7 +264,11 @@ export function AgentWorkspace({
               </Box>
             )}
             {currentArtifact ? (
-              <ArtifactEditor sessionId={sessionId} artifactId={currentArtifact} />
+              !collabDown && ['markdown', 'html'].includes(artifacts.find((a) => a.id === currentArtifact)?.kind ?? '') ? (
+                <CollabArtifactEditor key={currentArtifact} sessionId={sessionId} artifactId={currentArtifact} onFallback={onCollabFallback} />
+              ) : (
+                <ArtifactEditor sessionId={sessionId} artifactId={currentArtifact} />
+              )
             ) : (
               <Typography sx={{ p: 2, color: colors.text.secondary, fontSize: 14 }}>
                 Aún no hay artefactos. Pide al agente un documento o crea uno.

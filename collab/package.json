@@ -1,0 +1,19 @@
+{
+  "name": "cwp-collab",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "CWP10 · servidor de coedición Yjs (y-websocket) con token firmado por el backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "jsonwebtoken": "9.0.3",
+    "lib0": "0.2.114",
+    "ws": "8.18.3",
+    "y-protocols": "1.0.7",
+    "yjs": "13.6.33"
+  }
+}

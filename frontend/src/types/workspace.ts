@@ -63,3 +63,11 @@ export interface OpenApp {
 export type ToolCallOutcome =
   | { status: 'done'; result: Record<string, unknown> }
   | { status: 'confirmation_required'; action: WorkspaceAction };
+
+export interface CollabTicket {
+  room: string;
+  token: string;
+  url: string;
+  expires_in: number;
+  user: { name: string; color: string };
+}

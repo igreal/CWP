@@ -94,6 +94,16 @@ def update_artifact(session_id: str, artifact_id: str, body: ArtifactUpdateIn, d
     return W.artifact_out(a)
 
 
+@router.get("/sessions/{session_id}/workspace/artifacts/{artifact_id}/collab")
+def artifact_collab(session_id: str, artifact_id: str, db: Session = Depends(get_db),
+                    user: User = Depends(_require_inbox_user)):
+    session = _session(db, session_id, user)
+    try:
+        return W.collab_ticket(db, session, user, artifact_id)
+    except W.WorkspaceError as exc:
+        return _error(exc)
+
+
 @router.get("/sessions/{session_id}/workspace/artifacts/{artifact_id}/versions")
 def artifact_versions(session_id: str, artifact_id: str, db: Session = Depends(get_db),
                       user: User = Depends(_require_inbox_user)):

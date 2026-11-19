@@ -134,3 +134,19 @@ def test_escritura_del_agente_en_chat_queda_pendiente_y_rechazo_avisa(db, chat):
     W.reject_action(db, chat.session, chat.user, payload["id_accion"], "no toca")
     nota = db.query(ConversationMessage).filter(ConversationMessage.session_id == chat.session.id).all()
     assert len(nota) == 1 and "rechazada" in nota[0].content_html.lower()
+
+
+def test_ticket_de_coedicion_firma_la_sala(db, chat):
+    from jose import jwt
+
+    from app.core.config import settings
+
+    a = W.create_artifact(db, chat.session, title="Doc", content="x", author=W.user_actor(chat.user))
+    db.commit()
+    t = W.collab_ticket(db, chat.session, chat.user, str(a.id))
+    claims = jwt.decode(t["token"], settings.COLLAB_SECRET or settings.JWT_SECRET, algorithms=["HS256"],
+                        audience=W.COLLAB_AUDIENCE)
+    assert claims["room"] == t["room"] == f"artifact-{a.id}" and claims["sub"] == str(chat.user.id)
+    hoja = W.create_artifact(db, chat.session, title="Hoja", kind="sheet", author="agent")
+    with pytest.raises(W.WorkspaceError):
+        W.collab_ticket(db, chat.session, chat.user, str(hoja.id))

@@ -20,6 +20,10 @@ export default defineConfig(({ mode }) => {
         interval: 1000,
       },
       proxy: {
+        '/collab': {
+          target: process.env.VITE_COLLAB_TARGET || env.VITE_COLLAB_TARGET || 'ws://127.0.0.1:1234',
+          ws: true,
+        },
         '/api': {
           target: proxyTarget,
           changeOrigin: true,

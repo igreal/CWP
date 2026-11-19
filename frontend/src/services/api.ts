@@ -67,7 +67,7 @@ import {
 import { normalizeDashboardSummary } from '../utils/dashboardSummary';
 import { dropJsonContentTypeForFormData } from '../utils/formDataRequest';
 
-import type { ToolCallOutcome, UiResource, WorkspaceAction, WorkspaceApp, WorkspaceArtifact } from '../types/workspace';
+import type { CollabTicket, ToolCallOutcome, UiResource, WorkspaceAction, WorkspaceApp, WorkspaceArtifact } from '../types/workspace';
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 /** Tope absoluto de una consulta con streaming activo (5 min). */
 const CHAT_STREAM_MAX_DURATION_MS = 300_000;
@@ -1194,6 +1194,11 @@ class ApiService {
     body: { content: string; base_version: number; title?: string },
   ): Promise<WorkspaceArtifact> {
     const { data } = await this.api.put(`/inbox/sessions/${sessionId}/workspace/artifacts/${artifactId}`, body);
+    return data;
+  }
+
+  async getArtifactCollabTicket(sessionId: string, artifactId: string): Promise<CollabTicket> {
+    const { data } = await this.api.get(`/inbox/sessions/${sessionId}/workspace/artifacts/${artifactId}/collab`);
     return data;
   }
 
