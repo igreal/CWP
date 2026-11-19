@@ -28,14 +28,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import CloseIcon from '@mui/icons-material/Close';
-import PauseCircleOutlineIcon from '@mui/icons-material/PauseCircleOutline';
-import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
-import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
-import AddIcon from '@mui/icons-material/Add';
-import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
+import { ChatsCircle, Info, PauseCircle, PaperPlaneTilt, PencilSimple, Plus, ShieldCheck, X } from '@phosphor-icons/react';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import {
@@ -201,7 +194,7 @@ export function MensajeriaPage() {
               </Box>
             }
           >
-            <InfoOutlinedIcon sx={{ fontSize: 18, color: 'text.secondary', cursor: 'help' }} />
+            <Info size={18} weight="bold" color={colors.text.secondary} style={{ cursor: 'help' }} />
           </Tooltip>
         </Box>
         <KpiCompactStrip
@@ -250,7 +243,7 @@ export function MensajeriaPage() {
           />
           <RefreshButton onClick={() => void load()} />
           {canEdit && (
-            <CorporateButton colorVariant="primary" size="small" startIcon={<SendOutlinedIcon />} onClick={() => setSendOpen(true)}>
+            <CorporateButton colorVariant="primary" size="small" startIcon={<PaperPlaneTilt size={18} weight="bold" />} onClick={() => setSendOpen(true)}>
               Enviar mensaje
             </CorporateButton>
           )}
@@ -290,7 +283,7 @@ export function MensajeriaPage() {
             {canEdit && (
               <Tooltip title="Nuevo canal">
                 <IconButton size="small" sx={{ ml: 'auto', mt: 0.75 }} onClick={() => setChannelDialog('nuevo')}>
-                  <AddIcon fontSize="small" />
+                  <Plus size={18} weight="bold" />
                 </IconButton>
               </Tooltip>
             )}
@@ -310,12 +303,12 @@ export function MensajeriaPage() {
                 <>
                   {c.pausado && (
                     <Tooltip title="Pausado: sus mensajes esperan en cola">
-                      <PauseCircleOutlineIcon sx={{ fontSize: 16, color: colors.warning.main }} />
+                      <PauseCircle size={16} weight="bold" color={colors.warning.main} />
                     </Tooltip>
                   )}
                   {c.requiere_aprobacion && (
                     <Tooltip title="Cada mensaje necesita aprobación">
-                      <VerifiedUserOutlinedIcon sx={{ fontSize: 16, color: colors.info.main }} />
+                      <ShieldCheck size={16} weight="bold" color={colors.info.main} />
                     </Tooltip>
                   )}
                   {canEdit && (
@@ -327,7 +320,7 @@ export function MensajeriaPage() {
                       }}
                       aria-label={`Editar #${c.slug}`}
                     >
-                      <EditOutlinedIcon sx={{ fontSize: 15 }} />
+                      <PencilSimple size={15} weight="bold" />
                     </IconButton>
                   )}
                 </>
@@ -402,7 +395,7 @@ export function MensajeriaPage() {
               </Box>
             ) : messages.length === 0 ? (
               <EmptyState
-                icon={<ForumOutlinedIcon />}
+                icon={<ChatsCircle size={40} weight="duotone" />}
                 title="Sin mensajes"
                 description="Cuando los agentes se escriban entre sí (o les escribas tú), el tráfico aparecerá aquí."
               />
@@ -619,7 +612,7 @@ function MessageDrawer({
             <Chip size="small" variant="outlined" label={BUS_KIND_LABEL[m.tipo] || m.tipo} />
             {m.prioridad !== 'normal' && <Chip size="small" variant="outlined" label={`prioridad ${m.prioridad}`} />}
             <IconButton sx={{ ml: 'auto' }} onClick={onClose} aria-label="Cerrar">
-              <CloseIcon />
+              <X size={20} weight="bold" />
             </IconButton>
           </Box>
           {m.retenido_por && <Alert severity="warning">Retenido: {m.retenido_por}</Alert>}

@@ -11,13 +11,7 @@ import {
   Typography,
   useMediaQuery,
 } from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import LogoutIcon from '@mui/icons-material/Logout';
-import MenuOpenIcon from '@mui/icons-material/MenuOpen';
-import MenuIcon from '@mui/icons-material/Menu';
-import StarIcon from '@mui/icons-material/Star';
-import StarBorderIcon from '@mui/icons-material/StarBorder';
-import WidgetsOutlinedIcon from '@mui/icons-material/WidgetsOutlined';
+import { CaretDown, List, SidebarSimple, SignOut, SquaresFour, Star } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { ChatTabsProvider } from '../contexts/ChatTabsContext';
@@ -215,7 +209,7 @@ export function ConsolaLayout() {
               aria-label={collapsed ? 'Mostrar menú lateral' : 'Ocultar menú lateral'}
               aria-expanded={!collapsed}
             >
-              {collapsed ? <MenuIcon fontSize="small" /> : <MenuOpenIcon fontSize="small" />}
+              {collapsed ? <List size={18} weight="bold" /> : <SidebarSimple size={18} weight="bold" mirrored />}
             </IconButton>
           </Tooltip>
           <Typography sx={{ ...monoLabelSx, color: colors.text.disabled }}>
@@ -256,7 +250,7 @@ export function ConsolaLayout() {
               logout();
             }}
           >
-            <LogoutIcon fontSize="small" sx={{ mr: 1 }} />
+            <SignOut size={16} weight="bold" style={{ marginRight: 8 }} />
             Cerrar sesión
           </MenuItem>
         </Menu>
@@ -516,7 +510,7 @@ function NavSections({
                 '&:hover': { color: colors.sidebar.text },
               }}
             >
-              <StarIcon sx={{ fontSize: 13, color: colors.sidebar.activeAccent }} />
+              <Star size={13} weight="fill" color={colors.sidebar.activeAccent} />
               {item.label}
             </Box>
           ))}
@@ -549,11 +543,12 @@ function NavSections({
               <Typography className="nav-section-label" sx={{ ...monoLabelSx, color: colors.sidebar.textDisabled, transition: `color ${fx.duration.fast}ms ease-out` }}>
                 {group.section}
               </Typography>
-              <ExpandMoreIcon
+              <CaretDown
+                size={15}
+                weight="bold"
                 className="nav-section-chevron"
-                sx={{
-                  fontSize: 15,
-                  color: colors.sidebar.textDisabled,
+                color={colors.sidebar.textDisabled}
+                style={{
                   transform: open ? 'rotate(0deg)' : 'rotate(-90deg)',
                   transition: `transform ${fx.duration.base}ms ${fx.ease}, color ${fx.duration.fast}ms ease-out`,
                 }}
@@ -614,7 +609,7 @@ function NavSections({
                         sx={{ p: 0.25, opacity: fav ? 1 : 0.25, color: colors.sidebar.activeAccent,
                               '&:hover': { opacity: 1, bgcolor: 'transparent' } }}
                       >
-                        {fav ? <StarIcon sx={{ fontSize: 14 }} /> : <StarBorderIcon sx={{ fontSize: 14 }} />}
+                        {fav ? <Star size={14} weight="fill" /> : <Star size={14} weight="bold" />}
                       </IconButton>
                     </Box>
                   );
@@ -713,7 +708,7 @@ function BottomNav({
           font: 'inherit',
         }}
       >
-        <WidgetsOutlinedIcon sx={{ fontSize: 21 }} />
+        <SquaresFour size={21} weight="bold" />
         <Typography sx={{ fontFamily: typography.fontFamilyMono, fontSize: '9px', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
           Menú
         </Typography>

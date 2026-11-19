@@ -6,8 +6,7 @@
  */
 import { useState } from 'react';
 import { Box, Button, Divider, ListItemIcon, ListItemText, Menu, MenuItem, Tooltip, Typography } from '@mui/material';
-import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
-import CheckIcon from '@mui/icons-material/Check';
+import { ArrowsLeftRight, Check } from '@phosphor-icons/react';
 import { useWorkspace } from '../../contexts/WorkspaceContext';
 import { contrastText } from '../../services/workspaceApi';
 import { colors, typography } from '../../theme/designTokens';
@@ -188,7 +187,7 @@ export function ContextSwitcher() {
         <Button
           size="small"
           variant="outlined"
-          startIcon={<SwapHorizIcon fontSize="small" />}
+          startIcon={<ArrowsLeftRight size={16} weight="bold" />}
           onClick={(e) => setAnchor(e.currentTarget)}
           disabled={busy}
           sx={{ textTransform: 'none', maxWidth: 260 }}
@@ -209,7 +208,7 @@ export function ContextSwitcher() {
               <Box sx={{ width: 14, height: 14, borderRadius: '3px', bgcolor: d.color }} />
             </ListItemIcon>
             <ListItemText primary={d.name} secondary={d.label} />
-            {d.id === info.department?.id && <CheckIcon fontSize="small" />}
+            {d.id === info.department?.id && <Check size={16} weight="bold" />}
           </MenuItem>
         ))}
         <Divider />
@@ -220,7 +219,7 @@ export function ContextSwitcher() {
               <TenantLogo src={t.logo} name={t.name} size={20} />
             </ListItemIcon>
             <ListItemText primary={t.name} secondary={t.slug} />
-            {t.id === info.tenant?.id && <CheckIcon fontSize="small" />}
+            {t.id === info.tenant?.id && <Check size={16} weight="bold" />}
           </MenuItem>
         ))}
       </Menu>

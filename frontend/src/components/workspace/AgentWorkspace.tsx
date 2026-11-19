@@ -4,11 +4,7 @@
  */
 import { MutableRefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
-import BookmarkAddOutlinedIcon from '@mui/icons-material/BookmarkAddOutlined';
-import CloseIcon from '@mui/icons-material/Close';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import EditIcon from '@mui/icons-material/Edit';
-import OpenWithIcon from '@mui/icons-material/OpenWith';
+import { ArrowsLeftRight, BookmarkSimple, PencilSimple, Trash, X } from '@phosphor-icons/react';
 import { apiService } from '../../services/api';
 import { OFFICE_KINDS, OpenApp, WorkspaceAction, WorkspaceApp, WorkspaceArtifact } from '../../types/workspace';
 import { colors } from '../../theme/designTokens';
@@ -331,8 +327,8 @@ export function AgentWorkspace({
               label={
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                   {app.title}
-                  <CloseIcon
-                    fontSize="inherit"
+                  <X
+                    size="1em"
                     aria-label={`Cerrar ${app.title}`}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -347,13 +343,13 @@ export function AgentWorkspace({
         {onToggleDock && (
           <Tooltip title={dock === 'left' ? 'Mover el lienzo a la derecha' : 'Mover el lienzo a la izquierda'}>
             <IconButton size="small" onClick={onToggleDock} aria-label="Mover el lienzo de lado">
-              <OpenWithIcon fontSize="small" />
+              <ArrowsLeftRight size={18} weight="bold" />
             </IconButton>
           </Tooltip>
         )}
         <Tooltip title="Ocultar lienzo">
           <IconButton size="small" onClick={onClose} aria-label="Ocultar lienzo">
-            <CloseIcon fontSize="small" />
+            <X size={16} weight="bold" />
           </IconButton>
         </Tooltip>
       </Box>
@@ -446,7 +442,7 @@ export function AgentWorkspace({
                     </Typography>
                     <Tooltip title="Cambiar el nombre">
                       <IconButton size="small" onClick={() => { setRenameDraft(currentArtifactObj.title); setRenaming(true); }} aria-label="Cambiar el nombre del artefacto">
-                        <EditIcon fontSize="small" />
+                        <PencilSimple size={16} weight="bold" />
                       </IconButton>
                     </Tooltip>
                   </>
@@ -454,18 +450,18 @@ export function AgentWorkspace({
                 {currentArtifactObj.kind === 'html' && (
                   <Tooltip title="Guardar como app del departamento (se publica al momento)">
                     <IconButton size="small" onClick={() => void saveHtmlAsApp()} aria-label="Guardar como app del departamento">
-                      <BookmarkAddOutlinedIcon fontSize="small" />
+                      <BookmarkSimple size={18} weight="bold" />
                     </IconButton>
                   </Tooltip>
                 )}
                 <Tooltip title="Borrar el fichero">
                   <IconButton size="small" onClick={() => setDeleteAsk(true)} aria-label="Borrar el fichero">
-                    <DeleteOutlineIcon fontSize="small" />
+                    <Trash size={16} weight="bold" />
                   </IconButton>
                 </Tooltip>
                 <Tooltip title="Cerrar el fichero">
                   <IconButton size="small" onClick={closeArtifact} aria-label="Cerrar el fichero">
-                    <CloseIcon fontSize="small" />
+                    <X size={16} weight="bold" />
                   </IconButton>
                 </Tooltip>
               </Box>

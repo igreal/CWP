@@ -10,7 +10,7 @@
  */
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Box, IconButton, ToggleButton, ToggleButtonGroup, Tooltip } from '@mui/material';
-import RefreshIcon from '@mui/icons-material/Refresh';
+import { ArrowClockwise } from '@phosphor-icons/react';
 import { apiService } from '../../services/api';
 import { WorkspaceAction, WorkspaceArtifact } from '../../types/workspace';
 import { HtmlAppFrame } from './HtmlAppFrame';
@@ -59,7 +59,7 @@ export default function HtmlArtifactView({
         {mode === 'vista' && (
           <Tooltip title="Recargar la composición">
             <IconButton size="small" onClick={() => setReloadKey((k) => k + 1)} aria-label="Recargar la composición">
-              <RefreshIcon fontSize="small" />
+              <ArrowClockwise size={16} weight="bold" />
             </IconButton>
           </Tooltip>
         )}

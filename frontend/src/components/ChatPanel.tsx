@@ -8,11 +8,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
-import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
-import CloseIcon from '@mui/icons-material/Close';
-import OpenInFullIcon from '@mui/icons-material/OpenInFull';
-import RestartAltIcon from '@mui/icons-material/RestartAlt';
+import { ArrowCounterClockwise, ArrowUp, CornersOut, Paperclip, X } from '@phosphor-icons/react';
 import { type MutableRefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { apiService } from '../services/api';
 import { ChatMessage, ChatSession, ChatStreamEvent, ChatUsage } from '../types/inbox';
@@ -421,7 +417,7 @@ export function ChatPanel({
                 aria-label="Nueva conversación"
                 disabled={sending || resetting}
               >
-                <RestartAltIcon />
+                <ArrowCounterClockwise size={20} weight="bold" />
               </IconButton>
             </span>
           </Tooltip>
@@ -429,13 +425,13 @@ export function ChatPanel({
         {onFullscreen && (
           <Tooltip title="Vista completa">
             <IconButton onClick={onFullscreen} size="small" aria-label="Vista completa">
-              <OpenInFullIcon />
+              <CornersOut size={20} weight="bold" />
             </IconButton>
           </Tooltip>
         )}
         {onClose && (
           <IconButton onClick={onClose} size="small" aria-label="Cerrar chat">
-            <CloseIcon />
+            <X size={20} weight="bold" />
           </IconButton>
         )}
       </Box>
@@ -650,7 +646,7 @@ export function ChatPanel({
                 disabled={sending || resetting}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <AttachFileIcon fontSize="small" />
+                <Paperclip size={18} weight="bold" />
               </IconButton>
             </span>
           </Tooltip>
@@ -720,7 +716,7 @@ export function ChatPanel({
                   '&.Mui-disabled': { bgcolor: colors.background.button, color: colors.text.disabled },
                 }}
               >
-                <ArrowUpwardIcon fontSize="small" />
+                <ArrowUp size={18} weight="bold" />
               </IconButton>
             </span>
           </Tooltip>

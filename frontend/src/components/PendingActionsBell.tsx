@@ -1,5 +1,5 @@
 import { Badge, Box, Divider, IconButton, Menu, MenuItem, Tooltip, Typography } from '@mui/material';
-import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
+import { Bell } from '@phosphor-icons/react';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { bandejaApi, Notice, noticeHref, sinceLabel } from '../services/busApi';
@@ -61,7 +61,7 @@ export function PendingActionsBell() {
           }}
         >
           <Badge badgeContent={unread} color={pending ? 'error' : 'primary'} max={9}>
-            <NotificationsNoneIcon sx={{ fontSize: 22 }} />
+            <Bell size={22} weight="bold" />
           </Badge>
         </IconButton>
       </Tooltip>
