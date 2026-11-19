@@ -38,7 +38,9 @@ def build_workspace_tool_schemas() -> list[dict[str, Any]]:
             "Para Word/Excel/PowerPoint pasa id_fichero (un fichero de la conversación) o el tipo "
             "document/sheet/presentation para uno en blanco: se abre en el editor Office."),
             {"titulo": {"type": "string"},
-             "tipo": {"type": "string", "enum": list(ARTIFACT_KINDS), "description": "markdown (por defecto), html, document, sheet o presentation."},
+             "tipo": {"type": "string", "enum": list(ARTIFACT_KINDS),
+                      "description": "markdown (por defecto), html (se renderiza vivo en el lienzo: composiciones "
+                                     "con JS y gráficos interactivos, librerías por CDN), document, sheet o presentation."},
              "contenido": {"type": "string", "description": "Texto del documento (markdown/html)."},
              "id_fichero": {"type": "string", "description": "file_id de un .docx/.xlsx/.pptx de la conversación."}},
             ["titulo"]),
@@ -71,6 +73,9 @@ def workspace_prompt_section() -> str:
         "La conversación tiene un lienzo con artefactos que el usuario ve y edita a la vez que tú. "
         "Cuando el resultado sea un documento que el usuario va a revisar o retocar, créalo con "
         f"{T_CREAR} en vez de pegarlo entero en el chat, y en el chat resume qué has hecho. "
+        "Para una composición de datos o texto con gráficos interactivos (dashboard, comparativas, "
+        "exploración de datos) usa el tipo html: se renderiza vivo en el lienzo — documento completo "
+        "con JavaScript y librerías por CDN (Chart.js, ECharts…); el JS corre aislado, sin acceso a la app. "
         f"Antes de modificar un artefacto, léelo con {T_LEER}: el usuario puede haberlo cambiado."
     )
 

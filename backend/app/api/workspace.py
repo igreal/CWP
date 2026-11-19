@@ -102,6 +102,18 @@ def update_artifact(session_id: str, artifact_id: str, body: ArtifactUpdateIn, d
     return W.artifact_out(a)
 
 
+@router.delete("/sessions/{session_id}/workspace/artifacts/{artifact_id}", status_code=204)
+def delete_artifact(session_id: str, artifact_id: str, db: Session = Depends(get_db),
+                    user: User = Depends(_require_inbox_csrf)):
+    session = _session(db, session_id, user)
+    try:
+        W.delete_artifact(db, session, artifact_id, user)
+    except W.WorkspaceError as exc:
+        return _error(exc)
+    db.commit()
+    return Response(status_code=204)
+
+
 @router.post("/sessions/{session_id}/workspace/artifacts/office", status_code=201)
 def create_office_artifact(session_id: str, body: OfficeArtifactIn, db: Session = Depends(get_db),
                            user: User = Depends(_require_inbox_csrf)):

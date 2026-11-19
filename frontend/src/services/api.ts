@@ -1197,6 +1197,10 @@ class ApiService {
     return data;
   }
 
+  async deleteWorkspaceArtifact(sessionId: string, artifactId: string): Promise<void> {
+    await this.api.delete(`/inbox/sessions/${sessionId}/workspace/artifacts/${artifactId}`);
+  }
+
   async createOfficeArtifact(
     sessionId: string,
     body: { kind?: string; file_id?: string; title?: string },

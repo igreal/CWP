@@ -164,6 +164,32 @@ def update_artifact(
     return a
 
 
+def delete_artifact(db: Session, session: ConversationSession, artifact_id: str, user: User | None = None) -> None:
+    """Borra el artefacto, su historial de versiones y, si ya nadie lo referencia,
+    el ConversationFile + blob asociados (p. ej. binarios Office)."""
+    a = get_artifact(db, session, artifact_id)
+    title = a.title
+    file_id = a.file_id
+    db.delete(a)
+    db.flush()
+    if file_id:
+        still_used = db.query(WorkspaceArtifact).filter(WorkspaceArtifact.file_id == file_id).count()
+        still_used += db.query(WorkspaceArtifactVersion).filter(WorkspaceArtifactVersion.file_id == file_id).count()
+        if not still_used:
+            from app.models.conversation_file import ConversationFile
+            from app.services.run_file_storage import RunFileStorageError, get_run_file_storage
+
+            cf = db.get(ConversationFile, file_id)
+            if cf is not None:
+                if cf.storage_ref:
+                    try:
+                        get_run_file_storage().delete(cf.storage_ref)
+                    except (RunFileStorageError, OSError):
+                        pass
+                db.delete(cf)
+    _audit(db, session, user, "artifact_delete", f"artefacto '{title}' ({artifact_id})")
+
+
 def list_versions(db: Session, session: ConversationSession, artifact_id: str) -> list[dict[str, Any]]:
     a = get_artifact(db, session, artifact_id)
     return [

@@ -5,6 +5,7 @@
 import { MutableRefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import EditIcon from '@mui/icons-material/Edit';
 import OpenWithIcon from '@mui/icons-material/OpenWith';
 import { apiService } from '../../services/api';
@@ -14,6 +15,7 @@ import { ConfirmActionDialog } from './ConfirmActionDialog';
 import { McpAppFrame } from './McpAppFrame';
 import { CollabArtifactEditor } from './CollabArtifactEditor';
 import { OfficeArtifactEditor } from './OfficeArtifactEditor';
+import HtmlArtifactView from './HtmlArtifactView';
 import { A2uiSurface } from './A2uiSurface';
 
 const ARTIFACTS_TAB = '__artefactos__';
@@ -186,6 +188,7 @@ export function AgentWorkspace({
   const [renaming, setRenaming] = useState(false);
   const [renameDraft, setRenameDraft] = useState('');
   const [closeAsk, setCloseAsk] = useState(false);
+  const [deleteAsk, setDeleteAsk] = useState(false);
 
   const refresh = useCallback(() => {
     apiService.listWorkspaceArtifacts(sessionId).then(setArtifacts).catch(() => undefined);
@@ -239,10 +242,17 @@ export function AgentWorkspace({
     }
   };
 
-  const createArtifact = async (kind: 'markdown' | 'document' | 'sheet' | 'presentation' = 'markdown') => {
+  const createArtifact = async (kind: 'markdown' | 'html' | 'document' | 'sheet' | 'presentation' = 'markdown') => {
     const a =
-      kind === 'markdown'
-        ? await apiService.createWorkspaceArtifact(sessionId, { title: 'Documento sin título', content: '' })
+      kind === 'markdown' || kind === 'html'
+        ? await apiService.createWorkspaceArtifact(sessionId, {
+            title: kind === 'html' ? 'Composición sin título' : 'Documento sin título',
+            kind,
+            content:
+              kind === 'html'
+                ? '<!doctype html>\n<html lang="es">\n<head><meta charset="utf-8"></head>\n<body>\n</body>\n</html>\n'
+                : '',
+          })
         : await apiService.createOfficeArtifact(sessionId, { kind, title: 'Sin título' });
     setArtifacts((prev) => [...prev, a]);
     setSelectedArtifact(a.id);
@@ -277,6 +287,20 @@ export function AgentWorkspace({
     setCloseAsk(false);
     if (save && editorApi.current && !(await editorApi.current.save())) return;
     setSelectedArtifact(null);
+  };
+
+  const doDelete = async () => {
+    if (!currentArtifactObj) return;
+    const id = currentArtifactObj.id;
+    setDeleteAsk(false);
+    try {
+      await apiService.deleteWorkspaceArtifact(sessionId, id);
+      setArtifacts((prev) => prev.filter((a) => a.id !== id));
+      if (selectedArtifact === id) setSelectedArtifact(null);
+      refresh();
+    } catch {
+      window.alert('No se pudo borrar el artefacto.');
+    }
   };
 
   return (
@@ -357,6 +381,7 @@ export function AgentWorkspace({
                 />
               ))}
               <Button size="small" onClick={() => void createArtifact()}>+ Texto</Button>
+              <Button size="small" onClick={() => void createArtifact('html')}>+ HTML</Button>
               <Button size="small" onClick={() => void createArtifact('document')}>+ Word</Button>
               <Button size="small" onClick={() => void createArtifact('sheet')}>+ Excel</Button>
               <Button size="small" onClick={() => void createArtifact('presentation')}>+ PowerPoint</Button>
@@ -407,6 +432,11 @@ export function AgentWorkspace({
                     </Tooltip>
                   </>
                 )}
+                <Tooltip title="Borrar el fichero">
+                  <IconButton size="small" onClick={() => setDeleteAsk(true)} aria-label="Borrar el fichero">
+                    <DeleteOutlineIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
                 <Tooltip title="Cerrar el fichero">
                   <IconButton size="small" onClick={closeArtifact} aria-label="Cerrar el fichero">
                     <CloseIcon fontSize="small" />
@@ -414,8 +444,21 @@ export function AgentWorkspace({
                 </Tooltip>
               </Box>
             )}
-            {currentArtifact && OFFICE_KINDS.includes((artifacts.find((a) => a.id === currentArtifact)?.kind ?? '') as never) ? (
-              <OfficeArtifactEditor sessionId={sessionId} artifact={artifacts.find((a) => a.id === currentArtifact)!} />
+            {currentArtifact && OFFICE_KINDS.includes((currentArtifactObj?.kind ?? '') as never) ? (
+              <OfficeArtifactEditor sessionId={sessionId} artifact={currentArtifactObj!} />
+            ) : currentArtifact && currentArtifactObj?.kind === 'html' ? (
+              <HtmlArtifactView
+                key={currentArtifact}
+                sessionId={sessionId}
+                artifact={currentArtifactObj}
+                codeEditor={
+                  !collabDown ? (
+                    <CollabArtifactEditor sessionId={sessionId} artifactId={currentArtifact} onFallback={onCollabFallback} />
+                  ) : (
+                    <ArtifactEditor sessionId={sessionId} artifactId={currentArtifact} apiRef={editorApi} />
+                  )
+                }
+              />
             ) : currentArtifact ? (
               !collabDown && ['markdown', 'html'].includes(artifacts.find((a) => a.id === currentArtifact)?.kind ?? '') ? (
                 <CollabArtifactEditor key={currentArtifact} sessionId={sessionId} artifactId={currentArtifact} onFallback={onCollabFallback} />
@@ -452,6 +495,19 @@ export function AgentWorkspace({
           </Button>
           <Button variant="contained" onClick={() => void doClose(true)}>
             Guardar y cerrar
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={deleteAsk} onClose={() => setDeleteAsk(false)}>
+        <DialogTitle>Borrar «{currentArtifactObj?.title}»</DialogTitle>
+        <DialogContent>
+          <Typography>Se borrará el artefacto, su historial de versiones y el fichero asociado. No se puede deshacer.</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteAsk(false)}>Cancelar</Button>
+          <Button color="error" variant="contained" onClick={() => void doDelete()}>
+            Borrar
           </Button>
         </DialogActions>
       </Dialog>
