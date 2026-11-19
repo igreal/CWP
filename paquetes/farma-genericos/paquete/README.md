@@ -14,3 +14,9 @@ idioma: es-ES
 Laboratorio farmacéutico ficticio de medicamentos genéricos (demo comercial de CWP): fabricación propia de sólidos orales, cartera de 180 referencias, venta en oficina de farmacia y hospital. Operación GxP con 8 puestos directivos humanos y 17 Digital Workers supervisados.
 
 Datos ficticios con fines de demostración.
+
+## Notas relacionadas
+- [[paquetes/farma-genericos/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/farma-genericos/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]
+- [[MCP-LIMS]]
+- [[implantacion]]

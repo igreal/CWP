@@ -11,7 +11,7 @@ idioma: es-ES
 
 # Subacuático.com — Paquete de organización para CWP
 
-Paquete para instanciar en **CWP** una empresa de **generación de contenidos sintéticos y agencia especializada en buceo**, construida sobre el medio **subacuatico.com** (blog de puntos de inmersión, especies marinas y centros de buceo, y su canal de YouTube). La operan **Digital Workers (DW)** supervisados por un equipo humano reducido con responsabilidad editorial, creativa y científica.
+Paquete para instanciar en **CWP** una empresa de **generación de [[contenidos]] sintéticos y agencia especializada en buceo**, construida sobre el medio **[[subacuatico]].com** (blog de puntos de inmersión, especies marinas y centros de buceo, y su canal de YouTube). La operan **Digital Workers (DW)** supervisados por un equipo humano reducido con responsabilidad editorial, creativa y científica.
 
 Todo es Markdown con *frontmatter* YAML homogéneo, pensado para que el importador de CWP lea los metadatos y cargue el cuerpo como instrucciones o conocimiento.
 
@@ -43,3 +43,9 @@ Todo es Markdown con *frontmatter* YAML homogéneo, pensado para que el importad
 4. `00-organizacion/05-orquestacion.md`
 5. `01-agentes/` (empezar por DW-00)
 6. `07-implantacion/01-hoja-de-ruta.md`
+
+## Notas relacionadas
+- [[paquetes/subacuatico/paquete/00-organizacion/01-empresa|01-empresa]]
+- [[paquetes/subacuatico/paquete/00-organizacion/03-roles-humanos|03-roles-humanos]]
+- [[paquetes/subacuatico/paquete/00-organizacion/04-gobierno-y-guardarrailes|04-gobierno-y-guardarrailes]]
+- [[03-checklist-importacion]]

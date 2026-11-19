@@ -49,7 +49,7 @@ tareas ejecutadas / en ejecución / pendientes / bloqueadas y la lista de bloque
 
 Fuentes del estado (`GET /org/processes/{id}/live?dias=7`):
 
-- **Seguimiento** (frontmatter `seguimiento` del SOP-01): lee `BacklogSubacuatico` con
+- **Seguimiento** (frontmatter `seguimiento` del [[SOP-01]]): lee `BacklogSubacuatico` con
   `mcp-sheets · sheets_consultar` (caché 60 s; «Actualizar» fuerza lectura). Cada fila se coloca
   en un paso por `Estado` → pasos candidatos, desempatando con `Responsable actual` (DW-xx/HUM-xx).
   `Devuelto` = retrabajo (bloqueo); sin cambios > `bloqueo_horas` (48 h) = bloqueada.
@@ -66,3 +66,9 @@ El refresco es automático cada 15 s (pausable). La URL `?vista=vivo` abre direc
 - `SUBACUATICO_MODO_PUBLICACION=privado` (por defecto): WordPress en borrador, YouTube privado, Instagram retenido, TikTok SELF_ONLY.
 - Los conectores rechazan pies de foto y descripciones sin divulgación cuando la pieza tiene afiliación, patrocinio o IA.
 - Solo DW-06 tiene tools de publicación; `gmail_enviar` no se concede a nadie; las tools no borran.
+
+## Notas relacionadas
+- [[plan-2bajocero]]
+- [[subacuatico]]
+- [[paquetes/subacuatico-afiliados/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[paquetes/subacuatico-afiliados/paquete/05-procedimientos/SOP-01-proceso-publicacion|SOP-01-proceso-publicacion]]

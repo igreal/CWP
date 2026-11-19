@@ -63,3 +63,9 @@ Para volver atrás: `python cwp_load.py restore --fichero backups/cwp-AAAAMMDD-H
 ## Requisitos
 
 Python 3.10+, `psycopg` 3 y `PyYAML`. `pg_dump` es opcional (la copia JSON se hace siempre). pgvector es opcional (sin él, los embeddings se guardan como JSON).
+
+## Notas relacionadas
+- [[cwp-5.0]]
+- [[plan-2bajocero]]
+- [[paquetes/subacuatico-afiliados/paquete/07-implantacion/01-puesta-en-marcha|01-puesta-en-marcha]]
+- [[03-checklist-importacion]]

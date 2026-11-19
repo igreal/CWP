@@ -146,3 +146,9 @@ estado: borrador
 | [SK-PROPUESTA-COMERCIAL](SK-PROPUESTA-COMERCIAL.md) | Propuesta comercial | bajo | DW-14 |
 | [SK-MEDIA-KIT](SK-MEDIA-KIT.md) | Media kit | bajo | DW-14 |
 | [SK-FACTURAR-COBRAR](SK-FACTURAR-COBRAR.md) | Facturar y cobrar | medio | DW-17 |
+
+## Notas relacionadas
+- [[paquetes/subacuatico/paquete/00-organizacion/02-organigrama|02-organigrama]]
+- [[MCP-DAM]]
+- [[paquetes/subacuatico/paquete/03-mcp/MCP-RAG|MCP-RAG]]
+- [[07-catalogo-servicios-tarifas]]
