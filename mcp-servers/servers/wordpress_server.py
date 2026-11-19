@@ -19,6 +19,7 @@ import os
 import re
 import sys
 import threading
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
@@ -80,6 +81,84 @@ def _ids_taxonomia(nombres: str, tax: str) -> list[int]:
         else:
             raise ValueError(f"La categoría «{n}» no existe en WordPress (consulta wp_taxonomias).")
     return ids
+
+
+_GUTENBERG_TAGS = {
+    "p": ("paragraph", None), "ul": ("list", None), "ol": ("list", {"ordered": True}),
+    "blockquote": ("quote", None), "figure": (None, None), "table": ("table", None), "img": ("image", None),
+    "hr": ("separator", None), "pre": ("code", None),
+}
+_VOID = {"img", "hr", "br"}
+
+
+class _TopLevel(HTMLParser):
+    """Parte el HTML del cuerpo en elementos de primer nivel (posición en el texto original)."""
+
+    def __init__(self, text: str):
+        super().__init__(convert_charrefs=False)
+        self.text, self.depth, self.start, self.tag, self.parts = text, 0, None, None, []
+        self._lines = [0]
+        for line in text.splitlines(keepends=True):
+            self._lines.append(self._lines[-1] + len(line))
+
+    def _pos(self) -> int:
+        line, col = self.getpos()
+        return self._lines[line - 1] + col
+
+    def handle_starttag(self, tag, attrs):
+        if self.depth == 0:
+            self.start, self.tag = self._pos(), tag
+        if tag in _VOID:
+            if self.depth == 0:
+                self.parts.append((tag, self.start, self._pos() + len(self.get_starttag_text() or "")))
+            return
+        self.depth += 1
+
+    def handle_startendtag(self, tag, attrs):
+        if self.depth == 0:
+            self.parts.append((tag, self._pos(), self._pos() + len(self.get_starttag_text() or "")))
+
+    def handle_endtag(self, tag):
+        if tag in _VOID or self.depth == 0:
+            return
+        self.depth -= 1
+        if self.depth == 0 and self.start is not None:
+            end = self.text.find(">", self._pos()) + 1
+            self.parts.append((self.tag, self.start, end))
+            self.start = None
+
+
+def a_gutenberg(contenido: str) -> str:
+    """HTML «plano» (p. ej. exportado del editor por bloques de CWP) → bloques Gutenberg.
+
+    Si el HTML ya trae comentarios ``<!-- wp:… -->`` se respeta tal cual. Lo que no tiene
+    equivalente claro va como bloque HTML personalizado, para que el editor no lo rompa.
+    """
+    if not contenido or "<!-- wp:" in contenido:
+        return contenido
+    parser = _TopLevel(contenido)
+    parser.feed(contenido)
+    parser.close()
+    bloques: list[str] = []
+    for tag, ini, fin in parser.parts:
+        trozo = contenido[ini:fin].strip()
+        if not trozo:
+            continue
+        if re.fullmatch(r"h[1-6]", tag):
+            nivel = int(tag[1])
+            nombre, attrs = "heading", ({"level": nivel} if nivel != 2 else None)
+        elif tag == "figure":
+            nombre = "table" if "<table" in trozo.lower() else "image" if "<img" in trozo.lower() else "html"
+            attrs = None
+        else:
+            nombre, attrs = _GUTENBERG_TAGS.get(tag, ("html", None))
+        if tag == "img":
+            trozo = f'<figure class="wp-block-image">{trozo}</figure>'
+        elif tag == "table":
+            trozo = f'<figure class="wp-block-table">{trozo}</figure>'
+        abre = f"<!-- wp:{nombre}{' ' + json.dumps(attrs) if attrs else ''} -->"
+        bloques.append(f"{abre}\n{trozo}\n<!-- /wp:{nombre} -->")
+    return "\n\n".join(bloques) if bloques else contenido
 
 
 def validar_html(contenido: str) -> list[str]:
@@ -349,13 +428,17 @@ def wp_copia_local(id_entrada: int = 0, estado: str = "", busqueda: str = "", ma
 @mcp.tool(name="wp_crear_borrador")
 @tenant_tool
 def wp_crear_borrador(pieza: str, titulo: str, html_contenido: str, extracto: str = "", slug: str = "",
-                      categorias: str = "", etiquetas: str = "", imagen_destacada_id: int = 0) -> str:
+                      categorias: str = "", etiquetas: str = "", imagen_destacada_id: int = 0,
+                      bloques_gutenberg: bool = True) -> str:
     """Crea el artículo en BORRADOR (nunca publica) y guarda articulo.html en la carpeta de la pieza.
     html_contenido: cuerpo en HTML (h2/h3, p, ul, table, figure); sin <h1>. Los enlaces de afiliado
     llevan rel="sponsored noopener". extracto = meta descripción (≤ 155 caracteres).
-    categorias/etiquetas: nombres separados por comas. Si la pieza ya tiene borrador, usa wp_actualizar_entrada."""
+    categorias/etiquetas: nombres separados por comas. Si la pieza ya tiene borrador, usa wp_actualizar_entrada.
+    bloques_gutenberg (por defecto sí): convierte el HTML plano en bloques del editor de WordPress."""
     try:
         pieza = S.validar_pieza(pieza)
+        if bloques_gutenberg:
+            html_contenido = a_gutenberg(html_contenido)
         previo = (S.metadatos(pieza).get("wordpress") or {}).get("id")
         if previo:
             raise ValueError(f"La pieza {pieza} ya tiene la entrada {previo}: usa wp_actualizar_entrada.")
@@ -382,11 +465,14 @@ def wp_crear_borrador(pieza: str, titulo: str, html_contenido: str, extracto: st
 @tenant_tool
 def wp_actualizar_entrada(id_entrada: int, pieza: str = "", titulo: str = "", html_contenido: str = "", extracto: str = "",
                           categorias: str = "", etiquetas: str = "", imagen_destacada_id: int = 0,
-                          permitir_publicada: bool = False) -> str:
+                          permitir_publicada: bool = False, bloques_gutenberg: bool = True) -> str:
     """Actualiza una entrada. Por defecto solo borradores, pendientes o programadas; para tocar una ya
     publicada (corregir un dato, cambiar un enlace roto) pasa permitir_publicada=true y deja constancia
-    del motivo en el backlog."""
+    del motivo en el backlog. bloques_gutenberg (por defecto sí): el HTML plano se convierte en bloques;
+    el que ya trae comentarios <!-- wp: --> se respeta."""
     try:
+        if bloques_gutenberg and html_contenido:
+            html_contenido = a_gutenberg(html_contenido)
         actual = W.call("GET", f"/posts/{int(id_entrada)}", params={"context": "edit"})
         if actual["status"] == "publish" and not permitir_publicada:
             raise PermissionError("La entrada ya está publicada: repite con permitir_publicada=true si la corrección está aprobada.")
