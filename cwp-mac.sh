@@ -168,11 +168,12 @@ ensure_datos() {
 }
 
 bump_version() {  # incrementa el parche de VERSION antes de compilar: la consola muestra el build
-  local f=VERSION v
-  v=$(cat "$f" 2>/dev/null || echo "6.0.0")
+  local f=VERSION v suffix=""
+  v=$(cat "$f" 2>/dev/null || echo "10.1.0")
+  [[ "$v" == *-* ]] && { suffix="-${v##*-}"; v="${v%%-*}"; }
   local base="${v%.*}" par="${v##*.}"
-  [[ "$par" =~ ^[0-9]+$ ]] || { echo "$v" > "$f"; return; }
-  echo "$base.$((par + 1))" > "$f"
+  [[ "$par" =~ ^[0-9]+$ ]] || { echo "${v}${suffix}" > "$f"; return; }
+  echo "${base}.$((par + 1))${suffix}" > "$f"
   say "Versión de build: $(cat "$f")"
 }
 
