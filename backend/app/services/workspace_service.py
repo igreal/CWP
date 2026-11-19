@@ -11,8 +11,9 @@ confirma; la decisión y el resultado quedan auditados.
 from __future__ import annotations
 
 import json
+import hashlib
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -72,6 +73,7 @@ def artifact_out(a: WorkspaceArtifact, *, with_content: bool = True) -> dict[str
         "kind": a.kind,
         "title": a.title,
         "version": a.version,
+        "file_id": str(a.file_id) if a.file_id else None,
         "created_by": a.created_by,
         "updated_by": a.updated_by,
         "created_at": a.created_at.isoformat() if a.created_at else None,
@@ -165,6 +167,40 @@ def list_versions(db: Session, session: ConversationSession, artifact_id: str) -
          "chars": len(v.content or "")}
         for v in a.versions
     ]
+
+
+COLLAB_KINDS = ("markdown", "html")
+COLLAB_AUDIENCE = "cwp-collab"
+
+
+def collab_room(artifact: WorkspaceArtifact) -> str:
+    return f"artifact-{artifact.id}"
+
+
+def _collab_color(user_id: str) -> str:
+    return "#" + hashlib.sha256(str(user_id).encode()).hexdigest()[:6]
+
+
+def collab_ticket(db: Session, session: ConversationSession, user: User, artifact_id: str) -> dict[str, Any]:
+    """Token corto para entrar en la sala de coedición de un artefacto (servidor collab)."""
+    from jose import jwt
+
+    from app.core.config import settings
+
+    a = get_artifact(db, session, artifact_id)
+    if a.kind not in COLLAB_KINDS:
+        raise WorkspaceError("Este artefacto no se coedita con el editor de texto", 400)
+    minutes = max(1, int(settings.COLLAB_TOKEN_MINUTES or 60))
+    room = collab_room(a)
+    name = (user.display_name or user.email or "usuario")[:80]
+    token = jwt.encode(
+        {"room": room, "sub": str(user.id), "name": name, "aud": COLLAB_AUDIENCE,
+         "exp": datetime.utcnow() + timedelta(minutes=minutes)},
+        settings.COLLAB_SECRET or settings.JWT_SECRET,
+        algorithm="HS256",
+    )
+    return {"room": room, "token": token, "url": settings.COLLAB_PUBLIC_URL, "expires_in": minutes * 60,
+            "user": {"name": name, "color": _collab_color(str(user.id))}}
 
 
 # ─────────────────────────── tools de la sesión ───────────────────────────

@@ -1,3 +1,4 @@
+import type { A2uiSurfaceSpec } from '../utils/a2ui';
 export interface InboxItem {
   id: string;
   slug: string;
@@ -67,6 +68,7 @@ export interface ContentBlock {
   resource_uri?: string;
   tool_input?: Record<string, unknown>;
   tool_result?: Record<string, unknown> | null;
+  surface?: A2uiSurfaceSpec;
 }
 
 export interface ChatSessionFile {

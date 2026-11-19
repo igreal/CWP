@@ -67,7 +67,7 @@ import {
 import { normalizeDashboardSummary } from '../utils/dashboardSummary';
 import { dropJsonContentTypeForFormData } from '../utils/formDataRequest';
 
-import type { ToolCallOutcome, UiResource, WorkspaceAction, WorkspaceApp, WorkspaceArtifact } from '../types/workspace';
+import type { CollabTicket, DepartmentApp, OfficeConfig, ToolCallOutcome, UiResource, WorkspaceAction, WorkspaceApp, WorkspaceArtifact } from '../types/workspace';
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 /** Tope absoluto de una consulta con streaming activo (5 min). */
 const CHAT_STREAM_MAX_DURATION_MS = 300_000;
@@ -1194,6 +1194,54 @@ class ApiService {
     body: { content: string; base_version: number; title?: string },
   ): Promise<WorkspaceArtifact> {
     const { data } = await this.api.put(`/inbox/sessions/${sessionId}/workspace/artifacts/${artifactId}`, body);
+    return data;
+  }
+
+  async createOfficeArtifact(
+    sessionId: string,
+    body: { kind?: string; file_id?: string; title?: string },
+  ): Promise<WorkspaceArtifact> {
+    const { data } = await this.api.post(`/inbox/sessions/${sessionId}/workspace/artifacts/office`, body);
+    return data;
+  }
+
+  async getOfficeConfig(sessionId: string, artifactId: string): Promise<OfficeConfig> {
+    const { data } = await this.api.get(`/inbox/sessions/${sessionId}/workspace/artifacts/${artifactId}/office`);
+    return data;
+  }
+
+  async listDepartmentApps(): Promise<{ apps: DepartmentApp[]; can_approve: boolean; user_id: string }> {
+    const { data } = await this.api.get('/department-apps');
+    return data;
+  }
+
+  async getDepartmentApp(appId: string): Promise<DepartmentApp | undefined> {
+    const { apps } = await this.listDepartmentApps();
+    return apps.find((a) => a.id === appId);
+  }
+
+  async createDepartmentApp(body: { session_id: string; name: string; kind: string; spec: Record<string, unknown> }): Promise<DepartmentApp> {
+    const { data } = await this.api.post('/department-apps', body);
+    return data;
+  }
+
+  async submitDepartmentApp(appId: string): Promise<DepartmentApp> {
+    const { data } = await this.api.post(`/department-apps/${appId}/submit`, {});
+    return data;
+  }
+
+  async decideDepartmentApp(appId: string, approve: boolean, note = ''): Promise<DepartmentApp> {
+    const { data } = await this.api.post(`/department-apps/${appId}/${approve ? 'approve' : 'reject'}`, { note });
+    return data;
+  }
+
+  async openDepartmentApp(appId: string): Promise<{ session_id: string; app: DepartmentApp }> {
+    const { data } = await this.api.post(`/department-apps/${appId}/open`, {});
+    return data;
+  }
+
+  async getArtifactCollabTicket(sessionId: string, artifactId: string): Promise<CollabTicket> {
+    const { data } = await this.api.get(`/inbox/sessions/${sessionId}/workspace/artifacts/${artifactId}/collab`);
     return data;
   }
 

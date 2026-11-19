@@ -1,3 +1,5 @@
+import type { A2uiSurfaceSpec } from '../utils/a2ui';
+
 export type ArtifactKind = 'markdown' | 'html' | 'sheet' | 'document' | 'presentation';
 
 export interface WorkspaceArtifact {
@@ -10,6 +12,7 @@ export interface WorkspaceArtifact {
   updated_by: string;
   created_at: string | null;
   updated_at: string | null;
+  file_id?: string | null;
   content?: string;
 }
 
@@ -53,6 +56,9 @@ export interface UiResource {
 /** Pantalla abierta en el lienzo (MCP Apps). `tool_result` null = la pantalla lo vuelve a pedir. */
 export interface OpenApp {
   key: string;
+  /** mcp_app (pantalla ui:// del MCP) o a2ui (pantalla declarativa del agente). */
+  kind?: 'mcp_app' | 'a2ui';
+  surface?: A2uiSurfaceSpec;
   tool: string;
   server?: string;
   title: string;
@@ -63,3 +69,36 @@ export interface OpenApp {
 export type ToolCallOutcome =
   | { status: 'done'; result: Record<string, unknown> }
   | { status: 'confirmation_required'; action: WorkspaceAction };
+
+export interface CollabTicket {
+  room: string;
+  token: string;
+  url: string;
+  expires_in: number;
+  user: { name: string; color: string };
+}
+
+export interface OfficeConfig {
+  enabled: boolean;
+  api_url?: string;
+  version?: number;
+  config?: Record<string, unknown>;
+}
+
+export const OFFICE_KINDS = ['document', 'sheet', 'presentation'] as const;
+export const OFFICE_EXTENSIONS = /\.(docx?|odt|rtf|xlsx?|ods|csv|pptx?|odp)$/i;
+
+export interface DepartmentApp {
+  id: string;
+  agent_id: string;
+  name: string;
+  description: string | null;
+  kind: 'mcp_app' | 'a2ui';
+  spec: { tool?: string; server?: string; tool_input?: Record<string, unknown>; surface?: A2uiSurfaceSpec };
+  status: 'draft' | 'pending' | 'published' | 'rejected';
+  created_by: string;
+  approved_by: string | null;
+  decided_at: string | null;
+  decision_note: string | null;
+  created_at: string | null;
+}

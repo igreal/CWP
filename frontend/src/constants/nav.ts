@@ -1,5 +1,6 @@
 import type { SvgIconComponent } from '@mui/icons-material';
 import InboxIcon from '@mui/icons-material/Inbox';
+import AppsIcon from '@mui/icons-material/Apps';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import ManageSearchIcon from '@mui/icons-material/ManageSearch';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
@@ -29,6 +30,7 @@ export const CWP_NAV = [
     items: [
       { id: 'inbox', label: 'Mi inbox', path: '/app/inbox', icon: InboxIcon },
       { id: 'chats', label: 'Chats', path: '/app/chats', icon: ForumOutlinedIcon },
+      { id: 'apps', label: 'Apps del departamento', path: '/app/apps', icon: AppsIcon },
       { id: 'mensajeria', label: 'Mensajería', path: '/app/mensajeria', icon: ForumIcon },
       { id: 'expedientes', label: 'Expedientes', path: '/app/expedientes', icon: FolderSharedIcon },
       { id: 'constelacion', label: 'Constelación', path: '/app/constelacion', icon: ScatterPlotIcon },
@@ -94,7 +96,7 @@ export type NavItem = {
 };
 
 /** Entradas que no son pestañas con permiso propio: se resuelven aquí. */
-const NAV_ALIASES: Partial<Record<CWPTabId, CWPTabId>> = { empresa: 'config', programadas: 'agentes', expedientes: 'inbox', chats: 'inbox' };
+const NAV_ALIASES: Partial<Record<CWPTabId, CWPTabId>> = { empresa: 'config', programadas: 'agentes', expedientes: 'inbox', chats: 'inbox', apps: 'inbox' };
 
 export function getVisibleNav(
   canViewTab: (id: CWPTabId) => boolean,

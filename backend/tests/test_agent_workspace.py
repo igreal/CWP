@@ -46,7 +46,14 @@ def chat(db: Session):
     from app.models.workspace import WorkspaceAction, WorkspaceArtifact
 
     db.rollback()
-    for model in (AuditEvent, WorkspaceAction, WorkspaceArtifact, ConversationMessage):
+    from app.models.conversation_file import ConversationFile
+    from app.models.workspace import WorkspaceArtifactVersion
+
+    ids = [a.id for a in db.query(WorkspaceArtifact).filter(WorkspaceArtifact.session_id == session.id)]
+    if ids:
+        db.query(WorkspaceArtifactVersion).filter(WorkspaceArtifactVersion.artifact_id.in_(ids)).delete(
+            synchronize_session=False)
+    for model in (AuditEvent, WorkspaceAction, WorkspaceArtifact, ConversationMessage, ConversationFile):
         db.query(model).filter(model.session_id == session.id).delete(synchronize_session=False)
     db.query(ConversationSession).filter(ConversationSession.id == session.id).delete(synchronize_session=False)
     db.commit()
@@ -134,3 +141,63 @@ def test_escritura_del_agente_en_chat_queda_pendiente_y_rechazo_avisa(db, chat):
     W.reject_action(db, chat.session, chat.user, payload["id_accion"], "no toca")
     nota = db.query(ConversationMessage).filter(ConversationMessage.session_id == chat.session.id).all()
     assert len(nota) == 1 and "rechazada" in nota[0].content_html.lower()
+
+
+def test_ticket_de_coedicion_firma_la_sala(db, chat):
+    from jose import jwt
+
+    from app.core.config import settings
+
+    a = W.create_artifact(db, chat.session, title="Doc", content="x", author=W.user_actor(chat.user))
+    db.commit()
+    t = W.collab_ticket(db, chat.session, chat.user, str(a.id))
+    claims = jwt.decode(t["token"], settings.COLLAB_SECRET or settings.JWT_SECRET, algorithms=["HS256"],
+                        audience=W.COLLAB_AUDIENCE)
+    assert claims["room"] == t["room"] == f"artifact-{a.id}" and claims["sub"] == str(chat.user.id)
+    hoja = W.create_artifact(db, chat.session, title="Hoja", kind="sheet", author="agent")
+    with pytest.raises(W.WorkspaceError):
+        W.collab_ticket(db, chat.session, chat.user, str(hoja.id))
+
+
+def test_office_en_blanco_callback_versiona_y_valida_firma(db, chat, monkeypatch):
+    from jose import jwt
+
+    from app.core.config import settings
+    from app.models.conversation_file import ConversationFile
+    from app.services import workspace_office as O
+
+    monkeypatch.setattr(settings, "ONLYOFFICE_ENABLED", True)
+    monkeypatch.setattr(settings, "ONLYOFFICE_PUBLIC_URL", "http://office.test")
+    a = O.create_office_artifact(db, chat.session, author=W.user_actor(chat.user), kind="sheet", title="Ventas")
+    db.commit()
+    assert a.kind == "sheet" and a.file_id and a.title == "Ventas"
+    cfg = O.editor_config(db, chat.session, chat.user, str(a.id))
+    secret = settings.ONLYOFFICE_JWT_SECRET or settings.JWT_SECRET
+    doc = cfg["config"]["document"]
+    assert cfg["enabled"] and doc["fileType"] == "xlsx" and doc["key"] == f"{a.id}-v1"
+    assert jwt.decode(cfg["config"]["token"], secret, algorithms=["HS256"])["documentType"] == "cell"
+    t = doc["url"].split("?t=")[1]
+    assert O.verify_cwp_token(t, str(a.id), "download")["tid"] == str(a.tenant_id)
+    with pytest.raises(W.WorkspaceError):
+        O.verify_cwp_token(t, str(a.id), "callback")
+
+    body = {"token": jwt.encode({"status": 2, "key": f"{a.id}-v1", "url": "http://office.test/cache/x.xlsx",
+                                 "users": [str(chat.user.id)]}, secret, algorithm="HS256")}
+    assert O.handle_callback(db, a, body, None, downloader=lambda url: b"PK-nuevo") == {"error": 0}
+    assert a.version == 2 and a.updated_by == f"user:{chat.user.id}"
+    assert db.get(ConversationFile, a.file_id).size_bytes == len(b"PK-nuevo")
+    with pytest.raises(W.WorkspaceError):
+        O.handle_callback(db, a, {"token": jwt.encode({"status": 2, "key": "otro-v1"}, secret)}, None,
+                          downloader=lambda url: b"x")
+    with pytest.raises(W.WorkspaceError):
+        O.handle_callback(db, a, {"status": 2, "key": f"{a.id}-v2"}, None, downloader=lambda url: b"x")
+    with pytest.raises(W.WorkspaceError):
+        O._download_saved("http://169.254.169.254/latest")
+
+
+def test_office_desactivado_no_expone_config(db, chat):
+    from app.services import workspace_office as O
+
+    a = O.create_office_artifact(db, chat.session, author="agent", kind="document")
+    db.commit()
+    assert O.editor_config(db, chat.session, chat.user, str(a.id)) == {"enabled": False}

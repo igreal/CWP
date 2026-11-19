@@ -17,6 +17,7 @@ from app.core.db_types import GUID, PortableJSON
 from app.core.tenancy import TenantScoped
 
 ARTIFACT_KINDS = ("markdown", "html", "sheet", "document", "presentation")
+OFFICE_KINDS = ("document", "sheet", "presentation")
 
 ACTION_PENDING = "pending"
 ACTION_EXECUTED = "executed"
@@ -32,6 +33,8 @@ class WorkspaceArtifact(TenantScoped, Base):
     kind = Column(String(32), nullable=False, default="markdown")
     title = Column(String(200), nullable=False)
     content = Column(UnicodeText, nullable=False, default="")
+    # Artefactos Office (document/sheet/presentation): binario vigente en ConversationFile.
+    file_id = Column(GUID(), ForeignKey("conversation_files.id", ondelete="SET NULL"), nullable=True)
     version = Column(Integer, nullable=False, default=1)
     created_by = Column(String(120), nullable=False)
     updated_by = Column(String(120), nullable=False)
@@ -53,6 +56,7 @@ class WorkspaceArtifactVersion(TenantScoped, Base):
     artifact_id = Column(GUID(), ForeignKey("workspace_artifacts.id", ondelete="CASCADE"), nullable=False, index=True)
     version = Column(Integer, nullable=False)
     content = Column(UnicodeText, nullable=False, default="")
+    file_id = Column(GUID(), ForeignKey("conversation_files.id", ondelete="SET NULL"), nullable=True)
     author = Column(String(120), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 

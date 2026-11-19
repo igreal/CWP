@@ -39,12 +39,42 @@ export function ChatSessionHost({
   const [refreshKey, setRefreshKey] = useState(0);
   const sendRef = useRef<((text: string) => void) | null>(null);
   const seenAppMessages = useRef(new Set<string>());
+  const [focusArtifactId, setFocusArtifactId] = useState<string | null>(null);
+
+
+  const editFile = useCallback(
+    async (fileId: string) => {
+      if (!session) return;
+      const a = await apiService.createOfficeArtifact(session.id, { file_id: fileId });
+      setWorkspaceOpen(true);
+      setRefreshKey((k) => k + 1);
+      setFocusArtifactId(a.id);
+    },
+    [session],
+  );
 
   const openApp = useCallback((app: OpenApp) => {
     setOpenApps((prev) => (prev.some((a) => a.key === app.key) ? prev : [...prev, app]));
     setActiveKey(app.key);
     setWorkspaceOpen(true);
   }, []);
+
+  // Apps del departamento: /app/chats/:id?app=<id> abre la pantalla guardada en el lienzo.
+  useEffect(() => {
+    const appId = new URLSearchParams(window.location.search).get('app');
+    if (!appId || !session) return;
+    apiService
+      .getDepartmentApp(appId)
+      .then((a) => {
+        if (!a) return;
+        if (a.kind === 'a2ui' && a.spec.surface) {
+          openApp({ key: `app:${a.id}`, kind: 'a2ui', tool: 'a2ui', title: a.name, tool_input: {}, surface: a.spec.surface });
+        } else if (a.spec.tool) {
+          openApp({ key: `app:${a.id}`, kind: 'mcp_app', tool: a.spec.tool, server: a.spec.server, title: a.name, tool_input: a.spec.tool_input ?? {}, tool_result: null });
+        }
+      })
+      .catch(() => undefined);
+  }, [session?.id, openApp]);
 
   const onStreamEvent = useCallback((event: ChatStreamEvent) => {
     if (event.type === 'action_pending') {
@@ -66,7 +96,9 @@ export function ChatSessionHost({
       if (!last || seenAppMessages.current.has(last.id)) return;
       seenAppMessages.current.add(last.id);
       (last.content_blocks ?? []).forEach((b, idx) => {
-        if (b.type === 'mcp_app' && b.tool) {
+        if (b.type === 'a2ui' && b.surface) {
+          openApp({ key: `a2ui:${b.surface.surfaceId}`, kind: 'a2ui', tool: 'a2ui', title: b.title || 'Pantalla', tool_input: {}, surface: b.surface });
+        } else if (b.type === 'mcp_app' && b.tool) {
           openApp({
             key: `${b.tool}:${idx}:${JSON.stringify(b.tool_input ?? {})}`,
             tool: b.tool,
@@ -84,13 +116,14 @@ export function ChatSessionHost({
   useEffect(() => {
     if (loadedRef.current === sessionId) return;
     loadedRef.current = sessionId;
-    let cancelled = false;
+    // Con StrictMode el efecto se monta dos veces: se descarta la respuesta solo si cambió la sesión.
+    const stale = () => loadedRef.current !== sessionId;
     setLoading(true);
     setError('');
     apiService
       .getChatSession(sessionId)
       .then((s) => {
-        if (cancelled) return;
+        if (stale()) return;
         s.messages.forEach((m) => seenAppMessages.current.add(m.id));
         setSession(s);
         updateTab(s.id, {
@@ -101,14 +134,11 @@ export function ChatSessionHost({
         onSessionLoaded?.(s);
       })
       .catch((err) => {
-        if (!cancelled) setError(errorMessage(err, 'No se pudo abrir la conversación.'));
+        if (!stale()) setError(errorMessage(err, 'No se pudo abrir la conversación.'));
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!stale()) setLoading(false);
       });
-    return () => {
-      cancelled = true;
-    };
   }, [sessionId, updateTab, onSessionLoaded]);
 
   const suggestions = agents?.find((a) => a.slug === session?.agent_slug)?.suggestions ?? [];
@@ -158,6 +188,7 @@ export function ChatSessionHost({
           autoFocus={active}
           onStreamEvent={onStreamEvent}
           onOpenApp={openApp}
+          onEditFile={(fileId) => void editFile(fileId).catch(() => setError('No se pudo abrir el fichero en el lienzo.'))}
           sendRef={sendRef}
         />
         {!workspaceOpen && (
@@ -185,6 +216,7 @@ export function ChatSessionHost({
             onClose={() => setWorkspaceOpen(false)}
             refreshKey={refreshKey}
             onSendMessage={(text) => sendRef.current?.(text)}
+            focusArtifactId={focusArtifactId}
           />
         </Box>
       )}

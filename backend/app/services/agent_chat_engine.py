@@ -943,6 +943,20 @@ def _search_lazy_catalog(ctx: _ChatCtx, args: dict[str, Any]) -> str:
     )
 
 
+def _take_ui_block(ctx: _ChatCtx, tool_content: str) -> str:
+    """Pantallas A2UI: el bloque va al mensaje del agente; al modelo solo le llega el resumen."""
+    from app.services.workspace_tools import UI_BLOCK_KEY
+
+    try:
+        parsed = json.loads(tool_content)
+    except (TypeError, json.JSONDecodeError):
+        return tool_content
+    if not isinstance(parsed, dict) or UI_BLOCK_KEY not in parsed:
+        return tool_content
+    ctx.ui_blocks.append(parsed.pop(UI_BLOCK_KEY))
+    return json.dumps(parsed, ensure_ascii=False)
+
+
 def _run_internal_tool_call(ctx: _ChatCtx, tc: Any) -> tuple[str, Any]:
     """Ejecuta una tool interna (conocimiento, bus, expediente, spider) en este hilo
     y devuelve el evento ``tool_done`` listo para emitir."""
@@ -970,6 +984,7 @@ def _run_internal_tool_call(ctx: _ChatCtx, tc: Any) -> tuple[str, Any]:
         )
     elif tool_name in WORKSPACE_TOOL_NAMES:
         tool_content = execute_workspace_tool(ctx.db, tool_name, args, session=ctx.session)
+        tool_content = _take_ui_block(ctx, tool_content)
     elif tool_name in CASE_TOOL_NAMES:
         tool_content = execute_case_tool(
             ctx.db, tool_name, args, agent=ctx.agent, user=ctx.user,

@@ -1,0 +1,80 @@
+/** CWP10 · F2: apps del departamento (pantallas promovidas con doble firma). */
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Alert, Box, Button, Card, CardActions, CardContent, Chip, Typography } from '@mui/material';
+import { apiService } from '../services/api';
+import { DepartmentApp } from '../types/workspace';
+import { errorMessage } from '../utils/errorMessage';
+
+const STATUS_LABEL: Record<string, string> = { draft: 'borrador', pending: 'pendiente de firma', published: 'publicada', rejected: 'rechazada' };
+
+export function DepartmentAppsPage() {
+  const navigate = useNavigate();
+  const [apps, setApps] = useState<DepartmentApp[]>([]);
+  const [canApprove, setCanApprove] = useState(false);
+  const [userId, setUserId] = useState('');
+  const [error, setError] = useState('');
+
+  const load = useCallback(() => {
+    apiService
+      .listDepartmentApps()
+      .then((r) => {
+        setApps(r.apps);
+        setCanApprove(r.can_approve);
+        setUserId(r.user_id);
+      })
+      .catch((err) => setError(errorMessage(err, 'No se pudieron cargar las apps.')));
+  }, []);
+  useEffect(load, [load]);
+
+  const act = (fn: () => Promise<unknown>) => () =>
+    fn()
+      .then(load)
+      .catch((err) => setError(errorMessage(err, 'No se pudo completar la acción.')));
+
+  const open = async (app: DepartmentApp) => {
+    try {
+      const r = await apiService.openDepartmentApp(app.id);
+      navigate(`/app/chats/${r.session_id}?app=${app.id}`);
+    } catch (err) {
+      setError(errorMessage(err, 'No se pudo abrir la app.'));
+    }
+  };
+
+  return (
+    <Box sx={{ p: 3, overflow: 'auto' }}>
+      <Typography variant="h5" sx={{ mb: 0.5 }}>Apps del departamento</Typography>
+      <Typography sx={{ color: 'text.secondary', mb: 2, fontSize: 14 }}>
+        Pantallas guardadas desde el lienzo de un agente. Para publicarlas hace falta la firma de otra persona.
+      </Typography>
+      {error && <Alert severity="error" onClose={() => setError('')} sx={{ mb: 2 }}>{error}</Alert>}
+      {apps.length === 0 && <Typography sx={{ color: 'text.secondary' }}>Aún no hay apps. Guarda una pantalla desde el lienzo.</Typography>}
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 2 }}>
+        {apps.map((a) => (
+          <Card key={a.id} variant="outlined">
+            <CardContent>
+              <Typography sx={{ fontWeight: 600 }}>{a.name}</Typography>
+              <Box sx={{ display: 'flex', gap: 0.5, my: 1 }}>
+                <Chip size="small" label={a.kind === 'a2ui' ? 'pantalla del agente' : 'pantalla del conector'} />
+                <Chip size="small" color={a.status === 'published' ? 'success' : a.status === 'pending' ? 'warning' : 'default'} label={STATUS_LABEL[a.status] ?? a.status} />
+              </Box>
+              {a.description && <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>{a.description}</Typography>}
+            </CardContent>
+            <CardActions>
+              <Button size="small" variant="contained" onClick={() => void open(a)} disabled={a.status !== 'published' && a.created_by !== userId}>Abrir</Button>
+              {a.created_by === userId && (a.status === 'draft' || a.status === 'rejected') && (
+                <Button size="small" onClick={act(() => apiService.submitDepartmentApp(a.id))}>Proponer</Button>
+              )}
+              {canApprove && a.status === 'pending' && a.created_by !== userId && (
+                <>
+                  <Button size="small" color="success" onClick={act(() => apiService.decideDepartmentApp(a.id, true))}>Aprobar</Button>
+                  <Button size="small" color="error" onClick={act(() => apiService.decideDepartmentApp(a.id, false))}>Rechazar</Button>
+                </>
+              )}
+            </CardActions>
+          </Card>
+        ))}
+      </Box>
+    </Box>
+  );
+}
