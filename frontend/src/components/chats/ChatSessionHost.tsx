@@ -116,13 +116,14 @@ export function ChatSessionHost({
   useEffect(() => {
     if (loadedRef.current === sessionId) return;
     loadedRef.current = sessionId;
-    let cancelled = false;
+    // Con StrictMode el efecto se monta dos veces: se descarta la respuesta solo si cambió la sesión.
+    const stale = () => loadedRef.current !== sessionId;
     setLoading(true);
     setError('');
     apiService
       .getChatSession(sessionId)
       .then((s) => {
-        if (cancelled) return;
+        if (stale()) return;
         s.messages.forEach((m) => seenAppMessages.current.add(m.id));
         setSession(s);
         updateTab(s.id, {
@@ -133,14 +134,11 @@ export function ChatSessionHost({
         onSessionLoaded?.(s);
       })
       .catch((err) => {
-        if (!cancelled) setError(errorMessage(err, 'No se pudo abrir la conversación.'));
+        if (!stale()) setError(errorMessage(err, 'No se pudo abrir la conversación.'));
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!stale()) setLoading(false);
       });
-    return () => {
-      cancelled = true;
-    };
   }, [sessionId, updateTab, onSessionLoaded]);
 
   const suggestions = agents?.find((a) => a.slug === session?.agent_slug)?.suggestions ?? [];
