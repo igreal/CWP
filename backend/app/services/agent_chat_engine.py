@@ -498,7 +498,8 @@ def _defer_chat_write(
 
     lock = db_lock if db_lock is not None else contextlib.nullcontext()
     with lock:
-        content = defer_agent_write(db, session, getattr(session, "user", None), tool_name, server, tool, args)
+        managed = db.merge(session)
+        content = defer_agent_write(db, managed, getattr(managed, "user", None), tool_name, server, tool, args)
         if content is not None:
             db.commit()
     return content
