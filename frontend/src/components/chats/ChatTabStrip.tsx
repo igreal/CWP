@@ -5,9 +5,7 @@
  */
 import { useRef, useState } from 'react';
 import { Box, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, TextField, Tooltip, Typography, CircularProgress } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import CloseIcon from '@mui/icons-material/Close';
-import SmartToyOutlinedIcon from '@mui/icons-material/SmartToyOutlined';
+import { Plus, Robot, X } from '@phosphor-icons/react';
 import { ChatTab, useChatTabs } from '../../contexts/ChatTabsContext';
 import { ConsultableAgent } from '../../types/inbox';
 import { colors, fx, typeScale } from '../../theme/designTokens';
@@ -90,7 +88,7 @@ export function ChatTabStrip({
             aria-label="Nuevo chat"
             sx={{ alignSelf: 'center', mx: 0.5, borderRadius: '6px' }}
           >
-            {creating ? <CircularProgress size={14} /> : <AddIcon fontSize="small" />}
+            {creating ? <CircularProgress size={14} /> : <Plus size={16} weight="bold" />}
           </IconButton>
         </Tooltip>
       </Box>
@@ -139,7 +137,7 @@ export function ChatTabStrip({
         {agents && filtered.length === 0 && (
           <MenuItem disabled>
             <ListItemIcon sx={{ minWidth: 32 }}>
-              <SmartToyOutlinedIcon fontSize="small" />
+              <Robot size={18} weight="bold" />
             </ListItemIcon>
             Sin resultados
           </MenuItem>
@@ -227,7 +225,7 @@ function ChatTabItem({
           '&:hover': { bgcolor: colors.background.button },
         }}
       >
-        <CloseIcon sx={{ fontSize: 14 }} />
+        <X size={14} weight="bold" />
       </IconButton>
     </Box>
   );

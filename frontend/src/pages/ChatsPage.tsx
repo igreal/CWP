@@ -19,7 +19,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import ViewSidebarOutlinedIcon from '@mui/icons-material/ViewSidebarOutlined';
+import { SidebarSimple } from '@phosphor-icons/react';
 import { apiService } from '../services/api';
 import { ChatSession, ConsultableAgent } from '../types/inbox';
 import { useChatTabs, chatPath, lastChatId } from '../contexts/ChatTabsContext';
@@ -144,7 +144,7 @@ export function ChatsPage() {
               aria-expanded={inspectorOpen}
               sx={{ display: { xs: 'none', lg: 'inline-flex' }, color: inspectorOpen ? colors.text.primary : colors.text.disabled }}
             >
-              <ViewSidebarOutlinedIcon fontSize="small" sx={{ transform: 'scaleX(-1)' }} />
+              <SidebarSimple size={18} weight="bold" mirrored />
             </IconButton>
           </Tooltip>
         }

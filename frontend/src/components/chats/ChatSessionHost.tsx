@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, CircularProgress, IconButton, Tooltip } from '@mui/material';
-import DashboardCustomizeOutlinedIcon from '@mui/icons-material/DashboardCustomizeOutlined';
+import { SquaresFour } from '@phosphor-icons/react';
 import { apiService } from '../../services/api';
 import { ChatSession, ChatStreamEvent, ConsultableAgent } from '../../types/inbox';
 import { OpenApp } from '../../types/workspace';
@@ -273,7 +273,7 @@ export function ChatSessionHost({
               aria-label="Abrir lienzo del agente"
               sx={{ position: 'absolute', top: 8, right: 8 }}
             >
-              <DashboardCustomizeOutlinedIcon fontSize="small" />
+              <SquaresFour size={18} weight="bold" />
             </IconButton>
           </Tooltip>
         )}

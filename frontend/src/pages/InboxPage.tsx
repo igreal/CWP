@@ -24,19 +24,21 @@ import {
   Typography,
 } from '@mui/material';
 import { Sonny, sonnyForAgentState } from '../components/sonny/Sonny';
-import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined';
-import EuroIcon from '@mui/icons-material/Euro';
-import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
-import ArchiveOutlinedIcon from '@mui/icons-material/ArchiveOutlined';
-import UnarchiveOutlinedIcon from '@mui/icons-material/UnarchiveOutlined';
-import MarkEmailUnreadOutlinedIcon from '@mui/icons-material/MarkEmailUnreadOutlined';
-import DoneAllIcon from '@mui/icons-material/DoneAll';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
-import HistoryOutlinedIcon from '@mui/icons-material/HistoryOutlined';
-import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import PsychologyAltOutlinedIcon from '@mui/icons-material/PsychologyAltOutlined';
+import {
+  Archive,
+  ArrowSquareOut,
+  Brain,
+  CaretDown,
+  CaretUp,
+  ChatCircleDots,
+  Checks,
+  ClockCounterClockwise,
+  CurrencyEur,
+  Envelope,
+  PlayCircle,
+  Tray,
+  TrayArrowUp,
+} from '@phosphor-icons/react';
 import { useNavigate } from 'react-router-dom';
 import { useChatTabs, chatPath } from '../contexts/ChatTabsContext';
 import { RunDrawer } from '../components/RunDrawer';
@@ -470,7 +472,7 @@ export function InboxPage() {
           <CorporateButton
             size="small"
             colorVariant="toolbar"
-            startIcon={<PsychologyAltOutlinedIcon />}
+            startIcon={<Brain size={18} weight="bold" />}
             disabled={openingAgentSlug === '__mini-yo__'}
             onClick={() => void openMiniyo()}
           >
@@ -534,7 +536,7 @@ export function InboxPage() {
                 {'Tu agente generalista — conectores, skills y conocimiento, y coordina al resto de agentes por ti.'}
               </Typography>
             </Box>
-            {openingAgentSlug === '__mini-yo__' ? <CircularProgress size={18} /> : <ChatOutlinedIcon sx={{ color: 'text.secondary' }} />}
+            {openingAgentSlug === '__mini-yo__' ? <CircularProgress size={18} /> : <ChatCircleDots size={22} weight="duotone" color={colors.text.secondary} />}
           </Box>
 
           {/* En marcha: alto ajustable arrastrando el divisor de abajo */}
@@ -551,7 +553,7 @@ export function InboxPage() {
             title={`En marcha${panel ? ` · ${panel.trabajos.length}` : ''}`}
             action={
               <IconButton size="small" onClick={() => setEnMarchaOpen((v) => !v)} aria-label="Mostrar/ocultar trabajos en marcha">
-                {enMarchaOpen ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
+                {enMarchaOpen ? <CaretUp size={16} weight="bold" /> : <CaretDown size={16} weight="bold" />}
               </IconButton>
             }
           >
@@ -726,7 +728,7 @@ export function InboxPage() {
               <CorporateButton
                 size="small"
                 colorVariant="toolbar"
-                startIcon={<DoneAllIcon />}
+                startIcon={<Checks size={18} weight="bold" />}
                 onClick={async () => {
                   await bandejaApi.markAllRead();
                   void loadTray();
@@ -762,7 +764,7 @@ export function InboxPage() {
               </Box>
             ) : notices.length === 0 ? (
               <EmptyState
-                icon={<InboxOutlinedIcon />}
+                icon={<Tray size={40} weight="duotone" />}
                 title="Bandeja vacía"
                 description={
                   tab === 'todo'
@@ -856,7 +858,7 @@ function AgentTile({
         </Typography>
         <Typography sx={{ fontSize: typeScale.micro, color: 'text.secondary', lineHeight: 1.25 }}>
           <Box component="span" sx={{ color: meta.color === colors.border.strong ? 'text.secondary' : meta.color, fontWeight: 600 }}>
-            {a.estado === 'sin_saldo' && <EuroIcon sx={{ fontSize: 'inherit', verticalAlign: '-0.1em', mr: 0.25 }} />}
+            {a.estado === 'sin_saldo' && <CurrencyEur size="1em" weight="bold" style={{ verticalAlign: '-0.15em', marginRight: 2 }} />}
             {meta.label}
           </Box>
           {a.motivo && a.estado !== 'terminado'
@@ -883,7 +885,7 @@ function AgentTile({
           <Tooltip title="Iniciar consulta">
             <span>
               <IconButton size="small" onClick={onChat} disabled={opening || !a.activo} aria-label={`Consultar a ${a.nombre}`}>
-                {opening ? <CircularProgress size={16} /> : <ChatOutlinedIcon fontSize="small" />}
+                {opening ? <CircularProgress size={16} /> : <ChatCircleDots size={18} weight="bold" />}
               </IconButton>
             </span>
           </Tooltip>
@@ -892,7 +894,7 @@ function AgentTile({
           <Tooltip title="Lanzar ciclo">
             <span>
               <IconButton size="small" onClick={onLaunch} disabled={!a.activo} aria-label={`Lanzar ciclo de ${a.nombre}`}>
-                <PlayCircleOutlineIcon fontSize="small" />
+                <PlayCircle size={18} weight="bold" />
               </IconButton>
             </span>
           </Tooltip>
@@ -1023,21 +1025,21 @@ function NoticeRow({
           )}
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             {n.enlace && (
-              <CorporateButton size="small" colorVariant="toolbar" startIcon={<OpenInNewIcon />} onClick={onOpenTarget}>
+              <CorporateButton size="small" colorVariant="toolbar" startIcon={<ArrowSquareOut size={18} weight="bold" />} onClick={onOpenTarget}>
                 {{ ciclo: 'Abrir ciclo', consulta: 'Abrir consulta', expediente: 'Abrir expediente', mensaje: 'Abrir chat', tarea: 'Ver tarea' }[
                   n.enlace.tipo
                 ] || 'Abrir'}
               </CorporateButton>
             )}
-            <CorporateButton size="small" colorVariant="toolbar" startIcon={<MarkEmailUnreadOutlinedIcon />} onClick={() => onMark({ leido: false })}>
+            <CorporateButton size="small" colorVariant="toolbar" startIcon={<Envelope size={18} weight="bold" />} onClick={() => onMark({ leido: false })}>
               Marcar no leído
             </CorporateButton>
             {n.archivado ? (
-              <CorporateButton size="small" colorVariant="toolbar" startIcon={<UnarchiveOutlinedIcon />} onClick={() => onMark({ archivado: false })}>
+              <CorporateButton size="small" colorVariant="toolbar" startIcon={<TrayArrowUp size={18} weight="bold" />} onClick={() => onMark({ archivado: false })}>
                 Recuperar
               </CorporateButton>
             ) : (
-              <CorporateButton size="small" colorVariant="toolbar" startIcon={<ArchiveOutlinedIcon />} onClick={() => onMark({ archivado: true })}>
+              <CorporateButton size="small" colorVariant="toolbar" startIcon={<Archive size={18} weight="bold" />} onClick={() => onMark({ archivado: true })}>
                 Archivar
               </CorporateButton>
             )}
@@ -1068,7 +1070,7 @@ function HistoryList({ items, onOpen }: { items: InboxItem[] | null; onOpen: (it
   if (items.length === 0) {
     return (
       <EmptyState
-        icon={<HistoryOutlinedIcon />}
+        icon={<ClockCounterClockwise size={40} weight="duotone" />}
         title="Sin actividad"
         description="Cuando consultes a un agente o lances un ciclo, el historial aparecerá aquí."
       />
