@@ -16,6 +16,7 @@ import { CicloVidaPage } from './pages/CicloVidaPage';
 import { GobiernoPage } from './pages/GobiernoPage';
 import { InboxPage } from './pages/InboxPage';
 import { ChatsPage } from './pages/ChatsPage';
+import { DepartmentAppsPage } from './pages/DepartmentAppsPage';
 import { RunPage } from './pages/RunPage';
 import { McpsPage } from './pages/McpsPage';
 import { UsuariosPage } from './pages/UsuariosPage';
@@ -113,6 +114,7 @@ export default function App() {
             <Route path="inbox/chats/:chatId" element={<ChatRedirect />} />
             <Route path="chats" element={<TabGuard tab="inbox"><ChatsPage /></TabGuard>} />
             <Route path="chats/:chatId" element={<TabGuard tab="inbox"><ChatsPage /></TabGuard>} />
+            <Route path="apps" element={<TabGuard tab="inbox"><DepartmentAppsPage /></TabGuard>} />
             <Route path="expedientes" element={<TabGuard tab="inbox"><ExpedientesPage /></TabGuard>} />
             <Route path="expedientes/:caseId" element={<TabGuard tab="inbox"><ExpedientesPage /></TabGuard>} />
             <Route path="organigrama" element={<TabGuard tab="organigrama"><OrganigramaPage /></TabGuard>} />

@@ -41,6 +41,7 @@ export function ChatSessionHost({
   const seenAppMessages = useRef(new Set<string>());
   const [focusArtifactId, setFocusArtifactId] = useState<string | null>(null);
 
+
   const editFile = useCallback(
     async (fileId: string) => {
       if (!session) return;
@@ -57,6 +58,23 @@ export function ChatSessionHost({
     setActiveKey(app.key);
     setWorkspaceOpen(true);
   }, []);
+
+  // Apps del departamento: /app/chats/:id?app=<id> abre la pantalla guardada en el lienzo.
+  useEffect(() => {
+    const appId = new URLSearchParams(window.location.search).get('app');
+    if (!appId || !session) return;
+    apiService
+      .getDepartmentApp(appId)
+      .then((a) => {
+        if (!a) return;
+        if (a.kind === 'a2ui' && a.spec.surface) {
+          openApp({ key: `app:${a.id}`, kind: 'a2ui', tool: 'a2ui', title: a.name, tool_input: {}, surface: a.spec.surface });
+        } else if (a.spec.tool) {
+          openApp({ key: `app:${a.id}`, kind: 'mcp_app', tool: a.spec.tool, server: a.spec.server, title: a.name, tool_input: a.spec.tool_input ?? {}, tool_result: null });
+        }
+      })
+      .catch(() => undefined);
+  }, [session?.id, openApp]);
 
   const onStreamEvent = useCallback((event: ChatStreamEvent) => {
     if (event.type === 'action_pending') {

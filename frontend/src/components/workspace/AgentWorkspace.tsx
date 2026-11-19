@@ -192,6 +192,18 @@ export function AgentWorkspace({
     else r.reject(new Error('Rechazada por el usuario'));
   };
 
+  const saveAsApp = async (app: OpenApp) => {
+    const name = window.prompt('Nombre de la app', app.title);
+    if (!name) return;
+    const spec = app.kind === 'a2ui' ? { surface: app.surface } : { tool: app.tool, tool_input: app.tool_input };
+    try {
+      await apiService.createDepartmentApp({ session_id: sessionId, name, kind: app.kind ?? 'mcp_app', spec });
+      window.alert('Guardada como borrador. Proponla en «Apps del departamento» para que otra persona la firme.');
+    } catch {
+      window.alert('No se pudo guardar la app.');
+    }
+  };
+
   const createArtifact = async (kind: 'markdown' | 'document' | 'sheet' | 'presentation' = 'markdown') => {
     const a =
       kind === 'markdown'
@@ -247,6 +259,9 @@ export function AgentWorkspace({
       <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
         {openApps.map((app) => (
           <Box key={app.key} sx={{ display: app.key === tabValue ? 'block' : 'none' }}>
+            <Box sx={{ display: 'flex', justifyContent: 'flex-end', px: 1, pt: 0.5 }}>
+              <Button size="small" onClick={() => void saveAsApp(app)}>Guardar como app del departamento</Button>
+            </Box>
             {app.kind === 'a2ui' && app.surface ? (
               <A2uiSurface
                 surface={app.surface}

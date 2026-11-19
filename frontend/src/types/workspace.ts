@@ -87,3 +87,18 @@ export interface OfficeConfig {
 
 export const OFFICE_KINDS = ['document', 'sheet', 'presentation'] as const;
 export const OFFICE_EXTENSIONS = /\.(docx?|odt|rtf|xlsx?|ods|csv|pptx?|odp)$/i;
+
+export interface DepartmentApp {
+  id: string;
+  agent_id: string;
+  name: string;
+  description: string | null;
+  kind: 'mcp_app' | 'a2ui';
+  spec: { tool?: string; server?: string; tool_input?: Record<string, unknown>; surface?: A2uiSurfaceSpec };
+  status: 'draft' | 'pending' | 'published' | 'rejected';
+  created_by: string;
+  approved_by: string | null;
+  decided_at: string | null;
+  decision_note: string | null;
+  created_at: string | null;
+}
