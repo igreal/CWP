@@ -30,11 +30,14 @@ Tras el artículo.
 
 ## Salidas
 - Ficheros de guion, escenas y locución
+- Artefacto en el lienzo de la conversación: `html` (dashboard interactivo) si el contenido son sobre todo datos o métricas; `markdown` u Office si es un documento formal.
 
 ## Validaciones y guardarraíles
 - La locución no promete lo que el artículo no dice; divulgación verbal si hay patrocinio.
 - Nada se inventa: todo dato procede del backlog, de la carpeta de la pieza, de una herramienta o de una fuente citada.
 - Respetar siempre KB-ORG-04 (líneas rojas) y KB-SEGURIDAD-ETICA.
+- Entrega el resultado como artefacto del lienzo: tipo `html` (documento autocontenido con los datos incrustados, gráficos interactivos con librerías por CDN — Chart.js, ECharts—, diseño limpio en español y responsive) cuando el contenido sea sobre todo datos o métricas; `markdown` u Office cuando sea un documento formal a revisar o retocar.
+- Calidad de documento: estructura clara (título, secciones, tablas si ayudan), redacción profesional, cifras siempre con fuente y periodo — nunca placeholders ni texto de relleno.
 
 ## MCP requeridos
 - `MCP-MEDIA`

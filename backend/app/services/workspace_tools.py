@@ -75,7 +75,12 @@ def workspace_prompt_section() -> str:
         f"{T_CREAR} en vez de pegarlo entero en el chat, y en el chat resume qué has hecho. "
         "Para una composición de datos o texto con gráficos interactivos (dashboard, comparativas, "
         "exploración de datos) usa el tipo html: se renderiza vivo en el lienzo — documento completo "
-        "con JavaScript y librerías por CDN (Chart.js, ECharts…); el JS corre aislado, sin acceso a la app. "
+        "autocontenido con los datos ya incrustados, JavaScript y librerías por CDN (Chart.js, ECharts…); "
+        "el JS corre aislado, sin acceso a la app. "
+        "Vara de calidad: documentos formales, bien estructurados (título, secciones, tablas cuando "
+        "ayuden), redacción profesional y cifras con su fuente — nada de placeholders ni texto de "
+        "relleno. Los dashboards html: diseño limpio en español, tipografía de sistema, tarjetas/KPIs, "
+        "gráficos interactivos correctos y responsive. "
         f"Antes de modificar un artefacto, léelo con {T_LEER}: el usuario puede haberlo cambiado."
     )
 

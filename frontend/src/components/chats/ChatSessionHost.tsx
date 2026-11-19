@@ -33,7 +33,7 @@ export function ChatSessionHost({
   const [resetting, setResetting] = useState(false);
   const loadedRef = useRef<string | null>(null);
   // CWP10 · lienzo del agente: pantallas MCP Apps y artefactos junto a la conversación.
-  const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  const [workspaceOpen, setWorkspaceOpen] = useState(true);
   const [openApps, setOpenApps] = useState<OpenApp[]>([]);
   const [activeKey, setActiveKey] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
