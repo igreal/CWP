@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     ONLYOFFICE_INTERNAL_URL: str = "http://onlyoffice"  # desde el backend (descarga de lo guardado)
     ONLYOFFICE_JWT_SECRET: str = ""  # vacío = JWT_SECRET
     CWP_INTERNAL_BASE_URL: str = "http://backend:8000"  # desde el Document Server hacia CWP
+    # Segunda firma de las apps de departamento: admin de plataforma o este permiso de rol.
+    DEPARTMENT_APPS_APPROVER_PERMISSION: str = "agents.manage"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     PASSWORD_RESET_TOKEN_EXPIRE_SECONDS: int = 3600

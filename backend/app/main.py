@@ -10,7 +10,7 @@ from app.core.config import settings
 from app.core.init_db import init_db
 from app.core.version import CWP_VERSION
 from app.core.logger import get_logger
-from app.api import auth, admin, access, platform, inbox, audit, runs, knowledge, org, workspace
+from app.api import auth, admin, access, platform, inbox, audit, runs, knowledge, org, workspace, department_apps
 from app.api import cases, integrations, public, scheduled, superadmin, tenant_admin
 from app.api import bandeja, discovery, messaging, departments, packages, generator
 from app.api import documents, workspace_db, setup, web_internal, lifecycle, governance
@@ -123,6 +123,7 @@ app.include_router(knowledge.router, prefix="/api/platform", tags=["knowledge"])
 app.include_router(inbox.router, prefix="/api/inbox", tags=["inbox"])
 app.include_router(workspace.router, prefix="/api/inbox", tags=["agent workspace"])
 app.include_router(workspace.office_router, prefix="/api/office", tags=["agent workspace · onlyoffice"])
+app.include_router(department_apps.router, prefix="/api/department-apps", tags=["apps de departamento"])
 app.include_router(audit.router, prefix="/api/audit", tags=["audit"])
 app.include_router(runs.router, prefix="/api", tags=["runs"])
 app.include_router(org.router, prefix="/api/org", tags=["organizacion"])
