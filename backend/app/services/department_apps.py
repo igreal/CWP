@@ -1,8 +1,12 @@
 """CWP10 · F2: apps de departamento. Una pantalla útil (MCP App o A2UI) se guarda, se propone y,
 con la firma de otra persona autorizada, queda publicada para todo el departamento.
 
-La app no copia permisos: al abrirla se crea una conversación con su agente y las tools siguen
-pasando por la concesión (agente ∩ rol de quien la abre) y la confirmación de escrituras.
+Las pantallas MCP/A2UI se abren en el chat: se crea una conversación con su agente y las tools
+pasan por la concesión (agente ∩ rol de quien la abre) y la confirmación de escrituras.
+
+Las apps HTML son composiciones standalone desvinculadas de su producción: se ejecutan fuera del
+chat y sus ``cwp.callTool`` se resuelven por el ROL de quien las abre (sin agente). Las escrituras
+siguen requiriendo confirmación del usuario.
 """
 from __future__ import annotations
 
@@ -16,11 +20,20 @@ from app.models.agent import Agent
 from app.models.conversation import ConversationSession
 from app.models.department_app import APP_DRAFT, APP_PENDING, APP_PUBLISHED, APP_REJECTED, DepartmentApp
 from app.models.user import User
-from app.services.workspace_service import WorkspaceError, session_tools
+from app.services.workspace_service import (
+    SessionTool,
+    WRITE_GOVERNANCE,
+    WorkspaceError,
+    _run_tool,
+    action_out,
+    create_pending_action,
+    session_tools,
+)
 
 APP_KINDS = ("mcp_app", "a2ui", "html")
 # Las composiciones HTML (artefactos vivos del lienzo) se publican al guardar:
-# son contenido autocontenido y sandboxed, sin llamadas a tools — no requieren firma.
+# contenido sandboxed cuyas tools se resuelven por el rol de quien las abre —
+# no requieren segunda firma.
 MAX_APP_HTML_CHARS = 2_000_000
 
 
@@ -125,6 +138,53 @@ def decide(db: Session, user: User, app_id: str, *, approve: bool, note: str = "
     return a
 
 
+def _app_session(db: Session, user: User, app: DepartmentApp) -> ConversationSession | None:
+    """Sesión contenedora de una app standalone (una por usuario y app).
+
+    El agente productor queda solo como metadato: no se exige acceso a él y las
+    tools se resuelven por el rol de quien abre la app. La sesión solo da
+    contexto a acciones pendientes y auditoría.
+    """
+    ctx = f"dept-app:{app.id}"
+    s = (
+        db.query(ConversationSession)
+        .filter(ConversationSession.user_id == user.id, ConversationSession.asset_ctx == ctx)
+        .first()
+    )
+    if s is None:
+        agent = db.get(Agent, app.agent_id)
+        if agent is None:
+            return None
+        from app.services.inbox_helpers import new_correlation_id
+
+        s = ConversationSession(
+            correlation_id=new_correlation_id(),
+            user_id=user.id,
+            agent_id=agent.id,
+            status="app",
+            asset_ctx=ctx,
+        )
+        db.add(s)
+        db.flush()
+    return s
+
+
+def app_tools(db: Session, user: User) -> dict[str, SessionTool]:
+    """Tools MCP disponibles en una app standalone: la concesión del ROL de quien la abre."""
+    from app.services.user_tool_access import resolve_user_tool_access
+    from app.models.mcp_server import McpServer
+
+    access = resolve_user_tool_access(db, user)
+    out: dict[str, SessionTool] = {}
+    for server in db.query(McpServer).filter(McpServer.status == "activo").all():
+        for tool in server.tools or []:
+            if tool.name in out:
+                continue
+            if access.is_tool_allowed(tool, server):
+                out[tool.name] = SessionTool(server=server, tool=tool)
+    return out
+
+
 def open_app(db: Session, user: User, app_id: str) -> dict[str, Any]:
     from app.services.inbox_helpers import agent_accessible_by_user
     from app.services.inbox_service import create_session
@@ -132,8 +192,30 @@ def open_app(db: Session, user: User, app_id: str) -> dict[str, Any]:
     a = _get(db, app_id)
     if a.status != APP_PUBLISHED and str(a.created_by) != str(user.id):
         raise WorkspaceError("La app no está publicada", 403)
+    if a.kind == "html":
+        session = _app_session(db, user, a)
+        return {"session_id": str(session.id) if session else None, "app": app_out(a)}
     agent = db.get(Agent, a.agent_id)
     if agent is None or not agent_accessible_by_user(agent, user, db):
         raise WorkspaceError("No tienes acceso al agente de esta app", 403)
     session = create_session(db, user, agent)
     return {"session_id": str(session.id), "app": app_out(a)}
+
+
+def call_tool_from_app(db: Session, user: User, app_id: str, tool_name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    """cwp.callTool desde una app standalone: lectura directa, escritura con confirmación."""
+    a = _get(db, app_id)
+    if a.kind != "html":
+        raise WorkspaceError("Esta app no admite llamadas sueltas", 400)
+    if a.status != APP_PUBLISHED and str(a.created_by) != str(user.id):
+        raise WorkspaceError("La app no está publicada", 403)
+    st = app_tools(db, user).get(tool_name)
+    if st is None:
+        raise WorkspaceError(f"Tool no concedida a tu rol: {tool_name}", 403)
+    session = _app_session(db, user, a)
+    if session is None:
+        raise WorkspaceError("Sin contexto de ejecución para esta app", 409)
+    if st.governance in WRITE_GOVERNANCE:
+        act = create_pending_action(db, session, user, st, dict(arguments or {}), origin="ui")
+        return {"status": "confirmation_required", "action": action_out(act), "session_id": str(session.id)}
+    return {"status": "done", "result": _run_tool(db, session, st, dict(arguments or {}))}

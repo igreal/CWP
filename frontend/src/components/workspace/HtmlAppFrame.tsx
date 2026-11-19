@@ -2,7 +2,8 @@
  * Composición HTML viva (artefacto html / app de departamento):
  * - El documento corre en un iframe aislado (sandbox sin same-origin).
  * - Se inyecta `window.cwp.callTool(tool, args)`: puente postMessage hacia el backend
- *   de CWP — mismas concesiones y gobierno que el chat (agente ∩ rol del usuario).
+ *   de CWP. En el lienzo usa las concesiones de la sesión (agente ∩ rol); como app de
+ *   departamento standalone (`appId`) se resuelven solo por el rol de quien la abre.
  *   Las escrituras esperan la confirmación del usuario igual que el resto del lienzo.
  */
 import { useEffect, useRef } from 'react';
@@ -39,11 +40,15 @@ export function injectCwpBridge(html: string): string {
 
 export function HtmlAppFrame({
   sessionId,
+  appId,
   html,
   title,
   requestConfirmation,
 }: {
-  sessionId: string;
+  /** Chat: llamadas por las concesiones de la sesión. */
+  sessionId?: string;
+  /** App standalone: llamadas por el rol de quien la abre (sin agente). */
+  appId?: string;
   html: string;
   title: string;
   /** Abre el diálogo de confirmación y resuelve con el resultado (o rechaza si el usuario no acepta). */
@@ -60,7 +65,9 @@ export function HtmlAppFrame({
       const d = ev.data as { __cwpCall?: string; tool?: string; args?: Record<string, unknown> };
       if (!d || typeof d.__cwpCall !== 'string' || !d.tool) return;
       try {
-        const out = await apiService.callWorkspaceTool(sessionId, d.tool, d.args || {});
+        const out = appId
+          ? await apiService.callAppTool(appId, d.tool, d.args || {})
+          : await apiService.callWorkspaceTool(sessionId as string, d.tool, d.args || {});
         const result = out.status === 'done' ? out.result : await confirmRef.current(out.action);
         post({ __cwpReply: d.__cwpCall, result });
       } catch (err) {
@@ -69,7 +76,7 @@ export function HtmlAppFrame({
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [sessionId]);
+  }, [sessionId, appId]);
 
   return (
     <Box

@@ -1239,8 +1239,17 @@ class ApiService {
     return data;
   }
 
-  async openDepartmentApp(appId: string): Promise<{ session_id: string; app: DepartmentApp }> {
+  async openDepartmentApp(appId: string): Promise<{ session_id: string | null; app: DepartmentApp }> {
     const { data } = await this.api.post(`/department-apps/${appId}/open`, {});
+    return data;
+  }
+
+  async callAppTool(appId: string, tool: string, args: Record<string, unknown>): Promise<ToolCallOutcome> {
+    const { data } = await this.api.post(
+      `/department-apps/${appId}/tools/call`,
+      { tool, arguments: args },
+      { timeout: 180_000 },
+    );
     return data;
   }
 

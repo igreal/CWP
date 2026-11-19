@@ -74,6 +74,23 @@ def reject(app_id: str, body: DecisionIn, db: Session = Depends(get_db), user: U
 @router.post("/{app_id}/open")
 def open_app(app_id: str, db: Session = Depends(get_db), user: User = Depends(_require_inbox_csrf)):
     try:
-        return D.open_app(db, user, app_id)
+        out = D.open_app(db, user, app_id)
     except WorkspaceError as exc:
         return _error(exc)
+    db.commit()
+    return out
+
+
+class ToolCallIn(BaseModel):
+    tool: str
+    arguments: dict[str, Any] = Field(default_factory=dict)
+
+
+@router.post("/{app_id}/tools/call")
+def call_tool(app_id: str, body: ToolCallIn, db: Session = Depends(get_db), user: User = Depends(_require_inbox_csrf)):
+    try:
+        out = D.call_tool_from_app(db, user, app_id, body.tool, body.arguments)
+    except WorkspaceError as exc:
+        return _error(exc)
+    db.commit()
+    return out

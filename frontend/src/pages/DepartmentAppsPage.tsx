@@ -19,7 +19,7 @@ export function DepartmentAppsPage() {
   const [canApprove, setCanApprove] = useState(false);
   const [userId, setUserId] = useState('');
   const [error, setError] = useState('');
-  const [viewer, setViewer] = useState<{ sessionId: string; app: DepartmentApp } | null>(null);
+  const [viewer, setViewer] = useState<{ sessionId: string | null; app: DepartmentApp } | null>(null);
   const [pending, setPending] = useState<WorkspaceAction[]>([]);
   const resolvers = useRef(new Map<string, Resolver>());
 
@@ -63,8 +63,8 @@ export function DepartmentAppsPage() {
     try {
       const r = await apiService.openDepartmentApp(app.id);
       if (r.app.kind === 'html' && r.app.spec.html) {
-        // Las composiciones HTML se ejecutan aquí mismo: nada que ver con el chat del agente.
-        // La sesión creada solo da contexto de concesión a cwp.callTool.
+        // Las composiciones HTML se ejecutan aquí mismo, desvinculadas del agente que las
+        // produjo: sus cwp.callTool se resuelven por el rol de quien las abre.
         setViewer({ sessionId: r.session_id, app: r.app });
       } else {
         navigate(`/app/chats/${r.session_id}?app=${app.id}`);
@@ -125,7 +125,7 @@ export function DepartmentAppsPage() {
         <DialogContent sx={{ display: 'flex', p: 0, bgcolor: 'action.hover' }}>
           {viewer && (
             <HtmlAppFrame
-              sessionId={viewer.sessionId}
+              appId={viewer.app.id}
               html={String(viewer.app.spec.html ?? '')}
               title={viewer.app.name}
               requestConfirmation={requestConfirmation}
@@ -134,12 +134,12 @@ export function DepartmentAppsPage() {
         </DialogContent>
       </Dialog>
 
-      {viewer && doSettle && (
+      {viewer?.sessionId && doSettle && (
         <ConfirmActionDialog
           action={pending[0] ?? null}
-          onConfirm={async (a) => doSettle(a, await apiService.confirmWorkspaceAction(viewer.sessionId, a.id))}
+          onConfirm={async (a) => doSettle(a, await apiService.confirmWorkspaceAction(viewer.sessionId as string, a.id))}
           onReject={async (a) => {
-            await apiService.rejectWorkspaceAction(viewer.sessionId, a.id);
+            await apiService.rejectWorkspaceAction(viewer.sessionId as string, a.id);
             doSettle(a, null);
           }}
         />
