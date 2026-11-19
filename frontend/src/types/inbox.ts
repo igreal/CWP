@@ -62,6 +62,11 @@ export interface ContentBlock {
   nombre?: string;
   size_bytes?: number | null;
   content_type?: string | null;
+  tool?: string;
+  server?: string;
+  resource_uri?: string;
+  tool_input?: Record<string, unknown>;
+  tool_result?: Record<string, unknown> | null;
 }
 
 export interface ChatSessionFile {
@@ -117,6 +122,8 @@ export type ChatStreamEvent =
   | { type: 'tool_done'; tool: string; trace?: string | null; ok: boolean }
   | { type: 'user_saved'; user_message: ChatMessage }
   | { type: 'keepalive'; message: string }
+  | { type: 'action_pending'; action_id: string; tool: string; risk_level?: string }
+  | { type: 'ui_resource'; tool: string; server: string; resource_uri: string; title: string; tool_input: Record<string, unknown> }
   | {
       type: 'done';
       user_message: ChatMessage;

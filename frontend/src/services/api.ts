@@ -67,6 +67,7 @@ import {
 import { normalizeDashboardSummary } from '../utils/dashboardSummary';
 import { dropJsonContentTypeForFormData } from '../utils/formDataRequest';
 
+import type { ToolCallOutcome, UiResource, WorkspaceAction, WorkspaceApp, WorkspaceArtifact } from '../types/workspace';
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 /** Tope absoluto de una consulta con streaming activo (5 min). */
 const CHAT_STREAM_MAX_DURATION_MS = 300_000;
@@ -1168,6 +1169,70 @@ class ApiService {
 
   async getChatUsage(sessionId: string): Promise<ChatUsage> {
     const { data } = await this.api.get(`/inbox/sessions/${sessionId}/usage`, { timeout: 30_000 });
+    return data;
+  }
+
+  // ── CWP10 · Agent Workspace (lienzo, pantallas MCP Apps, confirmación) ──
+  async listWorkspaceArtifacts(sessionId: string): Promise<WorkspaceArtifact[]> {
+    const { data } = await this.api.get(`/inbox/sessions/${sessionId}/workspace/artifacts`);
+    return data;
+  }
+
+  async getWorkspaceArtifact(sessionId: string, artifactId: string): Promise<WorkspaceArtifact> {
+    const { data } = await this.api.get(`/inbox/sessions/${sessionId}/workspace/artifacts/${artifactId}`);
+    return data;
+  }
+
+  async createWorkspaceArtifact(sessionId: string, body: { title: string; kind?: string; content?: string }): Promise<WorkspaceArtifact> {
+    const { data } = await this.api.post(`/inbox/sessions/${sessionId}/workspace/artifacts`, body);
+    return data;
+  }
+
+  async updateWorkspaceArtifact(
+    sessionId: string,
+    artifactId: string,
+    body: { content: string; base_version: number; title?: string },
+  ): Promise<WorkspaceArtifact> {
+    const { data } = await this.api.put(`/inbox/sessions/${sessionId}/workspace/artifacts/${artifactId}`, body);
+    return data;
+  }
+
+  async listWorkspaceApps(sessionId: string): Promise<WorkspaceApp[]> {
+    const { data } = await this.api.get(`/inbox/sessions/${sessionId}/workspace/apps`);
+    return data;
+  }
+
+  async getWorkspaceUiResource(sessionId: string, tool: string): Promise<UiResource> {
+    const { data } = await this.api.get(`/inbox/sessions/${sessionId}/workspace/ui-resource`, {
+      params: { tool },
+      timeout: 60_000,
+    });
+    return data;
+  }
+
+  async callWorkspaceTool(sessionId: string, tool: string, args: Record<string, unknown>): Promise<ToolCallOutcome> {
+    const { data } = await this.api.post(
+      `/inbox/sessions/${sessionId}/workspace/tools/call`,
+      { tool, arguments: args },
+      { timeout: 180_000 },
+    );
+    return data;
+  }
+
+  async listWorkspaceActions(sessionId: string, status?: string): Promise<WorkspaceAction[]> {
+    const { data } = await this.api.get(`/inbox/sessions/${sessionId}/workspace/actions`, { params: status ? { status } : {} });
+    return data;
+  }
+
+  async confirmWorkspaceAction(sessionId: string, actionId: string): Promise<WorkspaceAction> {
+    const { data } = await this.api.post(`/inbox/sessions/${sessionId}/workspace/actions/${actionId}/confirm`, {}, {
+      timeout: 180_000,
+    });
+    return data;
+  }
+
+  async rejectWorkspaceAction(sessionId: string, actionId: string, reason = ''): Promise<WorkspaceAction> {
+    const { data } = await this.api.post(`/inbox/sessions/${sessionId}/workspace/actions/${actionId}/reject`, { reason });
     return data;
   }
 
