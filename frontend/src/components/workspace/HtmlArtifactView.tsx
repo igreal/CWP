@@ -12,16 +12,19 @@ import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Box, IconButton, ToggleButton, ToggleButtonGroup, Tooltip } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { apiService } from '../../services/api';
-import { WorkspaceArtifact } from '../../types/workspace';
+import { WorkspaceAction, WorkspaceArtifact } from '../../types/workspace';
+import { HtmlAppFrame } from './HtmlAppFrame';
 
 export default function HtmlArtifactView({
   sessionId,
   artifact,
   codeEditor,
+  requestConfirmation,
 }: {
   sessionId: string;
   artifact: WorkspaceArtifact;
   codeEditor: ReactNode;
+  requestConfirmation: (action: WorkspaceAction) => Promise<Record<string, unknown>>;
 }) {
   const [mode, setMode] = useState<'vista' | 'codigo'>('vista');
   const [content, setContent] = useState('');
@@ -62,14 +65,9 @@ export default function HtmlArtifactView({
         )}
       </Box>
       {mode === 'vista' ? (
-        <Box
-          key={reloadKey}
-          component="iframe"
-          title={artifact.title}
-          sandbox="allow-scripts"
-          srcDoc={content}
-          sx={{ flex: 1, minHeight: 0, border: 0, m: 1.5, mt: 1, bgcolor: '#fff', borderRadius: 1 }}
-        />
+        <Box key={reloadKey} sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <HtmlAppFrame sessionId={sessionId} html={content} title={artifact.title} requestConfirmation={requestConfirmation} />
+        </Box>
       ) : (
         codeEditor
       )}

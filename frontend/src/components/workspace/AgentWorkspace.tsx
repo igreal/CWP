@@ -17,6 +17,7 @@ import { McpAppFrame } from './McpAppFrame';
 import { CollabArtifactEditor } from './CollabArtifactEditor';
 import { OfficeArtifactEditor } from './OfficeArtifactEditor';
 import HtmlArtifactView from './HtmlArtifactView';
+import { HtmlAppFrame } from './HtmlAppFrame';
 import { A2uiSurface } from './A2uiSurface';
 
 const ARTIFACTS_TAB = '__artefactos__';
@@ -372,13 +373,7 @@ export function AgentWorkspace({
               )}
             </Box>
             {app.kind === 'html' && app.html ? (
-              <Box
-                component="iframe"
-                title={app.title}
-                sandbox="allow-scripts"
-                srcDoc={app.html}
-                sx={{ flex: 1, minHeight: 420, border: 0, m: 1.5, bgcolor: '#fff', borderRadius: 1 }}
-              />
+              <HtmlAppFrame sessionId={sessionId} html={app.html} title={app.title} requestConfirmation={requestConfirmation} />
             ) : app.kind === 'a2ui' && app.surface ? (
               <A2uiSurface
                 surface={app.surface}
@@ -482,6 +477,7 @@ export function AgentWorkspace({
                 key={currentArtifact}
                 sessionId={sessionId}
                 artifact={currentArtifactObj}
+                requestConfirmation={requestConfirmation}
                 codeEditor={
                   !collabDown ? (
                     <CollabArtifactEditor sessionId={sessionId} artifactId={currentArtifact} onFallback={onCollabFallback} />
