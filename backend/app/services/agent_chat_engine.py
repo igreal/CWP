@@ -486,6 +486,7 @@ def _defer_chat_write(
     session: Any,
     agent: Any,
     db_lock: Any = None,
+    user: Any = None,
 ) -> str | None:
     """CWP10: en el chat, una escritura del agente espera la confirmación del usuario."""
     if not _confirm_writes_enabled(agent):
@@ -498,8 +499,7 @@ def _defer_chat_write(
 
     lock = db_lock if db_lock is not None else contextlib.nullcontext()
     with lock:
-        managed = db.merge(session)
-        content = defer_agent_write(db, managed, getattr(managed, "user", None), tool_name, server, tool, args)
+        content = defer_agent_write(db, session, user, tool_name, server, tool, args)
         if content is not None:
             db.commit()
     return content
@@ -534,6 +534,7 @@ def _run_tool_call(
     session: Any = None,
     agent: Any = None,
     db_lock: Any = None,
+    user: Any = None,
 ) -> tuple[str, str, str | None, str | None, bool]:
     try:
         args = json.loads(tc.function.arguments or "{}")
@@ -541,7 +542,9 @@ def _run_tool_call(
         args = {}
     ctx_hint = _context_from_tool_args(args)
     if run is None and session is not None and db is not None:
-        deferred = _defer_chat_write(tc.function.name, args, registry, db=db, session=session, agent=agent, db_lock=db_lock)
+        deferred = _defer_chat_write(
+            tc.function.name, args, registry, db=db, session=session, agent=agent, db_lock=db_lock, user=user
+        )
         if deferred is not None:
             return tc.id, deferred, f"pendiente de confirmación · {tc.function.name}", ctx_hint, False
     tool_content, trace_label, denied = _execute_tool(
@@ -1036,6 +1039,7 @@ def _iter_mcp_tool_calls(ctx: _ChatCtx, mcp_calls: list[Any]) -> Iterator[tuple[
                 session=ctx.session,
                 agent=ctx.agent,
                 db_lock=db_lock,
+                user=ctx.user,
             ): tc
             for tc in mcp_calls
         }
