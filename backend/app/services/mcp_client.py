@@ -95,6 +95,59 @@ def call_mcp_tool(server: McpServer, tool_name: str, arguments: dict[str, Any]) 
         return {"ok": False, "error": str(exc), "server": server.slug, "tool": tool_name}
 
 
+MCP_APP_MIME = "text/html;profile=mcp-app"
+
+
+def tool_ui_resource_uri(tool: Any) -> str | None:
+    """MCP Apps: ``_meta.ui.resourceUri`` (o el formato plano deprecado ``ui/resourceUri``).
+
+    El SDK ≥1.10 expone ``tool.meta``; el 1.6 deja ``_meta`` en ``model_extra``.
+    """
+    meta = getattr(tool, "meta", None)
+    if not isinstance(meta, dict):
+        meta = (getattr(tool, "model_extra", None) or {}).get("_meta")
+    if not isinstance(meta, dict):
+        return None
+    ui = meta.get("ui")
+    uri = ui.get("resourceUri") if isinstance(ui, dict) else None
+    uri = uri or meta.get("ui/resourceUri")
+    if isinstance(uri, str) and uri.startswith("ui://"):
+        return uri[:300]
+    return None
+
+
+async def _read_resource_async(server: McpServer, uri: str) -> dict[str, Any]:
+    from mcp.client.session import ClientSession
+    from mcp.client.sse import sse_client
+    from pydantic import AnyUrl
+
+    async with sse_client(_sse_url(server), **_sse_client_kwargs()) as (read, write):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+            result = await session.read_resource(AnyUrl(uri))
+            for item in result.contents:
+                text = getattr(item, "text", None)
+                if text is None:
+                    continue
+                meta = getattr(item, "meta", None) or (getattr(item, "model_extra", None) or {}).get("_meta") or {}
+                return {
+                    "ok": True,
+                    "uri": uri,
+                    "mime_type": getattr(item, "mimeType", None) or MCP_APP_MIME,
+                    "text": text,
+                    "meta": meta if isinstance(meta, dict) else {},
+                }
+            return {"ok": False, "error": f"El recurso {uri} no tiene contenido de texto."}
+
+
+def read_mcp_resource(server: McpServer, uri: str) -> dict[str, Any]:
+    try:
+        return _run_async(_read_resource_async(server, uri))
+    except Exception as exc:
+        logger.warning("Fallo leyendo recurso MCP", extra_data={"server": server.slug, "uri": uri}, exc_info=exc)
+        return {"ok": False, "error": _format_mcp_error(exc)}
+
+
 def _format_mcp_error(exc: BaseException) -> str:
     if isinstance(exc, BaseExceptionGroup):
         parts = [_format_mcp_error(e) for e in exc.exceptions]
@@ -121,6 +174,7 @@ async def ping_server_async(server: McpServer) -> dict[str, Any]:
                     "name": t.name,
                     "description": (t.description or "").strip() or None,
                     "input_schema": getattr(t, "inputSchema", None) or getattr(t, "input_schema", None),
+                    "ui_resource_uri": tool_ui_resource_uri(t),
                 }
                 for t in tools.tools
             ]

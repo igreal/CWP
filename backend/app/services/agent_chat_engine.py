@@ -472,6 +472,58 @@ def _classify_chat_error(
     )
 
 
+def _confirm_writes_enabled(agent: Any) -> bool:
+    cfg = getattr(agent, "response_config", None)
+    return not (isinstance(cfg, dict) and cfg.get("confirm_writes") is False)
+
+
+def _defer_chat_write(
+    tool_name: str,
+    args: dict[str, Any],
+    registry: dict[str, McpServer],
+    *,
+    db: Session,
+    session: Any,
+    agent: Any,
+    db_lock: Any = None,
+) -> str | None:
+    """CWP10: en el chat, una escritura del agente espera la confirmación del usuario."""
+    if not _confirm_writes_enabled(agent):
+        return None
+    server = registry.get(tool_name)
+    if server is None:
+        return None
+    tool = next((t for t in (server.tools or []) if t.name == tool_name), None)
+    from app.services.workspace_service import defer_agent_write
+
+    lock = db_lock if db_lock is not None else contextlib.nullcontext()
+    with lock:
+        content = defer_agent_write(db, session, getattr(session, "user", None), tool_name, server, tool, args)
+        if content is not None:
+            db.commit()
+    return content
+
+
+def _mcp_app_block(ctx: "_ChatCtx", tool_name: str, tool_args: dict[str, Any], parsed: dict[str, Any]) -> dict[str, Any] | None:
+    """MCP Apps: si la tool declara pantalla ``ui://``, la respuesta lleva un bloque para pintarla."""
+    server = ctx.registry.get(tool_name)
+    tool = next((t for t in (server.tools or []) if t.name == tool_name), None) if server else None
+    uri = getattr(tool, "ui_resource_uri", None)
+    if not uri:
+        return None
+    raw = json.dumps(parsed, ensure_ascii=False, default=str)
+    return {
+        "type": "mcp_app",
+        "tool": tool_name,
+        "server": server.slug,
+        "resource_uri": uri,
+        "title": (tool.description or tool_name).strip().split("\n", 1)[0][:120],
+        "tool_input": tool_args,
+        # Resultados grandes no se guardan en el mensaje: la pantalla los vuelve a pedir.
+        "tool_result": parsed if len(raw) <= 200_000 else None,
+    }
+
+
 def _run_tool_call(
     tc: Any,
     registry: dict[str, McpServer],
@@ -487,6 +539,10 @@ def _run_tool_call(
     except json.JSONDecodeError:
         args = {}
     ctx_hint = _context_from_tool_args(args)
+    if run is None and session is not None and db is not None:
+        deferred = _defer_chat_write(tc.function.name, args, registry, db=db, session=session, agent=agent, db_lock=db_lock)
+        if deferred is not None:
+            return tc.id, deferred, f"pendiente de confirmación · {tc.function.name}", ctx_hint, False
     tool_content, trace_label, denied = _execute_tool(
         tc.function.name, args, registry, db=db, run=run, session=session, agent=agent, db_lock=db_lock
     )
@@ -574,6 +630,7 @@ class _ChatCtx:
     max_tools_round: int
     messages: list[dict[str, Any]]
     trace: list[str] = field(default_factory=list)
+    ui_blocks: list[dict[str, Any]] = field(default_factory=list)
     tool_results: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
     lazy_catalog: list[dict[str, Any]] = field(default_factory=list)
     new_ctx: str | None = None
@@ -668,6 +725,17 @@ def _prepare_chat_turn(
         tools = tools + spider_schemas
         internal_tool_names = internal_tool_names | spider_tools.SPIDER_TOOL_NAMES
 
+    # CWP10 · lienzo: artefactos que usuario y agente coeditan en la conversación.
+    from app.services.workspace_tools import (
+        WORKSPACE_TOOL_NAMES,
+        build_workspace_tool_schemas,
+        workspace_prompt_section,
+    )
+
+    if session is not None:
+        tools = tools + build_workspace_tool_schemas()
+        internal_tool_names = internal_tool_names | WORKSPACE_TOOL_NAMES
+
     if lazy_mode:
         tools = tools + [_BUSCAR_TOOLS_SCHEMA]
         internal_tool_names = internal_tool_names | {TOOL_DISCOVERY_NAME}
@@ -720,6 +788,8 @@ def _prepare_chat_turn(
             logger.warning("Sin directorio de puestos para el prompt", extra_data={"error": str(exc)})
     if lazy_mode:
         messages[0]["content"] += "\n\n" + _lazy_prompt_section(len(lazy_catalog))
+    if session is not None:
+        messages[0]["content"] += "\n\n" + workspace_prompt_section()
 
     completion_kwargs: dict[str, Any] = {
         "temperature": 0.2,
@@ -879,6 +949,7 @@ def _run_internal_tool_call(ctx: _ChatCtx, tc: Any) -> tuple[str, Any]:
     from app.services.bus_tools import BUS_TOOL_NAMES, execute_bus_tool
     from app.services.case_tools import CASE_TOOL_NAMES, execute_case_tool
     from app.services.discovery import tools as spider_tools
+    from app.services.workspace_tools import WORKSPACE_TOOL_NAMES, execute_workspace_tool
 
     tool_name = tc.function.name
     try:
@@ -897,6 +968,8 @@ def _run_internal_tool_call(ctx: _ChatCtx, tc: Any) -> tuple[str, Any]:
             ctx.db, tool_name, args, agent=ctx.agent, user=ctx.user,
             session_id=str(ctx.session_id) if ctx.session_id else None,
         )
+    elif tool_name in WORKSPACE_TOOL_NAMES:
+        tool_content = execute_workspace_tool(ctx.db, tool_name, args, session=ctx.session)
     elif tool_name in CASE_TOOL_NAMES:
         tool_content = execute_case_tool(
             ctx.db, tool_name, args, agent=ctx.agent, user=ctx.user,
@@ -924,6 +997,7 @@ def _run_internal_tool_call(ctx: _ChatCtx, tc: Any) -> tuple[str, Any]:
         else f"spider · {tool_name}" if tool_name in spider_tools.SPIDER_TOOL_NAMES
         else f"expediente · {tool_name}" if tool_name in CASE_TOOL_NAMES
         else f"mensajería · {tool_name}" if tool_name in BUS_TOOL_NAMES
+        else f"lienzo · {tool_name}" if tool_name in WORKSPACE_TOOL_NAMES
         else f"conocimiento · {tool_name}"
     )
     ctx.trace.append(trace_label)
@@ -985,6 +1059,16 @@ def _iter_mcp_tool_calls(ctx: _ChatCtx, mcp_calls: list[Any]) -> Iterator[tuple[
                     ctx.new_ctx = ctx_hint
                 if trace_label:
                     ctx.trace.append(trace_label)
+                if isinstance(parsed, dict) and parsed.get("pendiente_confirmacion"):
+                    yield (
+                        "action_pending",
+                        {"action_id": parsed.get("id_accion"), "tool": tool_name, "risk_level": parsed.get("riesgo")},
+                    )
+                elif ok and isinstance(parsed, dict):
+                    block = _mcp_app_block(ctx, tool_name, tool_args, parsed)
+                    if block:
+                        ctx.ui_blocks.append(block)
+                        yield ("ui_resource", {k: v for k, v in block.items() if k != "tool_result"})
                 yield (
                     "tool_done",
                     {
@@ -998,8 +1082,10 @@ def _iter_mcp_tool_calls(ctx: _ChatCtx, mcp_calls: list[Any]) -> Iterator[tuple[
 
 def _chat_final_result(ctx: _ChatCtx, final_text: str) -> ChatTurnResult:
     """Construye el resultado del turno cuando el modelo responde sin tools."""
-    content_blocks = (compose_content_blocks(ctx.agent, ctx.tool_results) or []) + file_blocks_from_tool_payloads(
-        ctx.tool_results
+    content_blocks = (
+        (compose_content_blocks(ctx.agent, ctx.tool_results) or [])
+        + file_blocks_from_tool_payloads(ctx.tool_results)
+        + ctx.ui_blocks
     )
     show_trace = bool((ctx.agent.response_config or {}).get("show_trace_in_html", True))
     content_html = sanitize_html_pii(

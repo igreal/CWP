@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WordPress · Mesa editorial</title>
+<style>
+  :root { --bg: #fff; --fg: #1d2327; --muted: #646970; --line: #dcdcde; --accent: #2271b1; --ok: #00a32a; --warn: #dba617; --err: #d63638; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
+  header { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 15px; margin: 0; flex: 1; }
+  button { font: inherit; border: 1px solid var(--line); background: #f6f7f7; border-radius: 4px; padding: 5px 10px; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .6; cursor: default; }
+  input, textarea { font: inherit; width: 100%; border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; }
+  textarea { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .badge { font-size: 11px; padding: 1px 6px; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); }
+  .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; padding: 12px; }
+  .col { background: #f6f7f7; border-radius: 6px; padding: 8px; min-height: 80px; }
+  .col h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 6px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; margin-bottom: 6px; cursor: pointer; }
+  .card:hover { border-color: var(--accent); }
+  .card small { color: var(--muted); display: block; }
+  .editor { padding: 12px; display: grid; gap: 10px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  label { font-size: 12px; color: var(--muted); display: grid; gap: 3px; }
+  .preview { width: 100%; height: 360px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+  .msg { padding: 8px 12px; font-size: 13px; }
+  .msg.ok { color: var(--ok); } .msg.err { color: var(--err); } .msg.warn { color: #8a6d00; }
+  .empty { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titulo">WordPress</h1>
+  <span class="badge" id="modo"></span>
+  <button id="btn-mesa" hidden>← Mesa editorial</button>
+  <button id="btn-recargar">Recargar</button>
+</header>
+<div id="estado" class="msg"></div>
+<main id="vista"></main>
+<script>
+(() => {
+  "use strict";
+  const COLUMNAS = { draft: "Borrador", pending: "Pendiente", future: "Programada", publish: "Publicada", private: "Privada" };
+  let nextId = 1;
+  const pending = new Map();
+  let actual = { tipo: null, entrada: null };
+
+  function send(msg) { window.parent.postMessage(msg, "*"); }
+  function request(method, params) {
+    const id = nextId++;
+    send({ jsonrpc: "2.0", id, method, params });
+    return new Promise((resolve, reject) => pending.set(id, { resolve, reject }));
+  }
+  function notify(method, params) { send({ jsonrpc: "2.0", method, params }); }
+
+  window.addEventListener("message", (ev) => {
+    if (ev.source !== window.parent) return;
+    const m = ev.data;
+    if (!m || m.jsonrpc !== "2.0") return;
+    if (m.id !== undefined && pending.has(m.id)) {
+      const p = pending.get(m.id); pending.delete(m.id);
+      if (m.error) p.reject(new Error(m.error.message || "Error")); else p.resolve(m.result);
+      return;
+    }
+    if (m.method === "ui/notifications/tool-result") render(payloadOf(m.params));
+    if (m.method === "ui/notifications/tool-cancelled") mensaje("La operación se canceló.", "warn");
+  });
+
+  function payloadOf(result) {
+    if (!result) return null;
+    let p = result.structuredContent;
+    if (!p && Array.isArray(result.content)) {
+      const t = result.content.find((c) => c.type === "text");
+      try { p = t ? JSON.parse(t.text) : null; } catch (_) { p = null; }
+    }
+    if (p && p.data && typeof p.data === "object") p = p.data;
+    return p;
+  }
+
+  const $ = (id) => document.getElementById(id);
+  function el(tag, attrs, ...children) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === "onclick") n.addEventListener("click", v); else if (v !== undefined && v !== null) n.setAttribute(k, v);
+    }
+    for (const c of children) n.append(c instanceof Node ? c : document.createTextNode(String(c ?? "")));
+    return n;
+  }
+  function mensaje(texto, tipo) { const e = $("estado"); e.textContent = texto || ""; e.className = "msg " + (tipo || ""); }
+
+  async function callTool(name, args) {
+    const res = await request("tools/call", { name, arguments: args || {} });
+    if (res && res.isError) throw new Error(textoError(res));
+    const p = payloadOf(res);
+    if (p && p.ok === false) throw new Error(p.error || "Error del conector");
+    return p;
+  }
+  function textoError(res) {
+    const t = (res.content || []).find((c) => c.type === "text");
+    return t ? t.text : "Error";
+  }
+
+  function render(p) {
+    if (!p) { mensaje("Sin datos.", "warn"); return; }
+    if (p.ok === false) { mensaje(p.error || "Error del conector", "err"); return; }
+    if (p.modo_publicacion) $("modo").textContent = "publicación: " + p.modo_publicacion;
+    if (p.columnas) return renderMesa(p);
+    if (p.entrada) return renderEntrada(p.entrada);
+    mensaje("Formato de datos no reconocido.", "warn");
+  }
+
+  function renderMesa(p) {
+    actual = { tipo: "mesa", entrada: null };
+    $("titulo").textContent = "Mesa editorial · " + (p.total ?? 0) + " entradas";
+    $("btn-mesa").hidden = true;
+    const board = el("div", { class: "board" });
+    for (const [estado, etiqueta] of Object.entries(COLUMNAS)) {
+      const items = (p.columnas && p.columnas[estado]) || [];
+      const col = el("section", { class: "col" }, el("h2", {}, etiqueta + " (" + items.length + ")"));
+      if (!items.length) col.append(el("div", { class: "empty" }, "—"));
+      for (const e of items) {
+        col.append(el("div", { class: "card", role: "button", tabindex: "0", onclick: () => abrir(e.id) },
+          e.titulo || "(sin título)", el("small", {}, "#" + e.id + " · " + String(e.modificada || e.fecha || "").slice(0, 10))));
+      }
+      board.append(col);
+    }
+    $("vista").replaceChildren(board);
+    mensaje("");
+  }
+
+  async function abrir(id) {
+    mensaje("Abriendo entrada #" + id + "…");
+    try { render(await callTool("wp_leer_entrada", { id_entrada: id })); }
+    catch (err) { mensaje(err.message, "err"); }
+  }
+
+  function renderEntrada(e) {
+    actual = { tipo: "entrada", entrada: e };
+    $("titulo").textContent = "Entrada #" + e.id + " · " + (COLUMNAS[e.estado] || e.estado || "");
+    $("btn-mesa").hidden = false;
+    const titulo = el("input", { value: e.titulo || "" });
+    const extracto = el("textarea", { rows: "2" }); extracto.value = e.extracto || "";
+    const contador = el("span", {});
+    const cuerpo = el("textarea", { rows: "18", spellcheck: "false" }); cuerpo.value = e.html || "";
+    const preview = el("iframe", { class: "preview", sandbox: "", title: "Vista previa" });
+    const pintar = () => {
+      preview.srcdoc = "<!doctype html><meta charset=utf-8><body style='font:15px/1.6 Georgia,serif;max-width:720px;margin:16px auto;padding:0 12px'><h1>"
+        + escapar(titulo.value) + "</h1>" + cuerpo.value;
+      contador.textContent = extracto.value.length + "/155";
+      contador.style.color = extracto.value.length > 155 ? "var(--err)" : "var(--muted)";
+    };
+    [titulo, extracto, cuerpo].forEach((n) => n.addEventListener("input", pintar));
+    const guardar = el("button", { class: "primary" }, "Guardar cambios…");
+    guardar.addEventListener("click", async () => {
+      const args = { id_entrada: e.id };
+      if (titulo.value !== (e.titulo || "")) args.titulo = titulo.value;
+      if (extracto.value !== (e.extracto || "")) args.extracto = extracto.value;
+      if (cuerpo.value !== (e.html || "")) args.html_contenido = cuerpo.value;
+      if (Object.keys(args).length === 1) { mensaje("No hay cambios.", "warn"); return; }
+      if (e.estado === "publish") args.permitir_publicada = true;
+      guardar.disabled = true;
+      mensaje("Esperando tu confirmación en CWP…");
+      try {
+        const r = await callTool("wp_actualizar_entrada", args);
+        const avisos = (r && r.avisos) || [];
+        mensaje("Guardado en WordPress (estado " + (r && r.estado) + ")." + (avisos.length ? " Avisos: " + avisos.join("; ") : ""), avisos.length ? "warn" : "ok");
+        Object.assign(e, { titulo: titulo.value, extracto: extracto.value, html: cuerpo.value });
+      } catch (err) { mensaje(err.message, "err"); }
+      finally { guardar.disabled = false; }
+    });
+    const pedir = el("button", {}, "Pedir revisión al agente");
+    pedir.addEventListener("click", () => request("ui/message", { role: "user", content: { type: "text",
+      text: "Revisa la entrada #" + e.id + " («" + titulo.value + "»): SEO, estructura y enlaces. Propón cambios concretos." } })
+      .then(() => mensaje("Petición enviada al agente.", "ok")).catch((err) => mensaje(err.message, "err")));
+    const ver = e.url ? el("button", { onclick: () => request("ui/open-link", { url: e.url }).catch(() => {}) }, "Abrir en la web") : "";
+    $("vista").replaceChildren(el("div", { class: "editor" },
+      el("label", {}, "Título", titulo),
+      el("label", {}, el("span", {}, "Extracto / meta descripción · ", contador), extracto),
+      el("div", { class: "row" }, el("label", {}, "HTML (se conservan los bloques Gutenberg)", cuerpo), el("label", {}, "Vista previa", preview)),
+      el("div", {}, guardar, " ", pedir, " ", ver, " ", el("span", { class: "badge" }, (e.palabras ?? 0) + " palabras"))));
+    pintar();
+    mensaje("");
+  }
+
+  function escapar(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+  $("btn-mesa").addEventListener("click", async () => {
+    try { render(await callTool("wp_mesa_editorial", {})); } catch (err) { mensaje(err.message, "err"); }
+  });
+  $("btn-recargar").addEventListener("click", () => {
+    if (actual.tipo === "entrada" && actual.entrada) abrir(actual.entrada.id);
+    else $("btn-mesa").click();
+  });
+
+  new ResizeObserver(() => notify("ui/notifications/size-changed", {
+    width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight,
+  })).observe(document.body);
+
+  request("ui/initialize", {
+    protocolVersion: "2026-01-26",
+    appInfo: { name: "cwp-wordpress", version: "1.0.0" },
+    appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] },
+  }).then(() => notify("ui/notifications/initialized", {}))
+    .catch((err) => mensaje("No se pudo conectar con CWP: " + err.message, "err"));
+})();
+</script>
+</body>
+</html>

@@ -168,6 +168,7 @@ def _apply_discovered_tools(db: Session, server: McpServer, tool_details: list[d
         schema = detail.get("input_schema") or detail.get("inputSchema")
         if isinstance(schema, dict):
             tool.input_schema = schema
+        tool.ui_resource_uri = detail.get("ui_resource_uri") or None
 
     to_remove = [t for t in list(server.tools) if t.name not in remote_names]
     for tool in to_remove:
