@@ -24,6 +24,12 @@ export default defineConfig(({ mode }) => {
           target: process.env.VITE_COLLAB_TARGET || env.VITE_COLLAB_TARGET || 'ws://127.0.0.1:1234',
           ws: true,
         },
+        '/onlyoffice': {
+          target: process.env.VITE_ONLYOFFICE_TARGET || env.VITE_ONLYOFFICE_TARGET || 'http://127.0.0.1:8090',
+          ws: true,
+          rewrite: (p) => p.replace(/^\/onlyoffice/, ''),
+          headers: { 'X-Forwarded-Prefix': '/onlyoffice' },
+        },
         '/api': {
           target: proxyTarget,
           changeOrigin: true,
