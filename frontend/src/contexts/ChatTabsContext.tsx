@@ -6,7 +6,7 @@
  * de pestaña o de página. Se persiste en localStorage para sobrevivir a
  * recargas (p. ej. el cambio de tema claro/oscuro).
  */
-import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 export interface ChatTab {
@@ -35,7 +35,17 @@ interface ChatTabsContextValue {
 const ChatTabsContext = createContext<ChatTabsContextValue | null>(null);
 
 const LS_KEY = 'cwp.chat.tabs.v1';
+const LS_LAST = 'cwp.chat.last';
 const MAX_TABS = 12;
+
+/** Último chat abierto; al volver a /app/chats se restaura este en vez del selector. */
+export function lastChatId(): string | null {
+  try {
+    return window.localStorage.getItem(LS_LAST);
+  } catch {
+    return null;
+  }
+}
 
 function loadTabs(): ChatTab[] {
   try {
@@ -80,6 +90,16 @@ export function ChatTabsProvider({ children }: { children: React.ReactNode }) {
   }, [location.pathname]);
 
   const isChatRoute = location.pathname.startsWith('/app/chats') || location.pathname.startsWith('/app/inbox/chats');
+
+  // Recuerda la última pestaña vista para restaurarla al volver a /app/chats.
+  useEffect(() => {
+    if (!activeSessionId) return;
+    try {
+      window.localStorage.setItem(LS_LAST, activeSessionId);
+    } catch {
+      // sin almacenamiento
+    }
+  }, [activeSessionId]);
 
   const openTab = useCallback(
     (tab: { sessionId: string; agentSlug: string; agentName: string; agentSonny?: string | null }) => {

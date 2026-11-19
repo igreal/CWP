@@ -22,7 +22,7 @@ import {
 import ViewSidebarOutlinedIcon from '@mui/icons-material/ViewSidebarOutlined';
 import { apiService } from '../services/api';
 import { ChatSession, ConsultableAgent } from '../types/inbox';
-import { useChatTabs, chatPath } from '../contexts/ChatTabsContext';
+import { useChatTabs, chatPath, lastChatId } from '../contexts/ChatTabsContext';
 import { ChatTabStrip } from '../components/chats/ChatTabStrip';
 import { ChatSessionHost } from '../components/chats/ChatSessionHost';
 import { Sonny } from '../components/sonny/Sonny';
@@ -64,6 +64,14 @@ export function ChatsPage() {
       .then(setAgents)
       .catch((err) => setAgentsError(errorMessage(err, 'No se pudieron cargar los agentes.')));
   }, []);
+
+  // Sin :chatId pero con pestañas: vuelve al último chat abierto (o al más reciente).
+  useEffect(() => {
+    if (chatId || !tabs.length) return;
+    const last = lastChatId();
+    const target = tabs.find((t) => t.sessionId === last) ?? tabs[tabs.length - 1];
+    navigate(chatPath(target.sessionId), { replace: true });
+  }, [chatId, tabs, navigate]);
 
   // La URL manda: si hay :chatId garantizamos pestaña y la montamos una vez.
   useEffect(() => {
