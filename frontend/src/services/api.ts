@@ -67,7 +67,7 @@ import {
 import { normalizeDashboardSummary } from '../utils/dashboardSummary';
 import { dropJsonContentTypeForFormData } from '../utils/formDataRequest';
 
-import type { CollabTicket, ToolCallOutcome, UiResource, WorkspaceAction, WorkspaceApp, WorkspaceArtifact } from '../types/workspace';
+import type { CollabTicket, OfficeConfig, ToolCallOutcome, UiResource, WorkspaceAction, WorkspaceApp, WorkspaceArtifact } from '../types/workspace';
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 /** Tope absoluto de una consulta con streaming activo (5 min). */
 const CHAT_STREAM_MAX_DURATION_MS = 300_000;
@@ -1194,6 +1194,19 @@ class ApiService {
     body: { content: string; base_version: number; title?: string },
   ): Promise<WorkspaceArtifact> {
     const { data } = await this.api.put(`/inbox/sessions/${sessionId}/workspace/artifacts/${artifactId}`, body);
+    return data;
+  }
+
+  async createOfficeArtifact(
+    sessionId: string,
+    body: { kind?: string; file_id?: string; title?: string },
+  ): Promise<WorkspaceArtifact> {
+    const { data } = await this.api.post(`/inbox/sessions/${sessionId}/workspace/artifacts/office`, body);
+    return data;
+  }
+
+  async getOfficeConfig(sessionId: string, artifactId: string): Promise<OfficeConfig> {
+    const { data } = await this.api.get(`/inbox/sessions/${sessionId}/workspace/artifacts/${artifactId}/office`);
     return data;
   }
 

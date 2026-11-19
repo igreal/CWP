@@ -10,7 +10,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.models.workspace import ARTIFACT_KINDS
+from app.models.workspace import ARTIFACT_KINDS, OFFICE_KINDS
 
 T_LISTAR = "artefacto_listar"
 T_LEER = "artefacto_leer"
@@ -30,18 +30,23 @@ def build_workspace_tool_schemas() -> list[dict[str, Any]]:
         _fn(T_LISTAR, "Lista los artefactos del lienzo de esta conversación (id, título, tipo, versión).", {}, []),
         _fn(T_LEER, "Lee el contenido vigente de un artefacto del lienzo (el usuario puede haberlo editado).",
             {"id_artefacto": {"type": "string"}}, ["id_artefacto"]),
-        _fn(T_CREAR, "Crea un artefacto en el lienzo, visible y editable por el usuario a la vez que tú.",
+        _fn(T_CREAR, (
+            "Crea un artefacto en el lienzo, visible y editable por el usuario a la vez que tú. "
+            "Para Word/Excel/PowerPoint pasa id_fichero (un fichero de la conversación) o el tipo "
+            "document/sheet/presentation para uno en blanco: se abre en el editor Office."),
             {"titulo": {"type": "string"},
-             "tipo": {"type": "string", "enum": list(ARTIFACT_KINDS[:2]), "description": "markdown (por defecto) o html."},
-             "contenido": {"type": "string"}},
-            ["titulo", "contenido"]),
+             "tipo": {"type": "string", "enum": list(ARTIFACT_KINDS), "description": "markdown (por defecto), html, document, sheet o presentation."},
+             "contenido": {"type": "string", "description": "Texto del documento (markdown/html)."},
+             "id_fichero": {"type": "string", "description": "file_id de un .docx/.xlsx/.pptx de la conversación."}},
+            ["titulo"]),
         _fn(T_ACTUALIZAR, (
             "Reemplaza el contenido de un artefacto. Pasa la versión que leíste: si el usuario lo cambió "
             "entretanto, la tool devuelve la versión actual para que integres sus cambios."),
             {"id_artefacto": {"type": "string"}, "contenido": {"type": "string"},
              "version_base": {"type": "integer", "description": "Versión leída con artefacto_leer."},
-             "titulo": {"type": "string"}},
-            ["id_artefacto", "contenido", "version_base"]),
+             "titulo": {"type": "string"},
+             "id_fichero": {"type": "string", "description": "Artefactos Office: file_id del fichero con la nueva versión."}},
+            ["id_artefacto", "version_base"]),
     ]
 
 
@@ -57,6 +62,22 @@ def workspace_prompt_section() -> str:
 
 def _json(data: dict[str, Any]) -> str:
     return json.dumps(data, ensure_ascii=False, default=str)
+
+
+def _office_update(db: Session, session: Any, args: dict[str, Any]) -> dict[str, Any]:
+    from app.services.conversation_file_service import get_conversation_file, load_conversation_file_content
+    from app.services.workspace_service import ACTOR_AGENT, artifact_out, get_artifact
+    from app.services.workspace_office import replace_office_file
+
+    a = get_artifact(db, session, str(args.get("id_artefacto")))
+    cf = get_conversation_file(db, session, str(args.get("id_fichero")))
+    if cf is None:
+        return {"ok": False, "error": "id_fichero no es un fichero de esta conversación"}
+    base = args.get("version_base")
+    replace_office_file(db, session, a, content=load_conversation_file_content(cf), author=ACTOR_AGENT,
+                        base_version=int(base) if base is not None else None)
+    db.commit()
+    return {"ok": True, "artefacto": artifact_out(a, with_content=False)}
 
 
 def execute_workspace_tool(db: Session, name: str, args: dict[str, Any], *, session: Any) -> str:
@@ -77,14 +98,29 @@ def execute_workspace_tool(db: Session, name: str, args: dict[str, Any], *, sess
             items = [artifact_out(a, with_content=False) for a in list_artifacts(db, session)]
             return _json({"ok": True, "artefactos": items})
         if name == T_LEER:
-            return _json({"ok": True, "artefacto": artifact_out(get_artifact(db, session, str(args.get("id_artefacto"))))})
+            a = get_artifact(db, session, str(args.get("id_artefacto")))
+            out = artifact_out(a, with_content=a.kind not in OFFICE_KINDS)
+            if a.kind in OFFICE_KINDS:
+                out["nota"] = "Fichero Office: pásalo por file_id a las tools de Excel/documentos para leerlo."
+            return _json({"ok": True, "artefacto": out})
         if name == T_CREAR:
-            a = create_artifact(db, session, title=str(args.get("titulo") or ""), kind=str(args.get("tipo") or "markdown"),
-                                content=str(args.get("contenido") or ""), author=ACTOR_AGENT)
+            kind = str(args.get("tipo") or "markdown")
+            if args.get("id_fichero") or kind in OFFICE_KINDS:
+                from app.services.workspace_office import create_office_artifact
+
+                a = create_office_artifact(db, session, author=ACTOR_AGENT, kind=kind,
+                                           file_id=args.get("id_fichero"), title=args.get("titulo"))
+            else:
+                a = create_artifact(db, session, title=str(args.get("titulo") or ""), kind=kind,
+                                    content=str(args.get("contenido") or ""), author=ACTOR_AGENT)
             db.commit()
             return _json({"ok": True, "artefacto": artifact_out(a, with_content=False)})
         if name == T_ACTUALIZAR:
             base = args.get("version_base")
+            if args.get("id_fichero"):
+                return _json(_office_update(db, session, args))
+            if args.get("contenido") is None:
+                return _json({"ok": False, "error": "Falta contenido (o id_fichero si el artefacto es Office)."})
             a = update_artifact(db, session, str(args.get("id_artefacto")), content=str(args.get("contenido") or ""),
                                 base_version=int(base) if base is not None else None, author=ACTOR_AGENT,
                                 title=args.get("titulo"))

@@ -6,11 +6,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Chip, IconButton, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { apiService } from '../../services/api';
-import { OpenApp, WorkspaceAction, WorkspaceApp, WorkspaceArtifact } from '../../types/workspace';
+import { OFFICE_KINDS, OpenApp, WorkspaceAction, WorkspaceApp, WorkspaceArtifact } from '../../types/workspace';
 import { colors } from '../../theme/designTokens';
 import { ConfirmActionDialog } from './ConfirmActionDialog';
 import { McpAppFrame } from './McpAppFrame';
 import { CollabArtifactEditor } from './CollabArtifactEditor';
+import { OfficeArtifactEditor } from './OfficeArtifactEditor';
 
 const ARTIFACTS_TAB = '__artefactos__';
 const POLL_MS = 4000;
@@ -127,6 +128,7 @@ export function AgentWorkspace({
   onClose,
   refreshKey,
   onSendMessage,
+  focusArtifactId,
 }: {
   sessionId: string;
   openApps: OpenApp[];
@@ -137,6 +139,8 @@ export function AgentWorkspace({
   onClose: () => void;
   refreshKey: number;
   onSendMessage?: (text: string) => void;
+  /** Artefacto a mostrar (p. ej. un Office recién abierto desde el chat). */
+  focusArtifactId?: string | null;
 }) {
   const [artifacts, setArtifacts] = useState<WorkspaceArtifact[]>([]);
   const [selectedArtifact, setSelectedArtifact] = useState<string | null>(null);
@@ -155,6 +159,14 @@ export function AgentWorkspace({
   useEffect(() => {
     refresh();
   }, [refresh, refreshKey]);
+
+  useEffect(() => {
+    if (focusArtifactId) {
+      setSelectedArtifact(focusArtifactId);
+      onActivate(ARTIFACTS_TAB);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusArtifactId]);
 
   useEffect(() => {
     apiService.listWorkspaceApps(sessionId).then(setApps).catch(() => setApps([]));
@@ -179,8 +191,11 @@ export function AgentWorkspace({
     else r.reject(new Error('Rechazada por el usuario'));
   };
 
-  const createArtifact = async () => {
-    const a = await apiService.createWorkspaceArtifact(sessionId, { title: 'Documento sin título', content: '' });
+  const createArtifact = async (kind: 'markdown' | 'document' | 'sheet' | 'presentation' = 'markdown') => {
+    const a =
+      kind === 'markdown'
+        ? await apiService.createWorkspaceArtifact(sessionId, { title: 'Documento sin título', content: '' })
+        : await apiService.createOfficeArtifact(sessionId, { kind, title: 'Sin título' });
     setArtifacts((prev) => [...prev, a]);
     setSelectedArtifact(a.id);
     onActivate(ARTIFACTS_TAB);
@@ -245,7 +260,10 @@ export function AgentWorkspace({
                   onClick={() => setSelectedArtifact(a.id)}
                 />
               ))}
-              <Button size="small" onClick={() => void createArtifact()}>+ Documento</Button>
+              <Button size="small" onClick={() => void createArtifact()}>+ Texto</Button>
+              <Button size="small" onClick={() => void createArtifact('document')}>+ Word</Button>
+              <Button size="small" onClick={() => void createArtifact('sheet')}>+ Excel</Button>
+              <Button size="small" onClick={() => void createArtifact('presentation')}>+ PowerPoint</Button>
             </Box>
             {apps.filter((a) => !a.requires_args).length > 0 && (
               <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', px: 1.5, pt: 1, alignItems: 'center' }}>
@@ -263,7 +281,9 @@ export function AgentWorkspace({
                   ))}
               </Box>
             )}
-            {currentArtifact ? (
+            {currentArtifact && OFFICE_KINDS.includes((artifacts.find((a) => a.id === currentArtifact)?.kind ?? '') as never) ? (
+              <OfficeArtifactEditor sessionId={sessionId} artifact={artifacts.find((a) => a.id === currentArtifact)!} />
+            ) : currentArtifact ? (
               !collabDown && ['markdown', 'html'].includes(artifacts.find((a) => a.id === currentArtifact)?.kind ?? '') ? (
                 <CollabArtifactEditor key={currentArtifact} sessionId={sessionId} artifactId={currentArtifact} onFallback={onCollabFallback} />
               ) : (

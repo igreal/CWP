@@ -40,6 +40,7 @@ export interface ChatPanelProps {
   /** CWP10 · lienzo: eventos del stream, abrir pantallas y enviar mensajes desde una pantalla. */
   onStreamEvent?: (event: ChatStreamEvent) => void;
   onOpenApp?: (app: OpenApp) => void;
+  onEditFile?: (fileId: string, filename: string) => void;
   sendRef?: MutableRefObject<((text: string) => void) | null>;
 }
 
@@ -157,12 +158,14 @@ function ChatMessageBubble({
   isPending,
   wide,
   onOpenApp,
+  onEditFile,
 }: {
   msg: ChatMessage;
   session: ChatSession;
   isPending: boolean;
   wide: boolean;
   onOpenApp?: (app: OpenApp) => void;
+  onEditFile?: (fileId: string, filename: string) => void;
 }) {
   return (
     <Box
@@ -215,6 +218,7 @@ function ChatMessageBubble({
                   apiService.downloadChatFile(session.id, fileId, filename).catch(() => {});
                 }}
                 onOpenApp={onOpenApp}
+                onEditFile={onEditFile}
               />
             )}
           </>
@@ -228,6 +232,7 @@ function ChatMessageBubble({
                   apiService.downloadChatFile(session.id, fileId, filename).catch(() => {});
                 }}
                 onOpenApp={onOpenApp}
+                onEditFile={onEditFile}
               />
             )}
           </>
@@ -261,6 +266,7 @@ export function ChatPanel({
   onFullscreen,
   onStreamEvent,
   onOpenApp,
+  onEditFile,
   sendRef,
 }: ChatPanelProps) {
   const [input, setInput] = useState('');
@@ -489,6 +495,7 @@ export function ChatPanel({
               isPending={msg.id === PENDING_USER_ID}
               wide={isPage}
               onOpenApp={onOpenApp}
+              onEditFile={onEditFile}
             />
           ))}
           {sending && activitySteps.length > 0 && (

@@ -10,6 +10,7 @@ export interface WorkspaceArtifact {
   updated_by: string;
   created_at: string | null;
   updated_at: string | null;
+  file_id?: string | null;
   content?: string;
 }
 
@@ -71,3 +72,13 @@ export interface CollabTicket {
   expires_in: number;
   user: { name: string; color: string };
 }
+
+export interface OfficeConfig {
+  enabled: boolean;
+  api_url?: string;
+  version?: number;
+  config?: Record<string, unknown>;
+}
+
+export const OFFICE_KINDS = ['document', 'sheet', 'presentation'] as const;
+export const OFFICE_EXTENSIONS = /\.(docx?|odt|rtf|xlsx?|ods|csv|pptx?|odp)$/i;

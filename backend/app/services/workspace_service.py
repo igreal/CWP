@@ -73,6 +73,7 @@ def artifact_out(a: WorkspaceArtifact, *, with_content: bool = True) -> dict[str
         "kind": a.kind,
         "title": a.title,
         "version": a.version,
+        "file_id": str(a.file_id) if a.file_id else None,
         "created_by": a.created_by,
         "updated_by": a.updated_by,
         "created_at": a.created_at.isoformat() if a.created_at else None,

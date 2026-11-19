@@ -20,6 +20,12 @@ class Settings(BaseSettings):
     COLLAB_SECRET: str = ""
     COLLAB_PUBLIC_URL: str = "/collab"
     COLLAB_TOKEN_MINUTES: int = 60
+    # CWP10 · ONLYOFFICE Docs Community (perfil «office» de docker compose). Desactivado por defecto.
+    ONLYOFFICE_ENABLED: bool = False
+    ONLYOFFICE_PUBLIC_URL: str = ""  # lo carga el navegador: api.js del Document Server
+    ONLYOFFICE_INTERNAL_URL: str = "http://onlyoffice"  # desde el backend (descarga de lo guardado)
+    ONLYOFFICE_JWT_SECRET: str = ""  # vacío = JWT_SECRET
+    CWP_INTERNAL_BASE_URL: str = "http://backend:8000"  # desde el Document Server hacia CWP
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     PASSWORD_RESET_TOKEN_EXPIRE_SECONDS: int = 3600

@@ -1,6 +1,6 @@
 import { Box, Chip, Typography } from '@mui/material';
 import { colors, cwpTokens, overlay, typeScale } from '../theme/designTokens';
-import type { OpenApp } from '../types/workspace';
+import { OFFICE_EXTENSIONS, type OpenApp } from '../types/workspace';
 
 export interface ContentBlockRow {
   label: string;
@@ -101,10 +101,13 @@ export function ChatContentBlocks({
   blocks,
   onDownloadFile,
   onOpenApp,
+  onEditFile,
 }: {
   blocks: ContentBlock[];
   onDownloadFile?: (fileId: string, filename: string) => void;
   onOpenApp?: (app: OpenApp) => void;
+  /** Abrir un .docx/.xlsx/.pptx en el lienzo (editor Office). */
+  onEditFile?: (fileId: string, filename: string) => void;
 }) {
   if (!blocks?.length) return null;
   return (
@@ -113,13 +116,24 @@ export function ChatContentBlocks({
         if (block.type === 'file' && block.file_id) {
           const name = block.nombre || 'fichero';
           return (
-            <Chip
-              key={`${block.file_id}-${idx}`}
-              size="small"
-              label={name}
-              onClick={() => onDownloadFile?.(block.file_id!, name)}
-              sx={{ mt: 0.75, mr: 0.5, cursor: onDownloadFile ? 'pointer' : 'default' }}
-            />
+            <Box component="span" key={`${block.file_id}-${idx}`}>
+              <Chip
+                size="small"
+                label={name}
+                onClick={() => onDownloadFile?.(block.file_id!, name)}
+                sx={{ mt: 0.75, mr: 0.5, cursor: onDownloadFile ? 'pointer' : 'default' }}
+              />
+              {onEditFile && OFFICE_EXTENSIONS.test(name) && (
+                <Chip
+                  size="small"
+                  variant="outlined"
+                  color="primary"
+                  label="Editar en el lienzo"
+                  onClick={() => onEditFile(block.file_id!, name)}
+                  sx={{ mt: 0.75, mr: 0.5 }}
+                />
+              )}
+            </Box>
           );
         }
         if (block.type === 'mcp_app' && block.tool) {

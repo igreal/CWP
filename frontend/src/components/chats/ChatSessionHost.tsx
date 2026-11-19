@@ -39,6 +39,18 @@ export function ChatSessionHost({
   const [refreshKey, setRefreshKey] = useState(0);
   const sendRef = useRef<((text: string) => void) | null>(null);
   const seenAppMessages = useRef(new Set<string>());
+  const [focusArtifactId, setFocusArtifactId] = useState<string | null>(null);
+
+  const editFile = useCallback(
+    async (fileId: string) => {
+      if (!session) return;
+      const a = await apiService.createOfficeArtifact(session.id, { file_id: fileId });
+      setWorkspaceOpen(true);
+      setRefreshKey((k) => k + 1);
+      setFocusArtifactId(a.id);
+    },
+    [session],
+  );
 
   const openApp = useCallback((app: OpenApp) => {
     setOpenApps((prev) => (prev.some((a) => a.key === app.key) ? prev : [...prev, app]));
@@ -158,6 +170,7 @@ export function ChatSessionHost({
           autoFocus={active}
           onStreamEvent={onStreamEvent}
           onOpenApp={openApp}
+          onEditFile={(fileId) => void editFile(fileId).catch(() => setError('No se pudo abrir el fichero en el lienzo.'))}
           sendRef={sendRef}
         />
         {!workspaceOpen && (
@@ -185,6 +198,7 @@ export function ChatSessionHost({
             onClose={() => setWorkspaceOpen(false)}
             refreshKey={refreshKey}
             onSendMessage={(text) => sendRef.current?.(text)}
+            focusArtifactId={focusArtifactId}
           />
         </Box>
       )}
