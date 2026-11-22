@@ -3,7 +3,9 @@
 comentarios y estadísticas, con la API de Instagram con inicio de sesión de Instagram
 (graph.instagram.com).
 
-Credenciales: ``datos/subacuatico/credenciales/instagram.json`` con ``access_token`` (de larga
+Credenciales: ``datos/subacuatico/credenciales/instagram.json`` con ``access_token``, ``ig_user_id`` y
+``api`` (graph.facebook.com con el inicio de sesión unificado: ``meta_autorizar_fb.py``, token de
+usuario del sistema sin caducidad; graph.instagram.com con el antiguo: ``meta_autorizar.py``). Antes: ``access_token`` (de larga
 duración, 60 días) e ``ig_user_id``; las crea ``servers/meta_autorizar.py``. El conector renueva
 el token solo cuando le quedan menos de 15 días.
 
@@ -53,11 +55,11 @@ def _cred() -> dict[str, Any]:
     if not c.get("access_token") or not c.get("ig_user_id"):
         raise RuntimeError("Instagram no está autorizado: ejecuta «./cwp-mac.sh instagram-autorizar» (ver 07-implantacion).")
     exp = c.get("expira")
-    if exp:
+    if exp and c.get("api", API) == "https://graph.instagram.com":
         quedan = datetime.fromisoformat(exp) - S.ahora_utc()
         if quedan < timedelta(days=15):
             try:
-                r = httpx.get(f"{API}/refresh_access_token", params={"grant_type": "ig_refresh_token", "access_token": c["access_token"]},
+                r = httpx.get(f"{c.get('api', API)}/refresh_access_token", params={"grant_type": "ig_refresh_token", "access_token": c["access_token"]},
                               timeout=30, transport=_TRANSPORT)
                 r.raise_for_status()
                 d = r.json()
@@ -74,7 +76,7 @@ def _call(method: str, path: str, **params: Any) -> Any:
     c = _cred()
     params = {k: v for k, v in params.items() if v is not None and v != ""}
     params["access_token"] = c["access_token"]
-    url = f"{API}/{VERSION}/{path.lstrip('/')}"
+    url = f"{c.get('api') or API}/{VERSION}/{path.lstrip('/')}"
     with httpx.Client(timeout=60, transport=_TRANSPORT) as h:
         r = h.request(method, url, params=params if method == "GET" else None, data=params if method != "GET" else None)
         r.raise_for_status()

@@ -19,6 +19,7 @@
 #   ./cwp-mac.sh subacuatico-preparar [--demo]  hoja BacklogSubacuatico, carpetas y programas de afiliación
 #   ./cwp-mac.sh google-autorizar-medios   autoriza YouTube, YouTube Analytics, GA4 y Search Console (Subacuático)
 #   ./cwp-mac.sh instagram-autorizar <TOKEN>  guarda el token de Instagram (cuenta profesional)
+#   ./cwp-mac.sh instagram-autorizar-fb <TOKEN>  ídem con inicio de sesión unificado (Facebook, apps nuevas)
 #   ./cwp-mac.sh tiktok-autorizar   autoriza la cuenta de TikTok (Content Posting API)
 #   ./cwp-mac.sh x-autorizar        autoriza la cuenta de X (API v2, OAuth2 + PKCE)
 #   ./cwp-mac.sh linkedin-autorizar autoriza el perfil de LinkedIn (OpenID + w_member_social)
@@ -380,6 +381,13 @@ cmd_instagram_autorizar() {
   dc restart mcp-meta >/dev/null
 }
 
+cmd_instagram_autorizar_fb() {
+  ensure_env; ensure_datos
+  [ -n "${1:-}" ] || die "Uso: ./cwp-mac.sh instagram-autorizar-fb <TOKEN> [--usuario subacuatico_web]  (ver servers/meta_autorizar_fb.py)"
+  dc run --rm mcp-meta python servers/meta_autorizar_fb.py "$@"
+  dc restart mcp-meta >/dev/null
+}
+
 cmd_tiktok_autorizar() {
   ensure_env; ensure_datos
   dc run --rm mcp-tiktok python servers/tiktok_autorizar.py
@@ -529,6 +537,7 @@ case "${1:-up}" in
   subacuatico-preparar) shift; cmd_subacuatico_preparar "$@" ;;
   google-autorizar-medios) cmd_google_autorizar_medios ;;
   instagram-autorizar) shift; cmd_instagram_autorizar "$@" ;;
+  instagram-autorizar-fb) shift; cmd_instagram_autorizar_fb "$@" ;;
   tiktok-autorizar) cmd_tiktok_autorizar ;;
   x-autorizar) cmd_x_autorizar ;;
   linkedin-autorizar) cmd_linkedin_autorizar ;;
