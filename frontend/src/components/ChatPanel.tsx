@@ -653,8 +653,8 @@ export function ChatPanel({
           <TextField
             fullWidth
             multiline
-            minRows={2}
-            maxRows={5}
+            minRows={1}
+            maxRows={6}
             inputRef={inputRef}
             placeholder="Escribe tu mensaje…"
             value={input}
@@ -680,21 +680,21 @@ export function ChatPanel({
                 alignItems: 'flex-start',
                 overflow: 'hidden',
                 height: 'auto !important',
-                minHeight: 56,
+                minHeight: 40,
                 maxHeight: 'none !important',
-                py: 1,
+                py: 0.5,
               },
               '& .MuiOutlinedInput-input, & .MuiOutlinedInput-inputMultiline': {
                 minHeight: '0 !important',
                 height: 'auto !important',
                 overflowY: 'auto !important',
                 resize: 'none',
-                lineHeight: 1.45,
+                lineHeight: 1.4,
                 fontSize: typeScale.body,
                 wordBreak: 'break-word',
                 boxSizing: 'border-box',
-                maxHeight: '7.5rem',
-                py: 0.5,
+                maxHeight: '8.5rem',
+                py: 0.75,
                 px: 1.5,
               },
             }}
