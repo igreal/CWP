@@ -20,6 +20,9 @@
 #   ./cwp-mac.sh google-autorizar-medios   autoriza YouTube, YouTube Analytics, GA4 y Search Console (Subacuático)
 #   ./cwp-mac.sh instagram-autorizar <TOKEN>  guarda el token de Instagram (cuenta profesional)
 #   ./cwp-mac.sh tiktok-autorizar   autoriza la cuenta de TikTok (Content Posting API)
+#   ./cwp-mac.sh x-autorizar        autoriza la cuenta de X (API v2, OAuth2 + PKCE)
+#   ./cwp-mac.sh linkedin-autorizar autoriza el perfil de LinkedIn (OpenID + w_member_social)
+#   ./cwp-mac.sh pinterest-autorizar autoriza la cuenta de Pinterest (API v5)
 #   ./cwp-mac.sh subacuatico-estado conectores de Subacuático: credenciales y modo de publicación
 #   ./cwp-mac.sh admin-password [email] [clave]  restablece la contraseña del admin (por defecto la de .env.mac)
 #   ./cwp-mac.sh diagnostico        escribe diagnostico.txt (sin secretos)
@@ -383,17 +386,38 @@ cmd_tiktok_autorizar() {
   dc restart mcp-tiktok >/dev/null
 }
 
+cmd_x_autorizar() {
+  ensure_env; ensure_datos
+  dc run --rm mcp-x python servers/x_autorizar.py
+  dc restart mcp-x >/dev/null
+}
+
+cmd_linkedin_autorizar() {
+  ensure_env; ensure_datos
+  dc run --rm mcp-linkedin python servers/linkedin_autorizar.py
+  dc restart mcp-linkedin >/dev/null
+}
+
+cmd_pinterest_autorizar() {
+  ensure_env; ensure_datos
+  dc run --rm mcp-pinterest python servers/pinterest_autorizar.py
+  dc restart mcp-pinterest >/dev/null
+}
+
 cmd_subacuatico_estado() {
   ensure_env
   say "Modo de publicación: $(get SUBACUATICO_MODO_PUBLICACION) (vacío = privado)"
   for f in datos/google/token.json datos/google/token-medios.json datos/subacuatico/credenciales/instagram.json \
-           datos/subacuatico/credenciales/tiktok.json datos/subacuatico/afiliados/programas.yaml; do
+           datos/subacuatico/credenciales/tiktok.json datos/subacuatico/credenciales/x.json \
+           datos/subacuatico/credenciales/linkedin.json datos/subacuatico/credenciales/pinterest.json \
+           datos/subacuatico/afiliados/programas.yaml; do
     [ -f "$f" ] && say "✔ $f" || say "✖ falta $f"
   done
-  for v in WP_URL WP_USER WP_APP_PASSWORD GA4_PROPERTY_ID GSC_SITE PEXELS_API_KEY TIKTOK_CLIENT_KEY GEMINI_API_KEY; do
+  for v in WP_URL WP_USER WP_APP_PASSWORD GA4_PROPERTY_ID GSC_SITE PEXELS_API_KEY TIKTOK_CLIENT_KEY \
+           X_CLIENT_ID LINKEDIN_CLIENT_ID PINTEREST_APP_ID GEMINI_API_KEY; do
     [ -n "$(get "$v")" ] && say "✔ $v" || say "✖ $v vacío en $ENV_FILE"
   done
-  dc ps mcp-wordpress mcp-youtube mcp-meta mcp-tiktok mcp-analitica mcp-afiliados mcp-media mcp-investigacion
+  dc ps mcp-wordpress mcp-youtube mcp-meta mcp-tiktok mcp-x mcp-linkedin mcp-pinterest mcp-analitica mcp-afiliados mcp-media mcp-investigacion
 }
 
 cmd_admin_password() {  # ./cwp-mac.sh admin-password [email] [contraseña]
@@ -506,6 +530,9 @@ case "${1:-up}" in
   google-autorizar-medios) cmd_google_autorizar_medios ;;
   instagram-autorizar) shift; cmd_instagram_autorizar "$@" ;;
   tiktok-autorizar) cmd_tiktok_autorizar ;;
+  x-autorizar) cmd_x_autorizar ;;
+  linkedin-autorizar) cmd_linkedin_autorizar ;;
+  pinterest-autorizar) cmd_pinterest_autorizar ;;
   subacuatico-estado) cmd_subacuatico_estado ;;
   borrar) cmd_borrar ;;
   *)      sed -n '2,24p' "$0"; exit 1 ;;

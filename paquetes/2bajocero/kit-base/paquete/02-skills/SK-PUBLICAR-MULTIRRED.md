@@ -8,7 +8,7 @@ estado: publicado
 riesgo: alto
 usada_por: [DW-06]
 mcp_requeridos: []
-mcp_opcionales: [MCP-META, MCP-TIKTOK, MCP-YOUTUBE, MCP-WORDPRESS]
+mcp_opcionales: [MCP-META, MCP-TIKTOK, MCP-YOUTUBE, MCP-WORDPRESS, MCP-X, MCP-LINKEDIN, MCP-PINTEREST]
 ---
 
 # SK-PUBLICAR-MULTIRRED · Publicar en todas las redes a la vez
@@ -34,8 +34,8 @@ Cuando se pide «publica esto en todas las redes», «adapta esta pieza a redes�
 - Media disponible por red (foto, carrusel, vídeo, short).
 
 ## Procedimiento
-1. **Destinos.** Lista las redes con MCP concedido (Meta, TikTok, YouTube,
-   blog) más las de solo-copy (X, LinkedIn, Threads, Bluesky, Pinterest). Si el
+1. **Destinos.** Lista las redes con MCP concedido (Meta, TikTok, YouTube, X, LinkedIn, Pinterest,
+   blog) más las de solo-copy (Threads, Bluesky). Si el
    humano dijo «todas», propón todas y confirma.
 2. **La idea.** Extrae UN solo punto — el más útil o sorprendente. Cifras,
    fechas y citas tal cual la fuente; nada se inventa.
