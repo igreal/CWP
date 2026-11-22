@@ -50,13 +50,28 @@ def build_workspace_tool_schemas() -> list[dict[str, Any]]:
              "id_fichero": {"type": "string", "description": "file_id de un .docx/.xlsx/.pptx de la conversación."}},
             ["titulo"]),
         _fn(T_ACTUALIZAR, (
-            "Reemplaza el contenido de un artefacto. Pasa la versión que leíste: si el usuario lo cambió "
-            "entretanto, la tool devuelve la versión actual para que integres sus cambios. En artefactos "
-            "Office (Word/Excel/PowerPoint) escribe también con contenido — markdown para document/presentation "
-            "(--- separa diapositivas) y CSV para sheet — y el servidor regenera el binario."),
+            "Actualiza un artefacto. Pasa la versión que leíste: si el usuario lo cambió entretanto, la tool "
+            "devuelve la versión actual para que integres sus cambios. Para artefactos Office tienes dos vías: "
+            "«operaciones» (lista de cambios puntuales sobre el documento actual, CONSERVA el formato del "
+            "usuario — es la vía habitual) o «contenido» (reescribe el documento entero: markdown para "
+            "document/presentation con --- entre diapositivas, CSV para sheet; PIERDE el formato previo). "
+            "Operaciones sheet: celda_valor{celda,valor}, celdas_valores{rango,valores[[..]]}, celdas_limpiar{rango}, "
+            "celdas_formato{rango, relleno?, color?, negrita?, cursiva?, subrayado?, tam?, alinear?, formato_num?, borde?}, "
+            "filas_insertar/filas_eliminar{fila,n}, columnas_insertar/columnas_eliminar{columna,n}, columna_ancho{columna,ancho}, "
+            "fila_alto{fila,alto}, combinar/descombinar{rango}, ordenar{rango,columna,descendente?}, autofiltro{rango}, "
+            "congelar{celda}, hoja_crear{nombre}, hoja_renombrar{nuevo}, hoja_eliminar{hoja}. "
+            "Operaciones document: parrafo_insertar{texto,estilo?,posicion?}, titulo{texto,nivel?}, lista{items,numerada?}, "
+            "tabla_insertar{filas[[..]]}, buscar_reemplazar{buscar,reemplazar}, formato_texto{buscar,negrita?,cursiva?,"
+            "subrayado?,color?,resaltado?,tam?}, salto_pagina{}. "
+            "Operaciones presentation: diapositiva_nueva{titulo,bullets?}, diapositiva_eliminar{indice}, "
+            "diapositiva_titulo{indice,titulo}, diapositiva_contenido{indice,lineas}, texto_reemplazar{buscar,reemplazar}, "
+            "formato_texto{buscar,indice?,negrita?,color?,tam?}, notas{indice,texto}. "
+            "Colores en hex sin # (FFFF00 amarillo). Índices de diapositiva/posición 1-based."),
             {"id_artefacto": {"type": "string"}, "contenido": {"type": "string"},
              "version_base": {"type": "integer", "description": "Versión leída con artefacto_leer."},
              "titulo": {"type": "string"},
+             "operaciones": {"type": "array", "items": {"type": "object"},
+                             "description": "Artefactos Office: cambios puntuales preservando el formato del usuario."},
              "id_fichero": {"type": "string", "description": "Artefactos Office: file_id del fichero con la nueva versión."}},
             ["id_artefacto", "version_base"]),
         _fn(T_PANTALLA, (
@@ -105,9 +120,12 @@ def workspace_prompt_section() -> str:
         "concedidas reales — nunca un botón sin tool detrás; y `agente_mensajear` "
         "({destino, mensaje, canal?, asunto?}) para avisar a otros agentes por el bus. "
         "Todo control debe tener un handler funcional, nunca decorativo. "
-        "Los artefactos Office (Word/Excel/PowerPoint) se escriben igual que los de texto: "
-        f"{T_ACTUALIZAR} con contenido — markdown para document/presentation (--- separa "
-        "diapositivas) y CSV para sheet — regenera el binario que el usuario ve en el editor. "
+        "Los artefactos Office se leen con "
+        f"{T_LEER} (devuelve texto: CSV en Excel, markdown en Word/PowerPoint) y se editan con "
+        f"{T_ACTUALIZAR} + «operaciones»: cambios puntuales sobre el binario actual (dar color a "
+        "celdas, escribir rangos, insertar filas, buscar y reemplazar, añadir diapositivas…) que "
+        "CONSERVAN el formato que el usuario aplicó. Usa «contenido» solo para reescribir el "
+        "documento entero. "
         "Vara de calidad: documentos formales, bien estructurados (título, secciones, tablas cuando "
         "ayuden), redacción profesional y cifras con su fuente — nada de placeholders ni texto de "
         "relleno. "
@@ -225,12 +243,26 @@ def execute_workspace_tool(db: Session, name: str, args: dict[str, Any], *, sess
             base = args.get("version_base")
             if args.get("id_fichero"):
                 return _json(_office_update(db, session, args))
-            if args.get("contenido") is None:
-                return _json({"ok": False, "error": "Falta contenido (o id_fichero si el artefacto es Office)."})
+            if args.get("contenido") is None and args.get("operaciones") is None:
+                return _json({"ok": False, "error": "Falta contenido u operaciones (o id_fichero si el artefacto es Office)."})
             a = get_artifact(db, session, str(args.get("id_artefacto")))
             if a.kind in OFFICE_KINDS:
                 from app.services.workspace_office import replace_office_file
 
+                if args.get("operaciones"):
+                    from app.services.conversation_file_service import (
+                        get_conversation_file, load_conversation_file_content)
+                    from app.services.office_edit import apply_office_ops
+
+                    cf = get_conversation_file(db, session, str(a.file_id))
+                    try:
+                        blob, done = apply_office_ops(a.kind, load_conversation_file_content(cf), args["operaciones"])
+                    except Exception as exc:
+                        return _json({"ok": False, "error": f"Operación no aplicada (nada se guardó): {exc}"})
+                    a = replace_office_file(db, session, a, content=blob, author=ACTOR_AGENT,
+                                            base_version=int(base) if base is not None else None)
+                    db.commit()
+                    return _json({"ok": True, "aplicadas": done, "artefacto": artifact_out(a, with_content=False)})
                 a = _office_write(db, session, a, str(args.get("contenido") or ""), replace_office_file,
                                   base_version=int(base) if base is not None else None,
                                   title=args.get("titulo"))
