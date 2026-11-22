@@ -4,7 +4,7 @@
  */
 import { MutableRefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, ListItemText, Menu, MenuItem, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
-import { ArrowsLeftRight, BookmarkSimple, PencilSimple, Plus, Trash, X } from '@phosphor-icons/react';
+import { ArrowLineDown, ArrowsLeftRight, BookmarkSimple, PencilSimple, Plus, Trash, X } from '@phosphor-icons/react';
 import { apiService } from '../../services/api';
 import { OFFICE_KINDS, OpenApp, WorkspaceAction, WorkspaceApp, WorkspaceArtifact } from '../../types/workspace';
 import { colors } from '../../theme/designTokens';
@@ -405,16 +405,80 @@ export function AgentWorkspace({
         ))}
         {tabValue === ARTIFACTS_TAB && (
           <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
-            <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', p: 1.5, pb: 0 }}>
-              {artifacts.map((a) => (
-                <Chip
-                  key={a.id}
-                  label={a.title}
-                  color={a.id === currentArtifact ? 'primary' : 'default'}
-                  onClick={() => setSelectedArtifact(a.id)}
-                />
-              ))}
-            </Box>
+            {(artifacts.length > 0 || currentArtifactObj) && (
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, px: 1, py: 0.5, minWidth: 0 }}>
+                {renaming && currentArtifactObj ? (
+                  <TextField
+                    size="small"
+                    autoFocus
+                    fullWidth
+                    value={renameDraft}
+                    onChange={(e) => setRenameDraft(e.target.value)}
+                    onBlur={() => void commitRename()}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') void commitRename();
+                      if (e.key === 'Escape') setRenaming(false);
+                    }}
+                  />
+                ) : (
+                  <>
+                    <Box sx={{ display: 'flex', gap: 0.5, flex: 1, minWidth: 0, overflowX: 'auto', py: 0.25, scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
+                      {artifacts.map((a) => (
+                        <Chip
+                          key={a.id}
+                          size="small"
+                          label={a.title}
+                          title={a.title}
+                          color={a.id === currentArtifact ? 'primary' : 'default'}
+                          onClick={() => setSelectedArtifact(a.id)}
+                          sx={{ flexShrink: 0 }}
+                        />
+                      ))}
+                    </Box>
+                    {currentArtifactObj && (
+                      <>
+                        <Chip
+                          size="small"
+                          variant="outlined"
+                          label={`v${currentArtifactObj.version}`}
+                          title={`Versión ${currentArtifactObj.version} · ${authorLabel(currentArtifactObj.updated_by)}`}
+                          sx={{ flexShrink: 0 }}
+                        />
+                        {currentArtifactObj.kind === 'html' && (
+                          <Tooltip title="Guardar como app del departamento (se publica al momento)">
+                            <IconButton size="small" onClick={() => void saveHtmlAsApp()} aria-label="Guardar como app del departamento">
+                              <BookmarkSimple size={16} weight="bold" />
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                        {currentArtifactObj.file_id && (
+                          <Tooltip title="Descargar el fichero">
+                            <IconButton size="small" onClick={() => void apiService.downloadChatFile(sessionId, currentArtifactObj.file_id!, currentArtifactObj.title).catch(() => undefined)} aria-label="Descargar el fichero">
+                              <ArrowLineDown size={16} weight="bold" />
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                        <Tooltip title="Cambiar el nombre">
+                          <IconButton size="small" onClick={() => { setRenameDraft(currentArtifactObj.title); setRenaming(true); }} aria-label="Cambiar el nombre del artefacto">
+                            <PencilSimple size={16} weight="bold" />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Borrar el fichero">
+                          <IconButton size="small" onClick={() => setDeleteAsk(true)} aria-label="Borrar el fichero">
+                            <Trash size={16} weight="bold" />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Cerrar el fichero">
+                          <IconButton size="small" onClick={closeArtifact} aria-label="Cerrar el fichero">
+                            <X size={16} weight="bold" />
+                          </IconButton>
+                        </Tooltip>
+                      </>
+                    )}
+                  </>
+                )}
+              </Box>
+            )}
             {apps.filter((a) => !a.requires_args).length > 0 && (
               <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', px: 1.5, pt: 1, alignItems: 'center' }}>
                 <Typography sx={{ fontSize: 12, color: colors.text.secondary }}>Pantallas:</Typography>
@@ -431,55 +495,7 @@ export function AgentWorkspace({
                   ))}
               </Box>
             )}
-            {currentArtifactObj && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, px: 1.5, pt: 1, minWidth: 0 }}>
-                {renaming ? (
-                  <TextField
-                    size="small"
-                    autoFocus
-                    fullWidth
-                    value={renameDraft}
-                    onChange={(e) => setRenameDraft(e.target.value)}
-                    onBlur={() => void commitRename()}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') void commitRename();
-                      if (e.key === 'Escape') setRenaming(false);
-                    }}
-                  />
-                ) : (
-                  <>
-                    <Typography
-                      sx={{ fontWeight: 600, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-                      title={currentArtifactObj.title}
-                    >
-                      {currentArtifactObj.title}
-                    </Typography>
-                    <Tooltip title="Cambiar el nombre">
-                      <IconButton size="small" onClick={() => { setRenameDraft(currentArtifactObj.title); setRenaming(true); }} aria-label="Cambiar el nombre del artefacto">
-                        <PencilSimple size={16} weight="bold" />
-                      </IconButton>
-                    </Tooltip>
-                  </>
-                )}
-                {currentArtifactObj.kind === 'html' && (
-                  <Tooltip title="Guardar como app del departamento (se publica al momento)">
-                    <IconButton size="small" onClick={() => void saveHtmlAsApp()} aria-label="Guardar como app del departamento">
-                      <BookmarkSimple size={18} weight="bold" />
-                    </IconButton>
-                  </Tooltip>
-                )}
-                <Tooltip title="Borrar el fichero">
-                  <IconButton size="small" onClick={() => setDeleteAsk(true)} aria-label="Borrar el fichero">
-                    <Trash size={16} weight="bold" />
-                  </IconButton>
-                </Tooltip>
-                <Tooltip title="Cerrar el fichero">
-                  <IconButton size="small" onClick={closeArtifact} aria-label="Cerrar el fichero">
-                    <X size={16} weight="bold" />
-                  </IconButton>
-                </Tooltip>
-              </Box>
-            )}
+
             {currentArtifact && OFFICE_KINDS.includes((currentArtifactObj?.kind ?? '') as never) ? (
               <OfficeArtifactEditor sessionId={sessionId} artifact={currentArtifactObj!} />
             ) : currentArtifact && currentArtifactObj?.kind === 'html' ? (

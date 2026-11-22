@@ -3,10 +3,9 @@
  * OOXML y coedición. Si el Document Server no está activo, se ofrece descargar el fichero.
  */
 import { useEffect, useId, useRef, useState } from 'react';
-import { Alert, Box, Button, Typography } from '@mui/material';
+import { Alert, Box } from '@mui/material';
 import { apiService } from '../../services/api';
 import { OfficeConfig, WorkspaceArtifact } from '../../types/workspace';
-import { colors } from '../../theme/designTokens';
 
 declare global {
   interface Window {
@@ -63,17 +62,8 @@ export function OfficeArtifactEditor({ sessionId, artifact }: { sessionId: strin
     // Nueva versión guardada → nueva clave de documento → se reabre el editor.
   }, [sessionId, artifact.id, artifact.version, holderId]);
 
-  const download = () =>
-    artifact.file_id && apiService.downloadChatFile(sessionId, artifact.file_id, artifact.title).catch(() => undefined);
-
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 480, p: 1.5, gap: 1 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Typography sx={{ fontSize: 12, color: colors.text.secondary, flex: 1 }}>v{artifact.version}</Typography>
-        <Button size="small" onClick={download} disabled={!artifact.file_id}>
-          Descargar
-        </Button>
-      </Box>
+    <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 480, px: 1, gap: 1 }}>
       {error && <Alert severity="error">{error}</Alert>}
       {cfg && !cfg.enabled && (
         <Alert severity="info">

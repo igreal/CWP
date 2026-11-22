@@ -23,6 +23,10 @@ mcp>=1.2.0,<2.0.0
 # Chat: markdown acotado → HTML; nh3 (no bleach) es el sanitizador allowlist.
 markdown>=3.5,<4
 nh3>=0.2.18,<1
+# Artefactos Office: el agente escribe texto y el servidor genera el binario.
+python-docx>=1.1,<2
+openpyxl>=3.1,<4
+python-pptx>=0.6.23,<2
 PyYAML>=6.0
 stripe>=10,<13
 croniter>=2,<7

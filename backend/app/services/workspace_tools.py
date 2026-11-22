@@ -41,12 +41,17 @@ def build_workspace_tool_schemas() -> list[dict[str, Any]]:
              "tipo": {"type": "string", "enum": list(ARTIFACT_KINDS),
                       "description": "markdown (por defecto), html (se renderiza vivo en el lienzo: composiciones "
                                      "con JS y gráficos interactivos, librerías por CDN), document, sheet o presentation."},
-             "contenido": {"type": "string", "description": "Texto del documento (markdown/html)."},
+             "contenido": {"type": "string", "description": "Texto del documento: markdown/html para los tipos "
+                          "de texto; para document/presentation usa markdown (# título, ## subtítulo, - listas, "
+                          "tablas |a|b|, **negrita**, *cursiva*; en presentation --- separa diapositivas) y para "
+                          "sheet usa CSV (primera fila = cabecera). El servidor genera el binario Office."},
              "id_fichero": {"type": "string", "description": "file_id de un .docx/.xlsx/.pptx de la conversación."}},
             ["titulo"]),
         _fn(T_ACTUALIZAR, (
             "Reemplaza el contenido de un artefacto. Pasa la versión que leíste: si el usuario lo cambió "
-            "entretanto, la tool devuelve la versión actual para que integres sus cambios."),
+            "entretanto, la tool devuelve la versión actual para que integres sus cambios. En artefactos "
+            "Office (Word/Excel/PowerPoint) escribe también con contenido — markdown para document/presentation "
+            "(--- separa diapositivas) y CSV para sheet — y el servidor regenera el binario."),
             {"id_artefacto": {"type": "string"}, "contenido": {"type": "string"},
              "version_base": {"type": "integer", "description": "Versión leída con artefacto_leer."},
              "titulo": {"type": "string"},
@@ -98,6 +103,9 @@ def workspace_prompt_section() -> str:
         "concedidas reales — nunca un botón sin tool detrás; y `agente_mensajear` "
         "({destino, mensaje, canal?, asunto?}) para avisar a otros agentes por el bus. "
         "Todo control debe tener un handler funcional, nunca decorativo. "
+        "Los artefactos Office (Word/Excel/PowerPoint) se escriben igual que los de texto: "
+        f"{T_ACTUALIZAR} con contenido — markdown para document/presentation (--- separa "
+        "diapositivas) y CSV para sheet — regenera el binario que el usuario ve en el editor. "
         "Vara de calidad: documentos formales, bien estructurados (título, secciones, tablas cuando "
         "ayuden), redacción profesional y cifras con su fuente — nada de placeholders ni texto de "
         "relleno. "
@@ -120,6 +128,22 @@ def workspace_prompt_section() -> str:
 
 def _json(data: dict[str, Any]) -> str:
     return json.dumps(data, ensure_ascii=False, default=str)
+
+
+def _office_write(db: Session, session: Any, artifact: Any, contenido: str, replace_fn, *,
+                  base_version: int | None = None, title: Any = None) -> Any:
+    """Escribe en un artefacto Office: texto → binario (docx/xlsx/pptx) → nueva versión."""
+    from app.services.office_build import build_office_bytes
+    from app.services.workspace_service import ACTOR_AGENT, WorkspaceError
+
+    try:
+        blob = build_office_bytes(artifact.kind, contenido)
+    except Exception as exc:
+        raise WorkspaceError(f"No se pudo generar el {artifact.kind}: {exc}", 400)
+    a = replace_fn(db, session, artifact, content=blob, author=ACTOR_AGENT, base_version=base_version)
+    if title and str(title).strip():
+        a.title = str(title).strip()[:200]
+    return a
 
 
 def _office_update(db: Session, session: Any, args: dict[str, Any]) -> dict[str, Any]:
@@ -173,10 +197,12 @@ def execute_workspace_tool(db: Session, name: str, args: dict[str, Any], *, sess
         if name == T_CREAR:
             kind = str(args.get("tipo") or "markdown")
             if args.get("id_fichero") or kind in OFFICE_KINDS:
-                from app.services.workspace_office import create_office_artifact
+                from app.services.workspace_office import create_office_artifact, replace_office_file
 
                 a = create_office_artifact(db, session, author=ACTOR_AGENT, kind=kind,
                                            file_id=args.get("id_fichero"), title=args.get("titulo"))
+                if args.get("contenido") and not args.get("id_fichero"):
+                    a = _office_write(db, session, a, str(args["contenido"]), replace_office_file)
             else:
                 a = create_artifact(db, session, title=str(args.get("titulo") or ""), kind=kind,
                                     content=str(args.get("contenido") or ""), author=ACTOR_AGENT)
@@ -188,6 +214,15 @@ def execute_workspace_tool(db: Session, name: str, args: dict[str, Any], *, sess
                 return _json(_office_update(db, session, args))
             if args.get("contenido") is None:
                 return _json({"ok": False, "error": "Falta contenido (o id_fichero si el artefacto es Office)."})
+            a = get_artifact(db, session, str(args.get("id_artefacto")))
+            if a.kind in OFFICE_KINDS:
+                from app.services.workspace_office import replace_office_file
+
+                a = _office_write(db, session, a, str(args.get("contenido") or ""), replace_office_file,
+                                  base_version=int(base) if base is not None else None,
+                                  title=args.get("titulo"))
+                db.commit()
+                return _json({"ok": True, "artefacto": artifact_out(a, with_content=False)})
             a = update_artifact(db, session, str(args.get("id_artefacto")), content=str(args.get("contenido") or ""),
                                 base_version=int(base) if base is not None else None, author=ACTOR_AGENT,
                                 title=args.get("titulo"))
