@@ -534,6 +534,8 @@ class InstagramIn(BaseModel):
     token: str
     app_secret: str = ""
     departamento: Optional[str] = None
+    # Inicio de sesión unificado (token de Facebook «EAA…», usuario del sistema): id de la cuenta de IG
+    ig_user_id: str = ""
 
 
 @router.put("/redes/instagram")
@@ -554,13 +556,33 @@ def put_instagram(data: InstagramIn, db: Session = Depends(get_db), user=Depends
             raise HTTPException(status_code=400, detail=f"Instagram no canjeó el token: {r.text[:200]}")
         d = r.json()
         token, expira = d["access_token"], int(d.get("expires_in", expira))
-    r = httpx.get("https://graph.instagram.com/me",
-                  params={"fields": "user_id,username,account_type", "access_token": token}, timeout=30)
-    if r.status_code >= 400:
-        raise HTTPException(status_code=400, detail=f"Instagram rechazó el token: {r.text[:200]}")
-    me = r.json()
-    cred = {"access_token": token, "ig_user_id": me.get("user_id"),
-            "expira": (datetime.utcnow() + timedelta(seconds=expira)).isoformat()}
+    if token.startswith("EAA") or data.ig_user_id.strip():
+        # Token de Facebook (apps nuevas de Meta): graph.facebook.com, sin caducidad
+        fb = "https://graph.facebook.com/v25.0"
+        ig_id = data.ig_user_id.strip()
+        if not ig_id:
+            r = httpx.get(f"{fb}/me/accounts", params={"fields": "instagram_business_account{id,username}",
+                                                       "access_token": token}, timeout=30)
+            ids = [p["instagram_business_account"]["id"] for p in (r.json().get("data", []) if r.status_code < 400 else [])
+                   if p.get("instagram_business_account")]
+            if not ids:
+                raise HTTPException(status_code=400, detail="Token de Facebook: indica el id de la cuenta de Instagram "
+                                    "(aparece en developers.facebook.com → API de Instagram → Generar tokens).")
+            ig_id = ids[0]
+        r = httpx.get(f"{fb}/{ig_id}", params={"fields": "id,username", "access_token": token}, timeout=30)
+        if r.status_code >= 400:
+            raise HTTPException(status_code=400, detail=f"Facebook rechazó el token: {r.text[:200]}")
+        me = {"user_id": r.json()["id"], "username": r.json().get("username")}
+        cred = {"access_token": token, "ig_user_id": str(me["user_id"]), "api": "https://graph.facebook.com",
+                "login": "unificado"}
+    else:
+        r = httpx.get("https://graph.instagram.com/me",
+                      params={"fields": "user_id,username,account_type", "access_token": token}, timeout=30)
+        if r.status_code >= 400:
+            raise HTTPException(status_code=400, detail=f"Instagram rechazó el token: {r.text[:200]}")
+        me = r.json()
+        cred = {"access_token": token, "ig_user_id": me.get("user_id"),
+                "expira": (datetime.utcnow() + timedelta(seconds=expira)).isoformat()}
     integ = IS.save_red(db, "instagram", dept, cred, cuenta=str(me.get("username") or ""))
     return {"ok": True, "cuenta": me.get("username"), "ambito": dept or "empresa", "estado": integ.status}
 

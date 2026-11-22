@@ -517,6 +517,7 @@ function RedesSocialesCard({
   const [scope, setScope] = useState('');
   const [token, setToken] = useState('');
   const [secret, setSecret] = useState('');
+  const [igId, setIgId] = useState('');
   const [retUrl, setRetUrl] = useState('');
 
   const reload = useCallback(() => {
@@ -533,6 +534,7 @@ function RedesSocialesCard({
     setScope('');
     setToken('');
     setSecret('');
+    setIgId('');
     setRetUrl('');
   };
 
@@ -553,6 +555,7 @@ function RedesSocialesCard({
       const r = await platformApi.saveInstagram({
         token,
         app_secret: secret || undefined,
+        ig_user_id: igId.trim() || undefined,
         departamento: scope || null,
       });
       onNotice(`Instagram conectado${r.cuenta ? ` como @${r.cuenta}` : ''} · ámbito: ${r.ambito}.`);
@@ -675,6 +678,13 @@ function RedesSocialesCard({
                 type="password"
                 value={secret}
                 onChange={(e) => setSecret(e.target.value)}
+                fullWidth
+              />
+              <TextField
+                size="small"
+                label="Id de la cuenta de Instagram (solo con token de Facebook «EAA…», inicio de sesión unificado)"
+                value={igId}
+                onChange={(e) => setIgId(e.target.value)}
                 fullWidth
               />
             </>

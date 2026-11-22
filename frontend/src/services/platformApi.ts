@@ -273,7 +273,7 @@ export const platformApi = {
     (await h().post('/tenant/integraciones/google/preparar', { nombre, demo }, { timeout: 300000 })).data,
   // ── redes sociales (cuenta por departamento o de empresa) ──
   redes: async (): Promise<RedesSummary> => (await h().get('/tenant/integraciones/redes')).data,
-  saveInstagram: async (p: { token: string; app_secret?: string; departamento?: string | null }) =>
+  saveInstagram: async (p: { token: string; app_secret?: string; ig_user_id?: string; departamento?: string | null }) =>
     (await h().put('/tenant/integraciones/redes/instagram', p)).data,
   tiktokIniciar: async (departamento?: string | null): Promise<{ url: string; departamento: string | null }> =>
     (await h().post('/tenant/integraciones/redes/tiktok/iniciar', { departamento: departamento || null })).data,
