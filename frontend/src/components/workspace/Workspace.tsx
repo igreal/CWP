@@ -187,7 +187,7 @@ export function ContextSwitcher() {
         <Button
           size="small"
           variant="outlined"
-          startIcon={<ArrowsLeftRight size={16} weight="bold" />}
+          startIcon={info.tenant ? <TenantLogo src={info.tenant.logo} name={info.tenant.name} size={18} /> : <ArrowsLeftRight size={16} weight="bold" />}
           onClick={(e) => setAnchor(e.currentTarget)}
           disabled={busy}
           sx={{ textTransform: 'none', maxWidth: 260 }}

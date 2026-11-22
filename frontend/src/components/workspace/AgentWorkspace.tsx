@@ -3,8 +3,8 @@
  * Toda escritura pasa por el diálogo único de confirmación.
  */
 import { MutableRefObject, useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
-import { ArrowsLeftRight, BookmarkSimple, PencilSimple, Trash, X } from '@phosphor-icons/react';
+import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, ListItemText, Menu, MenuItem, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
+import { ArrowsLeftRight, BookmarkSimple, PencilSimple, Plus, Trash, X } from '@phosphor-icons/react';
 import { apiService } from '../../services/api';
 import { OFFICE_KINDS, OpenApp, WorkspaceAction, WorkspaceApp, WorkspaceArtifact } from '../../types/workspace';
 import { colors } from '../../theme/designTokens';
@@ -187,6 +187,7 @@ export function AgentWorkspace({
   const [renameDraft, setRenameDraft] = useState('');
   const [closeAsk, setCloseAsk] = useState(false);
   const [deleteAsk, setDeleteAsk] = useState(false);
+  const [newAnchor, setNewAnchor] = useState<null | HTMLElement>(null);
 
   const refresh = useCallback(() => {
     apiService.listWorkspaceArtifacts(sessionId).then(setArtifacts).catch(() => undefined);
@@ -340,6 +341,24 @@ export function AgentWorkspace({
             />
           ))}
         </Tabs>
+        <Tooltip title="Nuevo artefacto">
+          <IconButton size="small" onClick={(e) => setNewAnchor(e.currentTarget)} aria-label="Nuevo artefacto" aria-haspopup="menu">
+            <Plus size={18} weight="bold" />
+          </IconButton>
+        </Tooltip>
+        <Menu anchorEl={newAnchor} open={Boolean(newAnchor)} onClose={() => setNewAnchor(null)}>
+          {([
+            ['markdown', 'Texto'],
+            ['html', 'HTML'],
+            ['document', 'Word'],
+            ['sheet', 'Excel'],
+            ['presentation', 'PowerPoint'],
+          ] as const).map(([kind, label]) => (
+            <MenuItem key={kind} onClick={() => { setNewAnchor(null); void createArtifact(kind); }}>
+              <ListItemText primary={label} />
+            </MenuItem>
+          ))}
+        </Menu>
         {onToggleDock && (
           <Tooltip title={dock === 'left' ? 'Mover el lienzo a la derecha' : 'Mover el lienzo a la izquierda'}>
             <IconButton size="small" onClick={onToggleDock} aria-label="Mover el lienzo de lado">
@@ -395,11 +414,6 @@ export function AgentWorkspace({
                   onClick={() => setSelectedArtifact(a.id)}
                 />
               ))}
-              <Button size="small" onClick={() => void createArtifact()}>+ Texto</Button>
-              <Button size="small" onClick={() => void createArtifact('html')}>+ HTML</Button>
-              <Button size="small" onClick={() => void createArtifact('document')}>+ Word</Button>
-              <Button size="small" onClick={() => void createArtifact('sheet')}>+ Excel</Button>
-              <Button size="small" onClick={() => void createArtifact('presentation')}>+ PowerPoint</Button>
             </Box>
             {apps.filter((a) => !a.requires_args).length > 0 && (
               <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', px: 1.5, pt: 1, alignItems: 'center' }}>

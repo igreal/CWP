@@ -23,7 +23,7 @@ import { CwpLogo } from './CwpLogo';
 import { Sonny } from './sonny/Sonny';
 import { ThemeMenuButton } from './ThemeMenuButton';
 import { useWorkspace } from '../contexts/WorkspaceContext';
-import { ContextSwitcher, DepartmentBand, WorkspaceBrand } from './workspace/Workspace';
+import { ContextSwitcher } from './workspace/Workspace';
 
 const IS_DEMO = import.meta.env.VITE_DEMO_MODE === 'true';
 const SIDEBAR_KEY = 'cwp_sidebar_collapsed';
@@ -261,7 +261,6 @@ export function ConsolaLayout() {
   const mainArea = (
     <Box sx={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0, flex: 1 }}>
       {header}
-      <DepartmentBand />
       <Box
         component="main"
         key={sectionKey}
@@ -408,8 +407,6 @@ function Sidebar({
           </Typography>
         </Box>
       )}
-
-      <WorkspaceBrand collapsed={collapsed} />
 
       {collapsed ? (
         <Box component="nav" aria-label="Navegación principal" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>

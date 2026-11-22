@@ -16,6 +16,7 @@ const GLYPHS: Record<string, string[]> = {
   C: ['.XXX.', 'X...X', 'X....', 'X....', 'X....', 'X...X', '.XXX.'],
   W: ['X...X', 'X...X', 'X...X', 'X.X.X', 'X.X.X', 'X.X.X', '.X.X.'],
   P: ['XXXX.', 'X...X', 'X...X', 'XXXX.', 'X....', 'X....', 'X....'],
+  '2': ['.XXX.', 'X...X', '....X', '...X.', '..X..', '.X...', 'XXXXX'],
 };
 
 const PITCH = 6;
@@ -40,8 +41,8 @@ function layout(text: string): { dots: Dot[]; cols: number } {
   return { dots, cols: col - GAP };
 }
 
-const WORDMARK = layout('CWP');
-const MARK = layout('C');
+const WORDMARK = layout('K2');
+const MARK = layout('K');
 
 interface CwpLogoProps {
   /** Alto en px del logotipo. */
