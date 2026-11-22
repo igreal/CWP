@@ -1214,9 +1214,17 @@ class ApiService {
     return data;
   }
 
-  async listDepartmentApps(): Promise<{ apps: DepartmentApp[]; can_approve: boolean; user_id: string }> {
+  async listDepartmentApps(): Promise<{ apps: DepartmentApp[]; can_approve: boolean; can_delete: boolean; user_id: string }> {
     const { data } = await this.api.get('/department-apps');
     return data;
+  }
+
+  async updateDepartmentAppPref(appId: string, fields: { favorite?: boolean; folder?: string | null }): Promise<void> {
+    await this.api.put(`/department-apps/${appId}/pref`, fields);
+  }
+
+  async deleteDepartmentApp(appId: string): Promise<void> {
+    await this.api.delete(`/department-apps/${appId}`);
   }
 
   async getDepartmentApp(appId: string): Promise<DepartmentApp | undefined> {

@@ -31,8 +31,40 @@ class DecisionIn(BaseModel):
 
 @router.get("")
 def list_apps(status: str | None = None, db: Session = Depends(get_db), user: User = Depends(_require_inbox_user)):
-    return {"apps": [D.app_out(a) for a in D.list_apps(db, user, status)], "can_approve": D.can_approve(db, user),
+    from app.core.dependencies import _is_platform_superadmin
+
+    apps = D.list_apps(db, user, status)
+    prefs = D.pref_map(db, user, [str(a.id) for a in apps])
+    return {"apps": [D.app_out(a, prefs.get(str(a.id))) for a in apps],
+            "can_approve": D.can_approve(db, user), "can_delete": _is_platform_superadmin(db, user),
             "user_id": str(user.id)}
+
+
+class PrefIn(BaseModel):
+    favorite: bool | None = None
+    folder: str | None = None
+
+
+@router.put("/{app_id}/pref")
+def set_pref(app_id: str, body: PrefIn, db: Session = Depends(get_db), user: User = Depends(_require_inbox_csrf)):
+    fields = body.model_dump(exclude_unset=True)
+    try:
+        pref = D.set_pref(db, user, app_id,
+                          favorite=fields.get("favorite", D._UNSET), folder=fields.get("folder", D._UNSET))
+    except WorkspaceError as exc:
+        return _error(exc)
+    db.commit()
+    return {"ok": True, "favorite": bool(pref.favorite), "folder": pref.folder}
+
+
+@router.delete("/{app_id}")
+def delete_app(app_id: str, db: Session = Depends(get_db), user: User = Depends(_require_inbox_csrf)):
+    try:
+        D.delete_app(db, user, app_id)
+    except WorkspaceError as exc:
+        return _error(exc)
+    db.commit()
+    return {"ok": True}
 
 
 @router.post("", status_code=201)

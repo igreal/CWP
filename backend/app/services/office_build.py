@@ -1,5 +1,6 @@
-"""Texto → binario Office (CWP10): el agente escribe contenido legible y el
-servidor genera el docx/xlsx/pptx real del artefacto.
+"""Texto ↔ binario Office (CWP10): el agente escribe contenido legible y el
+servidor genera el docx/xlsx/pptx real del artefacto; al leer, el binario se
+extrae de vuelta a texto para que el agente vea lo que el usuario editó.
 
 - ``document`` (docx): markdown acotado — títulos (#…####), párrafos, listas
   (-, 1.), tablas pipe y negrita/cursiva en línea.
@@ -208,3 +209,95 @@ def _pptx(text: str) -> bytes:
     buf = io.BytesIO()
     prs.save(buf)
     return buf.getvalue()
+
+
+# ── binario → texto (el agente lee lo que el usuario editó) ───────────────
+
+
+MAX_OFFICE_TEXT_CHARS = 300_000
+
+
+def extract_office_text(kind: str, blob: bytes) -> str:
+    if kind == "document":
+        text = _docx_text(blob)
+    elif kind == "sheet":
+        text = _xlsx_text(blob)
+    elif kind == "presentation":
+        text = _pptx_text(blob)
+    else:
+        raise ValueError(f"Tipo Office no soportado: {kind}")
+    if len(text) > MAX_OFFICE_TEXT_CHARS:
+        text = text[:MAX_OFFICE_TEXT_CHARS] + "\n… (contenido recortado)"
+    return text
+
+
+def _docx_text(blob: bytes) -> str:
+    from docx import Document
+    from docx.table import Table
+    from docx.text.paragraph import Paragraph
+
+    doc = Document(io.BytesIO(blob))
+    out: list[str] = []
+    for child in doc.element.body.iterchildren():
+        if child.tag.endswith("}p"):
+            p = Paragraph(child, doc)
+            text = p.text.strip()
+            if not text:
+                continue
+            style = (p.style.name if p.style is not None else "") or ""
+            if style.startswith("Heading") and style.split()[-1].isdigit():
+                out.append("#" * min(int(style.split()[-1]), 4) + " " + text)
+            elif style.startswith(("List Bullet", "List Number")):
+                out.append("- " + text)
+            else:
+                out.append(text)
+        elif child.tag.endswith("}tbl"):
+            for row in Table(child, doc).rows:
+                cells = [c.text.strip().replace("\n", " ") for c in row.cells]
+                out.append("| " + " | ".join(cells) + " |")
+    return "\n\n".join(out)
+
+
+def _xlsx_text(blob: bytes) -> str:
+    from openpyxl import load_workbook
+
+    wb = load_workbook(io.BytesIO(blob), data_only=True)
+    blocks: list[str] = []
+    for ws in wb.worksheets:
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        for row in ws.iter_rows(values_only=True):
+            vals = ["" if v is None else str(v) for v in row]
+            while vals and not vals[-1].strip():
+                vals.pop()
+            if any(v.strip() for v in vals):
+                w.writerow(vals)
+        block = buf.getvalue().strip()
+        if len(wb.worksheets) > 1:
+            block = f"--- hoja: {ws.title} ---\n{block}" if block else f"--- hoja: {ws.title} ---"
+        if block:
+            blocks.append(block)
+    return "\n\n".join(blocks)
+
+
+def _pptx_text(blob: bytes) -> str:
+    from pptx import Presentation
+
+    prs = Presentation(io.BytesIO(blob))
+    slides: list[str] = []
+    for slide in prs.slides:
+        lines: list[str] = []
+        title_shape = slide.shapes.title
+        for shape in slide.shapes:
+            if not shape.has_text_frame:
+                continue
+            text = shape.text_frame.text.strip()
+            if not text:
+                continue
+            if shape is title_shape or (title_shape is not None and shape == title_shape):
+                lines.append("# " + text.split("\n")[0].strip())
+            else:
+                lines.extend("- " + ln.strip() for ln in text.split("\n") if ln.strip())
+        if lines:
+            slides.append("\n".join(lines))
+    return "\n\n---\n\n".join(slides)

@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.models.agent import Agent
 from app.models.conversation import ConversationSession
-from app.models.department_app import APP_DRAFT, APP_PENDING, APP_PUBLISHED, APP_REJECTED, DepartmentApp
+from app.models.department_app import APP_DRAFT, APP_PENDING, APP_PUBLISHED, APP_REJECTED, DepartmentApp, DepartmentAppPref
 from app.models.user import User
 from app.services.workspace_service import (
     SessionTool,
@@ -37,14 +37,59 @@ APP_KINDS = ("mcp_app", "a2ui", "html")
 MAX_APP_HTML_CHARS = 2_000_000
 
 
-def app_out(a: DepartmentApp) -> dict[str, Any]:
+def app_out(a: DepartmentApp, pref: "DepartmentAppPref | None" = None) -> dict[str, Any]:
     return {
         "id": str(a.id), "agent_id": str(a.agent_id), "name": a.name, "description": a.description,
         "kind": a.kind, "spec": a.spec or {}, "status": a.status, "created_by": str(a.created_by),
         "approved_by": str(a.approved_by) if a.approved_by else None,
         "decided_at": a.decided_at.isoformat() if a.decided_at else None, "decision_note": a.decision_note,
         "created_at": a.created_at.isoformat() if a.created_at else None,
+        "favorite": bool(pref.favorite) if pref else False, "folder": (pref.folder or None) if pref else None,
     }
+
+
+def pref_map(db: Session, user: User, app_ids: list[str]) -> dict[str, "DepartmentAppPref"]:
+    if not app_ids:
+        return {}
+    rows = (
+        db.query(DepartmentAppPref)
+        .filter(DepartmentAppPref.user_id == user.id, DepartmentAppPref.app_id.in_(app_ids))
+        .all()
+    )
+    return {str(p.app_id): p for p in rows}
+
+
+_UNSET = object()
+
+
+def set_pref(db: Session, user: User, app_id: str, *, favorite: Any = _UNSET, folder: Any = _UNSET) -> "DepartmentAppPref":
+    """Upsert de la organización personal (favorito / carpeta) de una app."""
+    a = _get(db, app_id)
+    p = (
+        db.query(DepartmentAppPref)
+        .filter(DepartmentAppPref.app_id == a.id, DepartmentAppPref.user_id == user.id)
+        .first()
+    )
+    if p is None:
+        p = DepartmentAppPref(app_id=a.id, user_id=user.id, tenant_id=a.tenant_id)
+        db.add(p)
+    if favorite is not _UNSET:
+        p.favorite = bool(favorite)
+    if folder is not _UNSET:
+        p.folder = (str(folder or "").strip()[:120] or None)
+    db.flush()
+    return p
+
+
+def delete_app(db: Session, user: User, app_id: str) -> None:
+    """Solo el superadministrador puede retirar una app del departamento."""
+    from app.core.dependencies import _is_platform_superadmin
+
+    if not _is_platform_superadmin(db, user):
+        raise WorkspaceError("Solo el superadministrador puede eliminar apps del departamento", 403)
+    a = _get(db, app_id)
+    db.query(DepartmentAppPref).filter(DepartmentAppPref.app_id == a.id).delete()
+    db.delete(a)
 
 
 def save_from_session(db: Session, session: ConversationSession, user: User, *, name: str, kind: str,

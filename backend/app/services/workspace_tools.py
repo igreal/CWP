@@ -31,7 +31,9 @@ def _fn(name: str, description: str, properties: dict[str, Any], required: list[
 def build_workspace_tool_schemas() -> list[dict[str, Any]]:
     return [
         _fn(T_LISTAR, "Lista los artefactos del lienzo de esta conversación (id, título, tipo, versión).", {}, []),
-        _fn(T_LEER, "Lee el contenido vigente de un artefacto del lienzo (el usuario puede haberlo editado).",
+        _fn(T_LEER, ("Lee el contenido vigente de un artefacto del lienzo (el usuario puede haberlo editado). "
+                     "En artefactos Office devuelve el texto extraído del binario: CSV para Excel, "
+                     "markdown para Word/PowerPoint."),
             {"id_artefacto": {"type": "string"}}, ["id_artefacto"]),
         _fn(T_CREAR, (
             "Crea un artefacto en el lienzo, visible y editable por el usuario a la vez que tú. "
@@ -192,7 +194,18 @@ def execute_workspace_tool(db: Session, name: str, args: dict[str, Any], *, sess
             a = get_artifact(db, session, str(args.get("id_artefacto")))
             out = artifact_out(a, with_content=a.kind not in OFFICE_KINDS)
             if a.kind in OFFICE_KINDS:
-                out["nota"] = "Fichero Office: pásalo por file_id a las tools de Excel/documentos para leerlo."
+                from app.services.conversation_file_service import (
+                    get_conversation_file, load_conversation_file_content)
+                from app.services.office_build import extract_office_text
+
+                try:
+                    cf = get_conversation_file(db, session, str(a.file_id))
+                    out["contenido"] = extract_office_text(a.kind, load_conversation_file_content(cf))
+                    out["nota"] = ("Contenido extraído del binario Office que el usuario edita en ONLYOFFICE. "
+                                   "Escribe cambios con artefacto_actualizar + contenido (markdown para "
+                                   "document/presentation, CSV para sheet) pasando esta versión como version_base.")
+                except Exception as exc:
+                    out["nota"] = f"No se pudo extraer el contenido del fichero Office: {exc}"
             return _json({"ok": True, "artefacto": out})
         if name == T_CREAR:
             kind = str(args.get("tipo") or "markdown")
