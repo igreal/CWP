@@ -246,8 +246,34 @@ class SessionTool:
         return normalize_governance(self.tool.governance)
 
 
+# Tool interna (no MCP): publica un mensaje en el bus como la persona que pulsa
+# el botón — habilita botones «avisar al agente X» en artefactos html y apps.
+T_AGENTE_MSG = "agente_mensajear"
+BUS_SERVER_SLUG = "cwp-bus"
+
+
+def _bus_session_tool() -> SessionTool:
+    server = McpServer(slug=BUS_SERVER_SLUG, name="Bus de agentes")
+    tool = McpTool(
+        name=T_AGENTE_MSG,
+        description="Deja un mensaje a otro agente del tenant en el bus interno.",
+        governance="write",
+        input_schema={
+            "type": "object",
+            "properties": {
+                "destino": {"type": "string", "description": "Slug del agente destinatario (p. ej. «dw-07», también «dw-07@departamento»)."},
+                "canal": {"type": "string", "description": "Canal del bus (sin #) como alternativa a destino."},
+                "mensaje": {"type": "string", "description": "Texto del mensaje."},
+                "asunto": {"type": "string", "description": "Asunto opcional."},
+            },
+            "required": ["mensaje"],
+        },
+    )
+    return SessionTool(server=server, tool=tool)
+
+
 def session_tools(db: Session, session: ConversationSession, user: User) -> dict[str, SessionTool]:
-    """Tools MCP que esta sesión puede usar: concesión del agente ∩ rol del usuario."""
+    """Tools que esta sesión puede usar: MCP (concesión del agente ∩ rol) + bus interno."""
     from app.services.agent_chat_engine import _agent_servers, _combined_tool_allowed, _load_agent_with_grants
     from app.services.agent_tool_access import resolve_agent_tool_access
     from app.services.user_tool_access import resolve_user_tool_access
@@ -263,6 +289,7 @@ def session_tools(db: Session, session: ConversationSession, user: User) -> dict
                 continue
             if allowed(tool, server):
                 out[tool.name] = SessionTool(server=server, tool=tool)
+    out.setdefault(T_AGENTE_MSG, _bus_session_tool())
     return out
 
 
@@ -432,8 +459,35 @@ def _get_action(db: Session, session: ConversationSession, action_id: str) -> Wo
     return a
 
 
+def _run_bus_message(db: Session, session: ConversationSession, arguments: dict[str, Any]) -> dict[str, Any]:
+    from app.services import agent_bus as BUS
+
+    destino = str(arguments.get("destino") or "").strip() or None
+    canal = str(arguments.get("canal") or "").strip().lstrip("#") or None
+    if not destino and not canal:
+        return {"ok": False, "error": "Indica «destino» (slug del agente) o «canal»"}
+    user = session.user if getattr(session, "user", None) is not None else db.get(User, session.user_id)
+    try:
+        msg = BUS.publish(
+            db,
+            sender_kind="persona",
+            sender_ref=str(session.user_id),
+            sender_label=BUS._user_label(user) if user is not None else "usuario",
+            body=str(arguments.get("mensaje") or ""),
+            recipient=destino,
+            channel=canal,
+            subject=str(arguments.get("asunto") or "").strip() or None,
+        )
+    except Exception as exc:  # BusError y validaciones del bus
+        return {"ok": False, "error": str(exc)}
+    return {"ok": True, "data": {"mensaje_id": str(msg.id), "hilo": msg.thread_id, "para": destino or f"#{canal}"}}
+
+
 def _run_tool(db: Session, session: ConversationSession, st: SessionTool, arguments: dict[str, Any]) -> dict[str, Any]:
     from app.services.agent_chat_engine import _execute_tool
+
+    if st.tool.name == T_AGENTE_MSG:
+        return _run_bus_message(db, session, arguments)
 
     content, _trace, _denied = _execute_tool(
         st.tool.name, arguments, {st.tool.name: st.server}, db=db, session=session, agent=session.agent
@@ -482,9 +536,17 @@ def _note_for_agent(db: Session, session: ConversationSession, a: WorkspaceActio
                                content_blocks=[{"type": "workspace_action", "action_id": str(a.id)}]))
 
 
+def _tools_for_action(db: Session, session: ConversationSession, user: User) -> dict[str, SessionTool]:
+    """Las apps standalone confirman por rol de quien las abre (sin el agente productor)."""
+    if session.status == "app":
+        from app.services.department_apps import app_tools
+        return app_tools(db, user)
+    return session_tools(db, session, user)
+
+
 def confirm_action(db: Session, session: ConversationSession, user: User, action_id: str) -> WorkspaceAction:
     a = _get_action(db, session, action_id)
-    st = session_tools(db, session, user).get(a.tool_name)
+    st = _tools_for_action(db, session, user).get(a.tool_name)
     if st is None or st.server.slug != a.server_slug:
         a.status, a.decided_at = ACTION_FAILED, datetime.utcnow()
         a.result = {"ok": False, "error": "La tool ya no está concedida"}

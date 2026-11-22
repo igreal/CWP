@@ -182,6 +182,8 @@ def app_tools(db: Session, user: User) -> dict[str, SessionTool]:
                 continue
             if access.is_tool_allowed(tool, server):
                 out[tool.name] = SessionTool(server=server, tool=tool)
+    from app.services.workspace_service import T_AGENTE_MSG, _bus_session_tool
+    out.setdefault(T_AGENTE_MSG, _bus_session_tool())
     return out
 
 
