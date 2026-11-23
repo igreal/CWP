@@ -4,7 +4,7 @@
  */
 import { MutableRefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, ListItemText, Menu, MenuItem, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
-import { ArrowLineDown, ArrowsLeftRight, BookmarkSimple, PencilSimple, Plus, Trash, X } from '@phosphor-icons/react';
+import { ArrowLineDown, ArrowsLeftRight, BookmarkSimple, Check, PencilSimple, Plus, Stamp, Trash, X } from '@phosphor-icons/react';
 import { apiService } from '../../services/api';
 import { OFFICE_KINDS, OpenApp, WorkspaceAction, WorkspaceApp, WorkspaceArtifact } from '../../types/workspace';
 import { colors } from '../../theme/designTokens';
@@ -178,6 +178,8 @@ export function AgentWorkspace({
   const [selectedArtifact, setSelectedArtifact] = useState<string | null>(null);
   const [apps, setApps] = useState<WorkspaceApp[]>([]);
   const [pending, setPending] = useState<WorkspaceAction[]>([]);
+  const [reviewAction, setReviewAction] = useState<WorkspaceAction | null>(null);
+  const [actBusy, setActBusy] = useState<string | null>(null);
   // Sin servidor de coedición (o artefactos no textuales) se usa el editor por versiones.
   const [collabDown, setCollabDown] = useState(false);
   const onCollabFallback = useCallback(() => setCollabDown(true), []);
@@ -374,9 +376,55 @@ export function AgentWorkspace({
       </Box>
 
       {pending.length > 0 && (
-        <Alert severity="warning" sx={{ borderRadius: 0 }}>
-          {pending.length === 1 ? '1 acción espera tu confirmación.' : `${pending.length} acciones esperan tu confirmación.`}
-        </Alert>
+        <Box sx={{ borderBottom: `1px solid ${colors.border.subtle}`, bgcolor: 'background.paper' }}>
+          {pending.map((a) => (
+            <Box key={a.id} sx={{
+              display: 'flex', alignItems: 'center', gap: 1, px: 1.5, py: 0.75,
+              '& + &': { borderTop: `1px solid ${colors.border.subtle}` },
+            }}>
+              <Stamp size={18} weight="duotone" />
+              <Typography
+                variant="body2"
+                onClick={() => setReviewAction(a)}
+                title="Ver detalle de la acción"
+                sx={{ fontWeight: 600, cursor: 'pointer', '&:hover': { textDecoration: 'underline' }, maxWidth: 320, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+              >
+                {a.tool}
+              </Typography>
+              <Chip size="small" variant="outlined" label={a.server} />
+              <Chip size="small" label={`riesgo ${a.risk_level}`}
+                color={({ bajo: 'success', medio: 'info', alto: 'warning', critico: 'error' } as const)[a.risk_level] ?? 'warning'} />
+              <Box sx={{ ml: 'auto', display: 'flex', gap: 0.75 }}>
+                <Button
+                  size="small" variant="contained" color="success"
+                  startIcon={<Check size={14} weight="bold" />}
+                  disabled={actBusy === a.id}
+                  onClick={() => void (async () => {
+                    setActBusy(a.id);
+                    try { settle(a, await apiService.confirmWorkspaceAction(sessionId, a.id)); }
+                    finally { setActBusy(null); }
+                  })()}
+                >
+                  Confirmar
+                </Button>
+                <Button
+                  size="small" variant="contained" color="error"
+                  startIcon={<X size={14} weight="bold" />}
+                  disabled={actBusy === a.id}
+                  onClick={() => void (async () => {
+                    setActBusy(a.id);
+                    try {
+                      await apiService.rejectWorkspaceAction(sessionId, a.id);
+                      settle(a, null);
+                    } finally { setActBusy(null); }
+                  })()}
+                >
+                  Rechazar
+                </Button>
+              </Box>
+            </Box>
+          ))}
+        </Box>
       )}
 
       <Box sx={{ flex: 1, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
@@ -528,9 +576,13 @@ export function AgentWorkspace({
       </Box>
 
       <ConfirmActionDialog
-        action={pending[0] ?? null}
-        onConfirm={async (a) => settle(a, await apiService.confirmWorkspaceAction(sessionId, a.id))}
+        action={reviewAction}
+        onConfirm={async (a) => {
+          setReviewAction(null);
+          settle(a, await apiService.confirmWorkspaceAction(sessionId, a.id));
+        }}
         onReject={async (a) => {
+          setReviewAction(null);
           await apiService.rejectWorkspaceAction(sessionId, a.id);
           settle(a, null);
         }}
