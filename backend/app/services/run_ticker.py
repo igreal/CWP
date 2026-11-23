@@ -25,6 +25,8 @@ _last_purge_at = 0.0
 GOVERNANCE_EVERY_SECONDS = 300
 _last_governance_at = 0.0
 
+_last_fuentes_at = 0.0
+
 
 def _tick_once() -> int:
     """CWP 5.0: barrido por departamento (cada uno en su contexto: aislamiento y RLS),
@@ -35,8 +37,11 @@ def _tick_once() -> int:
     from app.services.tenant_service import run_for_each_tenant
     from app.services import scheduled_tasks
 
-    global _last_purge_at, _last_governance_at
+    global _last_purge_at, _last_governance_at, _last_fuentes_at
     scheduled_tasks.note_tick_start()
+    fuentes_tick = time.monotonic() - _last_fuentes_at >= settings.FUENTES_SYNC_EVERY_S
+    if fuentes_tick:
+        _last_fuentes_at = time.monotonic()
     purge = time.monotonic() - _last_purge_at >= PURGE_EVERY_SECONDS
     if purge:
         _last_purge_at = time.monotonic()
@@ -73,6 +78,22 @@ def _tick_once() -> int:
                 logger.warning("Fallo en el job de gobernanza", extra_data={"error": str(exc)})
 
         run_for_each_tenant(_governance)
+
+    if fuentes_tick:
+        def _fuentes(db, tid) -> None:
+            """Fuentes locales → área «fuentes» y exportación de «aprendizajes»."""
+            try:
+                from app.models.tenant import Tenant
+                from app.services import fuentes_index
+
+                t = db.get(Tenant, tid)
+                if t is not None:
+                    fuentes_index.sync_tenant(db, tid, t.slug)
+            except Exception as exc:  # noqa: BLE001 — una empresa no frena al resto
+                db.rollback()
+                logger.warning("Fallo indexando fuentes locales", extra_data={"error": str(exc)})
+
+        run_for_each_tenant(_fuentes)
 
     def _one(db, tid, did) -> None:
         _, _, paused = Q.limits(tid)

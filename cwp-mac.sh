@@ -166,7 +166,7 @@ PY
 
 ensure_datos() {
   mkdir -p datos/google datos/contaplus/empresas datos/contaplus/enlace datos/spider \
-           datos/contenidos datos/pbc datos/imagenes
+           datos/contenidos datos/pbc datos/imagenes datos/fuentes
   mkdir -p datos/subacuatico/piezas datos/subacuatico/credenciales datos/subacuatico/afiliados/informes \
            datos/subacuatico/marca datos/subacuatico/musica
 }
@@ -528,6 +528,7 @@ case "${1:-up}" in
   spider-demo) cmd_spider_demo ;;
   import) shift; cmd_import "${1:-}" ;;
   cargar) shift; cmd_cargar "$@" ;;
+  indexar) shift; ensure_env; dc exec -T backend python scripts/indexar_fuentes.py ${1:+--empresa "$1"} ;;
   admin-password) shift; cmd_admin_password "$@" ;;
   diagnostico) cmd_diagnostico ;;
   actualizar) cmd_actualizar ;;

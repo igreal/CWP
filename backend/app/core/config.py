@@ -171,6 +171,13 @@ class Settings(BaseSettings):
     SCHEDULED_RECOVERY_GAP_S: int = 600
     SCHEDULED_RECOVERY_DRAIN_MIN: int = 120
     SCHEDULED_RECOVERY_MAX_AGE_D: int = 7
+
+    # Fuentes locales (carpeta del equipo → área «fuentes» del conocimiento):
+    # raíz en el contenedor, cadencia del re-barrido y límites por fichero.
+    FUENTES_FS_ROOT: str = "/data/empresa/fuentes"
+    FUENTES_SYNC_EVERY_S: int = 300
+    FUENTES_MAX_FILE_MB: int = 20
+    FUENTES_MAX_TEXT_KB: int = 400
     # CWP 5.0 · runtime 24/7: en Docker el ticker vive en el servicio «worker»
     # (python -m app.worker) y el backend web arranca con RUNS_TICKER_ENABLED=false.
     CWP_DEFAULT_MAX_CONCURRENT_AGENTS: int = 3
