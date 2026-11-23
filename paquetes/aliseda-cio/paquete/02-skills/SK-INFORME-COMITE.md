@@ -28,6 +28,7 @@ Antes de cada Comité (≥ 48 h), para presentaciones a otras direcciones y en e
 2. Si falta una cifra, pídela al dueño o márcala «pendiente de confirmar».
 3. Compone el documento con `docs_desde_plantilla` y la estructura de la plantilla: mensaje ejecutivo, cifras con fuente, decisiones que se piden, anexos.
 4. Deja el borrador para HUM-01 con la lista de fuentes usadas.
+5. Al cerrar, destila en el área `aprendizajes` (`escribir_conocimiento`) lo que sirva para próximas ejecuciones: cifras clave con su fuente, incidencias encontradas y decisiones — un documento por ejecución en `aprendizajes/<skill>-<fecha>.md`.
 
 ## Salidas
 - Informe de comité / presentación / memoria (borrador)

@@ -29,6 +29,7 @@ Cada mañana laborable (trigger 07:45) o a petición de HUM-01.
 3. Estado: incidencias de proyectos (de DW-01/pestaña Proyectos), desviaciones (DW-02/Presupuesto), sistemas (DW-03/Incidentes+Alertas_Azure+Disponibilidad).
 4. Redacta: agenda · compromisos · proyectos · presupuesto · sistemas · **decisiones que pide el CIO**.
 5. Entrega: fila en `Reuniones`/pestaña del día o documento/borrador para HUM-01.
+6. Al cerrar, destila en el área `aprendizajes` (`escribir_conocimiento`) lo que sirva para próximas ejecuciones: cifras clave con su fuente, incidencias encontradas y decisiones — un documento por ejecución en `aprendizajes/<skill>-<fecha>.md`.
 
 ## Salidas
 - Parte diario para HUM-01 (cuaderno o documento)

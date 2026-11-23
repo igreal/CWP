@@ -32,6 +32,7 @@ Cada mañana laborable (trigger 07:30, [[SOP-03-revision-diaria-sistemas]]) o an
 4. Tendencia de tickets de la semana: volumen, tipos, focos recurrentes.
 5. Actualiza `Incidentes`, `Alertas_Azure`, `Disponibilidad` y redacta la revisión (informe_control_sistemas).
 6. Incidente crítico o sistema fuera de SLA → `incidente_critico` inmediato a HUM-01 y DW-01 (impacto en proyectos).
+7. Al cerrar, destila en el área `aprendizajes` (`escribir_conocimiento`) lo que sirva para próximas ejecuciones: cifras clave con su fuente, incidencias encontradas y decisiones — un documento por ejecución en `aprendizajes/<skill>-<fecha>.md`.
 
 ## Salidas
 - Revisión diaria de sistemas (pestañas actualizadas + resumen para el parte)

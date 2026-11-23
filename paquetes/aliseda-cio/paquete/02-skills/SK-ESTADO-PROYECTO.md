@@ -30,6 +30,7 @@ La víspera de cada reunión de seguimiento (trigger 17:00), cuando cambia un hi
 4. Actualiza la pestaña `Proyectos` (estado, hito actual, desviación días, bloqueo, fecha de la foto).
 5. Redacta el informe pre-reunión con `docs_desde_plantilla` (informe_estado_proyecto): por proyecto, semáforo, hitos, desviaciones, bloqueos, propuesta de agenda.
 6. Emite `hito_en_riesgo` cuando un hito se desvía o un bloqueo lo amenaza.
+7. Al cerrar, destila en el área `aprendizajes` (`escribir_conocimiento`) lo que sirva para próximas ejecuciones: cifras clave con su fuente, incidencias encontradas y decisiones — un documento por ejecución en `aprendizajes/<skill>-<fecha>.md`.
 
 ## Salidas
 - Pestaña `Proyectos` actualizada

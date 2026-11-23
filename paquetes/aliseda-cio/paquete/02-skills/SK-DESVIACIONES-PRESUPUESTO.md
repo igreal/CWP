@@ -33,6 +33,7 @@ Semanal (trigger lunes 09:00), mensual con el cierre ([[SOP-02-control-presupues
 4. Licencias: consumidas vs contratadas y renovaciones a 60 días.
 5. Aplica umbrales verde/ámbar/rojo de KB-PRESUPUESTO y redacta el informe (informe_desviaciones).
 6. Rojo → `desviacion_roja` inmediata a HUM-01; ámbar → entra en el informe.
+7. Al cerrar, destila en el área `aprendizajes` (`escribir_conocimiento`) lo que sirva para próximas ejecuciones: cifras clave con su fuente, incidencias encontradas y decisiones — un documento por ejecución en `aprendizajes/<skill>-<fecha>.md`.
 
 ## Salidas
 - Informe de desviaciones (borrador, `docs_desde_plantilla` si MCP-DOCS activo; si no, fila/pestaña)

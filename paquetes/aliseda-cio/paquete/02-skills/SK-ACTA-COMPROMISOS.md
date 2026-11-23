@@ -28,6 +28,7 @@ Tras cada reunión de seguimiento ([[SOP-01-ciclo-reunion-seguimiento]]), con la
 2. Redacta el acta con `docs_desde_plantilla` (acta_reunion): fecha, asistentes, puntos tratados, acuerdos, compromisos con responsable y plazo.
 3. Propone el alta de cada compromiso en `Compromisos`: qué, responsable, plazo, estado=pendiente, origen=reunión+fecha.
 4. Deja el acta en borrador para HUM-01; los compromisos se anexan al cuaderno cuando la valide.
+5. Al cerrar, destila en el área `aprendizajes` (`escribir_conocimiento`) lo que sirva para próximas ejecuciones: cifras clave con su fuente, incidencias encontradas y decisiones — un documento por ejecución en `aprendizajes/<skill>-<fecha>.md`.
 
 ## Salidas
 - Acta en borrador (acta_reunion)

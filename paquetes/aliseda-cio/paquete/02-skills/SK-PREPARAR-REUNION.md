@@ -31,6 +31,7 @@ La víspera de cada reunión de seguimiento ([[SOP-01-ciclo-reunion-seguimiento]
 4. Agenda propuesta: repaso compromisos → puntos con novedad → bloqueos → decisiones que pide el CIO → varios.
 5. Genera el dosier con `docs_desde_plantilla` (dosier_reunion): agenda, contexto por punto, cifras con fuente, preguntas abiertas.
 6. Deja agenda y dosier en borrador para HUM-01.
+7. Al cerrar, destila en el área `aprendizajes` (`escribir_conocimiento`) lo que sirva para próximas ejecuciones: cifras clave con su fuente, incidencias encontradas y decisiones — un documento por ejecución en `aprendizajes/<skill>-<fecha>.md`.
 
 ## Salidas
 - Agenda propuesta (borrador)
