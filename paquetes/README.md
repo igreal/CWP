@@ -26,6 +26,7 @@ Los agentes quedan **pausados** y con autonomía objetivo según su máximo (N0 
 | `subacuatico` | Subacuático.com · medio, estudio sintético y agencia de buceo (diseño v1) |
 | `subacuatico-afiliados` | Subacuático · medio de buceo monetizado con afiliación: proceso de publicación con 12 DW, 11 MCP reales y canales del bus 3.2 |
 | `farma-genericos` | Laboratorio de genéricos |
+| `aliseda-cio` | Aliseda · Oficina del CIO (dirección IT corporativa): 1 CIO + 5 DW — parte diario, ciclo de reuniones, control presupuestario y de sistemas (Jira, ION vía Sheets, Azure propuesto). Cargar en empresa propia (`apply` sustituye la organización destino) |
 
 Opciones de `config.yaml` para una sustitución completa: `borrar_conocimiento_anterior: true` (borra todas las áreas de conocimiento salvo «general»), `conceder_rol_operador: true` (el rol operador recibe las tools y el conocimiento del paquete), `responsable_por_defecto` (usuario al que quedan los agentes si el email de su persona no existe en CWP).
 

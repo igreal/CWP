@@ -1,0 +1,7 @@
+# Tareas programadas de los agentes (cron, zona Europe/Madrid).
+# Se guardan en la ficha del agente; se activan con `activar_triggers: true` en config.yaml
+# cuando la tasa de aceptación de borradores lo justifique (ver 07-implantacion).
+- {id: TRG-DW03-CONTROL-SISTEMAS,    agent: DW-03, cron: "30 7 * * 1-5", timezone: "Europe/Madrid", task: "Revisión diaria de sistemas: disponibilidad, incidentes abiertos en Jira, alertas de Azure Monitor y tendencia de tickets (SK-CONTROL-SISTEMAS, SOP-03)."}
+- {id: TRG-DW00-PARTE-DIARIO,        agent: DW-00, cron: "45 7 * * 1-5", timezone: "Europe/Madrid", task: "Parte diario para el CIO: agenda del día, compromisos pendientes, incidencias de proyectos, desviaciones de presupuesto y estado de sistemas (SK-PARTE-DIARIO-CIO)."}
+- {id: TRG-DW01-PRE-REUNION,         agent: DW-01, cron: "0 17 * * 1-5", timezone: "Europe/Madrid", task: "Informe pre-reunión desde Jira: hitos, desviaciones y bloqueos de proyectos para las reuniones de seguimiento de mañana (SK-ESTADO-PROYECTO, SOP-01)."}
+- {id: TRG-DW02-PRESUPUESTO-SEMANAL, agent: DW-02, cron: "0 9 * * 1",    timezone: "Europe/Madrid", task: "Control presupuestario semanal: gasto vs presupuesto, costes Azure, licencias y ejecución ION; alertas de desviación por umbral (SK-DESVIACIONES-PRESUPUESTO, SOP-02)."}

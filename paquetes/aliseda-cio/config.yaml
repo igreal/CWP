@@ -1,0 +1,55 @@
+# Kit de carga · Aliseda — Oficina del CIO (dirección IT corporativa)
+# Se usa con:  ./cargar_organizacion.sh apply paquetes/aliseda-cio   (ZGX)
+#              ./cwp-mac.sh cargar paquetes/aliseda-cio              (Mac)
+# Destino multiempresa: empresa «aliseda-cio», departamento «CIO» (ver README del kit).
+# IMPORTANTE: apply sustituye la organización entera de la empresa destino — cárgalo en
+# una empresa PROPIA (p. ej. «aliseda-cio»); si la compartes con «aliseda» borraría el kit PBC.
+
+paquete: ./paquete
+
+# Personas que ocupan cada rol humano del organigrama (solo el CIO tiene usuario de CWP;
+# todo lo demás queda en propuesta para él).
+humanos:
+  HUM-01: CIO Aliseda                 # CIO · Director de Sistemas de Información (placeholder: asignar la persona real)
+
+# Si el email de una persona no es usuario de CWP, sus agentes quedan a nombre de este usuario.
+responsable_por_defecto: admin@cognitionworkers.com
+
+autonomia:
+  # Todo en N1 (HITL): los agentes solo dejan borradores; nada se envía ni ejecuta sin HUM-01.
+  forzar_nivel: N1              # null | N0 | N1 | N2 | N3 (nunca supera el máximo de cada agente)
+
+# Agentes listos para usar desde la consola (activo) o desactivados (detenido)
+estado_agentes: activo
+# Tareas programadas (triggers.yaml): se guardan en la ficha del agente; true = marcadas como activas
+activar_triggers: false
+
+compilar_prompts: true
+publicar_skills: true
+
+# Al cargar se sustituye la organización de la empresa destino, incluidas sus áreas de conocimiento
+# (se conserva el área «general»), y se da acceso de lectura al rol operador a los MCP del paquete.
+borrar_conocimiento_anterior: true
+conceder_rol_operador: true
+
+modelos:
+  ollama_url: http://host.docker.internal:11434
+  llm: null                     # null = el LLM_MODEL de CWP
+  perfiles:
+    rigor:          {temperatura: 0.05, agentes: [DW-02, DW-03]}
+    operativo:      {temperatura: 0.15, agentes: [DW-01]}
+    redaccion:      {temperatura: 0.3, agentes: [DW-00, DW-04]}
+
+# Endpoints de los MCP (servicios del docker-compose). Con endpoint, el conector queda activo
+# y el cargador descubre sus tools en vivo conservando la clasificación del .md.
+mcp_endpoints:
+  MCP-UTILS: http://mcp-utils:8105/sse
+  MCP-GMAIL: http://mcp-gmail:8110/sse
+  MCP-SHEETS: http://mcp-sheets:8111/sse
+  MCP-DOCS: http://mcp-docs:8112/sse
+  MCP-M365: http://mcp-m365:8114/sse
+  # MCP-JIRA: el servidor existe (mcp-servers/servers/jira_server.py, servicio mcp-jira,
+  # puerto 8115). Descomentar cuando estén configuradas las credenciales JIRA_* del entorno:
+  # MCP-JIRA: http://mcp-jira:8115/sse
+  # MCP-AZURE: por construir (propuesta en 03-mcp/MCP-AZURE). Cuando exista el servicio:
+  # MCP-AZURE: http://mcp-azure:8140/sse
