@@ -528,7 +528,17 @@ case "${1:-up}" in
   spider-demo) cmd_spider_demo ;;
   import) shift; cmd_import "${1:-}" ;;
   cargar) shift; cmd_cargar "$@" ;;
-  indexar) shift; ensure_env; dc exec -T backend python scripts/indexar_fuentes.py ${1:+--empresa "$1"} ;;
+  indexar)
+    shift; ensure_env
+    # indexar [empresa] [directorio-del-mac] — con directorio se sube entero
+    # a datos/fuentes/<empresa>/<nombre>/ antes de sincronizar.
+    if [ -n "${2:-}" ]; then
+      [ -d "$2" ] || { echo "No es un directorio: $2"; exit 1; }
+      dc cp "$2" backend:/tmp/ || exit 1
+      dc exec -T backend python scripts/indexar_fuentes.py --empresa "$1" --desde "/tmp/$(basename "$2")"
+    else
+      dc exec -T backend python scripts/indexar_fuentes.py ${1:+--empresa "$1"}
+    fi ;;
   admin-password) shift; cmd_admin_password "$@" ;;
   diagnostico) cmd_diagnostico ;;
   actualizar) cmd_actualizar ;;

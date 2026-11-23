@@ -63,6 +63,11 @@ from app.services.knowledge_tools import (
     build_knowledge_tool_schemas,
     execute_knowledge_tool,
 )
+from app.services.fuentes_index import (
+    FUENTES_TOOL_NAMES,
+    FUENTES_TOOL_SCHEMAS,
+    execute_fuentes_tool,
+)
 from app.services.cycle_briefing import build_resume_briefing, resume_event_directive
 from app.services.llm.agent_limits import chat_max_tokens, resolve_llm_deployment, run_max_rounds_per_advance
 from app.services.llm.agent_system_prompt import build_agent_system_prompt
@@ -1883,7 +1888,7 @@ def _build_cycle_context(db: Session, run: AgentRun, agent: Agent, event: dict[s
 
     tools = (
         mcp_tools + knowledge_tools + RUN_FILE_TOOL_SCHEMAS + HITO_TOOL_SCHEMAS + CONTROL_TOOL_SCHEMAS
-        + build_bus_tool_schemas(agent)
+        + FUENTES_TOOL_SCHEMAS + build_bus_tool_schemas(agent)
     )
     system_prompt = build_run_system_prompt(db, agent, run)
     messages: list[dict[str, Any]] = [
@@ -2182,6 +2187,18 @@ def _iter_data_tool_call(ctx: _CycleCtx, tc: Any, finish_reason: str | None) -> 
                 "args": sanitize_trace_args(args),
                 "write": is_write,
             },
+            actor_label=agent.name,
+        )
+    elif tc.function.name in FUENTES_TOOL_NAMES:
+        # Fuentes locales → área «fuentes»: interna, a demanda del agente.
+        content = execute_fuentes_tool(db, tc.function.name, args, agent=agent)
+        recorded = _record_tool_step(
+            db, run,
+            name=tc.function.name,
+            title=f"fuentes locales · {tc.function.name}",
+            content=content,
+            duration_ms=_elapsed_ms(started),
+            extra_detail={"args": sanitize_trace_args(args)},
             actor_label=agent.name,
         )
     elif (

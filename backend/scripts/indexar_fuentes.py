@@ -2,6 +2,10 @@
 
   python scripts/indexar_fuentes.py                 # todas las carpetas datos/fuentes/<slug>
   python scripts/indexar_fuentes.py --empresa aliseda-it
+  python scripts/indexar_fuentes.py --empresa aliseda-it --desde /ruta/al/directorio
+
+Con ``--desde`` se copia el directorio entero (con subcarpetas) dentro de
+``fuentes/<empresa>/<nombre-del-directorio>`` antes de indexar.
 
 La carpeta local ``datos/fuentes/<slug-empresa>/`` se vuelca a texto en el área
 «fuentes» del conocimiento y el área «aprendizajes» (de los agentes) se exporta
@@ -21,6 +25,7 @@ if str(_BACKEND) not in sys.path:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--empresa", help="slug de la empresa (por defecto, todas las carpetas presentes)")
+    ap.add_argument("--desde", help="directorio local a volcar en fuentes/<empresa>/ antes de indexar")
     args = ap.parse_args()
 
     from app.core.database import SessionLocal
@@ -31,6 +36,19 @@ def main() -> None:
     root = fuentes_index.fuentes_root()
     if not root.is_dir():
         sys.exit(f"No existe la carpeta de fuentes: {root}")
+
+    if args.desde:
+        import shutil
+
+        if not args.empresa:
+            sys.exit("--desde necesita --empresa <slug>")
+        origen = Path(args.desde).expanduser()
+        if not origen.is_dir():
+            sys.exit(f"No existe el directorio: {origen}")
+        destino = root / args.empresa.strip().lower() / origen.name
+        destino.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(origen, destino, dirs_exist_ok=True)
+        print(f"· copiado {origen} → {destino}")
 
     with system_scope():
         db = SessionLocal()

@@ -34,6 +34,28 @@ _INDEX = "fuentes/.indice.json"
 _FUENTES = "fuentes"
 _APRENDIZAJES = "aprendizajes"
 _EXPORT_DIR = "_aprendizajes"
+
+# Tool interna del ciclo: el agente sincroniza las fuentes a demanda
+# («sincroniza las fuentes», «reindexa la carpeta»…). Interna y auditada;
+# no toca nada fuera del área «fuentes» del propio tenant.
+FUENTES_SINCRONIZAR = "sincronizar_fuentes"
+FUENTES_TOOL_NAMES = frozenset({FUENTES_SINCRONIZAR})
+FUENTES_TOOL_SCHEMAS: list[dict[str, Any]] = [
+    {
+        "type": "function",
+        "function": {
+            "name": FUENTES_SINCRONIZAR,
+            "description": (
+                "Sincroniza ahora la carpeta local de fuentes de la empresa con el área "
+                "de conocimiento «fuentes»: indexa los ficheros nuevos o modificados, "
+                "borra del área los que ya no estén en la carpeta y exporta el área "
+                "«aprendizajes» de vuelta a la carpeta _aprendizajes del Mac. "
+                "Úsala cuando te pidan sincronizar, indexar o recargar las fuentes locales."
+            ),
+            "parameters": {"type": "object", "properties": {}, "additionalProperties": False},
+        },
+    },
+]
 _TEXT_EXT = {".md", ".txt", ".csv", ".tsv", ".json", ".yaml", ".yml", ".log", ".xml"}
 _SKIP_PREFIXES = (".", "_")  # ficheros ocultos y la propia exportación
 
@@ -267,3 +289,29 @@ def sync_tenant(db: Session, tenant_id: str, slug: str) -> dict[str, Any]:
         if viejo.name not in vistos:
             viejo.unlink()
     return res
+
+
+def execute_fuentes_tool(db: Session, name: str, args: dict, *, agent) -> str:
+    """Ejecutor de la tool interna ``sincronizar_fuentes`` dentro de un ciclo.
+
+    Sincroniza la carpeta local de la empresa del agente y devuelve los
+    contadores al modelo. Audita la pasada como cualquier otra tool del ciclo.
+    """
+    from app.core.tenancy import tenant_scope
+    from app.models.tenant import Tenant
+
+    if name != FUENTES_SINCRONIZAR:
+        return json.dumps({"ok": False, "error": f"tool desconocida: {name}"})
+    with tenant_scope(str(agent.tenant_id)):
+        tenant = db.get(Tenant, agent.tenant_id)
+        if tenant is None:
+            return json.dumps({"ok": False, "error": "empresa no encontrada"})
+        carpeta = fuentes_root() / tenant.slug
+        if not carpeta.is_dir():
+            return json.dumps({
+                "ok": True,
+                "aviso": f"no existe la carpeta local datos/fuentes/{tenant.slug}/ — "
+                         "nada que sincronizar (créala en el Mac y deja los ficheros dentro)",
+            })
+        res = sync_tenant(db, str(tenant.id), tenant.slug)
+    return json.dumps({"ok": True, "empresa": tenant.slug, **res}, ensure_ascii=False)

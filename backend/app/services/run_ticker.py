@@ -39,7 +39,10 @@ def _tick_once() -> int:
 
     global _last_purge_at, _last_governance_at, _last_fuentes_at
     scheduled_tasks.note_tick_start()
-    fuentes_tick = time.monotonic() - _last_fuentes_at >= settings.FUENTES_SYNC_EVERY_S
+    fuentes_tick = (
+        settings.FUENTES_SYNC_EVERY_S > 0
+        and time.monotonic() - _last_fuentes_at >= settings.FUENTES_SYNC_EVERY_S
+    )
     if fuentes_tick:
         _last_fuentes_at = time.monotonic()
     purge = time.monotonic() - _last_purge_at >= PURGE_EVERY_SECONDS
