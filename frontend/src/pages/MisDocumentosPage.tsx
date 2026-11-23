@@ -5,17 +5,32 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Box, Button, Chip, CircularProgress, IconButton, Table, TableBody, TableCell,
-  TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography,
+  Box, Breadcrumbs, Button, Chip, CircularProgress, IconButton, Link, Table,
+  TableBody, TableCell, TableHead, TableRow, ToggleButton, ToggleButtonGroup,
+  Tooltip, Typography,
 } from '@mui/material';
 import UploadFileIcon from '@mui/icons-material/UploadFile';
 import DownloadIcon from '@mui/icons-material/Download';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
 import PersonIcon from '@mui/icons-material/Person';
+import FolderIcon from '@mui/icons-material/Folder';
+import CreateNewFolderIcon from '@mui/icons-material/CreateNewFolder';
+import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
+import ImageIcon from '@mui/icons-material/Image';
+import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
+import MovieIcon from '@mui/icons-material/Movie';
+import AudiotrackIcon from '@mui/icons-material/Audiotrack';
+import TableChartIcon from '@mui/icons-material/TableChart';
+import ArticleIcon from '@mui/icons-material/Article';
+import SlideshowIcon from '@mui/icons-material/Slideshow';
+import CodeIcon from '@mui/icons-material/Code';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import { PageShell } from '../components/ui/PageShell';
 import { CorporateTitle } from '../components/ui/CorporateTitle';
-import { documentsApi, CwpDocument } from '../services/documentsApi';
+import { documentsApi, CwpDocument, CwpAdjunto } from '../services/documentsApi';
+import { bibliotecaApi, BibliotecaEntry } from '../services/bibliotecaApi';
 import { colors } from '../theme/designTokens';
 import { errorMessage } from '../utils/errorMessage';
 
@@ -84,6 +99,210 @@ export function DocsTable({ docs, onDelete }: { docs: CwpDocument[]; onDelete?: 
   );
 }
 
+const FILE_ICONS: Record<string, React.ReactElement> = {
+  jpg: <ImageIcon fontSize="small" />, jpeg: <ImageIcon fontSize="small" />,
+  png: <ImageIcon fontSize="small" />, webp: <ImageIcon fontSize="small" />,
+  gif: <ImageIcon fontSize="small" />, svg: <ImageIcon fontSize="small" />,
+  pdf: <PictureAsPdfIcon fontSize="small" />,
+  mp4: <MovieIcon fontSize="small" />, mov: <MovieIcon fontSize="small" />,
+  webm: <MovieIcon fontSize="small" />,
+  mp3: <AudiotrackIcon fontSize="small" />, wav: <AudiotrackIcon fontSize="small" />,
+  xlsx: <TableChartIcon fontSize="small" />, xls: <TableChartIcon fontSize="small" />,
+  csv: <TableChartIcon fontSize="small" />,
+  docx: <ArticleIcon fontSize="small" />, doc: <ArticleIcon fontSize="small" />,
+  md: <ArticleIcon fontSize="small" />, txt: <ArticleIcon fontSize="small" />,
+  pptx: <SlideshowIcon fontSize="small" />, ppt: <SlideshowIcon fontSize="small" />,
+  html: <CodeIcon fontSize="small" />, json: <CodeIcon fontSize="small" />,
+  js: <CodeIcon fontSize="small" />, ts: <CodeIcon fontSize="small" />,
+  py: <CodeIcon fontSize="small" />,
+};
+const PREVIEWABLE = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'pdf', 'mp4', 'webm', 'mp3', 'wav', 'txt', 'md', 'html']);
+
+function fileIcon(e: BibliotecaEntry) {
+  if (e.tipo === 'carpeta') return <FolderIcon fontSize="small" sx={{ color: colors.accent.main }} />;
+  return FILE_ICONS[e.ext] ?? <InsertDriveFileIcon fontSize="small" />;
+}
+
+/** Explorador del árbol de la empresa: lo que agentes y personas generan en el volumen compartido. */
+function Explorador() {
+  const [ruta, setRuta] = useState('');
+  const [data, setData] = useState<{ migas: { nombre: string; ruta: string }[]; entradas: BibliotecaEntry[] } | null>(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const load = useCallback((r: string) => {
+    setError('');
+    bibliotecaApi.list(r)
+      .then((res) => { setData(res); setRuta(res.ruta); })
+      .catch((e) => setError(errorMessage(e)));
+  }, []);
+  useEffect(() => { load(''); }, [load]);
+
+  const upload = async (f: File) => {
+    setBusy(true);
+    try { await bibliotecaApi.upload(ruta, f); load(ruta); }
+    catch (e) { setError(errorMessage(e, 'No se pudo subir.')); }
+    finally { setBusy(false); }
+  };
+
+  const mkdir = async () => {
+    const nombre = window.prompt('Nombre de la carpeta');
+    if (!nombre?.trim()) return;
+    try { await bibliotecaApi.mkdir(ruta, nombre.trim()); load(ruta); }
+    catch (e) { setError(errorMessage(e, 'No se pudo crear la carpeta.')); }
+  };
+
+  const del = async (e: BibliotecaEntry) => {
+    if (!window.confirm(`¿Eliminar «${e.nombre}»${e.tipo === 'carpeta' ? ' y todo su contenido' : ''}?`)) return;
+    try { await bibliotecaApi.remove(e.ruta); load(ruta); }
+    catch (err) { setError(errorMessage(err, 'No se pudo eliminar.')); }
+  };
+
+  return (
+    <Panel title={
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flex: 1, minWidth: 0 }}>
+        <span>Archivos de la empresa</span>
+        <Box sx={{ ml: 'auto', display: 'flex', gap: 0.5 }}>
+          <Tooltip title="Nueva carpeta">
+            <IconButton size="small" onClick={mkdir}><CreateNewFolderIcon fontSize="small" /></IconButton>
+          </Tooltip>
+          <Tooltip title="Subir a esta carpeta">
+            <IconButton size="small" onClick={() => inputRef.current?.click()} disabled={busy}>
+              <UploadFileIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+          <input ref={inputRef} type="file" hidden onChange={(e) => {
+            const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = '';
+          }} />
+        </Box>
+      </Box>
+    }>
+      <Breadcrumbs separator={<NavigateNextIcon fontSize="small" />} sx={{ mb: 1 }}>
+        {(data?.migas ?? [{ nombre: 'Empresa', ruta: '' }]).map((m, i, arr) => (
+          <Link key={m.ruta || 'root'} component="button" variant="body2" underline={i === arr.length - 1 ? 'none' : 'hover'}
+            color={i === arr.length - 1 ? 'text.primary' : 'inherit'}
+            onClick={() => load(m.ruta)} sx={{ fontWeight: i === arr.length - 1 ? 600 : 400 }}>
+            {m.nombre}
+          </Link>
+        ))}
+      </Breadcrumbs>
+      {error && <Typography color="error" variant="body2" sx={{ mb: 1 }}>{error}</Typography>}
+      {!data ? <CircularProgress size={20} /> : !data.entradas.length ? (
+        <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>Carpeta vacía.</Typography>
+      ) : (
+        <Table size="small">
+          <TableBody>
+            {data.entradas.map((e) => (
+              <TableRow key={e.ruta} hover
+                onClick={() => e.tipo === 'carpeta' && load(e.ruta)}
+                sx={{ cursor: e.tipo === 'carpeta' ? 'pointer' : 'default' }}>
+                <TableCell sx={{ width: 32, pr: 0 }}>{fileIcon(e)}</TableCell>
+                <TableCell sx={{ maxWidth: 420, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {e.nombre}
+                </TableCell>
+                <TableCell sx={{ width: 90 }}>{e.tipo === 'fichero' ? fmtSize(e.size_bytes) : ''}</TableCell>
+                <TableCell sx={{ width: 150 }}>
+                  {new Date(e.mtime).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}
+                </TableCell>
+                <TableCell align="right" sx={{ width: 110, whiteSpace: 'nowrap' }}
+                  onClick={(ev) => ev.stopPropagation()}>
+                  {e.tipo === 'fichero' && PREVIEWABLE.has(e.ext) && (
+                    <IconButton size="small" component="a" target="_blank" rel="noreferrer"
+                      href={bibliotecaApi.downloadUrl(e.ruta, true)} title="Ver">
+                      <VisibilityIcon fontSize="small" />
+                    </IconButton>
+                  )}
+                  {e.tipo === 'fichero' && (
+                    <IconButton size="small" component="a" href={bibliotecaApi.downloadUrl(e.ruta)}
+                      download={e.nombre} title="Descargar">
+                      <DownloadIcon fontSize="small" />
+                    </IconButton>
+                  )}
+                  <IconButton size="small" color="error" onClick={() => del(e)} title="Eliminar">
+                    <DeleteOutlineIcon fontSize="small" />
+                  </IconButton>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </Panel>
+  );
+}
+
+/** Ficheros que personas y agentes se han intercambiado en las conversaciones. */
+function AdjuntosPanel() {
+  const [adjuntos, setAdjuntos] = useState<CwpAdjunto[] | null>(null);
+  const [soloAgentes, setSoloAgentes] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    documentsApi.adjuntos(soloAgentes ? 'agente' : undefined)
+      .then((r) => setAdjuntos(r.adjuntos))
+      .catch((e) => setError(errorMessage(e)));
+  }, [soloAgentes]);
+
+  return (
+    <Panel title={
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flex: 1 }}>
+        <span>Conversaciones · {adjuntos?.length ?? '…'}</span>
+        <ToggleButtonGroup size="small" exclusive value={soloAgentes}
+          onChange={(_, v: boolean | null) => v !== null && setSoloAgentes(v)}
+          sx={{ ml: 'auto', '& .MuiToggleButton-root': { py: 0, px: 1 } }}>
+          <ToggleButton value={true}>De agentes</ToggleButton>
+          <ToggleButton value={false}>Todos</ToggleButton>
+        </ToggleButtonGroup>
+      </Box>
+    }>
+      {error && <Typography color="error" variant="body2">{error}</Typography>}
+      {!adjuntos ? <CircularProgress size={20} /> : !adjuntos.length ? (
+        <Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>Sin ficheros en conversaciones.</Typography>
+      ) : (
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>Fichero</TableCell>
+              <TableCell>Agente</TableCell>
+              <TableCell>Conversación</TableCell>
+              <TableCell>Tamaño</TableCell>
+              <TableCell>Fecha</TableCell>
+              <TableCell align="right" />
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {adjuntos.map((a) => (
+              <TableRow key={a.id} hover>
+                <TableCell sx={{ maxWidth: 320, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {a.filename}
+                </TableCell>
+                <TableCell>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    {a.origen === 'agente' ? <SmartToyIcon fontSize="small" /> : <PersonIcon fontSize="small" />}
+                    {a.agente}
+                  </Box>
+                </TableCell>
+                <TableCell sx={{ maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                  title={a.sesion}>
+                  {a.sesion}
+                </TableCell>
+                <TableCell>{fmtSize(a.size_bytes)}</TableCell>
+                <TableCell>{new Date(a.created_at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}</TableCell>
+                <TableCell align="right">
+                  <IconButton size="small" component="a" href={a.download_url} download={a.filename} title="Descargar">
+                    <DownloadIcon fontSize="small" />
+                  </IconButton>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+    </Panel>
+  );
+}
+
 export function MisDocumentosPage() {
   const [docs, setDocs] = useState<CwpDocument[] | null>(null);
   const [ambito, setAmbito] = useState<'general' | 'departamento'>('departamento');
@@ -137,16 +356,20 @@ export function MisDocumentosPage() {
       </Box>
       {error && <Typography color="error" sx={{ mb: 1 }}>{error}</Typography>}
       {busy && <CircularProgress size={18} />}
-      {!docs ? <CircularProgress /> : (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, flex: 1, minHeight: 0, overflow: 'auto' }}>
-          <Panel title={`Mi departamento · ${depto.length}`}>
-            <DocsTable docs={depto} onDelete={del} />
-          </Panel>
-          <Panel title={`General · compartido con todos los departamentos · ${generales.length}`}>
-            <DocsTable docs={generales} onDelete={del} />
-          </Panel>
-        </Box>
-      )}
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, flex: 1, minHeight: 0, overflow: 'auto' }}>
+        <Explorador />
+        <AdjuntosPanel />
+        {!docs ? <CircularProgress /> : (
+          <>
+            <Panel title={`Mi departamento · ${depto.length}`}>
+              <DocsTable docs={depto} onDelete={del} />
+            </Panel>
+            <Panel title={`General · compartido con todos los departamentos · ${generales.length}`}>
+              <DocsTable docs={generales} onDelete={del} />
+            </Panel>
+          </>
+        )}
+      </Box>
     </PageShell>
   );
 }

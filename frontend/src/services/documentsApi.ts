@@ -15,9 +15,24 @@ export interface CwpDocument {
   created_at: string;
 }
 
+export interface CwpAdjunto {
+  id: string;
+  filename: string;
+  content_type: string;
+  size_bytes: number;
+  origen: 'persona' | 'agente';
+  agente: string;
+  sesion_id: string;
+  sesion: string;
+  created_at: string;
+  download_url: string;
+}
+
 export const documentsApi = {
   list: async (ambito?: 'general' | 'departamento'): Promise<{ documentos: CwpDocument[]; department_id: string | null }> =>
     (await http().get('/documentos', { params: ambito ? { ambito } : {} })).data,
+  adjuntos: async (origen?: 'agente' | 'persona'): Promise<{ adjuntos: CwpAdjunto[] }> =>
+    (await http().get('/documentos/adjuntos', { params: origen ? { origen } : {} })).data,
   upload: async (file: File, ambito: 'general' | 'departamento'): Promise<CwpDocument> => {
     const fd = new FormData();
     fd.append('fichero', file);

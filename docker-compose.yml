@@ -455,6 +455,9 @@ services:
       # Ficheros de ciclos y conocimiento en disco (ciclos/ y knowledge/).
       CWP_INTERNAL_TOKEN: ${CWP_INTERNAL_TOKEN:?Define CWP_INTERNAL_TOKEN en .env (32+ caracteres)}
       LOCAL_STORAGE_ROOT: /data/cwp
+      # Biblioteca «Mis documentos»: raíz del árbol y carpetas de 1er nivel visibles.
+      EMPRESA_FS_ROOT: /data/empresa
+      EMPRESA_FS_INCLUDE: ${EMPRESA_FS_INCLUDE:-subacuatico,contenidos,imagenes}
       # Multiempresa (plataforma). Sin CWP_BASE_DOMAIN funciona como una sola empresa.
       CWP_DEFAULT_TENANT: ${CWP_DEFAULT_TENANT-}
       CWP_BASE_DOMAIN: ${CWP_BASE_DOMAIN:-}
@@ -504,6 +507,8 @@ services:
       - ./datos/contaplus:/data/contaplus
       - ./paquetes:/app/paquetes:ro
       - ./datos/spider:/data/spider:ro
+      # Biblioteca «Mis documentos»: árbol de ficheros que generan los agentes.
+      - ./datos:/data/empresa
     depends_on:
       postgres:
         condition: service_healthy
@@ -539,6 +544,8 @@ services:
       - ./datos/contaplus:/data/contaplus
       - ./paquetes:/app/paquetes:ro
       - ./datos/spider:/data/spider:ro
+      # Biblioteca «Mis documentos»: árbol de ficheros que generan los agentes.
+      - ./datos:/data/empresa
     depends_on:
       backend:
         condition: service_started

@@ -128,6 +128,38 @@ def delete_document(doc_id: str, db: Session = Depends(get_db),
     return {"ok": True}
 
 
+@router.get("/adjuntos")
+def list_adjuntos(origen: Optional[str] = None, db: Session = Depends(get_db),
+                  user=Depends(require_page_view("documentos"))):
+    """Ficheros generados o subidos en los chats del tenant (área «Conversaciones»).
+
+    Cruza conversation_files con su sesión y agente para que las personas
+    encuentren lo que los agentes les entregaron en cada conversación.
+    """
+    from app.models.agent import Agent
+    from app.models.conversation import ConversationSession
+    from app.models.conversation_file import ConversationFile
+
+    q = (db.query(ConversationFile, ConversationSession, Agent)
+         .join(ConversationSession, ConversationFile.session_id == ConversationSession.id)
+         .join(Agent, ConversationSession.agent_id == Agent.id))
+    if origen in ("agente", "persona"):
+        q = q.filter(ConversationFile.origin == origen)
+    rows = q.order_by(ConversationFile.created_at.desc()).limit(300).all()
+    return {"adjuntos": [{
+        "id": str(cf.id),
+        "filename": cf.filename,
+        "content_type": cf.content_type,
+        "size_bytes": cf.size_bytes,
+        "origen": cf.origin,
+        "agente": ag.name,
+        "sesion_id": str(cf.session_id),
+        "sesion": ses.correlation_id,
+        "created_at": cf.created_at.isoformat(),
+        "download_url": f"/api/inbox/sessions/{cf.session_id}/files/{cf.id}/download",
+    } for cf, ses, ag in rows]}
+
+
 # ─────────────────────────── API interna para agentes (MCP utils) ───────────────────────────
 
 
