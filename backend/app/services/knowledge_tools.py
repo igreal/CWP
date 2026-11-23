@@ -12,6 +12,7 @@ solo los aplican. Escribir requiere nivel write en el área (agentes curadores).
 from __future__ import annotations
 
 import json
+import unicodedata
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -28,12 +29,19 @@ from app.services.knowledge_storage import (
 from app.services.untrusted_input import sanitize_untrusted_text
 
 KNOWLEDGE_LISTAR = "listar_conocimiento"
+KNOWLEDGE_BUSCAR = "buscar_conocimiento"
 KNOWLEDGE_LEER = "leer_conocimiento"
 KNOWLEDGE_ESCRIBIR = "escribir_conocimiento"
 KNOWLEDGE_OBTENER_FICHERO = "obtener_fichero_conocimiento"
 
 KNOWLEDGE_TOOL_NAMES = frozenset(
-    {KNOWLEDGE_LISTAR, KNOWLEDGE_LEER, KNOWLEDGE_ESCRIBIR, KNOWLEDGE_OBTENER_FICHERO}
+    {
+        KNOWLEDGE_LISTAR,
+        KNOWLEDGE_BUSCAR,
+        KNOWLEDGE_LEER,
+        KNOWLEDGE_ESCRIBIR,
+        KNOWLEDGE_OBTENER_FICHERO,
+    }
 )
 
 # Extensiones que un agente puede escribir: solo texto plano/markdown. Los
@@ -106,6 +114,29 @@ def build_knowledge_tool_schemas(
                         }
                     },
                     "required": ["ruta"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": KNOWLEDGE_BUSCAR,
+                "description": (
+                    "Busca documentos en la base de conocimiento por texto: todas las "
+                    "palabras de la consulta deben aparecer en la ruta o en el contenido "
+                    "del documento (sin distinguir mayúsculas ni acentos). Devuelve las "
+                    "rutas que coinciden; léelas después con leer_conocimiento. Es la vía "
+                    "más rápida cuando el área tiene muchos documentos."
+                ),
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "consulta": {
+                            "type": "string",
+                            "description": "Texto a buscar (ej. organigrama IT 2026).",
+                        }
+                    },
+                    "required": ["consulta"],
                 },
             },
         },
@@ -191,7 +222,8 @@ def knowledge_prompt_section(access: KnowledgeAccess) -> str:
         level = " · escritura" if grant.level == "write" else ""
         lines.append(f"- {grant.slug} — {grant.name}{level}" + (f": {desc}" if desc else ""))
     lines.append(
-        f"Navega con {KNOWLEDGE_LISTAR} y {KNOWLEDGE_LEER}: empieza por el README.md del "
+        f"Busca con {KNOWLEDGE_BUSCAR} cuando busques un tema o documento concreto; "
+        f"navega con {KNOWLEDGE_LISTAR} y {KNOWLEDGE_LEER}: empieza por el README.md del "
         "área, que indica qué documentos y plantillas existen y cuándo usarlos. "
         "Consulta el conocimiento ANTES de responder sobre criterios, políticas o "
         "procedimientos de tu ámbito. " + _UNTRUSTED_NOTE
@@ -296,6 +328,90 @@ def _execute_listar(args: dict[str, Any], access: KnowledgeAccess) -> str:
                 {"ruta": e.path, "size_bytes": e.size_bytes} for e in entries if not e.is_folder
             ],
             "nota": "Si hay README.md, léelo primero: es el índice de la carpeta.",
+        }
+    )
+
+
+_SEARCH_MAX_RESULTS = 20
+_SEARCH_SNIPPET_CHARS = 160
+
+
+def _fold(text: str) -> str:
+    """Minúsculas sin acentos: búsqueda tolerante a mayúsculas y diacríticos."""
+    return (
+        unicodedata.normalize("NFKD", text)
+        .encode("ascii", "ignore")
+        .decode("ascii")
+        .casefold()
+    )
+
+
+def _walk_area(storage: Any, prefix: str, depth: int = 8) -> list[Any]:
+    """Documentos de un área recursivamente (storage.list baja un solo nivel)."""
+    out: list[Any] = []
+    if depth < 0:
+        return out
+    try:
+        entries = storage.list(prefix)
+    except Exception:  # noqa: BLE001
+        return out
+    for e in entries:
+        if e.is_folder:
+            out += _walk_area(storage, e.path, depth - 1)
+        else:
+            out.append(e)
+    return out
+
+
+def _execute_buscar(args: dict[str, Any], access: KnowledgeAccess) -> str:
+    consulta = str(args.get("consulta") or "").strip()
+    if not consulta:
+        return _tool_json({"ok": False, "error": "Falta la consulta a buscar."})
+    terms = [t for t in _fold(consulta).split() if t]
+    if not terms:
+        return _tool_json({"ok": False, "error": "La consulta no contiene texto buscable."})
+    storage = get_knowledge_storage()
+    por_nombre: list[dict[str, Any]] = []
+    por_contenido: list[dict[str, Any]] = []
+    for grant in access.areas.values():
+        if len(por_nombre) + len(por_contenido) >= _SEARCH_MAX_RESULTS * 2:
+            break
+        for entry in _walk_area(storage, grant.path_prefix):
+            path_folded = _fold(entry.path)
+            if all(t in path_folded for t in terms):
+                por_nombre.append(
+                    {"ruta": entry.path, "area": grant.slug, "por": "nombre"}
+                )
+                continue
+            if not entry.path.lower().endswith(_TEXT_EXTENSIONS):
+                continue
+            try:
+                text = storage.load(entry.path).decode("utf-8", errors="replace")
+            except Exception:  # noqa: BLE001
+                continue
+            folded = _fold(text)
+            if not all(t in folded for t in terms):
+                continue
+            pos = folded.find(terms[0])
+            start = max(0, pos - 60)
+            snippet = text[start : pos + _SEARCH_SNIPPET_CHARS].strip()
+            por_contenido.append(
+                {
+                    "ruta": entry.path,
+                    "area": grant.slug,
+                    "por": "contenido",
+                    "extracto": sanitize_untrusted_text(snippet, max_chars=300),
+                }
+            )
+    hits = (por_nombre + por_contenido)[: _SEARCH_MAX_RESULTS]
+    return _tool_json(
+        {
+            "ok": True,
+            "consulta": consulta,
+            "resultados": hits,
+            "total": len(hits),
+            "nota": "Lee el documento con leer_conocimiento usando la ruta exacta. "
+            + ("Hay más resultados; afina la consulta." if len(hits) >= _SEARCH_MAX_RESULTS else ""),
         }
     )
 
@@ -504,6 +620,8 @@ def execute_knowledge_tool(
         return _tool_json({"ok": False, "error": "Sin acceso a la base de conocimiento."})
     if name == KNOWLEDGE_LISTAR:
         return _execute_listar(args, access)
+    if name == KNOWLEDGE_BUSCAR:
+        return _execute_buscar(args, access)
     if name == KNOWLEDGE_LEER:
         return _execute_leer(args, access)
     if name == KNOWLEDGE_ESCRIBIR:
