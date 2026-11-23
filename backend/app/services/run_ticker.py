@@ -33,8 +33,10 @@ def _tick_once() -> int:
     from app.services.department_service import run_for_each_department
     from app.services import runtime_quota as Q
     from app.services.tenant_service import run_for_each_tenant
+    from app.services import scheduled_tasks
 
     global _last_purge_at, _last_governance_at
+    scheduled_tasks.note_tick_start()
     purge = time.monotonic() - _last_purge_at >= PURGE_EVERY_SECONDS
     if purge:
         _last_purge_at = time.monotonic()
@@ -136,6 +138,7 @@ def _tick_once() -> int:
 
         run_for_each_tenant(_purge)
         _expire_trials()
+    scheduled_tasks.note_tick_end()
     _heartbeat()
     return total["woken"]
 

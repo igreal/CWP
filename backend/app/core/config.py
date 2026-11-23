@@ -165,6 +165,12 @@ class Settings(BaseSettings):
     # Tareas programadas: escalonado global para no saturar el LLM local
     SCHEDULED_MAX_INFLIGHT: int = 2
     SCHEDULED_MIN_GAP_S: int = 90
+    # Recuperación tras parada (portátil apagado): hueco mínimo entre barridos para
+    # considerar que hubo parada, minutos de ventana de drenado y antigüedad máxima
+    # de las ejecuciones perdidas que se recuperan.
+    SCHEDULED_RECOVERY_GAP_S: int = 600
+    SCHEDULED_RECOVERY_DRAIN_MIN: int = 120
+    SCHEDULED_RECOVERY_MAX_AGE_D: int = 7
     # CWP 5.0 · runtime 24/7: en Docker el ticker vive en el servicio «worker»
     # (python -m app.worker) y el backend web arranca con RUNS_TICKER_ENABLED=false.
     CWP_DEFAULT_MAX_CONCURRENT_AGENTS: int = 3

@@ -12,6 +12,9 @@ con sus permisos habituales: lo que tenga efecto externo queda pendiente de apro
 Garantías:
 - una sola ejecución por hora programada aunque haya varias réplicas (compare-and-set en BD);
 - si CWP estuvo parado, solo se recupera la última ejecución perdida dentro de ``CATCH_UP``;
+- en una instalación local (portátil que se apaga), una parada larga abre una **ventana de
+  recuperación**: cada tarea recupera su última ejecución perdida aunque sea más vieja que
+  ``CATCH_UP``, escalonada como siempre y anunciada en la bandeja del responsable;
 - la conversación con el modelo corre en un hilo aparte (no bloquea el ticker) y en el contexto
   de la empresa.
 """
@@ -43,6 +46,12 @@ _inflight_lock = threading.Lock()
 # SCHEDULED_MAX_INFLIGHT tareas en vuelo y SCHEDULED_MIN_GAP_S entre lanzamientos.
 # Lo que no entra se queda pendiente y sale en barridos siguientes (dentro de CATCH_UP).
 _last_launch_mono = 0.0
+# Ventana de recuperación tras parada: _recovery_since = último barrido antes de la
+# parada; las ejecuciones programadas desde entonces se recuperan durante
+# _recovery_until (aunque superen CATCH_UP). Persistente solo en memoria: si el
+# worker reinicia durante el drenado, el hueco de barridos reabre la ventana.
+_recovery_since: datetime | None = None
+_recovery_until: datetime | None = None
 
 
 class ScheduleError(ValueError):
@@ -473,7 +482,7 @@ def _submit(tenant_id: str, agent_id: str, trigger_id: str, due: datetime, extra
     return True
 
 
-def _claim(db: Session, agent_id: str, trigger_id: str, due: datetime) -> bool:
+def _claim(db: Session, agent_id: str, trigger_id: str, due: datetime, status: str = "lanzada") -> bool:
     """Reserva la ejecución de `due` (una sola réplica gana)."""
     from sqlalchemy import or_, update
 
@@ -483,11 +492,164 @@ def _claim(db: Session, agent_id: str, trigger_id: str, due: datetime) -> bool:
         update(AgentScheduleState)
         .where(AgentScheduleState.agent_id == agent_id, AgentScheduleState.trigger_id == trigger_id,
                or_(AgentScheduleState.last_fired_at.is_(None), AgentScheduleState.last_fired_at < due))
-        .values(last_fired_at=due, last_status="lanzada", last_error=None, updated_at=datetime.utcnow())
+        .values(last_fired_at=due, last_status=status, last_error=None, updated_at=datetime.utcnow())
         .execution_options(synchronize_session=False)
     )
     db.commit()
     return (res.rowcount or 0) == 1
+
+
+# ─────────────────────────── recuperación tras parada ───────────────────────────
+#
+# El último barrido completado se persiste en platform_runtime_settings (global, no por
+# empresa). Si al arrancar el ticker el hueco supera SCHEDULED_RECOVERY_GAP_S, hubo una
+# parada (portátil apagado, docker stop…): se abre una ventana en la que cada tarea
+# recupera su última ejecución perdida aunque supere CATCH_UP, con el escalonado de
+# siempre y un aviso en la bandeja para que la persona sepa lo que está pasando.
+
+_LAST_TICK_KEY = "scheduler_last_tick_at"
+
+
+def _last_tick_read() -> datetime | None:
+    from app.core.database import SessionLocal
+    from app.core.tenancy import system_scope
+    from app.models.platform_runtime import PLATFORM_RUNTIME_ROW_ID, PlatformRuntimeSettings
+
+    try:
+        with system_scope():
+            db = SessionLocal()
+            try:
+                row = db.get(PlatformRuntimeSettings, PLATFORM_RUNTIME_ROW_ID)
+                raw = (row.values or {}).get(_LAST_TICK_KEY) if row else None
+                return datetime.fromisoformat(raw) if isinstance(raw, str) else None
+            finally:
+                db.close()
+    except Exception:  # noqa: BLE001 — el barrido no debe morir por esto
+        return None
+
+
+def _last_tick_write(now: datetime) -> None:
+    from app.core.database import SessionLocal
+    from app.core.tenancy import system_scope
+    from app.models.platform_runtime import PLATFORM_RUNTIME_ROW_ID, PlatformRuntimeSettings
+
+    try:
+        with system_scope():
+            db = SessionLocal()
+            try:
+                row = db.get(PlatformRuntimeSettings, PLATFORM_RUNTIME_ROW_ID)
+                if row is None:
+                    row = PlatformRuntimeSettings(id=PLATFORM_RUNTIME_ROW_ID, values={})
+                    db.add(row)
+                row.values = {**(row.values or {}), _LAST_TICK_KEY: now.isoformat()}
+                db.commit()
+            finally:
+                db.close()
+    except Exception:  # noqa: BLE001
+        logger.warning("No se pudo persistir el latido del planificador")
+
+
+def note_tick_start(now: datetime | None = None) -> None:
+    """Detecta parada comparando con el último barrido persistido y abre la ventana de
+    recuperación. Se llama al inicio de cada barrido del ticker."""
+    global _recovery_since, _recovery_until
+    from app.core.config import settings
+
+    now = now or datetime.utcnow()
+    if _recovery_since is not None and _recovery_until is not None and now < _recovery_until:
+        return  # ventana de drenado aún abierta
+    _recovery_since, _recovery_until = None, None
+    last = _last_tick_read()
+    if last is None or now - last < timedelta(seconds=max(60, int(settings.SCHEDULED_RECOVERY_GAP_S))):
+        return
+    _recovery_since = last
+    _recovery_until = now + timedelta(minutes=max(1, int(settings.SCHEDULED_RECOVERY_DRAIN_MIN)))
+    logger.warning("CWP se reanuda tras una parada: recuperando tareas programadas perdidas",
+                   extra_data={"parado_desde": last.isoformat(), "hueco_h": round((now - last).total_seconds() / 3600, 2)})
+
+
+def note_tick_end(now: datetime | None = None) -> None:
+    """Persiste la hora del barrido completado (referencia para detectar la próxima parada)."""
+    _last_tick_write(now or datetime.utcnow())
+
+
+def _recovery_active(now: datetime) -> bool:
+    return _recovery_since is not None and _recovery_until is not None and now < _recovery_until
+
+
+def _due_of(task: dict[str, Any], now: datetime) -> datetime | None:
+    if task_kind(task) == "cron":
+        if not task.get("cron"):
+            return None
+        try:
+            return previous_due(task["cron"], task.get("timezone"), now)
+        except Exception:  # noqa: BLE001
+            return None
+    return interval_due(task_interval(task), now)
+
+
+def _recoverable(task: dict[str, Any], due: datetime, now: datetime) -> bool:
+    """La ejecución `due` es recuperable: reciente (CATCH_UP) o perdida durante la parada."""
+    if now - due <= CATCH_UP:
+        return True
+    return (
+        _recovery_since is not None
+        and due >= _recovery_since
+        and now - due <= timedelta(days=max(1, int(_settings().SCHEDULED_RECOVERY_MAX_AGE_D)))
+    )
+
+
+def _settings():
+    from app.core.config import settings
+
+    return settings
+
+
+def _missed_dues(db: Session, now: datetime) -> list[tuple[Agent, dict[str, Any], datetime]]:
+    """Tareas activas con una ejecución programada perdida (la última) aún no lanzada."""
+    out = []
+    for agent in db.query(Agent).filter(Agent.enabled.is_(True)).all():
+        for task in _tasks_of(agent):
+            if not task.get("activa"):
+                continue
+            due = _due_of(task, now)
+            if due is None or not _recoverable(task, due, now):
+                continue
+            st = _state(db, str(agent.id), task["id"])
+            if st is not None and st.last_fired_at is not None and st.last_fired_at < due:
+                out.append((agent, task, due))
+    return out
+
+
+def _notify_recovery(db: Session, tenant_id: str, missed: list[tuple[Agent, dict[str, Any], datetime]], now: datetime) -> None:
+    """Un aviso por empresa+departamento y por parada: dedupe por ventana de recuperación."""
+    from app.core.tenancy import current_department_id
+    from app.services import notices as N
+
+    cfg = _settings()
+    did = current_department_id() or "general"
+    since = _recovery_since.replace(tzinfo=timezone.utc).astimezone(_tz(DEFAULT_TZ)) if _recovery_since else now
+    gap = now - _recovery_since if _recovery_since else timedelta(0)
+    horas, minutos = divmod(int(gap.total_seconds()) // 60, 60)
+    duracion = f"{horas} h {minutos} min" if horas else f"{minutos} min"
+    lineas = [
+        f"· {a.name} — «{(t.get('tarea') or '')[:80]}» (programada "
+        f"{d.replace(tzinfo=timezone.utc).astimezone(_tz(t.get('timezone'))).strftime('%d/%m %H:%M')})"
+        for a, t, d in missed[:15]
+    ]
+    if len(missed) > 15:
+        lineas.append(f"· … y {len(missed) - 15} más")
+    N.safe_notify(
+        db, kind="aviso", source="sistema", routing=["admin"],
+        title=f"CWP se reanuda tras una parada · {len(missed)} tarea(s) programada(s) pendientes",
+        body=(
+            f"CWP estuvo parado desde el {since.strftime('%d/%m/%Y %H:%M')} ({duracion}). "
+            "Recupero la última ejecución perdida de cada tarea, escalonadas para no saturar "
+            f"(máx {cfg.SCHEDULED_MAX_INFLIGHT} a la vez, ~{cfg.SCHEDULED_MIN_GAP_S}s entre lanzamientos):\n\n"
+            + "\n".join(lineas)
+        ),
+        dedupe_key=f"catchup:{tenant_id}:{did}:{_recovery_since.isoformat() if _recovery_since else ''}",
+    )
 
 
 def _stagger_ok() -> bool:
@@ -516,23 +678,21 @@ def fire_due_tasks(db: Session, now: datetime | None = None) -> int:
 
     now = now or datetime.utcnow()
     tid = require_tenant_id()
+    if _recovery_active(now):
+        missed = _missed_dues(db, now)
+        if missed:
+            _notify_recovery(db, tid, missed, now)
+            db.commit()
     fired = 0
     for agent in db.query(Agent).filter(Agent.enabled.is_(True)).all():
         for task in _tasks_of(agent):
             if not task.get("activa"):
                 continue
             kind = task_kind(task)
-            if kind == "cron" and not task.get("cron"):
+            due = _due_of(task, now)
+            if due is None or not _recoverable(task, due, now):
                 continue
-            try:
-                if kind == "cron":
-                    due = previous_due(task["cron"], task.get("timezone"), now)
-                else:
-                    due = interval_due(task_interval(task), now)
-            except Exception:  # noqa: BLE001
-                continue
-            if now - due > CATCH_UP:
-                continue
+            recovering = _recovery_since is not None and due >= _recovery_since and now - due > CATCH_UP
             st = _state(db, str(agent.id), task["id"])
             if st is None or st.last_fired_at is None:
                 # Primera vez que el planificador ve esta tarea: empieza en la próxima hora, sin recuperar.
@@ -568,11 +728,13 @@ def fire_due_tasks(db: Session, now: datetime | None = None) -> int:
                     continue
                 st.cursor = fp
                 db.commit()
-            if _claim(db, str(agent.id), task["id"], due) and _submit(tid, str(agent.id), task["id"], due, extract):
+            if _claim(db, str(agent.id), task["id"], due, status="recuperada" if recovering else "lanzada") \
+                    and _submit(tid, str(agent.id), task["id"], due, extract):
                 _mark_launch()
                 fired += 1
                 logger.info("Tarea de agente lanzada",
-                            extra_data={"agente": agent.slug, "tarea": task["id"], "tipo": kind})
+                            extra_data={"agente": agent.slug, "tarea": task["id"], "tipo": kind,
+                                        "recuperada": recovering})
     return fired
 
 
