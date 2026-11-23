@@ -22,7 +22,7 @@ from datetime import datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, unquote, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -200,21 +200,58 @@ def inv_leer_web(url: str, max_caracteres: int = 15000) -> str:
         return _json(S.error_payload(exc))
 
 
+def _key_valida(v: str) -> bool:
+    """Un placeholder («TU_CLAVE», «CAMBIAME»…) no es una credencial."""
+    v = v.strip()
+    if not v or v.startswith("TU_") or v.upper() in {"CAMBIAME", "PON_AQUI", "TODO", "XXX", "CHANGEME"}:
+        return False
+    return True
+
+
+def _ddg_buscar(consulta: str, n: int) -> list[dict]:
+    """Búsqueda web sin credencial vía DuckDuckGo Lite (HTML estático)."""
+    r = _get("https://lite.duckduckgo.com/lite/", params={"q": consulta},
+             headers={"Accept": "text/html"})
+    links = re.findall(r"<a[^>]+href=['\"]([^'\"]*uddg=[^'\"]+)['\"][^>]*>(.*?)</a>", r.text, re.S | re.I)
+    snips = [html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
+             for s in re.findall(r"class=['\"]result-snippet['\"][^>]*>(.*?)</td>", r.text, re.S | re.I)]
+    res: list[dict] = []
+    for i, (href, titulo_html) in enumerate(links):
+        m = re.search(r"uddg=([^&]+)", href)
+        if not m:
+            continue
+        url = unquote(m.group(1))
+        titulo = html.unescape(re.sub(r"<[^>]+>", "", titulo_html)).strip()
+        if not titulo or not url.startswith("http"):
+            continue
+        res.append({"titulo": titulo, "url": url, "descripcion": snips[i] if i < len(snips) else ""})
+        if len(res) >= n:
+            break
+    return res
+
+
 @mcp.tool(name="inv_buscar_web")
 @tenant_tool
 def inv_buscar_web(consulta: str, max_resultados: int = 10, pais: str = "ES") -> str:
-    """Búsqueda web (Brave Search API; requiere BRAVE_API_KEY). Para localizar fuentes primarias y ver
-    qué posiciona en Google para una palabra clave."""
+    """Búsqueda web (Brave Search si hay BRAVE_API_KEY válida; si no, DuckDuckGo sin credencial).
+    Para localizar fuentes primarias y ver qué posiciona para una palabra clave."""
+    n = max(1, min(int(max_resultados or 10), 20))
+    key = os.getenv("BRAVE_API_KEY", "")
+    if _key_valida(key):
+        try:
+            r = _get("https://api.search.brave.com/res/v1/web/search", params={"q": consulta, "count": n,
+                                                                              "country": pais, "search_lang": "es"},
+                     headers={"X-Subscription-Token": key.strip(), "Accept": "application/json"})
+            res = [{"titulo": x.get("title"), "url": x.get("url"), "descripcion": re.sub(r"<[^>]+>", "", x.get("description") or "")}
+                   for x in r.json().get("web", {}).get("results", [])]
+            return _json({"ok": True, "motor": "brave", "consulta": consulta, "resultados": res})
+        except Exception:
+            pass  # clave inválida o cuota agotada → cae a DuckDuckGo
     try:
-        key = os.getenv("BRAVE_API_KEY", "").strip()
-        if not key:
-            raise RuntimeError("Falta BRAVE_API_KEY en .env.mac (api.search.brave.com). Usa inv_competencia_rss o inv_leer_web.")
-        r = _get("https://api.search.brave.com/res/v1/web/search", params={"q": consulta, "count": max(1, min(int(max_resultados or 10), 20)),
-                                                                          "country": pais, "search_lang": "es"},
-                 headers={"X-Subscription-Token": key, "Accept": "application/json"})
-        res = [{"titulo": x.get("title"), "url": x.get("url"), "descripcion": re.sub(r"<[^>]+>", "", x.get("description") or "")}
-               for x in r.json().get("web", {}).get("results", [])]
-        return _json({"ok": True, "consulta": consulta, "resultados": res})
+        res = _ddg_buscar(consulta, n)
+        if not res:
+            raise RuntimeError("DuckDuckGo no devolvió resultados")
+        return _json({"ok": True, "motor": "duckduckgo", "consulta": consulta, "resultados": res})
     except Exception as exc:  # noqa: BLE001
         return _json(S.error_payload(exc))
 
