@@ -678,23 +678,14 @@ export function ChatPanel({
               },
               '& .MuiOutlinedInput-root': {
                 alignItems: 'flex-start',
-                overflow: 'hidden',
-                height: 'auto !important',
-                minHeight: 40,
-                maxHeight: 'none !important',
                 py: 0.5,
               },
-              '& .MuiOutlinedInput-input, & .MuiOutlinedInput-inputMultiline': {
-                minHeight: '0 !important',
-                height: 'auto !important',
-                overflowY: 'auto !important',
+              '& .MuiInputBase-inputMultiline': {
                 resize: 'none',
-                lineHeight: 1.4,
+                lineHeight: 1.35,
                 fontSize: typeScale.body,
                 wordBreak: 'break-word',
-                boxSizing: 'border-box',
-                maxHeight: '8.5rem',
-                py: 0.75,
+                py: 0.25,
                 px: 1.5,
               },
             }}
