@@ -505,20 +505,29 @@ def _defer_chat_write(
     return content
 
 
-def _mcp_app_block(ctx: "_ChatCtx", tool_name: str, tool_args: dict[str, Any], parsed: dict[str, Any]) -> dict[str, Any] | None:
-    """MCP Apps: si la tool declara pantalla ``ui://``, la respuesta lleva un bloque para pintarla."""
-    server = ctx.registry.get(tool_name)
-    tool = next((t for t in (server.tools or []) if t.name == tool_name), None) if server else None
-    uri = getattr(tool, "ui_resource_uri", None)
-    if not uri:
-        return None
+def _mcp_app_block(ctx: "_ChatCtx", tool_name: str, tool_args: dict[str, Any], parsed: dict[str, Any],
+                   db_lock: Any = None) -> dict[str, Any] | None:
+    """MCP Apps: si la tool declara pantalla ``ui://``, la respuesta lleva un bloque para pintarla.
+
+    Las lecturas ORM (server.tools, ui_resource_uri) van bajo db_lock: este código
+    corre en el hilo principal mientras los workers del pool usan la misma sesión.
+    """
+    lock = db_lock if db_lock is not None else contextlib.nullcontext()
+    with lock:
+        server = ctx.registry.get(tool_name)
+        tool = next((t for t in (server.tools or []) if t.name == tool_name), None) if server else None
+        uri = getattr(tool, "ui_resource_uri", None)
+        if not uri:
+            return None
+        title = (tool.description or tool_name).strip().split("\n", 1)[0][:120]
+        server_slug = server.slug
     raw = json.dumps(parsed, ensure_ascii=False, default=str)
     return {
         "type": "mcp_app",
         "tool": tool_name,
-        "server": server.slug,
+        "server": server_slug,
         "resource_uri": uri,
-        "title": (tool.description or tool_name).strip().split("\n", 1)[0][:120],
+        "title": title,
         "tool_input": tool_args,
         # Resultados grandes no se guardan en el mensaje: la pantalla los vuelve a pedir.
         "tool_result": parsed if len(raw) <= 200_000 else None,
@@ -1085,7 +1094,7 @@ def _iter_mcp_tool_calls(ctx: _ChatCtx, mcp_calls: list[Any]) -> Iterator[tuple[
                         {"action_id": parsed.get("id_accion"), "tool": tool_name, "risk_level": parsed.get("riesgo")},
                     )
                 elif ok and isinstance(parsed, dict):
-                    block = _mcp_app_block(ctx, tool_name, tool_args, parsed)
+                    block = _mcp_app_block(ctx, tool_name, tool_args, parsed, db_lock=db_lock)
                     if block:
                         ctx.ui_blocks.append(block)
                         yield ("ui_resource", {k: v for k, v in block.items() if k != "tool_result"})
