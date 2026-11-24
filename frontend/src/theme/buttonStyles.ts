@@ -1,16 +1,17 @@
 /**
  * Estilos estandarizados para CorporateButton.
- * primary: naranja corporativo; toolbar: delega en MuiButton outlined del tema
+ * primary: tinta (pill negro en claro, blanco en oscuro); el acento nunca rellena un CTA.
+ * toolbar: delega en MuiButton outlined del tema.
  */
 
 import { alpha } from '@mui/material/styles';
-import { colors, typography } from './designTokens';
+import { colors, control, isLightTheme, typography } from './designTokens';
 
 /** Estilos base compartidos: tipografía, bordes, transiciones */
 const BASE_STYLES = {
   fontFamily: typography.fontFamily,
   fontWeight: 600,
-  borderRadius: 2.5,
+  borderRadius: isLightTheme ? `${control.radiusButton}px` : 2.5,
   boxShadow: 'none',
   textTransform: 'none' as const,
   transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',

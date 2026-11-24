@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
@@ -21,12 +22,16 @@ import {
   PageHeader,
   PageShell,
   PageToolbar,
+  Kbd,
   RefreshButton,
+  StatusDotChip,
+  type StatusDotIntent,
 } from '../components/ui';
-import { AreaChart, BarList, Donut, Sparkline } from '../components/charts/Charts';
+import { BarList, Sparkline, ThinBarChart } from '../components/charts/Charts';
 import { useCountUp } from '../hooks/useCountUp';
+import { bandejaApi, noticeHref, sinceLabel, type Notice } from '../services/busApi';
 import { colors, fx, typeScale, typography } from '../theme/designTokens';
-import { pageContentAreaSx } from '../theme/surfaceStyles';
+import { cardSurfaceSx, pageContentAreaSx } from '../theme/surfaceStyles';
 
 type PeriodOption = { key: string; days: number; period: 'rolling' | 'month'; label: string };
 
@@ -63,27 +68,36 @@ function formatPct(value: number | null) {
 
 const shortDate = (d: string) => d.slice(5).split('-').reverse().join('/');
 
-/** Panel con cabecera monoespaciada y cuerpo colapsable (mostrar/ocultar). */
+const monoLabelSx = {
+  fontFamily: typography.fontFamilyMono,
+  fontSize: '10.5px',
+  letterSpacing: '0.1em',
+  textTransform: 'uppercase',
+  color: 'text.secondary',
+  fontWeight: 600,
+} as const;
+
+/** Tarjeta soft (blanca, radio grande, sombra suave en claro) con cabecera mono y cuerpo colapsable. */
 function Panel({
   title,
   action,
   collapsible = false,
   defaultOpen = true,
+  flush = false,
   children,
 }: {
   title: React.ReactNode;
   action?: React.ReactNode;
   collapsible?: boolean;
   defaultOpen?: boolean;
+  flush?: boolean;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <Box
       sx={{
-        border: `1px solid ${colors.border.subtle}`,
-        borderRadius: '12px',
-        bgcolor: colors.background.paper,
+        ...cardSurfaceSx(),
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
@@ -94,29 +108,18 @@ function Panel({
       <Box
         onClick={collapsible ? () => setOpen((v) => !v) : undefined}
         sx={{
-          px: 2,
-          py: 1.25,
+          px: 2.5,
+          pt: 2,
+          pb: 1.25,
           display: 'flex',
           alignItems: 'center',
           gap: 1,
-          borderBottom: `1px solid ${colors.border.subtle}`,
-          minHeight: 44,
+          minHeight: 48,
           cursor: collapsible ? 'pointer' : 'default',
           userSelect: 'none',
         }}
       >
-        <Typography
-          sx={{
-            fontFamily: typography.fontFamilyMono,
-            fontSize: '10.5px',
-            letterSpacing: '0.1em',
-            textTransform: 'uppercase',
-            color: 'text.secondary',
-            fontWeight: 600,
-          }}
-        >
-          {title}
-        </Typography>
+        <Typography sx={monoLabelSx}>{title}</Typography>
         <Box sx={{ ml: 'auto', display: 'flex', gap: 1, alignItems: 'center' }}>{action}</Box>
         {collapsible && (
           <ExpandMoreIcon
@@ -130,8 +133,60 @@ function Panel({
         )}
       </Box>
       <Collapse in={open} sx={{ minHeight: 0 }}>
-        <Box sx={{ p: 2 }}>{children}</Box>
+        <Box sx={flush ? { pb: 1 } : { px: 2.5, pb: 2.5 }}>{children}</Box>
       </Collapse>
+    </Box>
+  );
+}
+
+/** Segmentado pill (filtros del panel): activo = tinta, resto = texto secundario. */
+function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+}: {
+  value: T;
+  options: { key: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <Box
+      role="tablist"
+      sx={{ display: 'inline-flex', p: '3px', gap: '2px', borderRadius: 999, bgcolor: colors.background.secondary, border: `1px solid ${colors.border.subtle}` }}
+    >
+      {options.map((o) => {
+        const active = o.key === value;
+        return (
+          <Box
+            key={o.key}
+            component="button"
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(o.key)}
+            sx={{
+              all: 'unset',
+              cursor: 'pointer',
+              px: 1.25,
+              height: 24,
+              display: 'inline-flex',
+              alignItems: 'center',
+              borderRadius: 999,
+              fontFamily: typography.fontFamilyMono,
+              fontSize: typeScale.micro,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: active ? colors.primary.contrastText : colors.text.secondary,
+              bgcolor: active ? colors.primary.main : 'transparent',
+              transition: `background-color ${fx.duration.fast}ms ease-out, color ${fx.duration.fast}ms ease-out`,
+              '&:hover': active ? {} : { color: colors.text.primary },
+              '&:focus-visible': { outline: `2px solid ${colors.text.primary}`, outlineOffset: 1 },
+            }}
+          >
+            {o.label}
+          </Box>
+        );
+      })}
     </Box>
   );
 }
@@ -142,65 +197,267 @@ function KpiCard({
   hint,
   spark,
   intent,
+  hero = false,
 }: {
   value: React.ReactNode;
   label: string;
-  hint?: string;
+  hint?: React.ReactNode;
   spark?: number[];
   intent?: 'ok' | 'warn' | 'error';
+  /** Cifra principal en la tipografía de matriz de puntos. */
+  hero?: boolean;
 }) {
   const intentColor = intent === 'error' ? colors.error.main : intent === 'warn' ? colors.warning.main : undefined;
   return (
     <Box
       sx={{
-        border: `1px solid ${colors.border.subtle}`,
-        borderRadius: '12px',
-        bgcolor: colors.background.paper,
-        px: 2,
-        py: 1.5,
+        ...cardSurfaceSx({ interactive: true }),
+        px: 2.5,
+        py: 2,
         display: 'flex',
         flexDirection: 'column',
-        gap: 0.5,
+        gap: 1,
         minWidth: 0,
-        transition: `border-color ${fx.duration.fast}ms ease-out, box-shadow ${fx.duration.fast}ms ease-out`,
-        '&:hover': { borderColor: colors.border.strong },
       }}
     >
-      <Typography
-        sx={{
-          fontFamily: typography.fontFamilyMono,
-          fontSize: '10px',
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          color: 'text.secondary',
-        }}
-      >
-        {label}
-      </Typography>
+      <Typography sx={{ ...monoLabelSx, fontSize: '10px' }}>{label}</Typography>
       <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1.5, minWidth: 0 }}>
         <Typography
           sx={{
-            fontSize: typeScale.title,
-            lineHeight: 1.1,
-            fontWeight: 500,
+            fontFamily: hero ? typography.fontFamilyHighlight : undefined,
+            fontSize: hero ? '40px' : typeScale.title,
+            lineHeight: 1,
+            fontWeight: hero ? 700 : 500,
+            letterSpacing: hero ? '-0.01em' : undefined,
             color: intentColor ?? colors.text.primary,
             fontVariantNumeric: 'tabular-nums',
+            whiteSpace: 'nowrap',
           }}
         >
           {value}
         </Typography>
         {spark && spark.length > 1 && (
           <Box sx={{ ml: 'auto', flexShrink: 0, opacity: 0.9 }}>
-            <Sparkline data={spark} width={96} height={26} color={intentColor ?? colors.text.secondary} />
+            <Sparkline data={spark} width={84} height={26} color={intentColor ?? colors.text.secondary} />
           </Box>
         )}
       </Box>
       {hint && (
-        <Typography sx={{ fontSize: typeScale.micro, color: 'text.secondary' }} noWrap title={hint}>
+        <Typography component="div" sx={{ fontSize: typeScale.micro, color: 'text.secondary' }} noWrap>
           {hint}
         </Typography>
       )}
     </Box>
+  );
+}
+
+/** Mini matriz de resultados de ciclo por fila: un punto por ciclo (tinta = ok, rojo = ko). */
+function OutcomeDots({ ok, ko, max = 24 }: { ok: number; ko: number; max?: number }) {
+  const total = ok + ko;
+  if (total === 0) {
+    return <Typography sx={{ fontFamily: typography.fontFamilyMono, fontSize: typeScale.micro, color: 'text.disabled' }}>—</Typography>;
+  }
+  const scale = total > max ? max / total : 1;
+  const nKo = ko > 0 ? Math.max(1, Math.round(ko * scale)) : 0;
+  const nOk = Math.min(max - nKo, Math.round(ok * scale));
+  return (
+    <Box sx={{ display: 'flex', gap: '3px', alignItems: 'center' }} title={`${ok} ok · ${ko} ko`} aria-label={`${ok} ciclos ok, ${ko} con fallo`}>
+      {Array.from({ length: nOk + nKo }, (_, i) => (
+        <Box key={i} sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: i < nOk ? colors.chartPalette[1] : colors.error.main }} />
+      ))}
+    </Box>
+  );
+}
+
+/** Pill de acción con atajo visible. */
+function ShortcutButton({
+  children,
+  kbd,
+  variant = 'primary',
+  onClick,
+}: {
+  children: React.ReactNode;
+  kbd: string;
+  variant?: 'primary' | 'ghost';
+  onClick: () => void;
+}) {
+  const primary = variant === 'primary';
+  return (
+    <Box
+      component="button"
+      type="button"
+      onClick={onClick}
+      sx={{
+        all: 'unset',
+        cursor: 'pointer',
+        display: 'inline-flex',
+        alignItems: 'center',
+        height: 30,
+        pl: 1.5,
+        pr: 0.75,
+        borderRadius: 999,
+        fontSize: typeScale.caption,
+        fontWeight: 600,
+        whiteSpace: 'nowrap',
+        color: primary ? colors.primary.contrastText : colors.text.primary,
+        bgcolor: primary ? colors.primary.main : 'transparent',
+        border: `1px solid ${primary ? colors.primary.main : colors.border.strong}`,
+        transition: `background-color ${fx.duration.fast}ms ease-out, border-color ${fx.duration.fast}ms ease-out`,
+        '&:hover': primary ? { bgcolor: colors.primary.dark } : { borderColor: colors.text.secondary },
+        '&:focus-visible': { outline: `2px solid ${colors.text.primary}`, outlineOffset: 2 },
+      }}
+    >
+      {children}
+      <Kbd onDark={primary}>{kbd}</Kbd>
+    </Box>
+  );
+}
+
+const SEVERITY_INTENT: Record<Notice['severidad'], StatusDotIntent> = {
+  info: 'info',
+  warning: 'warning',
+  error: 'error',
+  success: 'success',
+};
+
+/** «Te espera»: avisos sin leer de la bandeja; ⏎ abre el seleccionado, Esc lo descarta. */
+function NeedsYouPanel() {
+  const navigate = useNavigate();
+  const [items, setItems] = useState<Notice[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [active, setActive] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  const load = useCallback(() => {
+    bandejaApi
+      .list('sin_leer')
+      .then((r) => {
+        const sorted = [...(r.avisos ?? [])].sort((a, b) => Number(b.requiere_respuesta) - Number(a.requiere_respuesta));
+        setItems(sorted.slice(0, 6));
+        setFailed(false);
+      })
+      .catch(() => {
+        setItems([]);
+        setFailed(true);
+      });
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const open = useCallback(
+    (n: Notice) => {
+      void bandejaApi.mark(n.id, { leido: true }).catch(() => undefined);
+      navigate(noticeHref(n.enlace) ?? '/app/inbox');
+    },
+    [navigate],
+  );
+
+  const dismiss = useCallback((n: Notice) => {
+    setItems((prev) => (prev ?? []).filter((x) => x.id !== n.id));
+    void bandejaApi.mark(n.id, { leido: true }).catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!items?.length || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const typing = !!target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+      if (typing) return;
+      const inPanel = !!target && !!rootRef.current?.contains(target);
+      const onOtherControl = !!target && !inPanel && /^(BUTTON|A)$/.test(target.tagName);
+      if (onOtherControl) return;
+      const current = items[Math.min(active, items.length - 1)];
+      if (e.key === 'Enter' && !(inPanel && target?.tagName === 'BUTTON')) {
+        e.preventDefault();
+        open(current);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        dismiss(current);
+      } else if (e.key === 'ArrowDown' || e.key === 'j') {
+        setActive((i) => Math.min(items.length - 1, i + 1));
+      } else if (e.key === 'ArrowUp' || e.key === 'k') {
+        setActive((i) => Math.max(0, i - 1));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [items, active, open, dismiss]);
+
+  const count = items?.length ?? 0;
+
+  return (
+    <Panel
+      title="Te espera"
+      flush
+      action={count > 0 ? <StatusDotChip intent="accent" filled pulse label={`${count} pendiente${count === 1 ? '' : 's'}`} /> : undefined}
+    >
+      <Box ref={rootRef}>
+        {items === null ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+            <CircularProgress size={20} />
+          </Box>
+        ) : count === 0 ? (
+          <Box sx={{ px: 2.5, py: 3 }}>
+            <StatusDotChip intent={failed ? 'warning' : 'success'} label={failed ? 'Bandeja no disponible' : 'Todo al día'} />
+            <Typography sx={{ mt: 1.25, fontSize: typeScale.caption, color: 'text.secondary' }}>
+              {failed ? 'No se pudo leer la bandeja ahora mismo.' : 'Ningún agente necesita tu respuesta.'}
+            </Typography>
+          </Box>
+        ) : (
+          items.map((n, i) => {
+            const selected = i === Math.min(active, count - 1);
+            return (
+              <Box
+                key={n.id}
+                onMouseEnter={() => setActive(i)}
+                sx={{
+                  mx: 1,
+                  px: 1.5,
+                  py: 1.25,
+                  borderRadius: '14px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 0.75,
+                  bgcolor: selected ? colors.background.secondary : 'transparent',
+                  transition: `background-color ${fx.duration.fast}ms ease-out`,
+                }}
+              >
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+                  <StatusDotChip
+                    intent={n.requiere_respuesta ? 'accent' : SEVERITY_INTENT[n.severidad]}
+                    filled={n.requiere_respuesta}
+                    label={n.requiere_respuesta ? 'Respuesta' : n.tipo}
+                  />
+                  <Typography sx={{ fontSize: typeScale.body, fontWeight: 600, minWidth: 0 }} noWrap title={n.titulo}>
+                    {n.titulo}
+                  </Typography>
+                  <Typography sx={{ ml: 'auto', flexShrink: 0, fontFamily: typography.fontFamilyMono, fontSize: typeScale.micro, color: 'text.disabled' }}>
+                    {sinceLabel(n.creado)}
+                  </Typography>
+                </Box>
+                {(n.agente?.nombre || n.cuerpo) && (
+                  <Typography sx={{ fontSize: typeScale.caption, color: 'text.secondary' }} noWrap>
+                    {[n.agente?.nombre, n.cuerpo].filter(Boolean).join(' · ')}
+                  </Typography>
+                )}
+                {selected && (
+                  <Stack direction="row" spacing={1} sx={{ pt: 0.25, animation: 'cwp-fade-in 140ms ease-out both' }}>
+                    <ShortcutButton kbd="⏎" onClick={() => open(n)}>
+                      {n.requiere_respuesta ? 'Responder' : 'Abrir'}
+                    </ShortcutButton>
+                    <ShortcutButton kbd="Esc" variant="ghost" onClick={() => dismiss(n)}>
+                      Descartar
+                    </ShortcutButton>
+                  </Stack>
+                )}
+              </Box>
+            );
+          })
+        )}
+      </Box>
+    </Panel>
   );
 }
 
@@ -214,12 +471,18 @@ function AnimatedInt({ value }: { value: number }) {
   return <>{formatInt(Math.round(v))}</>;
 }
 
+const todayIso = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
 export function DashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [periodKey, setPeriodKey] = useState('7d');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [metric, setMetric] = useState<'calls' | 'cost'>('calls');
+  const [chartMode, setChartMode] = useState<'bars' | 'dots'>('bars');
 
   const load = useCallback((key: string) => {
     const option = PERIODS.find((p) => p.key === key) ?? PERIODS[1];
@@ -246,6 +509,20 @@ export function DashboardPage() {
   const dailyCalls = daily.map((p) => p.llm_calls);
   const dailyCost = daily.map((p) => p.estimated_cost);
   const failures = ops.cycles_failed + ops.cycles_escalated;
+  const cyclesTotal = ops.cycles_open + ops.cycles_completed + ops.cycles_failed + ops.cycles_escalated + ops.cycles_aborted;
+  const nowIndex = useMemo(() => {
+    const i = daily.findIndex((p) => p.date === todayIso());
+    return i >= 0 ? i : undefined;
+  }, [daily]);
+  const agentsByCost = useMemo(() => [...byAgent].sort((a, b) => b.estimated_cost - a.estimated_cost), [byAgent]);
+
+  const health: { label: string; value: number; intent: StatusDotIntent }[] = [
+    { label: 'Abiertos', value: ops.cycles_open, intent: 'info' },
+    { label: 'Completados', value: ops.cycles_completed, intent: 'success' },
+    { label: 'Fallidos', value: ops.cycles_failed, intent: 'error' },
+    { label: 'Escalados', value: ops.cycles_escalated, intent: 'warning' },
+    { label: 'Abortados', value: ops.cycles_aborted, intent: 'neutral' },
+  ];
 
   return (
     <PageShell>
@@ -285,13 +562,13 @@ export function DashboardPage() {
           <CircularProgress color="primary" />
         </Box>
       ) : summary ? (
-        <Box sx={pageContentAreaSx}>
-          {/* KPIs con tendencia */}
+        <Box sx={{ ...pageContentAreaSx, gap: 2 }}>
+          {/* KPIs: cifra hero en matriz de puntos + etiqueta mono */}
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 190px), 1fr))',
-              gap: 1.5,
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+              gap: 2,
               '& > *': { animation: 'cwp-fade-up 300ms cubic-bezier(0.16,1,0.3,1) both' },
               '& > *:nth-of-type(2)': { animationDelay: '40ms' },
               '& > *:nth-of-type(3)': { animationDelay: '80ms' },
@@ -300,12 +577,14 @@ export function DashboardPage() {
             }}
           >
             <KpiCard
+              hero
               label={`Coste estimado · ${currency}`}
               value={<AnimatedMoney value={usage.estimated_cost} currency={currency} />}
               hint={`${formatInt(usage.llm_calls)} llamadas · tarifa pública`}
               spark={dailyCost}
             />
             <KpiCard
+              hero
               label="Llamadas LLM"
               value={<AnimatedInt value={usage.llm_calls} />}
               hint={`${formatInt(usage.prompt_tokens)} in · ${formatInt(usage.completion_tokens)} out`}
@@ -324,34 +603,46 @@ export function DashboardPage() {
             <KpiCard
               label="Aprobaciones"
               value={<AnimatedInt value={ops.approvals_pending} />}
-              hint={failures ? `${failures} ciclos fallidos/escalados` : `${ops.approvals_rejected} rechazadas`}
+              hint={
+                failures ? (
+                  <StatusDotChip intent="error" label={`${failures} fallidos/escalados`} sx={{ height: 18 }} />
+                ) : (
+                  `${ops.approvals_rejected} rechazadas`
+                )
+              }
               intent={ops.approvals_pending > 0 ? 'warn' : failures ? 'error' : undefined}
             />
           </Box>
 
-          {/* Actividad diaria + salud operativa */}
+          {/* Actividad diaria + te espera */}
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1.6fr) minmax(0, 1fr)' },
-              gap: 1.5,
+              gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1.7fr) minmax(0, 1fr)' },
+              gap: 2,
+              alignItems: 'start',
             }}
           >
             <Panel
               title={metric === 'calls' ? 'Actividad diaria · llamadas LLM' : 'Actividad diaria · coste estimado'}
               action={
-                <Stack direction="row" spacing={0.5}>
-                  {(['calls', 'cost'] as const).map((m) => (
-                    <CorporateButton
-                      key={m}
-                      size="small"
-                      colorVariant="filterPreset"
-                      filterPresetActive={metric === m}
-                      onClick={() => setMetric(m)}
-                    >
-                      {m === 'calls' ? 'Llamadas' : 'Coste'}
-                    </CorporateButton>
-                  ))}
+                <Stack direction="row" spacing={1}>
+                  <Segmented
+                    value={metric}
+                    onChange={setMetric}
+                    options={[
+                      { key: 'calls', label: 'Llamadas' },
+                      { key: 'cost', label: 'Coste' },
+                    ]}
+                  />
+                  <Segmented
+                    value={chartMode}
+                    onChange={setChartMode}
+                    options={[
+                      { key: 'bars', label: 'Barras' },
+                      { key: 'dots', label: 'Puntos' },
+                    ]}
+                  />
                 </Stack>
               }
             >
@@ -362,73 +653,95 @@ export function DashboardPage() {
                   description="Cuando los agentes ejecuten ciclos o chats verás aquí la serie diaria."
                 />
               ) : (
-                <AreaChart
-                  key={metric}
-                  labels={daily.map((p) => p.date)}
-                  series={[
-                    metric === 'calls'
-                      ? { label: 'Llamadas', color: colors.primary.main, values: dailyCalls }
-                      : { label: 'Coste', color: colors.accent.main, values: dailyCost },
-                  ]}
-                  height={230}
-                  formatY={metric === 'calls' ? (v) => formatInt(v) : (v) => formatMoney(v, currency)}
-                  formatX={shortDate}
-                />
+                <>
+                  <ThinBarChart
+                    key={`${metric}-${chartMode}`}
+                    labels={daily.map((p) => p.date)}
+                    values={metric === 'calls' ? dailyCalls : dailyCost}
+                    nowIndex={nowIndex}
+                    nowLabel="Hoy"
+                    mode={chartMode}
+                    height={220}
+                    formatY={metric === 'calls' ? (v) => `${formatInt(v)} llamadas` : (v) => formatMoney(v, currency)}
+                    formatX={shortDate}
+                    ariaLabel={metric === 'calls' ? 'Llamadas LLM por día' : 'Coste estimado por día'}
+                  />
+                  <Box sx={{ mt: 2, display: 'flex', flexWrap: 'wrap', gap: 1, alignItems: 'center' }}>
+                    <Typography sx={{ ...monoLabelSx, fontSize: '10px', mr: 0.5 }}>
+                      Ciclos · {formatInt(cyclesTotal)}
+                    </Typography>
+                    {health
+                      .filter((h) => h.value > 0)
+                      .map((h) => (
+                        <StatusDotChip key={h.label} intent={h.intent} label={`${h.label} ${formatInt(h.value)}`} />
+                      ))}
+                  </Box>
+                </>
               )}
             </Panel>
 
-            <Panel title="Salud operativa · ciclos por estado">
-              <Donut
-                segments={[
-                  { label: 'Abiertos', value: ops.cycles_open, color: colors.info.main },
-                  { label: 'Completados', value: ops.cycles_completed, color: colors.success.main },
-                  { label: 'Fallidos', value: ops.cycles_failed, color: colors.error.main },
-                  { label: 'Escalados', value: ops.cycles_escalated, color: colors.warning.main },
-                  { label: 'Abortados', value: ops.cycles_aborted, color: colors.text.disabled },
-                ].filter((s) => s.value > 0)}
-                center={
-                  <>
-                    <Typography sx={{ fontSize: typeScale.title, fontWeight: 500, lineHeight: 1 }}>
-                      <AnimatedInt value={ops.cycles_open + ops.cycles_completed + ops.cycles_failed + ops.cycles_escalated + ops.cycles_aborted} />
-                    </Typography>
-                    <Typography sx={{ fontFamily: typography.fontFamilyMono, fontSize: '9px', letterSpacing: '0.1em', color: 'text.secondary', textTransform: 'uppercase' }}>
-                      ciclos
-                    </Typography>
-                  </>
-                }
-              />
-            </Panel>
+            <NeedsYouPanel />
           </Box>
 
-          {/* Ranking de agentes + modelo */}
+          {/* Flujos por agente: tabla con matriz de resultados por fila */}
+          <Panel title={`Flujos por agente · ${byAgent.length}`} flush>
+            {byAgent.length === 0 ? (
+              <Box sx={{ px: 2.5, pb: 2 }}>
+                <EmptyState
+                  icon={<AssessmentOutlinedIcon />}
+                  title="Sin consumo en este periodo"
+                  description="Cuando los agentes ejecuten ciclos o chat, aquí verás su actividad."
+                />
+              </Box>
+            ) : (
+              <CorporateTable
+                density="small"
+                columns={[
+                  { id: 'agente', label: 'Agente' },
+                  { id: 'estado', label: 'Estado' },
+                  { id: 'ciclos', label: 'Ciclos' },
+                  { id: 'cierre', label: 'Cierre' },
+                  { id: 'llamadas', label: 'Llamadas' },
+                  { id: 'coste', label: 'Coste' },
+                  { id: 'por_ciclo', label: 'Coste / ciclo' },
+                ]}
+              >
+                {agentsByCost.map((row) => {
+                  const ko = row.cycles_failed + row.cycles_escalated;
+                  const intent: StatusDotIntent = ko > 0 ? (row.cycles_failed > 0 ? 'error' : 'warning') : row.cycles_completed > 0 ? 'success' : 'neutral';
+                  const label = ko > 0 ? (row.cycles_failed > 0 ? 'Con fallos' : 'Escalado') : row.cycles_completed > 0 ? 'Sano' : 'Sin ciclos';
+                  return (
+                    <TableRow key={row.agent_id ?? row.agent_name} hover>
+                      <TableCell>
+                        <Typography sx={{ fontWeight: 600, fontSize: typeScale.body }}>{row.agent_name}</Typography>
+                      </TableCell>
+                      <TableCell>
+                        <StatusDotChip intent={intent} label={label} />
+                      </TableCell>
+                      <TableCell>
+                        <OutcomeDots ok={row.cycles_completed} ko={ko} />
+                      </TableCell>
+                      <TableCell sx={{ fontFamily: typography.fontFamilyMono, fontSize: typeScale.caption }}>{formatPct(row.completion_rate)}</TableCell>
+                      <TableCell sx={{ fontFamily: typography.fontFamilyMono, fontSize: typeScale.caption }}>{formatInt(row.llm_calls)}</TableCell>
+                      <TableCell sx={{ fontFamily: typography.fontFamilyMono, fontSize: typeScale.caption }}>{formatMoney(row.estimated_cost, currency)}</TableCell>
+                      <TableCell sx={{ fontFamily: typography.fontFamilyMono, fontSize: typeScale.caption }}>
+                        {row.cost_per_completed != null ? formatMoney(row.cost_per_completed, currency) : '—'}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </CorporateTable>
+            )}
+          </Panel>
+
           <Box
             sx={{
               display: 'grid',
               gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) minmax(0, 1fr)' },
-              gap: 1.5,
+              gap: 2,
+              alignItems: 'start',
             }}
           >
-            <Panel title="Coste por agente · top 8">
-              {byAgent.length === 0 ? (
-                <EmptyState
-                  icon={<AssessmentOutlinedIcon />}
-                  title="Sin consumo en este periodo"
-                  description="Cuando los agentes ejecuten ciclos o chat, aquí verás el gasto por agente."
-                />
-              ) : (
-                <BarList
-                  items={[...byAgent]
-                    .sort((a, b) => b.estimated_cost - a.estimated_cost)
-                    .map((row) => ({
-                      label: row.agent_name,
-                      value: row.estimated_cost,
-                      hint: `${formatInt(row.llm_calls)} llamadas · cierre ${formatPct(row.completion_rate)} · ${row.cycles_completed} ok / ${row.cycles_failed + row.cycles_escalated} ko`,
-                    }))}
-                  formatValue={(v) => formatMoney(v, currency)}
-                />
-              )}
-            </Panel>
-
             <Panel title="Coste por modelo · top 8">
               {byModel.length === 0 ? (
                 <EmptyState
@@ -449,65 +762,22 @@ export function DashboardPage() {
                 />
               )}
             </Panel>
-          </Box>
 
-          {/* Tablas detalladas, colapsables */}
-          <Panel title="Detalle por agente" collapsible defaultOpen={false}>
-            {byAgent.length === 0 ? (
-              <EmptyState icon={<AssessmentOutlinedIcon />} title="Sin datos" description="Sin consumo en la ventana seleccionada." />
-            ) : (
-              <CorporateTable
-                density="small"
-                columns={[
-                  { id: 'agente', label: 'Agente' },
-                  { id: 'coste', label: 'Coste' },
-                  { id: 'llamadas', label: 'Llamadas' },
-                  { id: 'tokens', label: 'Tokens in / out' },
-                  { id: 'cierre', label: 'Cierre' },
-                  { id: 'por_ciclo', label: 'Coste / ciclo' },
-                ]}
+            <Panel title="Inventario de plataforma" collapsible defaultOpen>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))',
+                  gap: 1.5,
+                }}
               >
-                {byAgent.map((row) => (
-                  <TableRow key={row.agent_id ?? row.agent_name} hover>
-                    <TableCell>
-                      <Typography sx={{ fontWeight: 600, fontSize: typeScale.body }}>{row.agent_name}</Typography>
-                    </TableCell>
-                    <TableCell>{formatMoney(row.estimated_cost, currency)}</TableCell>
-                    <TableCell>{formatInt(row.llm_calls)}</TableCell>
-                    <TableCell>
-                      {formatInt(row.prompt_tokens)} / {formatInt(row.completion_tokens)}
-                    </TableCell>
-                    <TableCell>
-                      {formatPct(row.completion_rate)}
-                      <Typography variant="caption" color="text.secondary" display="block">
-                        {row.cycles_completed} ok · {row.cycles_failed + row.cycles_escalated} ko
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      {row.cost_per_completed != null
-                        ? formatMoney(row.cost_per_completed, currency)
-                        : '—'}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </CorporateTable>
-            )}
-          </Panel>
-
-          <Panel title="Inventario de plataforma" collapsible defaultOpen={false}>
-            <Box
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))',
-                gap: 1.5,
-              }}
-            >
-              <KpiCard label="Agentes gobernados" value={summary.agents_total} hint={`${summary.agents_enabled} activos`} />
-              <KpiCard label="Herramientas" value={summary.mcp_servers} hint={`${summary.mcp_tools} tools`} />
-              <KpiCard label="Capacidades" value={summary.skills} hint="publicadas" />
-              <KpiCard label="Conocimiento" value={summary.knowledge_areas} hint="áreas segmentadas" />
-            </Box>
-          </Panel>
+                <KpiCard label="Agentes" value={summary.agents_total} hint={`${summary.agents_enabled} activos`} />
+                <KpiCard label="Herramientas" value={summary.mcp_servers} hint={`${summary.mcp_tools} tools`} />
+                <KpiCard label="Capacidades" value={summary.skills} hint="publicadas" />
+                <KpiCard label="Conocimiento" value={summary.knowledge_areas} hint="áreas" />
+              </Box>
+            </Panel>
+          </Box>
         </Box>
       ) : null}
     </PageShell>
