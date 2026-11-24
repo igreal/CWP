@@ -410,7 +410,9 @@ def _execute_buscar(args: dict[str, Any], access: KnowledgeAccess) -> str:
             "consulta": consulta,
             "resultados": hits,
             "total": len(hits),
-            "nota": "Lee el documento con leer_conocimiento usando la ruta exacta. "
+            "nota": "Para ver el contenido llama a leer_conocimiento con la ruta exacta: "
+            "devuelve el texto extraído del documento (las rutas .xlsx.md/.pdf.md/.pptx.md ya "
+            "son texto legible, no necesitas el fichero original). "
             + ("Hay más resultados; afina la consulta." if len(hits) >= _SEARCH_MAX_RESULTS else ""),
         }
     )

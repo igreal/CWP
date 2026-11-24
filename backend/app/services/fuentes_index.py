@@ -58,6 +58,7 @@ FUENTES_TOOL_SCHEMAS: list[dict[str, Any]] = [
 ]
 _TEXT_EXT = {".md", ".txt", ".csv", ".tsv", ".json", ".yaml", ".yml", ".log", ".xml"}
 _SKIP_PREFIXES = (".", "_")  # ficheros ocultos y la propia exportación
+_EXTRACTOR_V = 2  # sube al cambiar _texto_de: fuerza reindexación aunque el sha no cambie
 
 
 def fuentes_root() -> Path:
@@ -75,6 +76,14 @@ def _kb_path(rel: Path) -> str:
     if not parts[-1].lower().endswith(".md"):
         parts[-1] += ".md"
     return f"{_FUENTES}/" + "/".join(parts)
+
+
+def _es_numero(v: str) -> bool:
+    try:
+        float(v.replace(",", ".").replace("%", "").replace("€", "").strip())
+        return True
+    except ValueError:
+        return False
 
 
 def _sha(path: Path) -> str:
@@ -111,10 +120,32 @@ def _texto_de(path: Path) -> str:
         out = []
         for ws in wb.worksheets:
             out.append(f"## {ws.title}")
+            filas = []
             for row in ws.iter_rows(values_only=True):
-                cells = ["" if c is None else str(c) for c in row]
-                if any(c.strip() for c in cells):
-                    out.append(" | ".join(cells))
+                cells = ["" if c is None else str(c).strip() for c in row]
+                if any(cells):
+                    filas.append(cells)
+            if not filas:
+                continue
+            # Cabecera = fila con más celdas no vacías, si la mayoría parecen rótulos
+            # (texto, no números). Cada fila se emite como «rotulo: valor» para que
+            # el modelo no desalinee columnas con celdas vacías.
+            counts = [sum(1 for c in r if c) for r in filas]
+            idx_h = counts.index(max(counts))
+            header = filas[idx_h]
+            n_txt = sum(1 for c in header if c and not _es_numero(c))
+            if counts[idx_h] < 2 or n_txt * 2 < counts[idx_h]:
+                out += [" | ".join(r) for r in filas]
+                continue
+            ancho = max(len(r) for r in filas)
+            etiquetas = [header[i] if i < len(header) and header[i] else f"col{i + 1}"
+                         for i in range(ancho)]
+            out.append("Encabezados: " + " | ".join(header))
+            for i, r in enumerate(filas):
+                if i == idx_h:
+                    continue
+                pares = [f"{etiquetas[j]}: {r[j]}" for j in range(len(r)) if r[j]]
+                out.append(" | ".join(pares))
         wb.close()
         return "\n".join(out)
     if ext == ".pptx":
@@ -214,8 +245,10 @@ def sync_tenant(db: Session, tenant_id: str, slug: str) -> dict[str, Any]:
             if path.stat().st_size > max_bytes:
                 raise ValueError(f"supera {settings.FUENTES_MAX_FILE_MB} MB")
             digest = _sha(path)
-            if prev.get(rel_s, {}).get("sha") == digest and storage.exists(kb):
-                nuevo[rel_s] = {"sha": digest, "kb": kb}
+            meta_prev = prev.get(rel_s) or {}
+            if (meta_prev.get("sha") == digest and meta_prev.get("v") == _EXTRACTOR_V
+                    and storage.exists(kb)):
+                nuevo[rel_s] = {"sha": digest, "kb": kb, "v": _EXTRACTOR_V}
                 indice.append(f"- `{kb}` — {rel_s}")
                 res["sin_cambio"] += 1
                 continue
@@ -226,7 +259,7 @@ def sync_tenant(db: Session, tenant_id: str, slug: str) -> dict[str, Any]:
                    f"sincronizado {datetime.utcnow():%Y-%m-%d %H:%M} UTC. "
                    "Gestionado por el indexador: edita el fichero original, no este.\n\n")
             storage.save(kb, (cab + texto).encode("utf-8"))
-            nuevo[rel_s] = {"sha": digest, "kb": kb}
+            nuevo[rel_s] = {"sha": digest, "kb": kb, "v": _EXTRACTOR_V}
             indice.append(f"- `{kb}` — {rel_s}")
             res["actualizados" if rel_s in prev else "nuevos"] += 1
         except Exception as exc:  # noqa: BLE001
