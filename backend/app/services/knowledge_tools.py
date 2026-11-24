@@ -103,7 +103,8 @@ def build_knowledge_tool_schemas(
                     "Lee un documento de la base de conocimiento por su ruta (ej. "
                     "legal/criterios_ocupacion.md). Devuelve el texto del documento. "
                     "Lee primero el README.md de la carpeta para saber qué documento "
-                    "necesitas; no leas documentos a ciegas."
+                    "necesitas; no leas documentos a ciegas. Si el documento sale "
+                    "«truncado», sigue leyéndolo desde «siguiente_desde»."
                 ),
                 "parameters": {
                     "type": "object",
@@ -111,7 +112,12 @@ def build_knowledge_tool_schemas(
                         "ruta": {
                             "type": "string",
                             "description": "Ruta completa del documento dentro de la base de conocimiento.",
-                        }
+                        },
+                        "desde": {
+                            "type": "integer",
+                            "description": "Posición (en caracteres) desde la que leer; 0 por defecto. "
+                            "Usa el «siguiente_desde» de una lectura truncada para continuar.",
+                        },
                     },
                     "required": ["ruta"],
                 },
@@ -460,14 +466,26 @@ def _execute_leer(args: dict[str, Any], access: KnowledgeAccess) -> str:
     from app.services.platform_runtime_settings import get_int
 
     max_chars = get_int("knowledge_read_max_chars")
-    sanitized = sanitize_untrusted_text(text, max_chars=max_chars)
+    try:
+        desde = max(0, int(args.get("desde") or 0))
+    except (TypeError, ValueError):
+        desde = 0
+    sanitized = sanitize_untrusted_text(text[desde:], max_chars=max_chars)
+    siguiente = min(desde + max_chars, len(text))
     payload: dict[str, Any] = {
         "ok": True,
         "ruta": path,
+        "desde": desde,
         "contenido": sanitized,
-        "truncado": len(text) > max_chars,
+        "truncado": desde + max_chars < len(text),
         "aviso": _UNTRUSTED_NOTE,
     }
+    if payload["truncado"]:
+        payload["siguiente_desde"] = siguiente
+        payload["nota"] = (
+            f"Documento truncado: quedan {len(text) - siguiente} caracteres. "
+            f"Continúa con leer_conocimiento(ruta=…, desde={siguiente})."
+        )
     if asked and asked != path:
         payload["resuelto_desde"] = asked
     return _tool_json(payload)
