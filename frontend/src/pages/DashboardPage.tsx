@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -221,11 +221,11 @@ function KpiCard({
       }}
     >
       <Typography sx={{ ...monoLabelSx, fontSize: '10px' }}>{label}</Typography>
-      <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1.5, minWidth: 0 }}>
+      <Box sx={{ display: 'flex', alignItems: 'flex-end', flexWrap: 'wrap', columnGap: 1.5, rowGap: 0.75, minWidth: 0 }}>
         <Typography
           sx={{
             fontFamily: hero ? typography.fontFamilyHighlight : undefined,
-            fontSize: hero ? '40px' : typeScale.title,
+            fontSize: hero ? 'clamp(26px, 2.2vw, 34px)' : typeScale.title,
             lineHeight: 1,
             fontWeight: hero ? 700 : 500,
             letterSpacing: hero ? '-0.01em' : undefined,
@@ -326,7 +326,6 @@ function NeedsYouPanel() {
   const [items, setItems] = useState<Notice[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [active, setActive] = useState(0);
-  const rootRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(() => {
     bandejaApi
@@ -361,15 +360,14 @@ function NeedsYouPanel() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!items?.length || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (!items?.length || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       const typing = !!target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
-      if (typing) return;
-      const inPanel = !!target && !!rootRef.current?.contains(target);
-      const onOtherControl = !!target && !inPanel && /^(BUTTON|A)$/.test(target.tagName);
-      if (onOtherControl) return;
+      if (typing || document.querySelector('[role="dialog"], [role="menu"]')) return;
+      /** ⏎ sobre un botón/enlace enfocado lo activa a él, no al aviso. */
+      const onControl = !!target && /^(BUTTON|A)$/.test(target.tagName);
       const current = items[Math.min(active, items.length - 1)];
-      if (e.key === 'Enter' && !(inPanel && target?.tagName === 'BUTTON')) {
+      if (e.key === 'Enter' && !onControl) {
         e.preventDefault();
         open(current);
       } else if (e.key === 'Escape') {
@@ -393,7 +391,7 @@ function NeedsYouPanel() {
       flush
       action={count > 0 ? <StatusDotChip intent="accent" filled pulse label={`${count} pendiente${count === 1 ? '' : 's'}`} /> : undefined}
     >
-      <Box ref={rootRef}>
+      <Box>
         {items === null ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
             <CircularProgress size={20} />
