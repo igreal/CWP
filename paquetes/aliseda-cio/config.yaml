@@ -34,7 +34,7 @@ conceder_rol_operador: true
 
 modelos:
   ollama_url: http://host.docker.internal:11434
-  llm: null                     # null = el LLM_MODEL de CWP
+  llm: gemini:gemini-3.8-flash  # null = el LLM_MODEL de CWP / modelo por defecto del tenant
   perfiles:
     rigor:          {temperatura: 0.05, agentes: [DW-02, DW-03]}
     operativo:      {temperatura: 0.15, agentes: [DW-01]}
