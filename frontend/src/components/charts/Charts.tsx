@@ -8,7 +8,7 @@
  * - Donut: distribución por estado con centro libre para cifra.
  * - ThinBarChart: barras finas / matriz de puntos monocromas con cursor «ahora».
  */
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Box, Tooltip, Typography } from '@mui/material';
 import { colors, typeScale, typography } from '../../theme/designTokens';
 
@@ -57,23 +57,17 @@ export function Sparkline({
     y: height - pad - ((v - min) / range) * (height - pad * 2),
   }));
   const line = pathFrom(pts);
-  const gid = useMemo(() => `sp-${Math.random().toString(36).slice(2, 8)}`, []);
   if (data.length === 0) return null;
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden style={{ display: 'block' }}>
       {fill && (
         <path
           d={`${line} L${pts[pts.length - 1].x},${height - pad} L${pts[0].x},${height - pad} Z`}
-          fill={`url(#${gid})`}
+          fill={color}
+          fillOpacity={0.08}
           style={{ animation: 'cwp-chart-fade 900ms ease-out both' }}
         />
       )}
-      <defs>
-        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity={0.22} />
-          <stop offset="100%" stopColor={color} stopOpacity={0} />
-        </linearGradient>
-      </defs>
       <path
         d={line}
         fill="none"
@@ -131,7 +125,6 @@ export function AreaChart({
     setHover(Math.max(0, Math.min(n - 1, i)));
   };
 
-  const gid = useMemo(() => `ac-${Math.random().toString(36).slice(2, 8)}`, []);
 
   return (
     <Box sx={{ position: 'relative' }}>
@@ -143,14 +136,6 @@ export function AreaChart({
         aria-label="Serie temporal"
         style={{ display: 'block' }}
       >
-        <defs>
-          {series.map((s, si) => (
-            <linearGradient key={si} id={`${gid}-${si}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={s.color} stopOpacity={0.25} />
-              <stop offset="100%" stopColor={s.color} stopOpacity={0.01} />
-            </linearGradient>
-          ))}
-        </defs>
 
         {ticks.map((t, i) => (
           <g key={i}>
@@ -176,7 +161,8 @@ export function AreaChart({
             <g key={si}>
               <path
                 d={`${line} L${pts[pts.length - 1].x},${yAt(0)} L${pts[0].x},${yAt(0)} Z`}
-                fill={`url(#${gid}-${si})`}
+                fill={s.color}
+                fillOpacity={0.08}
                 style={{ animation: 'cwp-chart-fade 900ms ease-out both' }}
               />
               <path

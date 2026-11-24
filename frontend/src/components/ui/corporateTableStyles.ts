@@ -1,5 +1,5 @@
 import type { SxProps, Theme } from '@mui/material';
-import { chip as chipTokens, table as tableTokens } from '../../theme/designTokens';
+import { chip as chipTokens, colors, isLightTheme, table as tableTokens, typography } from '../../theme/designTokens';
 import {
   getTableCellCorporateChipColorSx,
   getTableCellLegacyChipColorSx,
@@ -40,6 +40,15 @@ export function getCorporateTableHeaderCellSx(
     fontWeight: 600,
     fontSize: headerFont,
     color: tableTokens.headerColor,
+    ...(isLightTheme
+      ? {
+          fontFamily: typography.fontFamilyMono,
+          fontWeight: typography.fontWeight.regular,
+          textTransform: 'uppercase',
+          letterSpacing: '0.06em',
+          color: colors.text.secondary,
+        }
+      : {}),
     backgroundColor: tableTokens.headerBackground,
     borderBottom: tableTokens.headerBorderBottom,
     padding: cellPad,

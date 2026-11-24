@@ -72,8 +72,8 @@ const KpiValue: React.FC<{ value: React.ReactNode; unit?: string; valueColor?: s
   <Typography
     component="div"
     sx={{
-      fontFamily: typography.fontFamilyMono,
-      fontSize: '28px',
+      fontFamily: typography.fontFamilyHighlight,
+      fontSize: '30px',
       fontWeight: kpiTokens.valueFontWeight,
       lineHeight: 1.15,
       letterSpacing: '-0.01em',

@@ -4,7 +4,17 @@
  */
 
 import { type SxProps, type Theme } from '@mui/material/styles';
-import { alphaColor, chip as chipTokens, colors, typography } from './designTokens';
+import { alphaColor, chip as chipTokens, colors, isLightTheme, typography } from './designTokens';
+
+/** Claro: etiqueta mono en mayúsculas (chips con punto de la estética de referencia). */
+const lightChipLabelSx = isLightTheme
+  ? {
+      fontFamily: typography.fontFamilyMono,
+      textTransform: 'uppercase' as const,
+      letterSpacing: '0.06em',
+      fontWeight: typography.fontWeight.regular,
+    }
+  : {};
 
 export type TableChipDensity = 'default' | 'small';
 
@@ -61,6 +71,7 @@ export function getTableChipShapeSx(options?: {
       fontWeight: chipTokens.fontWeight,
       textTransform: chipTokens.textTransform,
       letterSpacing: chipTokens.letterSpacing,
+      ...lightChipLabelSx,
     },
     '& .MuiChip-icon': { ml: 0.5, mr: -0.25 },
   };
@@ -72,6 +83,8 @@ export type TableChipAppearance = {
   backgroundColor: string;
   color: string;
   border: string;
+  /** Claro: color del punto de estado (fondo neutro, el color va en el punto). */
+  dot?: string;
 };
 
 const intentToBadgeKey: Record<
@@ -93,6 +106,17 @@ export function getTableChipAppearance(
   intent: TableChipIntent = 'neutral',
   outlined = false
 ): TableChipAppearance {
+  if (isLightTheme) {
+    const dot =
+      intent === 'neutral' ? colors.text.disabled : colors.badge[intentToBadgeKey[intent]].main;
+    return {
+      backgroundColor: colors.background.secondary,
+      color: colors.text.primary,
+      border: `1px solid ${outlined ? colors.border.strong : colors.border.subtle}`,
+      dot,
+    };
+  }
+
   if (intent === 'neutral') {
     return {
       backgroundColor: colors.badge.neutral.subtle,
@@ -112,8 +136,8 @@ export function getTableChipAppearance(
 }
 
 /** Aplica color semántico por encima de variantes MUI (filled/outlined por defecto). */
-function buildTableChipColorSx(appearance: TableChipAppearance): Record<string, unknown> {
-  const { backgroundColor, color, border } = appearance;
+export function buildTableChipColorSx(appearance: TableChipAppearance): Record<string, unknown> {
+  const { backgroundColor, color, border, dot } = appearance;
   const fs = chipTokens.fontSize;
   const labelSx = {
     color,
@@ -121,7 +145,23 @@ function buildTableChipColorSx(appearance: TableChipAppearance): Record<string, 
     fontWeight: chipTokens.fontWeight,
     textTransform: chipTokens.textTransform,
     letterSpacing: chipTokens.letterSpacing,
+    ...lightChipLabelSx,
   };
+  const dotSx = dot
+    ? {
+        '&::before': {
+          content: '""',
+          width: 6,
+          height: 6,
+          ml: 1,
+          mr: -0.5,
+          borderRadius: '50%',
+          flexShrink: 0,
+          backgroundColor: dot,
+        },
+        '&:has(.MuiChip-icon)::before': { display: 'none' },
+      }
+    : {};
 
   return {
     backgroundColor,
@@ -136,7 +176,8 @@ function buildTableChipColorSx(appearance: TableChipAppearance): Record<string, 
     '&.MuiChip-filled': { backgroundColor, color, border, boxShadow: 'none' },
     '&.MuiChip-outlined': { backgroundColor, color, border, boxShadow: 'none' },
     '& .MuiChip-label': labelSx,
-    '& .MuiChip-icon': { color },
+    '& .MuiChip-icon': { color: dot ?? color },
+    ...dotSx,
   };
 }
 
@@ -176,7 +217,8 @@ export function getTableCellCorporateChipColorSx(
       '&.MuiChip-filled': force,
       '&.MuiChip-outlined': force,
       '& .MuiChip-label': { color: `${appearance.color} !important` },
-      '& .MuiChip-icon': { color: `${appearance.color} !important` },
+      '& .MuiChip-icon': { color: `${appearance.dot ?? appearance.color} !important` },
+      ...(appearance.dot ? { '&::before': { backgroundColor: `${appearance.dot} !important` } } : {}),
     };
   }
 
@@ -200,10 +242,10 @@ export function getTableCellLegacyChipColorSx(
   const overrides: Record<string, SxProps<Theme>> = {};
 
   for (const [muiColor, intent] of muiColors) {
-    const { backgroundColor, color, border } = getTableChipAppearance(intent);
+    const appearance = getTableChipAppearance(intent);
     const base = `${tableBodyCellSelector} .MuiChip-root.MuiChip-color${muiColor}`;
-    overrides[base] = buildTableChipColorSx({ backgroundColor, color, border });
-    overrides[`${base}.MuiChip-outlined`] = buildTableChipColorSx({ backgroundColor, color, border });
+    overrides[base] = buildTableChipColorSx(appearance);
+    overrides[`${base}.MuiChip-outlined`] = buildTableChipColorSx(appearance);
   }
 
   return overrides;

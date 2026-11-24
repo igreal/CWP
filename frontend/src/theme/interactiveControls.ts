@@ -7,7 +7,12 @@ import { alpha, Theme, ThemeOptions } from '@mui/material/styles';
 import type { SxProps } from '@mui/material';
 import { colors, isLightTheme, typography, shadows, transitions, control as controlTokens, fontSizePx } from './designTokens';
 import { getCorporateButtonFilterPresetStyles } from './buttonStyles';
-import { getTableChipShapeSx } from './tableChipStyles';
+import {
+  buildTableChipColorSx,
+  getTableChipAppearance,
+  getTableChipShapeSx,
+  muiChipColorToIntent,
+} from './tableChipStyles';
 
 type PaletteMode = 'light' | 'dark';
 
@@ -1123,7 +1128,7 @@ export function getInteractiveComponentOverrides(mode: PaletteMode): ThemeOption
           textTransform: 'none',
           color: isDark ? 'rgba(255,255,255,0.72)' : colors.text.secondary,
           borderColor: ic.borderColor,
-          borderRadius: ic.borderRadius,
+          borderRadius: isDark ? ic.borderRadius : controlTokens.radiusButton,
           padding: actionPaddingSmall,
           transition: ic.transition,
           ...actionSizeSmallSx,
@@ -1162,7 +1167,24 @@ export function getInteractiveComponentOverrides(mode: PaletteMode): ThemeOption
         root: {
           width: 'fit-content',
           maxWidth: '100%',
+          ...(isDark
+            ? {}
+            : {
+                gap: 2,
+                padding: 2,
+                borderRadius: controlTokens.radiusButton,
+                backgroundColor: colors.background.secondary,
+                border: `1px solid ${colors.border.subtle}`,
+              }),
         },
+        grouped: isDark
+          ? {}
+          : {
+              border: 'none',
+              margin: 0,
+              borderRadius: `${controlTokens.radiusButton}px !important`,
+              '&:not(:first-of-type)': { marginLeft: 0, borderLeft: 'none' },
+            },
       },
     },
     MuiCheckbox: {
@@ -1515,6 +1537,14 @@ export function getInteractiveComponentOverrides(mode: PaletteMode): ThemeOption
             fontSize: ic.fontSizeSmall,
             transition: ic.transition,
             ...getTableChipShapeSx({ interactive }),
+            ...(!isDark && !interactive && ownerState.color && ownerState.color !== 'default'
+              ? buildTableChipColorSx(
+                  getTableChipAppearance(
+                    muiChipColorToIntent(ownerState.color),
+                    ownerState.variant === 'outlined'
+                  )
+                )
+              : {}),
           };
         },
         sizeSmall: {
@@ -1612,16 +1642,29 @@ export function getInteractiveComponentOverrides(mode: PaletteMode): ThemeOption
             color: colors.tab.selected,
             fontWeight: ic.fontWeight,
           },
+          ...(isDark
+            ? {}
+            : {
+                minHeight: 32,
+                margin: '6px 2px',
+                padding: '6px 14px',
+                borderRadius: controlTokens.radiusButton,
+                '&:hover': { backgroundColor: hoverBg },
+                '&.Mui-selected': {
+                  color: colors.primary.contrastText,
+                  backgroundColor: colors.primary.main,
+                  fontWeight: ic.fontWeight,
+                },
+              }),
         },
       },
     },
     MuiTabs: {
       styleOverrides: {
         root: { minHeight: ic.height },
-        indicator: {
-          height: 2,
-          backgroundColor: colors.primary.main,
-        },
+        indicator: isDark
+          ? { height: 2, backgroundColor: colors.primary.main }
+          : { display: 'none' },
       },
     },
     MuiSvgIcon: {

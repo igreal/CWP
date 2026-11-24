@@ -51,7 +51,7 @@ import {
 import { CorporateConfirmDialog, CorporateDialog, DialogSection } from '../components/ui/dialog';
 import { dialogFormStackSx } from '../components/ui/dialog/dialogStyles';
 import { pageContentFlexAreaSx } from '../theme/surfaceStyles';
-import { callout, colors, shape, typeScale } from '../theme/designTokens';
+import { callout, colors, shape, typeScale, typography } from '../theme/designTokens';
 import { useAuth } from '../contexts/AuthContext';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { errorMessage } from '../utils/errorMessage';
@@ -519,7 +519,7 @@ export function ConocimientoPage() {
                           <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                             {a.name}
                             {a.general ? (
-                              <Box component="span" sx={{ ml: 1, px: 0.75, py: 0.1, borderRadius: '4px', fontSize: '10px', letterSpacing: '0.08em', border: 1, borderColor: 'divider', color: 'text.secondary', verticalAlign: 'middle' }}>
+                              <Box component="span" sx={{ ml: 1, px: 0.75, py: 0.1, borderRadius: 999, fontFamily: typography.fontFamilyMono, fontSize: '10px', letterSpacing: '0.08em', border: 1, borderColor: 'divider', color: 'text.secondary', verticalAlign: 'middle' }}>
                                 GENERAL DE LA EMPRESA
                               </Box>
                             ) : null}

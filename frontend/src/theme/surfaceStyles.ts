@@ -36,10 +36,13 @@ export const pageToolbarSurfacePaddingSx = {
 export function panelSurfaceSx(theme: Theme) {
   return {
     ...pageToolbarSurfacePaddingSx,
-    borderRadius: `${control.radiusPanel}px`,
+    borderRadius: isLightTheme ? CARD_RADIUS_PX : `${control.radiusPanel}px`,
     border: '1px solid',
     borderColor: theme.palette.divider,
-    backgroundColor: theme.custom?.colors?.neutral?.light ?? colors.neutral.light,
+    backgroundColor: isLightTheme
+      ? colors.background.paper
+      : (theme.custom?.colors?.neutral?.light ?? colors.neutral.light),
+    boxShadow: cardShadow,
   };
 }
 

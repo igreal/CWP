@@ -13,6 +13,15 @@ import {
 import { getAlertComponentOverrides } from './alertStyles';
 
 type PaletteMode = 'light' | 'dark';
+
+/** Cabeceras de tabla en claro: etiqueta mono en mayúsculas (estética de referencia). */
+const monoLabelHeadSx = {
+  fontFamily: typography.fontFamilyMono,
+  fontWeight: typography.fontWeight.regular,
+  textTransform: 'uppercase' as const,
+  letterSpacing: '0.06em',
+  color: colors.text.secondary,
+};
 const px = fontSizePx;
 const lh = typography.lineHeight;
 const fs = typography.fontSize;
@@ -216,6 +225,7 @@ const createComponents = (mode: PaletteMode): ThemeOptions['components'] => {
         head: {
           fontWeight: typography.fontWeight.semibold,
           fontSize: table.headerFontSize,
+          ...(isLightTheme ? monoLabelHeadSx : {}),
           backgroundColor: table.headerBackground,
           color: table.headerColor,
           borderBottom: table.headerBorderBottom,
@@ -240,7 +250,16 @@ const createComponents = (mode: PaletteMode): ThemeOptions['components'] => {
       styleOverrides: {
         // MUI oscurece con un degradado de «elevación»: aquí las superficies son planas.
         root: { borderRadius: radiusSm, backgroundImage: 'none' },
-        outlined: { borderColor: colors.border.subtle },
+        outlined: {
+          borderColor: colors.border.subtle,
+          ...(isLightTheme
+            ? {
+                borderRadius: control.radiusCard,
+                boxShadow: cardShadow,
+                backgroundColor: colors.background.paper,
+              }
+            : {}),
+        },
       },
     },
     MuiTooltip: {

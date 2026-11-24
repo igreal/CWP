@@ -1,7 +1,7 @@
-import { Box, Paper, Typography } from '@mui/material';
-import { cwpTokens } from '../constants/nav';
+import { Box, Typography } from '@mui/material';
 
-import { colors, typeScale } from '../theme/designTokens';
+import { colors, typeScale, typography } from '../theme/designTokens';
+import { cardSurfaceSx } from '../theme/surfaceStyles';
 
 interface Props {
   label: string;
@@ -11,13 +11,23 @@ interface Props {
 
 export function KpiCard({ label, value, sub }: Props) {
   return (
-    <Paper sx={{ p: 2, border: `1px solid ${cwpTokens.gray}`, borderRadius: 2 }}>
-      <Typography sx={{ fontSize: typeScale.caption, color: colors.text.secondary, fontWeight: 600 }}>{label}</Typography>
-      <Typography sx={{ fontFamily: cwpTokens.displayFamily, fontSize: typeScale.heading, fontWeight: 700, mt: 0.5 }}>
+    <Box sx={{ ...cardSurfaceSx(), p: 2 }}>
+      <Typography
+        sx={{
+          fontFamily: typography.fontFamilyMono,
+          fontSize: typeScale.micro,
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+          color: colors.text.secondary,
+        }}
+      >
+        {label}
+      </Typography>
+      <Typography sx={{ fontFamily: typography.fontFamilyHighlight, fontSize: '28px', lineHeight: 1.15, mt: 0.75 }}>
         {value}
       </Typography>
       {sub && <Typography sx={{ fontSize: typeScale.micro, color: colors.text.disabled, mt: 0.5 }}>{sub}</Typography>}
-    </Paper>
+    </Box>
   );
 }
 

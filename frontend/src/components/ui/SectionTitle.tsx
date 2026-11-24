@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { Box, Typography, SxProps, Theme } from '@mui/material';
-import { dialog, typeRole, typography } from '../../theme/designTokens';
+import { dialog, typeScale, typography } from '../../theme/designTokens';
 
 export interface SectionTitleProps {
   title: React.ReactNode;
@@ -39,9 +39,12 @@ export const SectionTitle: React.FC<SectionTitleProps> = ({
       <Typography
         component="h3"
         sx={{
-          fontFamily: typography.fontFamily,
-          ...typeRole.subtitle,
-          fontWeight: typography.fontWeight.semibold,
+          fontFamily: typography.fontFamilyMono,
+          fontSize: typeScale.caption,
+          fontWeight: typography.fontWeight.regular,
+          letterSpacing: '0.08em',
+          textTransform: 'uppercase',
+          lineHeight: 1.4,
           color: 'text.primary',
           m: 0,
         }}
