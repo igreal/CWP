@@ -55,7 +55,7 @@ export function installThemeMode(): void {
   root.dataset.theme = ACTIVE_THEME_MODE;
   root.style.colorScheme = ACTIVE_THEME_MODE;
   const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute('content', ACTIVE_THEME_MODE === 'light' ? '#F4F4F2' : '#000000');
+  meta?.setAttribute('content', ACTIVE_THEME_MODE === 'light' ? '#F1F0ED' : '#000000');
   try {
     window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
       if (getThemePreference() === 'system' && systemMode() !== ACTIVE_THEME_MODE) window.location.reload();

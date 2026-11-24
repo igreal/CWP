@@ -822,7 +822,8 @@ export const buttonBaseStyles = {
   fontWeight: fw.medium,
   fontSize: ic.fontSizeSmall,
   lineHeight: lh.tight,
-  borderRadius: ic.borderRadius,
+  /** Claro: botones pill (tinta sobre gris-blanco); oscuro conserva el radio de control. */
+  borderRadius: isLightTheme ? controlTokens.radiusButton : ic.borderRadius,
   height: ic.heightSmall,
   minHeight: ic.heightSmall,
   maxHeight: ic.heightSmall,
