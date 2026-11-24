@@ -370,3 +370,158 @@ export function Donut({
     </Box>
   );
 }
+
+/* ── ThinBarChart ── */
+
+/**
+ * Barras finas monocromas (tinta + opacidades) o matriz de puntos, con cursor vertical
+ * «ahora» en lima. Sin degradados: tono plano por columna.
+ */
+export function ThinBarChart({
+  labels,
+  values,
+  nowIndex,
+  nowLabel = 'Ahora',
+  mode = 'bars',
+  height = 200,
+  formatY = (v: number) => String(Math.round(v)),
+  formatX = (l: string) => l,
+  ariaLabel = 'Serie temporal',
+}: {
+  labels: string[];
+  values: number[];
+  /** Columna del cursor «ahora» (p. ej. hoy); las posteriores se dibujan como previstas. */
+  nowIndex?: number;
+  nowLabel?: string;
+  mode?: 'bars' | 'dots';
+  height?: number;
+  formatY?: (v: number) => string;
+  formatX?: (label: string) => string;
+  ariaLabel?: string;
+}) {
+  const [hover, setHover] = useState<number | null>(null);
+  const width = 720;
+  const padX = 8;
+  const padT = 30;
+  const padB = 22;
+  const innerW = width - padX * 2;
+  const innerH = height - padT - padB;
+  const n = Math.max(1, values.length);
+  const colW = innerW / n;
+  const barW = Math.max(2, Math.min(10, colW * 0.42));
+  const max = Math.max(1, ...values);
+  const baseY = padT + innerH;
+  const xAt = (i: number) => padX + colW * i + colW / 2;
+  const ink = colors.chartPalette[0];
+  const inkSoft = colors.chartPalette[2];
+  const dotPitch = 7;
+  const dotR = Math.min(2.4, barW / 2);
+  const maxDots = Math.floor(innerH / dotPitch);
+  const labelEvery = Math.max(1, Math.ceil(n / 8));
+  const hasNow = nowIndex != null && nowIndex >= 0 && nowIndex < n;
+
+  const tone = (i: number) => {
+    if (hover === i) return ink;
+    if (hasNow && i === nowIndex) return ink;
+    if (hasNow && i > (nowIndex as number)) return inkSoft;
+    return colors.chartPalette[1];
+  };
+
+  const onMove = (e: React.MouseEvent<SVGRectElement>) => {
+    const rect = (e.currentTarget.ownerSVGElement as SVGSVGElement).getBoundingClientRect();
+    const rel = ((e.clientX - rect.left) / rect.width) * width;
+    setHover(Math.max(0, Math.min(n - 1, Math.floor((rel - padX) / colW))));
+  };
+
+  const nowX = hasNow ? xAt(nowIndex as number) : 0;
+  const nowText = `${nowLabel} · ${formatX(labels[nowIndex ?? 0] ?? '')}`.toUpperCase();
+  const nowPillW = nowText.length * 6.4 + 26;
+  const nowPillX = Math.min(width - padX - nowPillW, Math.max(padX, nowX - nowPillW / 2));
+
+  return (
+    <Box sx={{ position: 'relative' }}>
+      <svg viewBox={`0 0 ${width} ${height}`} width="100%" height={height} role="img" aria-label={ariaLabel} style={{ display: 'block' }}>
+        <line x1={padX} x2={width - padX} y1={baseY + 0.5} y2={baseY + 0.5} stroke={colors.border.strong} strokeWidth={1} />
+
+        {values.map((v, i) => {
+          const h = (v / max) * innerH;
+          const x = xAt(i);
+          if (mode === 'dots') {
+            const count = v > 0 ? Math.max(1, Math.round((v / max) * maxDots)) : 0;
+            return (
+              <g key={i} style={{ animation: `cwp-chart-fade 500ms ease-out ${Math.min(i * 12, 360)}ms both` }}>
+                {Array.from({ length: count }, (_, k) => (
+                  <circle key={k} cx={x} cy={baseY - dotPitch / 2 - k * dotPitch} r={dotR} fill={tone(i)} />
+                ))}
+              </g>
+            );
+          }
+          return (
+            <rect
+              key={i}
+              x={x - barW / 2}
+              y={baseY - h}
+              width={barW}
+              height={Math.max(v > 0 ? 1.5 : 0, h)}
+              rx={Math.min(2, barW / 2)}
+              fill={tone(i)}
+              style={{
+                transformBox: 'fill-box',
+                transformOrigin: 'bottom',
+                animation: `cwp-bar-rise 600ms cubic-bezier(0.16,1,0.3,1) ${Math.min(i * 12, 360)}ms both`,
+              }}
+            />
+          );
+        })}
+
+        {labels.map((l, i) =>
+          i % labelEvery === 0 || i === n - 1 ? (
+            <text key={i} x={xAt(i)} y={height - 6} textAnchor="middle" {...monoTextAttrs}>
+              {formatX(l)}
+            </text>
+          ) : null,
+        )}
+
+        {hasNow && (
+          <g aria-hidden>
+            <line x1={nowX} x2={nowX} y1={padT - 6} y2={baseY} stroke={ink} strokeWidth={1} strokeDasharray="2 3" />
+            <rect x={nowX - Math.max(barW, 8) / 2 - 2} y={baseY - 1} width={Math.max(barW, 8) + 4} height={4} rx={2} fill={colors.accent.main} />
+            <rect x={nowPillX} y={2} width={nowPillW} height={20} rx={10} fill={ink} />
+            <circle cx={nowPillX + 11} cy={12} r={3} fill={colors.accent.main} />
+            <text x={nowPillX + 20} y={15.5} fontFamily={typography.fontFamilyMono} fontSize={typeScale.micro} fill={colors.primary.contrastText} letterSpacing="0.06em">
+              {nowText}
+            </text>
+          </g>
+        )}
+
+        <rect x={padX} y={padT} width={innerW} height={innerH} fill="transparent" onMouseMove={onMove} onMouseLeave={() => setHover(null)} />
+      </svg>
+
+      {hover !== null && (
+        <Box
+          sx={{
+            position: 'absolute',
+            top: padT,
+            left: `${(xAt(hover) / width) * 100}%`,
+            transform: `translateX(${hover > n / 2 ? 'calc(-100% - 10px)' : '10px'})`,
+            pointerEvents: 'none',
+            bgcolor: colors.background.elevated,
+            border: `1px solid ${colors.border.strong}`,
+            borderRadius: '8px',
+            px: 1.25,
+            py: 0.75,
+            animation: 'cwp-fade-in 120ms ease-out both',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          <Typography sx={{ fontFamily: typography.fontFamilyMono, fontSize: typeScale.micro, color: colors.text.secondary, display: 'block', mb: 0.25 }}>
+            {formatX(labels[hover])}
+          </Typography>
+          <Typography sx={{ fontFamily: typography.fontFamilyMono, fontSize: typeScale.caption, color: colors.text.primary, display: 'block' }}>
+            {formatY(values[hover] ?? 0)}
+          </Typography>
+        </Box>
+      )}
+    </Box>
+  );
+}

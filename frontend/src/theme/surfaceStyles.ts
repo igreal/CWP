@@ -3,7 +3,7 @@
  */
 
 import { SxProps, Theme } from '@mui/material/styles';
-import { callout, colors, overlay, control, page, spacing as sp, typography } from './designTokens';
+import { callout, cardShadow, cardShadowHover, colors, isLightTheme, overlay, control, page, spacing as sp, typography } from './designTokens';
 
 /**
  * Espaciado de diálogos en unidades MUI (theme.spacing = 4px).
@@ -164,8 +164,27 @@ export function insetPanelSx(theme: Theme) {
 export const CONTROL_RADIUS_PX = `${control.radius}px`;
 export const PANEL_RADIUS_PX = `${control.radiusPanel}px`;
 export const DIALOG_RADIUS_PX = `${control.radiusDialog}px`;
-/** Bloques de página (`PageContentSection`, KPIs en card, tablas) — mismo radio que `PageToolbar`. */
-export const CARD_RADIUS_PX = PANEL_RADIUS_PX;
+/** Bloques de página (`PageContentSection`, KPIs en card, tablas). Claro: radio de tarjeta «soft» (20px). */
+export const CARD_RADIUS_PX = isLightTheme ? `${control.radiusCard}px` : PANEL_RADIUS_PX;
+
+/**
+ * Superficie de tarjeta: blanco + borde sutil; en claro añade la sombra suave
+ * (`cardShadow`, y `cardShadowHover` si es interactiva).
+ */
+export function cardSurfaceSx(opts: { interactive?: boolean } = {}) {
+  return {
+    bgcolor: colors.background.paper,
+    border: `1px solid ${colors.border.subtle}`,
+    borderRadius: CARD_RADIUS_PX,
+    boxShadow: cardShadow,
+    ...(opts.interactive
+      ? {
+          transition: 'box-shadow 200ms ease-out, border-color 200ms ease-out',
+          '&:hover': { boxShadow: cardShadowHover, borderColor: colors.border.strong },
+        }
+      : {}),
+  } as const;
+}
 
 /** theme.spacing — alias de page.blockGap para grids y márgenes de bloque. */
 export const PAGE_BLOCK_GAP = 2;
@@ -249,12 +268,10 @@ export const pageSectionCardContentSx = {
   '&:last-child': { pb: sp.xxl / sp.unit },
 } as const;
 
-/**
- * Sombras de tarjeta del manual (--shadow-sm / --shadow-md, tinte naranja corporativo).
- */
+/** Sombras de tarjeta: suaves en claro (`cardShadow` / `cardShadowHover`), planas en oscuro. */
 export const brandCardShadow = {
-  sm: 'none',
-  md: 'none',
+  sm: cardShadow,
+  md: cardShadowHover,
   hoverBg: overlay(0.04),
 } as const;
 
