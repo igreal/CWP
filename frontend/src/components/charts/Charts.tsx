@@ -6,6 +6,7 @@
  * - AreaChart: serie temporal con relleno degradado y puntos.
  * - BarList: barras horizontales con etiqueta y valor (rankings).
  * - Donut: distribución por estado con centro libre para cifra.
+ * - ThinBarChart: barras finas / matriz de puntos monocromas con cursor «ahora».
  */
 import { useMemo, useState } from 'react';
 import { Box, Tooltip, Typography } from '@mui/material';
@@ -421,8 +422,8 @@ export function ThinBarChart({
   const hasNow = nowIndex != null && nowIndex >= 0 && nowIndex < n;
 
   const tone = (i: number) => {
+    if (hasNow && i === nowIndex) return colors.accent.main;
     if (hover === i) return ink;
-    if (hasNow && i === nowIndex) return ink;
     if (hasNow && i > (nowIndex as number)) return inkSoft;
     return colors.chartPalette[1];
   };
@@ -435,7 +436,7 @@ export function ThinBarChart({
 
   const nowX = hasNow ? xAt(nowIndex as number) : 0;
   const nowText = `${nowLabel} · ${formatX(labels[nowIndex ?? 0] ?? '')}`.toUpperCase();
-  const nowPillW = nowText.length * 6.4 + 26;
+  const nowPillW = nowText.length * 7.6 + 30;
   const nowPillX = Math.min(width - padX - nowPillW, Math.max(padX, nowX - nowPillW / 2));
 
   return (
@@ -451,7 +452,15 @@ export function ThinBarChart({
             return (
               <g key={i} style={{ animation: `cwp-chart-fade 500ms ease-out ${Math.min(i * 12, 360)}ms both` }}>
                 {Array.from({ length: count }, (_, k) => (
-                  <circle key={k} cx={x} cy={baseY - dotPitch / 2 - k * dotPitch} r={dotR} fill={tone(i)} />
+                  <circle
+                    key={k}
+                    cx={x}
+                    cy={baseY - dotPitch / 2 - k * dotPitch}
+                    r={dotR}
+                    fill={tone(i)}
+                    stroke={hasNow && i === nowIndex ? ink : undefined}
+                    strokeWidth={hasNow && i === nowIndex ? 0.75 : undefined}
+                  />
                 ))}
               </g>
             );
@@ -465,6 +474,8 @@ export function ThinBarChart({
               height={Math.max(v > 0 ? 1.5 : 0, h)}
               rx={Math.min(2, barW / 2)}
               fill={tone(i)}
+              stroke={hasNow && i === nowIndex ? ink : undefined}
+              strokeWidth={hasNow && i === nowIndex ? 1 : undefined}
               style={{
                 transformBox: 'fill-box',
                 transformOrigin: 'bottom',
@@ -475,7 +486,7 @@ export function ThinBarChart({
         })}
 
         {labels.map((l, i) =>
-          i % labelEvery === 0 || i === n - 1 ? (
+          (i % labelEvery === 0 && n - 1 - i >= labelEvery / 2) || i === n - 1 ? (
             <text key={i} x={xAt(i)} y={height - 6} textAnchor="middle" {...monoTextAttrs}>
               {formatX(l)}
             </text>
@@ -485,7 +496,6 @@ export function ThinBarChart({
         {hasNow && (
           <g aria-hidden>
             <line x1={nowX} x2={nowX} y1={padT - 6} y2={baseY} stroke={ink} strokeWidth={1} strokeDasharray="2 3" />
-            <rect x={nowX - Math.max(barW, 8) / 2 - 2} y={baseY - 1} width={Math.max(barW, 8) + 4} height={4} rx={2} fill={colors.accent.main} />
             <rect x={nowPillX} y={2} width={nowPillW} height={20} rx={10} fill={ink} />
             <circle cx={nowPillX + 11} cy={12} r={3} fill={colors.accent.main} />
             <text x={nowPillX + 20} y={15.5} fontFamily={typography.fontFamilyMono} fontSize={typeScale.micro} fill={colors.primary.contrastText} letterSpacing="0.06em">
