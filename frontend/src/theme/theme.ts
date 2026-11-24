@@ -3,7 +3,7 @@
  */
 
 import { createTheme, ThemeOptions } from '@mui/material/styles';
-import { ACTIVE_THEME_MODE, overlay, colors, typography, shape, shadows, gradients, logoPaths, spacing, fontSizePx, control, table, page, typeScaleCssVars } from './designTokens';
+import { ACTIVE_THEME_MODE, isLightTheme, overlay, colors, typography, shape, shadows, cardShadow, gradients, logoPaths, spacing, fontSizePx, control, table, page, typeScaleCssVars } from './designTokens';
 import {
   getInteractiveComponentOverrides,
   getCorporateOutlinedLabelSx,
@@ -168,8 +168,8 @@ const createComponents = (mode: PaletteMode): ThemeOptions['components'] => {
     MuiCard: {
       styleOverrides: {
         root: {
-          borderRadius: radiusSm,
-          boxShadow: shadows[1],
+          borderRadius: isLightTheme ? control.radiusCard : radiusSm,
+          boxShadow: cardShadow,
           border: `1px solid ${dividerColor}`,
           backgroundColor: colors.background.paper,
         },

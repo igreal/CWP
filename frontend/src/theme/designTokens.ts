@@ -180,14 +180,17 @@ const darkColors = {
 
 type Palette = typeof darkColors;
 
-/** Versión clara: crema cálida + tinta + acento naranja (la estética de los dashboards). */
+/**
+ * Versión clara: gris-blanco cálido + tarjetas blancas suaves + tinta; el lima es la única
+ * interrupción (acento, «ahora», «te espera»). `--cwp-accent` sigue siendo el override de marca.
+ */
 const lightColors: Palette = {
   primary: { main: '#1C1A17', light: '#3A362F', dark: '#000000', contrastText: '#FFFFFF' },
   logo: {
     main: '#1C1A17', light: '#3A362F', dark: '#000000', contrastText: '#FFFFFF',
-    dot: 'var(--cwp-accent, #E58C00)', onPrimary: '#FFFFFF', onAccent: '#FFFFFF',
+    dot: 'var(--cwp-accent, #D8F34E)', onPrimary: '#FFFFFF', onAccent: '#1C1A17',
   },
-  accent: { main: 'var(--cwp-accent, #E58C00)', light: '#FFB84D', dark: '#C97A00', contrastText: '#FFFFFF' },
+  accent: { main: 'var(--cwp-accent, #D8F34E)', light: '#E8F99A', dark: '#B4CC2C', contrastText: '#1C1A17' },
   accentSecondary: { main: '#315E81', light: '#4A7BA6', dark: '#24465F', contrastText: '#FFFFFF' },
   ink: { main: '#1C1A17', soft: '#5B564E' },
   text: {
@@ -196,41 +199,42 @@ const lightColors: Palette = {
   },
   icon: { default: '#5B564E', highlighted: '#1C1A17', disabled: '#9A9489' },
   tab: { default: '#5B564E', selected: '#1C1A17', disabled: '#9A9489' },
-  link: { main: '#C97A00', hover: '#A86A00', active: '#1C1A17' },
-  border: { subtle: '#F0EBE2', strong: '#E8E2D8' },
+  link: { main: '#1C1A17', hover: '#000000', active: '#5B564E' },
+  border: { subtle: '#ECEAE5', strong: '#E0DDD6' },
   background: {
-    default: '#F7F4EF', paper: '#FFFFFF', secondary: '#FBF9F5', elevated: '#FFFFFF', dark: '#F0EBE2',
-    button: '#F0EBE2', crema: '#FBF9F5', cremaHover: '#F0EBE2',
+    default: '#F1F0ED', paper: '#FFFFFF', secondary: '#F7F6F3', elevated: '#FFFFFF', dark: '#E9E7E2',
+    button: '#ECEAE5', crema: '#F7F6F3', cremaHover: '#ECEAE5',
   },
-  neutral: { main: '#E8E2D8', light: '#FBF9F5', dark: '#D8D0C2' },
+  neutral: { main: '#E0DDD6', light: '#F7F6F3', dark: '#CFCBC2' },
   slate: { main: '#5B564E', dark: '#3A362F' },
   success: { main: '#2F8F5B', light: 'rgba(47, 143, 91, 0.12)', dark: '#237046', contrastText: '#FFFFFF' },
   warning: { main: '#B97B0F', light: 'rgba(185, 123, 15, 0.14)', dark: '#8F5E0B', contrastText: '#FFFFFF' },
   error: { main: '#C04A3E', light: 'rgba(192, 74, 62, 0.10)', dark: '#9A3A30', contrastText: '#FFFFFF' },
   info: { main: '#315E81', light: 'rgba(49, 94, 129, 0.12)', dark: '#24465F', contrastText: '#FFFFFF' },
   highlight: { yellow: '#B97B0F', blue: '#315E81', purple: '#5B564E' },
+  /** Datos: tinta 100/55/30, después el lima (primer color de estado) y los semánticos. */
   chartPalette: [
-    '#1C1A17', 'rgba(28,26,23,0.55)', 'rgba(28,26,23,0.3)', '#E58C00', '#2F8F5B',
-    '#B97B0F', '#C04A3E', '#315E81', '#D5985A', '#9A9489',
+    '#1C1A17', 'rgba(28,26,23,0.55)', 'rgba(28,26,23,0.3)', '#D8F34E', '#2F8F5B',
+    '#B97B0F', '#C04A3E', '#315E81', 'rgba(28,26,23,0.15)', '#9A9489',
   ],
   badge: {
     success: { main: '#2F8F5B', light: 'rgba(47, 143, 91, 0.12)', dark: '#2F8F5B', contrastText: '#FFFFFF', vibrant: '#2F8F5B' },
     error: { main: '#C04A3E', light: 'rgba(192, 74, 62, 0.10)', dark: '#C04A3E', contrastText: '#FFFFFF', vibrant: '#C04A3E' },
     warning: { main: '#B97B0F', light: 'rgba(185, 123, 15, 0.14)', dark: '#B97B0F', contrastText: '#FFFFFF', vibrant: '#B97B0F' },
     info: { main: '#315E81', light: 'rgba(49, 94, 129, 0.12)', dark: '#315E81', contrastText: '#FFFFFF', vibrant: '#315E81' },
-    accent: { main: 'var(--cwp-accent, #E58C00)', light: 'rgba(229, 140, 0, 0.10)', dark: '#C97A00', contrastText: '#FFFFFF', vibrant: 'var(--cwp-accent, #E58C00)' },
+    accent: { main: 'var(--cwp-accent, #D8F34E)', light: 'rgba(216, 243, 78, 0.28)', dark: '#4E5A0C', contrastText: '#1C1A17', vibrant: 'var(--cwp-accent, #D8F34E)' },
     accentSecondary: { main: '#315E81', light: 'rgba(49, 94, 129, 0.10)', dark: '#24465F', contrastText: '#FFFFFF', vibrant: '#315E81' },
-    neutral: { main: '#5B564E', light: '#F0EBE2', dark: '#1C1A17', contrastText: '#1C1A17', subtle: '#F0EBE2' },
+    neutral: { main: '#5B564E', light: '#ECEAE5', dark: '#1C1A17', contrastText: '#1C1A17', subtle: '#ECEAE5' },
   },
   sidebar: {
     bg: '#FFFFFF',
-    border: '#E8E2D8',
+    border: '#E0DDD6',
     text: '#1C1A17',
     textMuted: '#5B564E',
     textDisabled: '#9A9489',
     activeBg: 'transparent',
-    activeAccent: 'var(--cwp-accent, #E58C00)',
-    hoverBg: 'rgba(229, 140, 0, 0.05)',
+    activeAccent: 'var(--cwp-accent, #D8F34E)',
+    hoverBg: 'rgba(216, 243, 78, 0.16)',
   },
 };
 
@@ -396,7 +400,7 @@ export const control = {
   radius: 8,
   radiusPanel: 8,
   radiusDialog: 12,
-  radiusCard: 16,
+  radiusCard: 20,
   radiusButton: 999,
   paddingX: 12,
   paddingXButton: 16,
@@ -442,8 +446,19 @@ export const dialog = {
   gridSpacing: spacing.xl / spacing.unit,
 } as const;
 
-/** Sin sombras: superficies planas separadas por borde. */
+/** Sin sombras de MUI: superficies planas separadas por borde (menús y diálogos incluidos). */
 export const shadows = Array(25).fill('none') as any;
+
+/**
+ * Elevación de tarjeta: solo en modo claro (tarjetas blancas «soft» sobre gris-blanco).
+ * En oscuro las superficies siguen planas.
+ */
+export const cardShadow = isLightTheme
+  ? '0 1px 2px rgba(28,26,23,0.05), 0 8px 24px rgba(28,26,23,0.06)'
+  : 'none';
+export const cardShadowHover = isLightTheme
+  ? '0 1px 2px rgba(28,26,23,0.06), 0 12px 32px rgba(28,26,23,0.09)'
+  : 'none';
 
 /** Sin degradados: se conservan las claves como planos para compatibilidad. */
 export const gradients = {
@@ -455,9 +470,9 @@ export const gradients = {
   logo: 'none',
   logoToPrimary: 'none',
   hero: colors.background.default,
-  heroOverlay: isLightTheme ? 'rgba(244, 244, 242, 0.6)' : 'rgba(0, 0, 0, 0.6)',
+  heroOverlay: isLightTheme ? 'rgba(241, 240, 237, 0.6)' : 'rgba(0, 0, 0, 0.6)',
   overlay: isLightTheme ? 'rgba(0, 0, 0, 0.32)' : 'rgba(0, 0, 0, 0.72)',
-  overlayLight: isLightTheme ? 'rgba(244, 244, 242, 0.92)' : 'rgba(0, 0, 0, 0.92)',
+  overlayLight: isLightTheme ? 'rgba(241, 240, 237, 0.92)' : 'rgba(0, 0, 0, 0.92)',
 };
 
 export const authBackgroundGradients: Record<string, string> = {

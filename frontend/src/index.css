@@ -69,14 +69,14 @@ html[data-theme='light'] {
 }
 html[data-theme='light'] body {
   color: #161616;
-  background-color: #f4f4f2;
+  background-color: #f1f0ed;
 }
 html[data-theme='light'] ::selection {
   background: #111111;
   color: #ffffff;
 }
 html[data-theme='light'] ::-webkit-scrollbar-track {
-  background: #f4f4f2;
+  background: #f1f0ed;
 }
 html[data-theme='light'] ::-webkit-scrollbar-thumb {
   background: #c9c9c5;
@@ -142,6 +142,16 @@ html[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
 @keyframes cwp-bar-grow {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
+}
+
+@keyframes cwp-dot-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes cwp-bar-rise {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
 }
 
 @keyframes cwp-pulse-ring {

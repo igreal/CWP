@@ -3,7 +3,7 @@
  */
 
 import { Theme } from '@mui/material/styles';
-import { fontSizePx, control } from './designTokens';
+import { cardShadow, cardShadowHover, fontSizePx, control, isLightTheme } from './designTokens';
 
 export const getAccentColor = (theme: Theme) => theme.custom.colors.accent.main;
 
@@ -27,11 +27,12 @@ export const getLogoPath = (
 };
 
 export const createCardStyles = (theme: Theme) => ({
-  borderRadius: `${control.radiusPanel}px`,
-  boxShadow: theme.shadows[1],
+  borderRadius: `${isLightTheme ? control.radiusCard : control.radiusPanel}px`,
+  boxShadow: cardShadow,
   border: `1px solid ${theme.custom.colors.border?.subtle ?? theme.custom.colors.neutral.main}`,
   '&:hover': {
     borderColor: theme.custom.colors.neutral.dark,
+    boxShadow: cardShadowHover,
   },
 });
 
