@@ -16,8 +16,8 @@ if _url.startswith("mssql"):
 engine = create_engine(
     _url,
     pool_pre_ping=True,
-    pool_size=5,
-    max_overflow=10,
+    pool_size=8,
+    max_overflow=12,
     echo=False,
     **_engine_kwargs,
 )

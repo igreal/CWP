@@ -41,6 +41,7 @@ from datetime import datetime, timedelta
 from typing import Any, Optional
 
 from sqlalchemy import func, or_, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -185,16 +186,22 @@ def channels_for_agent(db: Session, agent: Agent) -> list[BusChannel]:
     return [c for c in db.query(BusChannel).order_by(BusChannel.slug).all() if agent.slug in (c.subscribers or [])]
 
 
-def _thread_messages(db: Session, thread_id: str) -> list[BusMessage]:
-    return db.query(BusMessage).filter(BusMessage.thread_id == thread_id).order_by(BusMessage.created_at).all()
+def _thread_rows(db: Session, thread_id: str):
+    """(sender_session_id, deliveries) de todo el hilo — sin cargar cuerpos de hasta 20k."""
+    return (
+        db.query(BusMessage.sender_session_id, BusMessage.deliveries)
+        .filter(BusMessage.thread_id == thread_id)
+        .order_by(BusMessage.created_at)
+        .all()
+    )
 
 
 def thread_sessions(db: Session, thread_id: str) -> list[str]:
     out: list[str] = []
-    for m in _thread_messages(db, thread_id):
-        if m.sender_session_id and str(m.sender_session_id) not in out:
-            out.append(str(m.sender_session_id))
-        for d in m.deliveries or []:
+    for sender_session_id, deliveries in _thread_rows(db, thread_id):
+        if sender_session_id and str(sender_session_id) not in out:
+            out.append(str(sender_session_id))
+        for d in deliveries or []:
             if d.get("sesion") and d["sesion"] not in out:
                 out.append(d["sesion"])
     return out
@@ -285,10 +292,21 @@ def publish(
             raise BusError("Los canales son internos del departamento: escribe a un agente de otro departamento")
 
     chan: Optional[BusChannel] = None
+    sala_mod: str | None = None
     if channel:
         chan = get_channel(db, channel)
         if chan is None:
             raise BusError(f"No existe el canal «{channel}»")
+        from app.services.sala_service import room_for_channel, sala_data
+
+        # Si el canal pertenece a una sala de discusión, todo mensaje lleva su contexto
+        # y la moderadora reparte el debate (los broadcasts de la mesa solo la despiertan a ella).
+        room = room_for_channel(db, chan.slug)
+        if room is not None:
+            sala_mod = room.moderador_slug
+            merged = dict(data or {})
+            merged["sala"] = sala_data(room)
+            data = merged
     target_agent: Optional[Agent] = None
     if recipient:
         if target_dept is not None:
@@ -309,6 +327,11 @@ def publish(
         recipients = [target_agent]
     else:
         slugs = [s for s in (chan.subscribers or []) if not (sender_agent and s == sender_agent.slug)]
+        # Sala de discusión: la moderadora reparte el debate. Un broadcast de un miembro
+        # o de la persona solo despierta a la moderadora (evita réplicas en cadena N×N);
+        # el broadcast de la moderadora llega a toda la mesa.
+        if sala_mod and (sender_agent is None or sender_agent.slug != sala_mod):
+            slugs = [s for s in slugs if s == sala_mod]
         recipients = db.query(Agent).filter(Agent.slug.in_(slugs)).all() if slugs else []
 
     now = _now()
@@ -360,7 +383,19 @@ def publish(
         msg.status = MSG_PENDING_APPROVAL
         _log(msg, "pendiente de aprobación", "CWP", f"El canal «{chan.slug}» requiere aprobación")
     db.add(msg)
-    db.flush()
+    # El código se calcula con MAX()+1 y es único por empresa: si dos procesos
+    # (backend + worker) publican a la vez pueden colisionar en el flush; se reintenta.
+    for _ in range(4):
+        try:
+            with db.begin_nested():
+                db.flush()
+            break
+        except IntegrityError as exc:
+            if "uq_bus_messages_tenant_code" not in str(exc):
+                raise
+            msg.code = _next_code(db)
+    else:
+        raise BusError("No se pudo reservar un código de mensaje único")
 
     if target_dept is not None and msg.status == MSG_PENDING_APPROVAL:
         from app.core.tenancy import department_scope
@@ -733,8 +768,8 @@ def _session_for(db: Session, msg: BusMessage, agent: Agent, user: User):
     from app.models.conversation import ConversationMessage, ConversationSession
     from app.services.agent_chat_helpers import build_welcome_html
 
-    for m in reversed(_thread_messages(db, msg.thread_id)):
-        for d in m.deliveries or []:
+    for _sender_session_id, deliveries in reversed(_thread_rows(db, msg.thread_id)):
+        for d in deliveries or []:
             if d.get("agente") == agent.slug and d.get("sesion"):
                 s = db.get(ConversationSession, d["sesion"])
                 if s is not None:
@@ -764,6 +799,16 @@ def delivery_prompt(db: Session, msg: BusMessage, agent: Agent) -> str:
         orig = db.get(BusMessage, msg.reply_to_id)
         if orig is not None:
             parts.append(f"Es la respuesta a tu mensaje {orig.code}: «{orig.body[:1500]}»")
+    sala = msg.data.get("sala") if isinstance(msg.data, dict) else None
+    if sala:
+        parts.append(
+            "Este mensaje pertenece a una sala de discusión: el lienzo de esta sesión está conectado "
+            "al documento compartido de la sala — artefacto_listar/leer/actualizar actúan sobre él; "
+            "no crees artefactos nuevos. "
+            "La sala la modera la moderadora: los mensajes al canal los recoge ella y reparte el debate. "
+            "Interviene solo si aportas a la pregunta abierta o te citan; puedes seguir el canal con "
+            "leer_mensajes. Si no tienes nada que añadir, termina sin publicar."
+        )
     expects = msg.kind in ("pregunta", "instruccion") and msg.sender_kind == "agente"
     parts.append(
         "Actúa según tu misión, tus reglas y tus herramientas. "
@@ -800,16 +845,21 @@ def deliver_one(db: Session, msg: BusMessage, agent: Agent) -> str:
     if user is None:
         raise BusError("No hay ninguna persona activa responsable del agente")
     session = _session_for(db, msg, agent, user)
-    deliveries = [dict(d) for d in msg.deliveries or []]
+    # Escritura bajo FOR UPDATE + populate_existing: con entregas en paralelo varios
+    # procesos actualizan la misma columna deliveries; sin lock y sin releer la fila
+    # el último commit pisa a los demás.
+    locked = db.query(BusMessage).filter(BusMessage.id == msg.id).populate_existing().with_for_update().one()
+    deliveries = [dict(d) for d in locked.deliveries or []]
     for d in deliveries:
         if d.get("agente") == agent.slug:
             d["sesion"] = str(session.id)
-    msg.deliveries = deliveries
+    locked.deliveries = deliveries
     db.commit()
     db.refresh(session)
     started = _now()
+    sala = msg.data.get("sala") if isinstance(msg.data, dict) else None
     token = current_delivery.set({"mensaje": str(msg.id), "codigo": msg.code, "hilo": msg.thread_id,
-                                  "agente": agent.slug})
+                                  "agente": agent.slug, "sala": sala})
     try:
         _, agent_msg, _ = send_message(db, session, user, delivery_prompt(db, msg, agent))
     finally:
@@ -826,6 +876,16 @@ def deliver_one(db: Session, msg: BusMessage, agent: Agent) -> str:
         raise BusError(last.detail or "El agente no pudo trabajar (modelo de IA no disponible)")
     text = _html_to_text(getattr(agent_msg, "content_html", "") or "")
     db.refresh(msg)
+    # Sala de discusión: la síntesis del moderador en su turno del bus también llega al chat.
+    if sala and text and agent.slug == sala.get("moderador"):
+        try:
+            from app.services.sala_service import note_to_chat
+
+            note_to_chat(db, sala, agent, text)
+            db.commit()
+        except Exception as exc:  # noqa: BLE001
+            db.rollback()
+            logger.info("No se pudo llevar la síntesis de la sala al chat", extra_data={"error": str(exc)})
     # Pregunta de otro agente sin respuesta explícita: su texto final es la respuesta.
     if (msg.kind == "pregunta" and msg.sender_kind == "agente" and text
             and not _agent_replied(db, msg, agent, started)):
@@ -846,59 +906,122 @@ def deliver_one(db: Session, msg: BusMessage, agent: Agent) -> str:
 
 def _execute(tenant_id: str, msg_id: str) -> None:
     from app.core.database import SessionLocal
-    from app.core.tenancy import tenant_scope
+    from app.core.tenancy import company_scope, tenant_scope
 
     try:
-        from app.core.tenancy import company_scope
-
-        with tenant_scope(tenant_id), company_scope():
-            db = SessionLocal()
-            try:
+        db = SessionLocal()
+        try:
+            with tenant_scope(tenant_id), company_scope():
                 msg = db.get(BusMessage, msg_id)
                 dept = message_department(msg) if msg is not None else None
-            finally:
-                db.close()
-        with tenant_scope(tenant_id, dept):
-            db = SessionLocal()
-            try:
-                msg = db.get(BusMessage, msg_id)
-                if msg is not None:
-                    run_message(db, msg)
-            except Exception as exc:  # noqa: BLE001
-                db.rollback()
-                logger.warning("Fallo entregando mensaje del bus", extra_data={"mensaje": msg_id, "error": str(exc)})
-            finally:
-                db.close()
+            if msg is not None:
+                with tenant_scope(tenant_id, dept):
+                    msg = db.get(BusMessage, msg_id)
+                    if msg is not None:
+                        run_message(db, msg)
+        except Exception as exc:  # noqa: BLE001
+            db.rollback()
+            logger.warning("Fallo entregando mensaje del bus", extra_data={"mensaje": msg_id, "error": str(exc)})
+        finally:
+            db.close()
     finally:
         with _inflight_lock:
             _inflight.discard(msg_id)
 
 
+def _mark_delivery(db: Session, msg_id: str, slug: str | None, result: dict[str, Any]) -> None:
+    """Marca la entrega de `slug` con `result` bajo FOR UPDATE (seguro con entregas
+    en paralelo sobre la misma fila)."""
+    locked = db.query(BusMessage).filter(BusMessage.id == msg_id).populate_existing().with_for_update().one()
+    deliveries = []
+    for x in locked.deliveries or []:
+        x = dict(x)
+        if x.get("agente") == slug:
+            x.update(result)
+            x["intentos"] = int(x.get("intentos") or 0) + 1
+            x["en"] = _iso(_now())
+        deliveries.append(x)
+    locked.deliveries = deliveries
+    db.commit()
+
+
+# Pool aparte para el fan-out de entregas de un mismo mensaje: run_message espera
+# a estas futuras desde _executor; compartir pool podría agotar los hilos y
+# bloquearse a sí mismo.
+_delivery_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="cwp-bus-dlv")
+
+
+def _deliver_isolated(tid: str, dept: str | None, msg_id: str, slug: str | None) -> None:
+    """Una entrega en sesión propia (fan-out paralelo de un mismo mensaje)."""
+    from app.core.database import SessionLocal
+    from app.core.tenancy import tenant_scope
+
+    with tenant_scope(tid, dept):
+        db = SessionLocal()
+        try:
+            msg = db.get(BusMessage, msg_id)
+            agent = db.query(Agent).filter(Agent.slug == slug).first() if msg is not None else None
+            try:
+                if msg is None:
+                    raise BusError("El mensaje ya no existe")
+                if agent is None:
+                    raise BusError(f"El agente {slug} ya no existe")
+                text = deliver_one(db, msg, agent)
+                result: dict[str, Any] = {"estado": "procesado", "resultado": (text or "")[:4000], "error": None}
+            except Exception as exc:  # noqa: BLE001
+                db.rollback()
+                result = {"estado": "error", "error": str(exc)[:1000]}
+            _mark_delivery(db, msg_id, slug, result)
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
+
+
 def run_message(db: Session, msg: BusMessage) -> BusMessage:
     """Entrega un mensaje ya reclamado (estado «entregando») a sus destinatarios pendientes."""
     pending = [d for d in (msg.deliveries or []) if d.get("estado") in ("pendiente", "error")]
-    for d in pending:
-        agent = db.query(Agent).filter(Agent.slug == d.get("agente")).first()
-        result: dict[str, Any] = {}
-        try:
-            if agent is None:
-                raise BusError(f"El agente {d.get('agente')} ya no existe")
-            text = deliver_one(db, msg, agent)
-            result = {"estado": "procesado", "resultado": (text or "")[:4000], "error": None}
-        except Exception as exc:  # noqa: BLE001
-            db.rollback()
-            result = {"estado": "error", "error": str(exc)[:1000]}
+    if len(pending) > 1:
+        # Broadcast: cada destinatario es un turno independiente — se entregan en
+        # paralelo, cada uno en su sesión y ocupando su ranura de ejecución.
+        from app.core.tenancy import require_tenant_id
+        from app.services.runtime_quota import run_in_slot
+
+        tid = require_tenant_id()
+        dept = message_department(msg)
+        futs = [
+            _delivery_pool.submit(
+                contextvars.copy_context().run,
+                run_in_slot,
+                tid,
+                _deliver_isolated,
+                tid,
+                dept,
+                str(msg.id),
+                d.get("agente"),
+            )
+            for d in pending
+        ]
+        for f in futs:
+            try:
+                f.result()
+            except Exception as exc:  # noqa: BLE001 — _deliver_isolated ya anota el fallo
+                logger.warning("Entrega paralela falló", extra_data={"mensaje": msg.code, "error": str(exc)})
         db.refresh(msg)
-        deliveries = []
-        for x in msg.deliveries or []:
-            x = dict(x)
-            if x.get("agente") == d.get("agente"):
-                x.update(result)
-                x["intentos"] = int(x.get("intentos") or 0) + 1
-                x["en"] = _iso(_now())
-            deliveries.append(x)
-        msg.deliveries = deliveries
-        db.commit()
+    else:
+        for d in pending:
+            agent = db.query(Agent).filter(Agent.slug == d.get("agente")).first()
+            result: dict[str, Any] = {}
+            try:
+                if agent is None:
+                    raise BusError(f"El agente {d.get('agente')} ya no existe")
+                text = deliver_one(db, msg, agent)
+                result = {"estado": "procesado", "resultado": (text or "")[:4000], "error": None}
+            except Exception as exc:  # noqa: BLE001
+                db.rollback()
+                result = {"estado": "error", "error": str(exc)[:1000]}
+            _mark_delivery(db, str(msg.id), d.get("agente"), result)
 
     db.refresh(msg)
     if msg.status != MSG_DELIVERING:  # una persona lo canceló mientras tanto
@@ -947,34 +1070,44 @@ def _submit(tenant_id: str, msg_id: str) -> bool:
     return True
 
 
+_SWEEP_EVERY_S = 30.0
+_last_sweep = 0.0
+
+
 def dispatch_pending(db: Session, now: datetime | None = None, *, limit: int = 10) -> int:
     """Ticker / señal de Redis (por empresa): caduca, recupera colgados y lanza la cola."""
     from app.core.tenancy import require_tenant_id
 
     tid = require_tenant_id()
     now = now or _now()
-    expired = (
-        db.query(BusMessage)
-        .filter(BusMessage.status.in_((MSG_QUEUED, MSG_HELD, MSG_PENDING_APPROVAL)),
-                BusMessage.expires_at.isnot(None), BusMessage.expires_at < now)
-        .all()
-    )
-    for m in expired:
-        m.status = MSG_EXPIRED
-        _log(m, "caducado", "CWP")
-    stale = (
-        db.query(BusMessage)
-        .filter(BusMessage.status == MSG_DELIVERING, BusMessage.updated_at < now - STALE_AFTER)
-        .all()
-    )
-    for m in stale:
-        with _inflight_lock:
-            busy = str(m.id) in _inflight
-        if not busy:
-            m.status = MSG_QUEUED
-            _log(m, "recuperado", "CWP", "La entrega se quedó colgada; se reintenta")
-    if expired or stale:
-        db.commit()
+    # Caducar/recuperar cuesta dos barridos por llamada; con una señal por mensaje
+    # se repetirían en bucle. Bastan unas veces por minuto (la caducidad es en segundos
+    # y lo colgado en minutos).
+    global _last_sweep
+    if time.monotonic() - _last_sweep >= _SWEEP_EVERY_S:
+        _last_sweep = time.monotonic()
+        expired = (
+            db.query(BusMessage)
+            .filter(BusMessage.status.in_((MSG_QUEUED, MSG_HELD, MSG_PENDING_APPROVAL)),
+                    BusMessage.expires_at.isnot(None), BusMessage.expires_at < now)
+            .all()
+        )
+        for m in expired:
+            m.status = MSG_EXPIRED
+            _log(m, "caducado", "CWP")
+        stale = (
+            db.query(BusMessage)
+            .filter(BusMessage.status == MSG_DELIVERING, BusMessage.updated_at < now - STALE_AFTER)
+            .all()
+        )
+        for m in stale:
+            with _inflight_lock:
+                busy = str(m.id) in _inflight
+            if not busy:
+                m.status = MSG_QUEUED
+                _log(m, "recuperado", "CWP", "La entrega se quedó colgada; se reintenta")
+        if expired or stale:
+            db.commit()
     paused = {c.slug for c in db.query(BusChannel).filter(BusChannel.paused.is_(True)).all()}
     q = db.query(BusMessage).filter(BusMessage.status == MSG_QUEUED)
     rows = q.order_by(BusMessage.created_at).limit(200).all()

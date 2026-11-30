@@ -7,6 +7,19 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    build: {
+      rollupOptions: {
+        output: {
+          // Vendors estables en chunks propios: se cachean entre despliegues
+          // (su hash no cambia con cada build) y el entry queda solo con código app.
+          manualChunks: {
+            'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+            'vendor-mui': ['@mui/material', '@emotion/react', '@emotion/styled'],
+            'vendor-icons': ['@phosphor-icons/react'],
+          },
+        },
+      },
+    },
     test: {
       environment: 'node',
       include: ['src/**/*.test.ts'],

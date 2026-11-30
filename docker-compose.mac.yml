@@ -21,3 +21,12 @@ services:
       LLM_PROVIDER: cloud
       LLM_REQUEST_TIMEOUT_S: ${LLM_REQUEST_TIMEOUT_S:-120}
       LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
+
+  # Odoo y su conector quedan fuera del despliegue de PRE en el Mac (ahorra ~3,5 GB
+  # y dos contenedores). Para reactivarlos: `dc --profile odoo up -d`.
+  odoo:
+    profiles: ["odoo"]
+  odoo-db:
+    profiles: ["odoo"]
+  mcp-odoo:
+    profiles: ["odoo"]

@@ -68,6 +68,13 @@ import { normalizeDashboardSummary } from '../utils/dashboardSummary';
 import { dropJsonContentTypeForFormData } from '../utils/formDataRequest';
 
 import type { CollabTicket, DepartmentApp, OfficeConfig, ToolCallOutcome, UiResource, WorkspaceAction, WorkspaceApp, WorkspaceArtifact } from '../types/workspace';
+import type { SalaFeedItem, SalaPresetMember, SalaRoom } from '../types/sala';
+
+interface SalaPreset {
+  miembros: SalaPresetMember[];
+  moderador: string;
+}
+
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 /** Tope absoluto de una consulta con streaming activo (5 min). */
 const CHAT_STREAM_MAX_DURATION_MS = 300_000;
@@ -1170,6 +1177,52 @@ class ApiService {
   async getChatUsage(sessionId: string): Promise<ChatUsage> {
     const { data } = await this.api.get(`/inbox/sessions/${sessionId}/usage`, { timeout: 30_000 });
     return data;
+  }
+
+  // ── CWP10 · Salas de discusión (enjambre + documento) ──
+  async getSalaPreset(): Promise<SalaPreset> {
+    const { data } = await this.api.get('/salas/preset');
+    return data;
+  }
+
+  async createSala(body: {
+    titulo?: string;
+    moderador?: string;
+    miembros?: string[];
+    modo?: string;
+    kit?: string;
+  }): Promise<SalaRoom> {
+    const { data } = await this.api.post('/salas', body, { timeout: 60_000 });
+    return data.sala;
+  }
+
+  async listSalas(): Promise<SalaRoom[]> {
+    const { data } = await this.api.get('/salas');
+    return data.salas;
+  }
+
+  async getSala(roomId: string): Promise<SalaRoom> {
+    const { data } = await this.api.get(`/salas/${roomId}`);
+    return data.sala;
+  }
+
+  async getSalaFeed(roomId: string): Promise<SalaFeedItem[]> {
+    const { data } = await this.api.get(`/salas/${roomId}/feed`);
+    return data.mensajes;
+  }
+
+  async sendSalaMessage(roomId: string, texto: string, para?: string): Promise<void> {
+    await this.api.post(`/salas/${roomId}/mensajes`, { texto, para: para ?? null });
+  }
+
+  async setSalaStatus(roomId: string, cerrada: boolean): Promise<SalaRoom> {
+    const { data } = await this.api.post(`/salas/${roomId}/${cerrada ? 'cerrar' : 'reabrir'}`, {});
+    return data.sala;
+  }
+
+  async setSalaMember(roomId: string, slug: string, activo: boolean): Promise<SalaRoom> {
+    const { data } = await this.api.patch(`/salas/${roomId}/miembros/${slug}`, { activo });
+    return data.sala;
   }
 
   // ── CWP10 · Agent Workspace (lienzo, pantallas MCP Apps, confirmación) ──

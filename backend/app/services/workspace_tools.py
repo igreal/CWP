@@ -150,25 +150,50 @@ def _json(data: dict[str, Any]) -> str:
     return json.dumps(data, ensure_ascii=False, default=str)
 
 
+def _canvas_session(db: Session, session: Any) -> Any:
+    """Lienzo efectivo: en una entrega del bus de una sala de discusión, los artefactos
+    son los de la sesión de la sala (el documento compartido), no los de la sesión-hilo
+    del agente que atiende el mensaje."""
+    try:
+        from app.services.agent_bus import current_delivery
+        from app.models.conversation import ConversationSession
+
+        sala = ((current_delivery.get() or {}).get("sala") or {})
+        sid = sala.get("session_id")
+        if sid:
+            s = db.get(ConversationSession, sid)
+            if s is not None:
+                return s
+    except Exception:  # noqa: BLE001 — sin sala, el lienzo es el de la propia sesión
+        pass
+    return session
+
+
+def _actor(agent: Any) -> str:
+    from app.services.workspace_service import ACTOR_AGENT
+
+    return f"agent:{agent.slug}" if agent is not None and getattr(agent, "slug", None) else ACTOR_AGENT
+
+
 def _office_write(db: Session, session: Any, artifact: Any, contenido: str, replace_fn, *,
-                  base_version: int | None = None, title: Any = None) -> Any:
+                  base_version: int | None = None, title: Any = None, author: str) -> Any:
     """Escribe en un artefacto Office: texto → binario (docx/xlsx/pptx) → nueva versión."""
     from app.services.office_build import build_office_bytes
-    from app.services.workspace_service import ACTOR_AGENT, WorkspaceError
+    from app.services.workspace_service import WorkspaceError
 
     try:
         blob = build_office_bytes(artifact.kind, contenido)
     except Exception as exc:
         raise WorkspaceError(f"No se pudo generar el {artifact.kind}: {exc}", 400)
-    a = replace_fn(db, session, artifact, content=blob, author=ACTOR_AGENT, base_version=base_version)
+    a = replace_fn(db, session, artifact, content=blob, author=author, base_version=base_version)
     if title and str(title).strip():
         a.title = str(title).strip()[:200]
     return a
 
 
-def _office_update(db: Session, session: Any, args: dict[str, Any]) -> dict[str, Any]:
+def _office_update(db: Session, session: Any, args: dict[str, Any], *, author: str) -> dict[str, Any]:
     from app.services.conversation_file_service import get_conversation_file, load_conversation_file_content
-    from app.services.workspace_service import ACTOR_AGENT, artifact_out, get_artifact
+    from app.services.workspace_service import artifact_out, get_artifact
     from app.services.workspace_office import replace_office_file
 
     a = get_artifact(db, session, str(args.get("id_artefacto")))
@@ -176,15 +201,14 @@ def _office_update(db: Session, session: Any, args: dict[str, Any]) -> dict[str,
     if cf is None:
         return {"ok": False, "error": "id_fichero no es un fichero de esta conversación"}
     base = args.get("version_base")
-    replace_office_file(db, session, a, content=load_conversation_file_content(cf), author=ACTOR_AGENT,
+    replace_office_file(db, session, a, content=load_conversation_file_content(cf), author=author,
                         base_version=int(base) if base is not None else None)
     db.commit()
     return {"ok": True, "artefacto": artifact_out(a, with_content=False)}
 
 
-def execute_workspace_tool(db: Session, name: str, args: dict[str, Any], *, session: Any) -> str:
+def execute_workspace_tool(db: Session, name: str, args: dict[str, Any], *, session: Any, agent: Any = None) -> str:
     from app.services.workspace_service import (
-        ACTOR_AGENT,
         WorkspaceError,
         artifact_out,
         create_artifact,
@@ -195,6 +219,8 @@ def execute_workspace_tool(db: Session, name: str, args: dict[str, Any], *, sess
 
     if session is None:
         return _json({"ok": False, "error": "El lienzo solo existe dentro de una conversación."})
+    session = _canvas_session(db, session)
+    author = _actor(agent)
     if name == T_PANTALLA:
         from app.services.a2ui import A2uiError, a2ui_block, validate_surface
 
@@ -226,23 +252,37 @@ def execute_workspace_tool(db: Session, name: str, args: dict[str, Any], *, sess
                     out["nota"] = f"No se pudo extraer el contenido del fichero Office: {exc}"
             return _json({"ok": True, "artefacto": out})
         if name == T_CREAR:
+            from app.services.agent_bus import current_delivery
+            from app.services.sala_service import room_for_session
+
+            sala = ((current_delivery.get() or {}).get("sala") or {})
+            doc_id = sala.get("artefacto")
+            if not doc_id:
+                room = room_for_session(db, str(session.id))
+                if room is not None and room.doc_artifact_id:
+                    doc_id = str(room.doc_artifact_id)
+            if doc_id:
+                return _json({"ok": False,
+                              "error": "La sala tiene un único documento compartido: no crees artefactos "
+                                       f"nuevos, actualízalo con {T_ACTUALIZAR} (id_artefacto={doc_id})."})
             kind = str(args.get("tipo") or "markdown")
             if args.get("id_fichero") or kind in OFFICE_KINDS:
                 from app.services.workspace_office import create_office_artifact, replace_office_file
 
-                a = create_office_artifact(db, session, author=ACTOR_AGENT, kind=kind,
+                a = create_office_artifact(db, session, author=author, kind=kind,
                                            file_id=args.get("id_fichero"), title=args.get("titulo"))
                 if args.get("contenido") and not args.get("id_fichero"):
-                    a = _office_write(db, session, a, str(args["contenido"]), replace_office_file)
+                    a = _office_write(db, session, a, str(args["contenido"]), replace_office_file,
+                                      author=author)
             else:
                 a = create_artifact(db, session, title=str(args.get("titulo") or ""), kind=kind,
-                                    content=str(args.get("contenido") or ""), author=ACTOR_AGENT)
+                                    content=str(args.get("contenido") or ""), author=author)
             db.commit()
             return _json({"ok": True, "artefacto": artifact_out(a, with_content=False)})
         if name == T_ACTUALIZAR:
             base = args.get("version_base")
             if args.get("id_fichero"):
-                return _json(_office_update(db, session, args))
+                return _json(_office_update(db, session, args, author=author))
             if args.get("contenido") is None and args.get("operaciones") is None:
                 return _json({"ok": False, "error": "Falta contenido u operaciones (o id_fichero si el artefacto es Office)."})
             a = get_artifact(db, session, str(args.get("id_artefacto")))
@@ -259,17 +299,17 @@ def execute_workspace_tool(db: Session, name: str, args: dict[str, Any], *, sess
                         blob, done = apply_office_ops(a.kind, load_conversation_file_content(cf), args["operaciones"])
                     except Exception as exc:
                         return _json({"ok": False, "error": f"Operación no aplicada (nada se guardó): {exc}"})
-                    a = replace_office_file(db, session, a, content=blob, author=ACTOR_AGENT,
+                    a = replace_office_file(db, session, a, content=blob, author=author,
                                             base_version=int(base) if base is not None else None)
                     db.commit()
                     return _json({"ok": True, "aplicadas": done, "artefacto": artifact_out(a, with_content=False)})
                 a = _office_write(db, session, a, str(args.get("contenido") or ""), replace_office_file,
                                   base_version=int(base) if base is not None else None,
-                                  title=args.get("titulo"))
+                                  title=args.get("titulo"), author=author)
                 db.commit()
                 return _json({"ok": True, "artefacto": artifact_out(a, with_content=False)})
             a = update_artifact(db, session, str(args.get("id_artefacto")), content=str(args.get("contenido") or ""),
-                                base_version=int(base) if base is not None else None, author=ACTOR_AGENT,
+                                base_version=int(base) if base is not None else None, author=author,
                                 title=args.get("titulo"))
             db.commit()
             return _json({"ok": True, "artefacto": artifact_out(a, with_content=False)})

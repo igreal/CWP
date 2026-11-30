@@ -7,36 +7,45 @@ import { ConsolaLayout } from './components/ConsolaLayout';
 import { LoginPage } from './pages/LoginPage';
 import { RecoverPasswordPage } from './pages/RecoverPasswordPage';
 import { SetupAdminPage } from './pages/SetupAdminPage';
-import { GeneradorPage } from './pages/GeneradorPage';
-import { AgentesPage } from './pages/AgentesPage';
-import { CapacidadesPage } from './pages/CapacidadesPage';
-import { ConocimientoPage } from './pages/ConocimientoPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { CicloVidaPage } from './pages/CicloVidaPage';
-import { GobiernoPage } from './pages/GobiernoPage';
-import { InboxPage } from './pages/InboxPage';
-import { ChatsPage } from './pages/ChatsPage';
-import { DepartmentAppsPage } from './pages/DepartmentAppsPage';
-import { RunPage } from './pages/RunPage';
-import { McpsPage } from './pages/McpsPage';
-import { UsuariosPage } from './pages/UsuariosPage';
-import { AuditoriaPage } from './pages/AuditoriaPage';
-import { MensajeriaPage } from './pages/MensajeriaPage';
-import { ConfigPage } from './pages/ConfigPage';
-import { OrganigramaPage } from './pages/OrganigramaPage';
-import { ProcesosPage } from './pages/ProcesosPage';
-import { EmpresaPage } from './pages/EmpresaPage';
-import { PlataformaPage } from './pages/PlataformaPage';
 import { AltaPage } from './pages/AltaPage';
-import { ProgramadasPage } from './pages/ProgramadasPage';
-import { ExpedientesPage } from './pages/ExpedientesPage';
-import { DescubrimientoPage } from './pages/DescubrimientoPage';
-import { TransformacionPage } from './pages/TransformacionPage';
-import { DepartamentosPage } from './pages/DepartamentosPage';
-import { ConstelacionPage } from './pages/ConstelacionPage';
-import { MisDocumentosPage } from './pages/MisDocumentosPage';
 import { platformApi } from './services/platformApi';
 import { useAuth } from './contexts/AuthContext';
+
+// Cada página de la consola viaja en su propio chunk: el bundle inicial solo carga
+// el shell y la página visitada.
+function lazyPage<T, K extends keyof T>(factory: () => Promise<T>, name: K) {
+  return React.lazy(async () => ({ default: (await factory())[name] as unknown as React.ComponentType }));
+}
+
+const GeneradorPage = lazyPage(() => import('./pages/GeneradorPage'), 'GeneradorPage');
+const AgentesPage = lazyPage(() => import('./pages/AgentesPage'), 'AgentesPage');
+const CapacidadesPage = lazyPage(() => import('./pages/CapacidadesPage'), 'CapacidadesPage');
+const ConocimientoPage = lazyPage(() => import('./pages/ConocimientoPage'), 'ConocimientoPage');
+const DashboardPage = lazyPage(() => import('./pages/DashboardPage'), 'DashboardPage');
+const CicloVidaPage = lazyPage(() => import('./pages/CicloVidaPage'), 'CicloVidaPage');
+const GobiernoPage = lazyPage(() => import('./pages/GobiernoPage'), 'GobiernoPage');
+const InboxPage = lazyPage(() => import('./pages/InboxPage'), 'InboxPage');
+const ChatsPage = lazyPage(() => import('./pages/ChatsPage'), 'ChatsPage');
+const DepartmentAppsPage = lazyPage(() => import('./pages/DepartmentAppsPage'), 'DepartmentAppsPage');
+const RunPage = lazyPage(() => import('./pages/RunPage'), 'RunPage');
+const McpsPage = lazyPage(() => import('./pages/McpsPage'), 'McpsPage');
+const UsuariosPage = lazyPage(() => import('./pages/UsuariosPage'), 'UsuariosPage');
+const AuditoriaPage = lazyPage(() => import('./pages/AuditoriaPage'), 'AuditoriaPage');
+const MensajeriaPage = lazyPage(() => import('./pages/MensajeriaPage'), 'MensajeriaPage');
+const ConfigPage = lazyPage(() => import('./pages/ConfigPage'), 'ConfigPage');
+const OrganigramaPage = lazyPage(() => import('./pages/OrganigramaPage'), 'OrganigramaPage');
+const ProcesosPage = lazyPage(() => import('./pages/ProcesosPage'), 'ProcesosPage');
+const EmpresaPage = lazyPage(() => import('./pages/EmpresaPage'), 'EmpresaPage');
+const PlataformaPage = lazyPage(() => import('./pages/PlataformaPage'), 'PlataformaPage');
+const ProgramadasPage = lazyPage(() => import('./pages/ProgramadasPage'), 'ProgramadasPage');
+const ExpedientesPage = lazyPage(() => import('./pages/ExpedientesPage'), 'ExpedientesPage');
+const DescubrimientoPage = lazyPage(() => import('./pages/DescubrimientoPage'), 'DescubrimientoPage');
+const TransformacionPage = lazyPage(() => import('./pages/TransformacionPage'), 'TransformacionPage');
+const DepartamentosPage = lazyPage(() => import('./pages/DepartamentosPage'), 'DepartamentosPage');
+const ConstelacionPage = lazyPage(() => import('./pages/ConstelacionPage'), 'ConstelacionPage');
+const MisDocumentosPage = lazyPage(() => import('./pages/MisDocumentosPage'), 'MisDocumentosPage');
+const SalasPage = lazyPage(() => import('./pages/SalasPage'), 'SalasPage');
+const SalaPage = lazyPage(() => import('./pages/SalaPage'), 'SalaPage');
 
 const DevCiclosPage = import.meta.env.DEV
   ? React.lazy(() => import('./pages/DevCiclosPage'))
@@ -114,6 +123,8 @@ export default function App() {
             <Route path="inbox/chats/:chatId" element={<ChatRedirect />} />
             <Route path="chats" element={<TabGuard tab="inbox"><ChatsPage /></TabGuard>} />
             <Route path="chats/:chatId" element={<TabGuard tab="inbox"><ChatsPage /></TabGuard>} />
+            <Route path="salas" element={<TabGuard tab="inbox"><SalasPage /></TabGuard>} />
+            <Route path="salas/:salaId" element={<TabGuard tab="inbox"><SalaPage /></TabGuard>} />
             <Route path="apps" element={<TabGuard tab="inbox"><DepartmentAppsPage /></TabGuard>} />
             <Route path="expedientes" element={<TabGuard tab="inbox"><ExpedientesPage /></TabGuard>} />
             <Route path="expedientes/:caseId" element={<TabGuard tab="inbox"><ExpedientesPage /></TabGuard>} />

@@ -1,3 +1,4 @@
+import React from 'react';
 import { Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Avatar,
@@ -278,7 +279,9 @@ export function ConsolaLayout() {
           pb: isMobile ? `${BOTTOM_NAV_H + 8}px` : 0,
         }}
       >
-        <Outlet />
+        <React.Suspense fallback={null}>
+          <Outlet />
+        </React.Suspense>
       </Box>
     </Box>
   );

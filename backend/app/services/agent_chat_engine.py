@@ -562,6 +562,22 @@ def _run_tool_call(
     return tc.id, tool_content, trace_label, ctx_hint, denied
 
 
+def _release_db_during_wait(db: Session | None) -> None:
+    """Suelta la conexión del pool antes de una espera de red larga (LLM).
+
+    La sesión retiene la conexión mientras haya una transacción abierta, y una
+    llamada al modelo puede tardar decenas de segundos con la conexión parada.
+    Al terminar el commit, la conexión vuelve al pool y la siguiente consulta
+    toma otra (o la misma).
+    """
+    if db is None:
+        return
+    try:
+        db.commit()
+    except Exception:  # noqa: BLE001
+        db.rollback()
+
+
 def _iter_blocking_with_keepalives(
     fn: Callable[[], Any],
     *,
@@ -803,6 +819,14 @@ def _prepare_chat_turn(
         messages[0]["content"] += "\n\n" + _lazy_prompt_section(len(lazy_catalog))
     if session is not None:
         messages[0]["content"] += "\n\n" + workspace_prompt_section()
+        try:
+            from app.services.sala_service import sala_prompt_section
+
+            sala_sec = sala_prompt_section(db, session)
+            if sala_sec:
+                messages[0]["content"] += "\n\n" + sala_sec
+        except Exception as exc:  # noqa: BLE001 — sin sala, el chat funciona igual
+            logger.info("Sin sección de sala para el prompt", extra_data={"error": str(exc)})
 
     completion_kwargs: dict[str, Any] = {
         "temperature": 0.2,
@@ -840,6 +864,7 @@ def _iter_chat_llm(ctx: _ChatCtx, round_idx: int) -> Iterator[tuple[str, Any]]:
         "llm_start",
         {"round": round_idx + 1, "message": "Razonando y decidiendo qué fuentes consultar…"},
     )
+    _release_db_during_wait(ctx.db)
     response = None
     for kind, payload in _iter_blocking_with_keepalives(
         lambda: _chat_completion_with_retry(
@@ -996,7 +1021,7 @@ def _run_internal_tool_call(ctx: _ChatCtx, tc: Any) -> tuple[str, Any]:
             session_id=str(ctx.session_id) if ctx.session_id else None,
         )
     elif tool_name in WORKSPACE_TOOL_NAMES:
-        tool_content = execute_workspace_tool(ctx.db, tool_name, args, session=ctx.session)
+        tool_content = execute_workspace_tool(ctx.db, tool_name, args, session=ctx.session, agent=ctx.agent)
         tool_content = _take_ui_block(ctx, tool_content)
     elif tool_name in CASE_TOOL_NAMES:
         tool_content = execute_case_tool(

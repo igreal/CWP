@@ -20,6 +20,7 @@ import { colors } from '../../theme/designTokens';
 const SAVE_DEBOUNCE_MS = 1500;
 const POLL_MS = 4000;
 const CONNECT_TIMEOUT_MS = 6000;
+const REMOTE_APPLY_IDLE_MS = 8000;
 
 function wsBase(url: string) {
   if (/^wss?:\/\//.test(url)) return url;
@@ -65,6 +66,7 @@ function CollabSurface({
   const [notice, setNotice] = useState('');
   const applyingRemote = useRef(false);
   const saveTimer = useRef<number>();
+  const lastLocalEdit = useRef(0);
 
   const isLeader = () => {
     const ids = [...provider.awareness.getStates().keys(), doc.clientID];
@@ -140,9 +142,13 @@ function CollabSurface({
       try {
         const a = await apiService.getWorkspaceArtifact(sessionId, artifact.id);
         const current = Number(meta.get('version') ?? 0);
-        if (a.version > current && !meta.get('dirty')) {
+        // Con cambios locales sin guardar se espera a que la persona esté quieta un rato;
+        // si el flag dirty quedara atascado (guardado fallido) el documento parecería congelado.
+        const idleFor = Date.now() - lastLocalEdit.current;
+        if (a.version > current && (!meta.get('dirty') || idleFor > REMOTE_APPLY_IDLE_MS)) {
           applyContent(a);
-          if (a.updated_by === 'agent') setNotice(`El agente ha actualizado el documento (v${a.version}).`);
+          if (String(a.updated_by ?? '').startsWith('agent'))
+            setNotice(`El enjambre ha actualizado el documento (v${a.version}).`);
         }
       } catch {
         /* sin red: se reintenta en la siguiente vuelta */
@@ -176,6 +182,7 @@ function CollabSurface({
           theme="light"
           onChange={() => {
             if (applyingRemote.current) return;
+            lastLocalEdit.current = Date.now();
             meta.set('dirty', true);
             window.clearTimeout(saveTimer.current);
             saveTimer.current = window.setTimeout(() => void saveRef.current(), SAVE_DEBOUNCE_MS);

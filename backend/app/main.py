@@ -14,6 +14,7 @@ from app.api import auth, admin, access, platform, inbox, audit, runs, knowledge
 from app.api import cases, integrations, public, scheduled, superadmin, tenant_admin
 from app.api import bandeja, discovery, messaging, departments, packages, generator
 from app.api import documents, workspace_db, setup, web_internal, lifecycle, governance, biblioteca
+from app.api import salas
 from app.api.internal_governance import internal as internal_governance
 
 logger = get_logger(__name__)
@@ -134,6 +135,7 @@ app.include_router(integrations.router, prefix="/api/tenant/integraciones", tags
 app.include_router(scheduled.router, prefix="/api/programadas", tags=["tareas programadas"])
 app.include_router(cases.router, prefix="/api/expedientes", tags=["expedientes"])
 app.include_router(bandeja.router, prefix="/api/bandeja", tags=["mi inbox · bandeja"])
+app.include_router(salas.router, prefix="/api/salas", tags=["salas de discusión"])
 app.include_router(messaging.router, prefix="/api/mensajeria", tags=["mensajería entre agentes"])
 # CWP 3.0 Spider
 app.include_router(discovery.router, prefix="/api/descubrimiento", tags=["spider · descubrimiento"])

@@ -93,5 +93,6 @@ from app.models.discovery import (  # noqa: E402
     DiscoveryVariant, TransformationEvaluation, TransformationProposal,
 )
 from app.models.agent_bus import AgentNotice, BusChannel, BusMessage  # noqa: E402,F401
+from app.models.sala import DiscussionRoom  # noqa: E402,F401
 from app.models.workspace import WorkspaceAction, WorkspaceArtifact, WorkspaceArtifactVersion  # noqa: E402,F401
 from app.models.department_app import DepartmentApp, DepartmentAppPref  # noqa: E402,F401

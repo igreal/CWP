@@ -2,7 +2,7 @@
  * Lienzo del agente (CWP10): pantallas MCP Apps y artefactos coeditables junto a la conversación.
  * Toda escritura pasa por el diálogo único de confirmación.
  */
-import { MutableRefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, MutableRefObject, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, ListItemText, Menu, MenuItem, Tab, Tabs, TextField, Tooltip, Typography } from '@mui/material';
 import { ArrowLineDown, ArrowsLeftRight, BookmarkSimple, Check, PencilSimple, Plus, Stamp, Trash, X } from '@phosphor-icons/react';
 import { apiService } from '../../services/api';
@@ -10,7 +10,10 @@ import { OFFICE_KINDS, OpenApp, WorkspaceAction, WorkspaceApp, WorkspaceArtifact
 import { colors } from '../../theme/designTokens';
 import { ConfirmActionDialog } from './ConfirmActionDialog';
 import { McpAppFrame } from './McpAppFrame';
-import { CollabArtifactEditor } from './CollabArtifactEditor';
+// El editor colaborativo (BlockNote, ~1.2MB) solo se descarga al abrir un artefacto.
+const CollabArtifactEditor = lazy(() =>
+  import('./CollabArtifactEditor').then((m) => ({ default: m.CollabArtifactEditor })),
+);
 import { OfficeArtifactEditor } from './OfficeArtifactEditor';
 import HtmlArtifactView from './HtmlArtifactView';
 import { HtmlAppFrame } from './HtmlAppFrame';
@@ -23,6 +26,8 @@ type Resolver = { resolve: (r: Record<string, unknown>) => void; reject: (e: Err
 export type EditorApi = { dirty: () => boolean; save: () => Promise<boolean> };
 
 function authorLabel(actor: string) {
+  if (actor === 'sala') return 'sala';
+  if (actor?.startsWith('agent:')) return actor.slice(6).replace(/^sala-/, '') || 'agente';
   return actor === 'agent' ? 'agente' : 'usuario';
 }
 
@@ -318,7 +323,7 @@ export function AgentWorkspace({
   };
 
   return (
-    <Box component="aside" aria-label="Lienzo del agente" sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0, borderLeft: `1px solid ${colors.border.subtle}`, bgcolor: colors.background.paper }}>
+    <Box component="aside" aria-label="Lienzo del agente" sx={{ display: 'flex', flexDirection: 'column', flex: 1, width: '100%', minWidth: 0, height: '100%', minHeight: 0, borderLeft: `1px solid ${colors.border.subtle}`, bgcolor: colors.background.paper }}>
       <Box sx={{ display: 'flex', alignItems: 'center', borderBottom: `1px solid ${colors.border.subtle}` }}>
         <Tabs value={tabValue} onChange={(_, v) => onActivate(v)} variant="scrollable" sx={{ flex: 1, minHeight: 40 }}>
           <Tab value={ARTIFACTS_TAB} label={`Artefactos (${artifacts.length})`} sx={{ minHeight: 40 }} />
@@ -544,33 +549,43 @@ export function AgentWorkspace({
               </Box>
             )}
 
-            {currentArtifact && OFFICE_KINDS.includes((currentArtifactObj?.kind ?? '') as never) ? (
-              <OfficeArtifactEditor sessionId={sessionId} artifact={currentArtifactObj!} />
-            ) : currentArtifact && currentArtifactObj?.kind === 'html' ? (
-              <HtmlArtifactView
-                key={currentArtifact}
-                sessionId={sessionId}
-                artifact={currentArtifactObj}
-                requestConfirmation={requestConfirmation}
-                codeEditor={
-                  !collabDown ? (
-                    <CollabArtifactEditor sessionId={sessionId} artifactId={currentArtifact} onFallback={onCollabFallback} />
+            {/* El editor ocupa todo el hueco del panel: contenedor absoluto para que la
+                altura definida llegue a BlockNote/TextField sin depender de la cadena flex. */}
+            <Box sx={{ position: 'relative', flex: 1, minHeight: 0 }}>
+              <Box sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column' }}>
+                {currentArtifact && OFFICE_KINDS.includes((currentArtifactObj?.kind ?? '') as never) ? (
+                  <OfficeArtifactEditor sessionId={sessionId} artifact={currentArtifactObj!} />
+                ) : currentArtifact && currentArtifactObj?.kind === 'html' ? (
+                  <HtmlArtifactView
+                    key={currentArtifact}
+                    sessionId={sessionId}
+                    artifact={currentArtifactObj}
+                    requestConfirmation={requestConfirmation}
+                    codeEditor={
+                      !collabDown ? (
+                        <Suspense fallback={null}>
+                          <CollabArtifactEditor sessionId={sessionId} artifactId={currentArtifact} onFallback={onCollabFallback} />
+                        </Suspense>
+                      ) : (
+                        <ArtifactEditor sessionId={sessionId} artifactId={currentArtifact} apiRef={editorApi} />
+                      )
+                    }
+                  />
+                ) : currentArtifact ? (
+                  !collabDown && ['markdown', 'html'].includes(artifacts.find((a) => a.id === currentArtifact)?.kind ?? '') ? (
+                    <Suspense fallback={null}>
+                      <CollabArtifactEditor key={currentArtifact} sessionId={sessionId} artifactId={currentArtifact} onFallback={onCollabFallback} />
+                    </Suspense>
                   ) : (
                     <ArtifactEditor sessionId={sessionId} artifactId={currentArtifact} apiRef={editorApi} />
                   )
-                }
-              />
-            ) : currentArtifact ? (
-              !collabDown && ['markdown', 'html'].includes(artifacts.find((a) => a.id === currentArtifact)?.kind ?? '') ? (
-                <CollabArtifactEditor key={currentArtifact} sessionId={sessionId} artifactId={currentArtifact} onFallback={onCollabFallback} />
-              ) : (
-                <ArtifactEditor sessionId={sessionId} artifactId={currentArtifact} apiRef={editorApi} />
-              )
-            ) : (
-              <Typography sx={{ p: 2, color: colors.text.secondary, fontSize: 14 }}>
-                Aún no hay artefactos. Pide al agente un documento o crea uno.
-              </Typography>
-            )}
+                ) : (
+                  <Typography sx={{ p: 2, color: colors.text.secondary, fontSize: 14 }}>
+                    Aún no hay artefactos. Pide al agente un documento o crea uno.
+                  </Typography>
+                )}
+              </Box>
+            </Box>
           </Box>
         )}
       </Box>

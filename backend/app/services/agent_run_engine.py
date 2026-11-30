@@ -51,6 +51,7 @@ from app.services.agent_chat_engine import (
     _execute_tool,
     _iter_blocking_with_keepalives,
     _load_agent_with_grants,
+    _release_db_during_wait,
 )
 from app.services.llm.chat_progress_labels import tool_progress_label
 from app.services.agent_tool_access import resolve_agent_tool_access
@@ -1937,6 +1938,7 @@ def _iter_llm_call(ctx: _CycleCtx, round_idx: int) -> Iterator[tuple[str, Any]]:
         "llm_start",
         {"round": round_idx, "message": "Razonando y decidiendo el siguiente paso…"},
     )
+    _release_db_during_wait(ctx.db)
     response = None
     for kind, payload in _iter_blocking_with_keepalives(
         lambda: _chat_completion_with_retry(

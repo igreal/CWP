@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -94,9 +95,13 @@ def list_artifacts(db: Session, session: ConversationSession) -> list[WorkspaceA
 
 
 def get_artifact(db: Session, session: ConversationSession, artifact_id: str) -> WorkspaceArtifact:
+    try:
+        aid = uuid.UUID(str(artifact_id))
+    except (ValueError, TypeError):
+        raise WorkspaceError("Artefacto no encontrado", 404) from None
     a = (
         db.query(WorkspaceArtifact)
-        .filter(WorkspaceArtifact.id == artifact_id, WorkspaceArtifact.session_id == session.id)
+        .filter(WorkspaceArtifact.id == aid, WorkspaceArtifact.session_id == session.id)
         .first()
     )
     if a is None:
