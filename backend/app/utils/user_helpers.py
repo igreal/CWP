@@ -14,7 +14,10 @@ def build_user_out(user: User, db: Session) -> UserOut:
     Construye un objeto UserOut a partir de un modelo User.
     Centraliza la lógica de construcción para evitar duplicación.
     """
-    role = db.query(Role).filter(Role.id == user.role_id).first()
+    # Sin empresa en el contexto (superadmin desde el dominio de plataforma) no hay rol:
+    # Role es de empresa y consultarlo sin empresa es un TenantContextError.
+    role_id = user.role_id
+    role = db.query(Role).filter(Role.id == role_id).first() if role_id else None
 
     permission_names: list[str] = []
     if role:
@@ -27,7 +30,7 @@ def build_user_out(user: User, db: Session) -> UserOut:
         first_name=user.first_name,
         last_name=user.last_name,
         display_name=user.display_name,
-        role_id=str(user.role_id),
+        role_id=str(role_id) if role_id else "",
         role_name=role.name if role else None,
         is_superadmin=bool(user.is_superadmin) or (role.name == "super_admin" if role else False),
         is_platform_admin=bool(user.is_superadmin)
