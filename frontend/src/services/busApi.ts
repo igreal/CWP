@@ -70,7 +70,7 @@ export type NoticeKind = 'aviso' | 'problema' | 'duda' | 'fallo' | 'terminado' |
 export type NoticeFilter = 'todo' | 'sin_leer' | 'accion' | 'dudas' | 'problemas' | 'terminados' | 'archivados';
 
 export interface NoticeLink {
-  tipo: 'ciclo' | 'consulta' | 'expediente' | 'mensaje' | 'tarea';
+  tipo: 'ciclo' | 'consulta' | 'expediente' | 'mensaje' | 'tarea' | 'ticket';
   id: string;
   hilo?: string;
 }
@@ -296,6 +296,8 @@ export function noticeHref(link?: NoticeLink | null): string | null {
       return `/app/mensajeria?m=${link.id}`;
     case 'tarea':
       return '/app/programadas';
+    case 'ticket':
+      return `/app/tickets/${link.id}`;
     default:
       return null;
   }

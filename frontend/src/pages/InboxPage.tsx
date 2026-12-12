@@ -1026,7 +1026,7 @@ function NoticeRow({
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             {n.enlace && (
               <CorporateButton size="small" colorVariant="toolbar" startIcon={<ArrowSquareOut size={18} weight="bold" />} onClick={onOpenTarget}>
-                {{ ciclo: 'Abrir ciclo', consulta: 'Abrir consulta', expediente: 'Abrir expediente', mensaje: 'Abrir chat', tarea: 'Ver tarea' }[
+                {{ ciclo: 'Abrir ciclo', consulta: 'Abrir consulta', expediente: 'Abrir expediente', mensaje: 'Abrir chat', tarea: 'Ver tarea', ticket: 'Abrir ticket' }[
                   n.enlace.tipo
                 ] || 'Abrir'}
               </CorporateButton>

@@ -1,0 +1,440 @@
+"""Métricas e informes de tickets: se calculan a partir del historial de eventos
+(`ticket_events`), inmutable — cada cifra es reproducible y auditable.
+
+- Tiempos: FRT, hasta asignación, TTR (natural / laboral / sin pausas / último
+  ciclo tras reapertura), cierre, y desglose por estado y por ticket.
+- Calidad: reaperturas (tasa, nº, motivo), FCR, reasignaciones, escalados SLA.
+- Demanda: flujo entrada/salida por periodo, backlog y antigüedad, sin asignar.
+- SLA: cumplimiento % por reloj con cortes por prioridad/servicio/cliente/grupo.
+- Esfuerzo, interacciones, CSAT e higiene del dato.
+
+Todo se sirve vía ``/api/tickets/metricas/*`` y ``/api/tickets/export/*`` (CSV y
+dato crudo JSON) — misma fuente que alimentaría un BI externo.
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+from datetime import datetime, timedelta
+from statistics import median
+from typing import Any, Iterable, Optional
+
+from sqlalchemy.orm import Session
+
+from app.models.ticket import (
+    STATUS_GROUP_DONE,
+    STATUS_GROUP_PAUSE,
+    Ticket,
+    TicketEvent,
+    TicketProject,
+    TicketTimeEntry,
+)
+from app.services import ticket_sla as sla
+from app.services import ticket_service as ts
+
+# Definiciones versionadas de cada métrica expuesta: la cifra es reproducible.
+DEFINITIONS = {
+    "frt": "creación → primera respuesta humana pública (notas internas y respuestas de agente no cuentan)",
+    "tta": "creación → primera asignación a persona o agente",
+    "ttr_natural": "creación → resolución, tiempo de calendario",
+    "ttr_laboral": "creación → resolución en segundos laborables del calendario asignado",
+    "ttr_sin_pausas": "TTR natural menos segundos en estados de pausa de SLA",
+    "ttr_ultimo_ciclo": "última reapertura (o creación) → resolución",
+    "t_cierre": "resolución → cierre (latencia de confirmación)",
+    "tiempo_por_estado": "suma de intervalos por estado, reconstruida del event log",
+    "tasa_reapertura": "tickets con ≥1 reapertura / tickets resueltos",
+    "fcr": "resueltos con ≤1 asignación y ≤1 comentario público de persona",
+    "reasignaciones": "eventos de asignación más allá de la primera, por ticket",
+    "escalados_sla": "eventos sla_incumplido registrados",
+    "aging": "vivos por tramo de antigüedad (0-2d, 3-7d, 8-30d, >30d) + sin asignar + sin actualización",
+    "flujo": "creados vs resueltos por periodo (cohorte por fecha de creación)",
+    "sla_cumplimiento": "evaluados con objetivo → cumplidos (hit antes de límite, no breached)",
+    "esfuerzo": "suma de minutos imputados por actor y centro de coste",
+    "interacciones": "media de comentarios públicos por ticket",
+    "csat": "media 1-5 y tasa de respuesta sobre tickets cerrados",
+}
+
+
+def _aware(d):
+    return sla._aware(d)
+
+
+def percentile(values: list[float], p: float) -> float | None:
+    if not values:
+        return None
+    vals = sorted(values)
+    k = (len(vals) - 1) * p
+    lo, hi = int(k), min(int(k) + 1, len(vals) - 1)
+    frac = k - lo
+    return round(vals[lo] + (vals[hi] - vals[lo]) * frac, 1)
+
+
+def _dist(values: Iterable[float], unit: float = 3600.0) -> dict[str, Any]:
+    vals = [v / unit for v in values if v is not None]
+    if not vals:
+        return {"n": 0}
+    return {
+        "n": len(vals),
+        "media": round(sum(vals) / len(vals), 2),
+        "p50": percentile(vals, 0.50),
+        "p90": percentile(vals, 0.90),
+        "p95": percentile(vals, 0.95),
+    }
+
+
+def _scoped(db: Session, project: Optional[TicketProject], desde, hasta) -> list[Ticket]:
+    q = db.query(Ticket)
+    if project is not None:
+        q = q.filter(Ticket.project_id == project.id)
+    tickets = q.all()
+    if desde:
+        tickets = [t for t in tickets if _aware(t.created_at) >= desde]
+    if hasta:
+        tickets = [t for t in tickets if _aware(t.created_at) <= hasta]
+    return tickets
+
+
+def _parse_date(v: str | None, end: bool = False) -> datetime | None:
+    if not v:
+        return None
+    try:
+        d = datetime.fromisoformat(str(v)[:10])
+        if end:
+            d += timedelta(days=1)
+        from datetime import timezone
+        return d.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+# ─────────────────────────── desglose por estado (eventos) ───────────────────────────
+
+
+def _state_intervals(ticket: Ticket, now: datetime) -> list[tuple[str, datetime, datetime]]:
+    """[(estado, desde, hasta)] reconstruidos del event log ordenado."""
+    events = sorted(
+        [e for e in ticket.events if e.kind == "transicion"],
+        key=lambda e: (e.created_at, str(e.id)),
+    )
+    bounds = []
+    cur_status, cur_start = ticket.status, _aware(ticket.created_at)
+    # El estado inicial no es el actual si hubo transiciones: reconstruye desde la 1ª.
+    for e in events:
+        bounds.append((e.old_value or cur_status, cur_start, _aware(e.created_at)))
+        cur_status, cur_start = e.new_value or cur_status, _aware(e.created_at)
+    bounds.append((cur_status, cur_start, now))
+    return bounds
+
+
+def per_state_seconds(tickets: list[Ticket], now: datetime) -> dict[str, float]:
+    acc: dict[str, float] = defaultdict(float)
+    for t in tickets:
+        for status, a, b in _state_intervals(t, now):
+            acc[status] += max(0.0, (b - a).total_seconds())
+    return dict(acc)
+
+
+def ticket_state_times(ticket: Ticket, now: datetime) -> dict[str, Any]:
+    parts = []
+    for status, a, b in _state_intervals(ticket, now):
+        parts.append({"estado": status, "desde": a.isoformat() + "Z",
+                      "hasta": b.isoformat() + "Z", "segundos": int((b - a).total_seconds())})
+    return {"estados": parts}
+
+
+# ─────────────────────────── resumen (KPIs) ───────────────────────────
+
+
+def summary(db: Session, *, project: Optional[TicketProject] = None,
+            desde: datetime | None = None, hasta: datetime | None = None) -> dict[str, Any]:
+    now = datetime.utcnow()
+    now_a = _aware(now)
+    tickets = _scoped(db, project, desde, hasta)
+    cal_cache: dict[str, Any] = {}
+
+    def cal(t):
+        key = str(t.project_id)
+        if key not in cal_cache:
+            cal_cache[key] = sla.calendar_for(db, t)
+        return cal_cache[key]
+
+    live, resolved = [], []
+    for t in tickets:
+        grp = ts.status_group(t.project, t.status)
+        (resolved if grp in ts.closed_groups() else live).append(t)
+
+    def secs(a, b):
+        return (b - a).total_seconds() if a and b else None
+
+    frt, tta, ttr_nat, ttr_work, ttr_free, ttr_cycle, ttc = [], [], [], [], [], [], []
+    state_acc: dict[str, float] = defaultdict(float)
+    reasign, inter, effort, escalados = [], [], [], 0
+    for t in tickets:
+        created = _aware(t.created_at)
+        if t.first_response_at:
+            frt.append(secs(created, _aware(t.first_response_at)))
+        if t.first_assigned_at:
+            tta.append(secs(created, _aware(t.first_assigned_at)))
+        if t.resolved_at:
+            res_a = _aware(t.resolved_at)
+            ttr_nat.append(secs(created, res_a))
+            ttr_work.append(sla.work_seconds(created, res_a, cal(t)))
+            ttr_free.append(max(0.0, secs(created, res_a) - (t.pause_seconds or 0)))
+            # Último ciclo: desde la última reapertura (o creación) hasta resolución.
+            reopens = [e for e in t.events if e.kind == "reapertura"]
+            cycle_start = _aware(reopens[-1].created_at) if reopens else created
+            ttr_cycle.append(secs(cycle_start, res_a))
+        if t.closed_at and t.resolved_at:
+            ttc.append(secs(_aware(t.resolved_at), _aware(t.closed_at)))
+        for status, a, b in _state_intervals(t, now_a):
+            state_acc[status] += max(0.0, (b - a).total_seconds())
+        n_asig = len([e for e in t.events if e.kind == "asignacion"])
+        reasign.append(max(0, n_asig - 1))
+        inter.append(len([c for c in t.comments if not c.internal]))
+        escalados += len([e for e in t.events if e.kind == "sla_incumplido"])
+
+    entries = db.query(TicketTimeEntry).join(Ticket, TicketTimeEntry.ticket_id == Ticket.id)
+    if project is not None:
+        entries = entries.filter(Ticket.project_id == project.id)
+    eff_by_actor: dict[str, int] = defaultdict(int)
+    eff_by_cc: dict[str, int] = defaultdict(int)
+    for e in entries.all():
+        eff_by_actor[e.actor_label or "?"] += e.minutes
+        eff_by_cc[e.cost_center or "sin centro"] += e.minutes
+
+    resolved_ids = [t.id for t in resolved]
+    reopened = [t for t in tickets if (t.reopened_count or 0) > 0]
+    fcr = [t for t in resolved
+           if len([e for e in t.events if e.kind == "asignacion"]) <= 1
+           and len([c for c in t.comments if not c.internal and c.author_user_id]) <= 1]
+
+    sla_resp_eval = [t for t in tickets if t.sla_response_target_min]
+    sla_res_eval = [t for t in tickets if t.sla_resolution_target_min]
+    resp_ok = [t for t in sla_resp_eval
+               if t.first_response_at and not t.sla_response_breached]
+    res_ok = [t for t in sla_res_eval
+              if t.resolved_at and not t.sla_resolution_breached]
+
+    return {
+        "generado": now.isoformat() + "Z",
+        "volumen": {
+            "total": len(tickets), "vivos": len(live), "resueltos": len(resolved),
+            "sin_asignar": len([t for t in live if not t.assignee_label]),
+        },
+        "tiempos": {
+            "frt_h": _dist(frt), "asignacion_h": _dist(tta),
+            "ttr_natural_h": _dist(ttr_nat), "ttr_laboral_h": _dist(ttr_work),
+            "ttr_sin_pausas_h": _dist(ttr_free), "ttr_ultimo_ciclo_h": _dist(ttr_cycle),
+            "cierre_h": _dist(ttc),
+        },
+        "tiempo_por_estado_seg": dict(state_acc),
+        "reaperturas": {
+            "tickets_reabiertos": len(reopened),
+            "total_reaperturas": sum(int(t.reopened_count or 0) for t in tickets),
+            "tasa": round(len(reopened) / len(resolved_ids) * 100, 1) if resolved_ids else None,
+            "por_motivo": dict(_countby(reopened, lambda t: t.reopen_reason or "sin motivo")),
+            "por_origen": dict(_countby(
+                [e for t in tickets for e in t.events if e.kind == "reapertura"],
+                lambda e: e.actor_kind)),
+        },
+        "fcr": {"n": len(fcr), "tasa": round(len(fcr) / len(resolved_ids) * 100, 1) if resolved_ids else None},
+        "reasignaciones": {
+            "media_por_ticket": round(sum(reasign) / len(tickets), 2) if tickets else 0,
+            "total": sum(reasign),
+        },
+        "escalados_sla": escalados,
+        "sla": {
+            "respuesta": _sla_rate(sla_resp_eval, resp_ok),
+            "resolucion": _sla_rate(sla_res_eval, res_ok),
+            "por_prioridad": _sla_by(tickets, "priority"),
+            "por_servicio": _sla_by(tickets, "service"),
+            "por_cliente": _sla_by(tickets, "client"),
+        },
+        "esfuerzo": {
+            "minutos_por_actor": dict(eff_by_actor),
+            "minutos_por_centro_coste": dict(eff_by_cc),
+            "total_min": sum(eff_by_actor.values()),
+        },
+        "interacciones_media": round(sum(inter) / len(tickets), 2) if tickets else 0,
+        "csat": _csat(tickets),
+        "pausa_media_seg": round(sum(int(t.pause_seconds or 0) for t in tickets) / len(tickets))
+        if tickets else 0,
+    }
+
+
+def _countby(items: Iterable, key) -> dict[str, int]:
+    acc: dict[str, int] = defaultdict(int)
+    for i in items:
+        acc[str(key(i))] += 1
+    return dict(acc)
+
+
+def _sla_rate(evals: list[Ticket], ok: list[Ticket]) -> dict[str, Any]:
+    n = len(evals)
+    return {"evaluados": n, "cumplidos": len(ok), "incumplidos": n - len(ok),
+            "cumplimiento_pct": round(len(ok) / n * 100, 1) if n else None}
+
+
+def _sla_by(tickets: list[Ticket], attr: str) -> dict[str, Any]:
+    groups: dict[str, dict[str, int]] = defaultdict(lambda: {"evaluados": 0, "cumplidos": 0})
+    for t in tickets:
+        if not t.sla_resolution_target_min:
+            continue
+        key = getattr(t, attr) or "—"
+        groups[key]["evaluados"] += 1
+        if t.resolved_at and not t.sla_resolution_breached:
+            groups[key]["cumplidos"] += 1
+    return {
+        k: {**v, "cumplimiento_pct": round(v["cumplidos"] / v["evaluados"] * 100, 1)}
+        for k, v in groups.items() if v["evaluados"]
+    }
+
+
+def _csat(tickets: list[Ticket]) -> dict[str, Any]:
+    scored = [t.csat_score for t in tickets if t.csat_score is not None]
+    closed = [t for t in tickets if t.closed_at]
+    return {
+        "respuestas": len(scored),
+        "media": round(sum(scored) / len(scored), 2) if scored else None,
+        "tasa_respuesta_pct": round(len(scored) / len(closed) * 100, 1) if closed else None,
+        "distribucion": dict(_countby(scored, str)),
+    }
+
+
+# ─────────────────────────── flujo / aging / calidad / productividad ───────────────────────────
+
+
+def flow(db: Session, *, project: Optional[TicketProject] = None,
+         desde: datetime | None = None, hasta: datetime | None = None,
+         grain: str = "dia") -> dict[str, Any]:
+    tickets = _scoped(db, project, desde, hasta)
+    bucket = lambda d: d.strftime("%Y-%m-%d") if grain == "dia" else f"{d.isocalendar().year}-S{d.isocalendar().week:02d}"
+    entra = _countby(tickets, lambda t: bucket(t.created_at))
+    sale = _countby([t for t in tickets if t.resolved_at], lambda t: bucket(t.resolved_at))
+    puntos = sorted(set(entra) | set(sale))
+    return {
+        "granularidad": grain,
+        "serie": [{"periodo": p, "creados": entra.get(p, 0), "resueltos": sale.get(p, 0),
+                   "ratio": round(sale.get(p, 0) / entra[p], 2) if entra.get(p) else None}
+                  for p in puntos],
+        "por_canal": dict(_countby(tickets, lambda t: t.channel or "—")),
+        "por_categoria": dict(_countby(tickets, lambda t: t.category or "—")),
+        "por_dia_semana": dict(_countby(tickets, lambda t: t.created_at.strftime("%A"))),
+        "por_hora": dict(_countby(tickets, lambda t: t.created_at.strftime("%H"))),
+    }
+
+
+def aging(db: Session, *, project: Optional[TicketProject] = None,
+          stale_days: int = 7) -> dict[str, Any]:
+    now = datetime.utcnow()
+    q = db.query(Ticket)
+    if project is not None:
+        q = q.filter(Ticket.project_id == project.id)
+    live = [t for t in q.all() if ts.status_group(t.project, t.status) in ts.live_groups()]
+
+    def age_d(t):
+        return (now - t.created_at).days
+
+    buckets = {"0-2d": 0, "3-7d": 0, "8-30d": 0, ">30d": 0}
+    for t in live:
+        d = age_d(t)
+        buckets["0-2d" if d <= 2 else "3-7d" if d <= 7 else "8-30d" if d <= 30 else ">30d"] += 1
+    return {
+        "abiertos": len(live),
+        "tramos": buckets,
+        "sin_asignar": [ts.ticket_out(db, t) for t in live if not t.assignee_label],
+        "sin_actualizar": [ts.ticket_out(db, t) for t in live
+                           if (now - t.updated_at).days >= stale_days],
+        "en_pausa": [ts.ticket_out(db, t)
+                     for t in live if ts.status_group(t.project, t.status) == STATUS_GROUP_PAUSE or t.sla_paused_at],
+        "por_prioridad": dict(_countby(live, lambda t: t.priority)),
+        "por_estado": dict(_countby(live, lambda t: t.status)),
+        "sla_en_riesgo": [ts.ticket_out(db, t) for t in live
+                          if (st := sla.sla_status(db, t)) and any(
+                              v and v["estado"] in ("aviso", "escalado", "incumplido")
+                              for v in (st["respuesta"], st["resolucion"]))],
+    }
+
+
+def quality(db: Session, *, project: Optional[TicketProject] = None) -> dict[str, Any]:
+    tickets = _scoped(db, project, None, None)
+    resolved = [t for t in tickets if ts.status_group(t.project, t.status) == STATUS_GROUP_DONE or t.resolved_at]
+    late_cat = 0
+    for t in tickets:
+        res = _aware(t.resolved_at) if t.resolved_at else None
+        for e in t.events:
+            if e.kind == "edicion" and e.field == "category" and res and _aware(e.created_at) > res:
+                late_cat += 1
+                break
+    return {
+        "tickets": len(tickets),
+        "sin_categoria": len([t for t in tickets if not t.category]),
+        "sin_servicio": len([t for t in tickets if not t.service]),
+        "resueltos_sin_codigo": len([t for t in resolved if not t.resolution_code]),
+        "reclasificados_tarde": late_cat,
+        "pausas_anomalas_24h": len([t for t in tickets if (t.pause_seconds or 0) > 24 * 3600]),
+        "cerrados_sin_csat": len([t for t in tickets if t.closed_at and t.csat_score is None]),
+    }
+
+
+def productivity(db: Session, *, project: Optional[TicketProject] = None,
+                 desde: datetime | None = None, hasta: datetime | None = None) -> dict[str, Any]:
+    tickets = _scoped(db, project, desde, hasta)
+    resolved = [t for t in tickets if t.resolved_at]
+    by_actor: dict[str, dict[str, Any]] = defaultdict(
+        lambda: {"resueltos": 0, "ttr_h": [], "frt_h": [], "reaperturas": 0,
+                 "minutos": 0, "csat": []})
+    for t in resolved:
+        actor = t.assignee_label or "sin asignar"
+        a = by_actor[actor]
+        a["resueltos"] += 1
+        a["reaperturas"] += int(t.reopened_count or 0)
+        if t.csat_score is not None:
+            a["csat"].append(t.csat_score)
+        if t.first_response_at:
+            a["frt_h"].append((_aware(t.first_response_at) - _aware(t.created_at)).total_seconds() / 3600)
+        a["ttr_h"].append((_aware(t.resolved_at) - _aware(t.created_at)).total_seconds() / 3600)
+    entries = db.query(TicketTimeEntry).join(Ticket, TicketTimeEntry.ticket_id == Ticket.id)
+    if project is not None:
+        entries = entries.filter(Ticket.project_id == project.id)
+    for e in entries.all():
+        by_actor[e.actor_label or "?"]["minutos"] += e.minutes
+    out = {}
+    for actor, a in by_actor.items():
+        out[actor] = {
+            "resueltos": a["resueltos"],
+            "ttr_mediana_h": percentile(a["ttr_h"], 0.5),
+            "ttr_p90_h": percentile(a["ttr_h"], 0.9),
+            "frt_mediana_h": percentile(a["frt_h"], 0.5),
+            "reaperturas": a["reaperturas"],
+            "minutos_imputados": a["minutos"],
+            "csat_media": round(sum(a["csat"]) / len(a["csat"]), 2) if a["csat"] else None,
+        }
+    return {"por_persona_o_agente": out}
+
+
+# ─────────────────────────── exportación (dato crudo) ───────────────────────────
+
+
+def raw_tickets(db: Session, *, project: Optional[TicketProject] = None,
+                desde: datetime | None = None, hasta: datetime | None = None,
+                limit: int = 5000) -> list[dict[str, Any]]:
+    return [ts.ticket_out(db, t, full=False) for t in _scoped(db, project, desde, hasta)[:limit]]
+
+
+def raw_events(db: Session, *, project: Optional[TicketProject] = None,
+               desde: datetime | None = None, hasta: datetime | None = None,
+               limit: int = 20000) -> list[dict[str, Any]]:
+    q = db.query(TicketEvent).join(Ticket, TicketEvent.ticket_id == Ticket.id)
+    if project is not None:
+        q = q.filter(Ticket.project_id == project.id)
+    if desde:
+        q = q.filter(TicketEvent.created_at >= desde.replace(tzinfo=None))
+    if hasta:
+        q = q.filter(TicketEvent.created_at <= hasta.replace(tzinfo=None))
+    return [
+        {"ticket": e.ticket.code, "tipo": e.kind, "actor": e.actor_label,
+         "actor_tipo": e.actor_kind, "campo": e.field, "antes": e.old_value,
+         "despues": e.new_value, "texto": e.text,
+         "fecha": e.created_at.isoformat() + "Z"}
+        for e in q.order_by(TicketEvent.created_at).limit(limit).all()
+    ]

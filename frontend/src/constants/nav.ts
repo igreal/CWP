@@ -23,6 +23,7 @@ import ApartmentIcon from '@mui/icons-material/Apartment';
 import ScatterPlotIcon from '@mui/icons-material/ScatterPlot';
 import DescriptionIcon from '@mui/icons-material/Description';
 import GroupsIcon from '@mui/icons-material/Groups';
+import ConfirmationNumberIcon from '@mui/icons-material/ConfirmationNumber';
 export { colors, spacing, typography, cwpTokens } from '../theme/designTokens';
 
 export const CWP_NAV = [
@@ -35,6 +36,7 @@ export const CWP_NAV = [
       { id: 'apps', label: 'Apps del departamento', path: '/app/apps', icon: AppsIcon },
       { id: 'mensajeria', label: 'Mensajería', path: '/app/mensajeria', icon: ForumIcon },
       { id: 'expedientes', label: 'Expedientes', path: '/app/expedientes', icon: FolderSharedIcon },
+      { id: 'tickets', label: 'Tickets', path: '/app/tickets', icon: ConfirmationNumberIcon },
       { id: 'constelacion', label: 'Constelación', path: '/app/constelacion', icon: ScatterPlotIcon },
       { id: 'documentos', label: 'Mis documentos', path: '/app/documentos', icon: DescriptionIcon },
     ],

@@ -28,6 +28,13 @@ TOOL_PROGRESS_LABELS: dict[str, str] = {
     "enviar_mensaje": "Dejando un mensaje a otro agente",
     "leer_mensajes": "Leyendo el tablón de mensajes",
     "notificar_usuario": "Avisando a una persona",
+    "ticket_buscar": "Buscando tickets",
+    "ticket_ver": "Leyendo el ticket",
+    "ticket_mis_pendientes": "Consultando tu cola de tickets",
+    "ticket_crear": "Abriendo un ticket",
+    "ticket_comentar": "Comentando en el ticket",
+    "ticket_transicionar": "Moviendo el ticket de estado",
+    "ticket_asignar": "Asignando el ticket",
 }
 
 

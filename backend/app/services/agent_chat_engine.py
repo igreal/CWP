@@ -746,6 +746,16 @@ def _prepare_chat_turn(
     tools = tools + build_bus_tool_schemas(loaded)
     internal_tool_names = internal_tool_names | BUS_TOOL_NAMES
 
+    # CWP10 · tickets: seguimiento de trabajo entre equipos (lectura + escritura gobernada).
+    from app.services.ticket_tools import (
+        TICKET_TOOL_NAMES,
+        build_ticket_tool_schemas,
+        ticket_prompt_section,
+    )
+
+    tools = tools + build_ticket_tool_schemas(loaded)
+    internal_tool_names = internal_tool_names | TICKET_TOOL_NAMES
+
     # CWP Spider: herramientas internas de los digital workers de Transformación.
     from app.services.discovery import tools as spider_tools
 
@@ -810,6 +820,12 @@ def _prepare_chat_turn(
         messages[0]["content"] += "\n\n" + bus_prompt_section(db, loaded)
     except Exception as exc:  # noqa: BLE001 — sin bus, el agente trabaja igual
         logger.warning("Sin sección de mensajería para el prompt", extra_data={"error": str(exc)})
+    try:
+        ticket_sec = ticket_prompt_section(db, loaded)
+        if ticket_sec:
+            messages[0]["content"] += "\n\n" + ticket_sec
+    except Exception as exc:  # noqa: BLE001 — sin tickets, el agente trabaja igual
+        logger.warning("Sin sección de tickets para el prompt", extra_data={"error": str(exc)})
     if use_case_tools:
         try:
             messages[0]["content"] += "\n\n" + case_prompt_section(db, loaded, case_step)
@@ -1001,6 +1017,7 @@ def _run_internal_tool_call(ctx: _ChatCtx, tc: Any) -> tuple[str, Any]:
     from app.services.bus_tools import BUS_TOOL_NAMES, execute_bus_tool
     from app.services.case_tools import CASE_TOOL_NAMES, execute_case_tool
     from app.services.discovery import tools as spider_tools
+    from app.services.ticket_tools import TICKET_TOOL_NAMES, execute_ticket_tool
     from app.services.workspace_tools import WORKSPACE_TOOL_NAMES, execute_workspace_tool
 
     tool_name = tc.function.name
@@ -1017,6 +1034,11 @@ def _run_internal_tool_call(ctx: _ChatCtx, tc: Any) -> tuple[str, Any]:
         )
     elif tool_name in BUS_TOOL_NAMES:
         tool_content = execute_bus_tool(
+            ctx.db, tool_name, args, agent=ctx.agent, user=ctx.user,
+            session_id=str(ctx.session_id) if ctx.session_id else None,
+        )
+    elif tool_name in TICKET_TOOL_NAMES:
+        tool_content = execute_ticket_tool(
             ctx.db, tool_name, args, agent=ctx.agent, user=ctx.user,
             session_id=str(ctx.session_id) if ctx.session_id else None,
         )
@@ -1050,6 +1072,7 @@ def _run_internal_tool_call(ctx: _ChatCtx, tc: Any) -> tuple[str, Any]:
         else f"spider · {tool_name}" if tool_name in spider_tools.SPIDER_TOOL_NAMES
         else f"expediente · {tool_name}" if tool_name in CASE_TOOL_NAMES
         else f"mensajería · {tool_name}" if tool_name in BUS_TOOL_NAMES
+        else f"tickets · {tool_name}" if tool_name in TICKET_TOOL_NAMES
         else f"lienzo · {tool_name}" if tool_name in WORKSPACE_TOOL_NAMES
         else f"conocimiento · {tool_name}"
     )

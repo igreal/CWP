@@ -917,6 +917,14 @@ def build_run_system_prompt(db: Session, agent: Agent, run: AgentRun) -> str:
         parts.append(bus_prompt_section(db, agent))
     except Exception as exc:  # noqa: BLE001 — sin bus, el ciclo sigue
         logger.warning("Sin sección de mensajería en el ciclo", extra_data={"error": str(exc)})
+    try:
+        from app.services.ticket_tools import ticket_prompt_section
+
+        ticket_sec = ticket_prompt_section(db, agent)
+        if ticket_sec:
+            parts.append(ticket_sec)
+    except Exception as exc:  # noqa: BLE001 — sin tickets, el ciclo sigue
+        logger.warning("Sin sección de tickets en el ciclo", extra_data={"error": str(exc)})
     parts.append(briefing)
     return "\n\n".join(parts)
 
@@ -1886,10 +1894,11 @@ def _build_cycle_context(db: Session, run: AgentRun, agent: Agent, event: dict[s
     knowledge_access = resolve_agent_knowledge_access(agent)
     knowledge_tools = build_knowledge_tool_schemas(knowledge_access, include_fetch_file=True)
     from app.services.bus_tools import build_bus_tool_schemas
+    from app.services.ticket_tools import build_ticket_tool_schemas
 
     tools = (
         mcp_tools + knowledge_tools + RUN_FILE_TOOL_SCHEMAS + HITO_TOOL_SCHEMAS + CONTROL_TOOL_SCHEMAS
-        + FUENTES_TOOL_SCHEMAS + build_bus_tool_schemas(agent)
+        + FUENTES_TOOL_SCHEMAS + build_bus_tool_schemas(agent) + build_ticket_tool_schemas(agent)
     )
     system_prompt = build_run_system_prompt(db, agent, run)
     messages: list[dict[str, Any]] = [
@@ -2061,6 +2070,7 @@ def _iter_data_tool_call(ctx: _CycleCtx, tc: Any, finish_reason: str | None) -> 
     # Import perezoso: bus_tools tira del motor y cerraría un ciclo si se
     # importara arriba del módulo.
     from app.services.bus_tools import BUS_TOOL_NAMES, execute_bus_tool
+    from app.services.ticket_tools import TICKET_TOOL_NAMES, WRITE_TOOLS as TICKET_WRITE_TOOLS
 
     # B2 · Precondiciones verificadas por el motor: si a la tool le
     # faltan claves en el contexto, se RECHAZA la llamada — la
@@ -2160,6 +2170,21 @@ def _iter_data_tool_call(ctx: _CycleCtx, tc: Any, finish_reason: str | None) -> 
             content=content,
             duration_ms=_elapsed_ms(started),
             extra_detail={"args": sanitize_trace_args(args)},
+            actor_label=agent.name,
+        )
+    elif tc.function.name in TICKET_TOOL_NAMES:
+        # CWP10: tickets internos (leer/crear/comentar/transicionar/asignar, auditados).
+        from app.services.ticket_tools import execute_ticket_tool
+
+        content = execute_ticket_tool(db, tc.function.name, args, agent=agent, run=run)
+        is_write = tc.function.name in TICKET_WRITE_TOOLS
+        recorded = _record_tool_step(
+            db, run,
+            name=tc.function.name,
+            title=("escritura interna · " if is_write else "") + f"tickets · {tc.function.name}",
+            content=content,
+            duration_ms=_elapsed_ms(started),
+            extra_detail={"args": sanitize_trace_args(args), "write": is_write},
             actor_label=agent.name,
         )
     elif tc.function.name in KNOWLEDGE_TOOL_NAMES:

@@ -46,6 +46,7 @@ const ConstelacionPage = lazyPage(() => import('./pages/ConstelacionPage'), 'Con
 const MisDocumentosPage = lazyPage(() => import('./pages/MisDocumentosPage'), 'MisDocumentosPage');
 const SalasPage = lazyPage(() => import('./pages/SalasPage'), 'SalasPage');
 const SalaPage = lazyPage(() => import('./pages/SalaPage'), 'SalaPage');
+const TicketsPage = lazyPage(() => import('./pages/TicketsPage'), 'TicketsPage');
 
 const DevCiclosPage = import.meta.env.DEV
   ? React.lazy(() => import('./pages/DevCiclosPage'))
@@ -128,6 +129,8 @@ export default function App() {
             <Route path="apps" element={<TabGuard tab="inbox"><DepartmentAppsPage /></TabGuard>} />
             <Route path="expedientes" element={<TabGuard tab="inbox"><ExpedientesPage /></TabGuard>} />
             <Route path="expedientes/:caseId" element={<TabGuard tab="inbox"><ExpedientesPage /></TabGuard>} />
+            <Route path="tickets" element={<TabGuard tab="tickets"><TicketsPage /></TabGuard>} />
+            <Route path="tickets/:ticketId" element={<TabGuard tab="tickets"><TicketsPage /></TabGuard>} />
             <Route path="organigrama" element={<TabGuard tab="organigrama"><OrganigramaPage /></TabGuard>} />
             <Route path="procesos" element={<TabGuard tab="procesos"><ProcesosPage /></TabGuard>} />
             <Route path="procesos/:processId" element={<TabGuard tab="procesos"><ProcesosPage /></TabGuard>} />
