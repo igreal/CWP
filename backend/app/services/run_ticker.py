@@ -82,6 +82,22 @@ def _tick_once() -> int:
 
         run_for_each_tenant(_governance)
 
+        def _sla_breaches(db, tid) -> None:
+            """Marca los SLA vencidos (sla_incumplido) fuera del camino de lectura."""
+            from app.services import ticket_service as ts
+
+            try:
+                marked = ts.mark_due_breaches(db)
+                db.commit()
+                if marked:
+                    logger.info("SLA de tickets marcados como incumplidos",
+                                extra_data={"tickets": marked})
+            except Exception as exc:  # noqa: BLE001
+                db.rollback()
+                logger.warning("Fallo marcando SLA de tickets", extra_data={"error": str(exc)})
+
+        run_for_each_tenant(_sla_breaches)
+
     if fuentes_tick:
         def _fuentes(db, tid) -> None:
             """Fuentes locales → área «fuentes» y exportación de «aprendizajes»."""

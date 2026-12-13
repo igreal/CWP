@@ -6,6 +6,8 @@ Implementa algoritmo sliding window para rate limiting preciso.
 """
 import time
 import re
+import threading
+from collections import deque
 from typing import Optional, Tuple
 from fastapi import HTTPException, status
 from app.core.logger import get_logger, ErrorCodes
@@ -16,6 +18,34 @@ logger = get_logger(__name__)
 # El cliente Redis compartido vive en security y se resuelve perezoso: si el
 # arranque coincidió con Redis aún iniciando, aquí se reintenta con backoff.
 from app.core.security import get_redis_client
+
+# Fallback en proceso cuando Redis no responde: misma ventana deslizante a nivel
+# de réplica. Mantiene la protección contra fuerza bruta sin tumbar el servicio.
+_mem_lock = threading.Lock()
+_mem_buckets: dict[str, deque] = {}
+_MEM_MAX_KEYS = 20000
+
+
+def _apply_memory_rate_limit(key: str, limit_count: int, window_seconds: int,
+                             error_message: str) -> None:
+    now = time.monotonic()
+    with _mem_lock:
+        ts = _mem_buckets.get(key)
+        if ts is None:
+            if len(_mem_buckets) >= _MEM_MAX_KEYS:
+                _mem_buckets.clear()
+            ts = _mem_buckets[key] = deque()
+        cutoff = now - window_seconds
+        while ts and ts[0] < cutoff:
+            ts.popleft()
+        if len(ts) >= limit_count:
+            retry_after = max(1, int(ts[0] + window_seconds - now))
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=error_message,
+                headers={"Retry-After": str(retry_after)}
+            )
+        ts.append(now)
 
 
 def parse_limit_string(limit: str) -> Tuple[int, int]:
@@ -92,9 +122,10 @@ async def check_rate_limit(
     if not client:
         if fail_open:
             logger.warning(
-                "Redis no disponible para rate limiting, permitiendo request (fail open)",
+                "Redis no disponible para rate limiting, usando fallback en memoria (fail open)",
                 ErrorCodes.RATE_LIMIT_REDIS_ERROR
             )
+            _apply_memory_rate_limit(key, limit_count, window_seconds, error_message)
             return
         else:
             logger.error(
@@ -143,9 +174,10 @@ async def check_rate_limit(
         # Circuit breaker abierto - Redis está fallando
         if fail_open:
             logger.warning(
-                "Circuit breaker Redis abierto, permitiendo request (fail open)",
+                "Circuit breaker Redis abierto, usando fallback en memoria (fail open)",
                 ErrorCodes.RATE_LIMIT_REDIS_ERROR
             )
+            _apply_memory_rate_limit(key, limit_count, window_seconds, error_message)
             return
         else:
             logger.error(
@@ -168,6 +200,7 @@ async def check_rate_limit(
         )
         if fail_open:
             logger.warning("Permitiendo request debido a error (fail open)")
+            _apply_memory_rate_limit(key, limit_count, window_seconds, error_message)
             return
         else:
             raise HTTPException(

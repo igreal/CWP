@@ -500,7 +500,7 @@ services:
       CWP_PACKAGE_REQUIRE_SIGNATURE: ${CWP_PACKAGE_REQUIRE_SIGNATURE:-false}
       CWP_PACKAGE_MAX_MB: ${CWP_PACKAGE_MAX_MB:-50}
     ports:
-      - "${BACKEND_PORT:-8003}:8000"
+      - "127.0.0.1:${BACKEND_PORT:-8003}:8000"
     volumes:
       - cwp_files:/data/cwp
       - cwp_website:/data/website

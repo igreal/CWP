@@ -250,6 +250,7 @@ def gen_ticket(db, project, seq, users, agents):
     t = Ticket(
         id=uuid.uuid4(),
         code=f"{key}-{seq}", project_id=project.id, type=type_, title=title,
+        department_id=project.department_id,
         description=f"Ticket demo {key}-{seq}: {title}. Prioridad {prio}, canal {channel}.",
         status="pendiente", priority=prio,
         points=random.choice([None, None, 1, 2, 3, 5, 8]),

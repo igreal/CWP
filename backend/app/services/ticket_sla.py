@@ -67,37 +67,67 @@ def _hhmm(raw: str) -> dtime:
     return dtime(int(h), int(m))
 
 
-def _day_windows(day: date, cal: Optional[TicketCalendar]) -> list[tuple[datetime, datetime]]:
+class _CompiledCalendar:
+    """Calendario precompilado: tramos ya parseados a (desde, hasta) por día de
+    semana, festivos y tz — se construye una sola vez por calendario."""
+
+    __slots__ = ("dias", "holidays", "tz", "windows")
+
+    def __init__(self, cal: Optional[TicketCalendar]):
+        self.dias = _schedule(cal)
+        self.holidays = _holidays(cal)
+        self.tz = _cal_tz(cal)
+        self.windows: dict[str, list[tuple[dtime, dtime]]] = {}
+        for wd, tramos in self.dias.items():
+            parsed = []
+            for w in tramos or []:
+                try:
+                    a, b = _hhmm(w.get("desde", "00:00")), _hhmm(w.get("hasta", "23:59"))
+                    if b > a:
+                        parsed.append((a, b))
+                except Exception:
+                    continue
+            self.windows[str(wd)] = parsed
+
+
+def _compiled(cal: Optional[TicketCalendar], cache: Optional[dict] = None) -> "_CompiledCalendar":
+    """`_CompiledCalendar` con memoización por request (bucket ``cc`` del cache SLA)."""
+    if cache is None:
+        return _CompiledCalendar(cal)
+    key = str(cal.id) if cal is not None else "none"
+    store = cache.setdefault("cc", {})
+    if key not in store:
+        store[key] = _CompiledCalendar(cal)
+    return store[key]
+
+
+def _day_windows(day: date, cc: _CompiledCalendar) -> list[tuple[datetime, datetime]]:
     """Tramos laborales del día (UTC aware) según el calendario."""
-    dias = _schedule(cal)
-    if not dias or day in _holidays(cal):
+    tramos = cc.windows.get(str(day.weekday()))
+    if not tramos or day in cc.holidays:
         return []
-    tz = _cal_tz(cal)
     out = []
-    for w in dias.get(str(day.weekday())) or []:
-        try:
-            a = datetime.combine(day, _hhmm(w.get("desde", "00:00")), tz)
-            b = datetime.combine(day, _hhmm(w.get("hasta", "23:59")), tz)
-            if b > a:
-                out.append((a.astimezone(timezone.utc), b.astimezone(timezone.utc)))
-        except Exception:
-            continue
+    for ha, hb in tramos:
+        a = datetime.combine(day, ha, cc.tz)
+        b = datetime.combine(day, hb, cc.tz)
+        out.append((a.astimezone(timezone.utc), b.astimezone(timezone.utc)))
     return out
 
 
-def work_seconds(start: datetime, end: datetime, cal: Optional[TicketCalendar]) -> float:
+def work_seconds(start: datetime, end: datetime, cal: Optional[TicketCalendar],
+                 cache: Optional[dict] = None) -> float:
     """Segundos laborales en [start, end]. Sin calendario/horario → tiempo natural 24/7."""
     start, end = _aware(start), _aware(end)
     if end <= start:
         return 0.0
-    if not _schedule(cal):
+    cc = _compiled(cal, cache)
+    if not cc.dias:
         return (end - start).total_seconds()
-    tz = _cal_tz(cal)
-    d0, d1 = start.astimezone(tz).date(), end.astimezone(tz).date()
+    d0, d1 = start.astimezone(cc.tz).date(), end.astimezone(cc.tz).date()
     total = 0.0
     day = d0
     while day <= d1:
-        for a, b in _day_windows(day, cal):
+        for a, b in _day_windows(day, cc):
             lo, hi = max(a, start), min(b, end)
             if hi > lo:
                 total += (hi - lo).total_seconds()
@@ -108,14 +138,15 @@ def work_seconds(start: datetime, end: datetime, cal: Optional[TicketCalendar]) 
 def add_work_seconds(start: datetime, seconds: float, cal: Optional[TicketCalendar]) -> datetime:
     """start + N segundos laborales. Sin calendario/horario → tiempo natural."""
     start = _aware(start)
-    if not _schedule(cal):
+    cc = _CompiledCalendar(cal)
+    if not cc.dias:
         return start + timedelta(seconds=seconds)
-    tz = _cal_tz(cal)
+    tz = cc.tz
     remaining = float(seconds)
     day = start.astimezone(tz).date()
     cursor = start
     while True:
-        for a, b in _day_windows(day, cal):
+        for a, b in _day_windows(day, cc):
             if b <= cursor:
                 continue
             lo = max(a, cursor)
@@ -131,23 +162,41 @@ def add_work_seconds(start: datetime, seconds: float, cal: Optional[TicketCalend
 # ─────────────────────────── selección de política y calendario ───────────────────────────
 
 
-def calendar_for(db: Session, ticket: Ticket) -> Optional[TicketCalendar]:
-    pol = policy_for(db, ticket)
+def _cached_get(db: Session, cache: Optional[dict], bucket: str, model, pk):
+    """db.get con cache por request: un dict compartido por quien serializa muchos tickets."""
+    if pk is None:
+        return None
+    if cache is None:
+        return db.get(model, pk)
+    store = cache.setdefault(bucket, {})
+    key = str(pk)
+    if key not in store:
+        store[key] = db.get(model, pk)
+    return store[key]
+
+
+def _active_policies(db: Session, cache: Optional[dict]) -> list[TicketSlaPolicy]:
+    if cache is None:
+        return db.query(TicketSlaPolicy).filter(TicketSlaPolicy.active.is_(True)).all()
+    if "policies" not in cache:
+        cache["policies"] = (
+            db.query(TicketSlaPolicy).filter(TicketSlaPolicy.active.is_(True)).all()
+        )
+    return cache["policies"]
+
+
+def calendar_for(db: Session, ticket: Ticket, cache: Optional[dict] = None) -> Optional[TicketCalendar]:
+    pol = policy_for(db, ticket, cache)
     if pol and pol.calendar_id:
-        return db.get(TicketCalendar, pol.calendar_id)
-    project = db.get(TicketProject, ticket.project_id)
+        return _cached_get(db, cache, "calendars", TicketCalendar, pol.calendar_id)
+    project = ticket.project or _cached_get(db, cache, "projects", TicketProject, ticket.project_id)
     if project and project.default_calendar_id:
-        return db.get(TicketCalendar, project.default_calendar_id)
+        return _cached_get(db, cache, "calendars", TicketCalendar, project.default_calendar_id)
     return None
 
 
-def policy_for(db: Session, ticket: Ticket) -> Optional[TicketSlaPolicy]:
-    pols = (
-        db.query(TicketSlaPolicy)
-        .filter(TicketSlaPolicy.active.is_(True),
-                TicketSlaPolicy.priority == ticket.priority)
-        .all()
-    )
+def policy_for(db: Session, ticket: Ticket, cache: Optional[dict] = None) -> Optional[TicketSlaPolicy]:
+    pols = [p for p in _active_policies(db, cache) if p.priority == ticket.priority]
     best, best_score = None, -1
     for p in pols:
         if p.project_id and str(p.project_id) != str(ticket.project_id):
@@ -199,24 +248,25 @@ def pause_clock(ticket: Ticket, now: datetime) -> None:
         ticket.sla_paused_at = now
 
 
-def resume_clock(db: Session, ticket: Ticket, now: datetime) -> None:
+def resume_clock(db: Session, ticket: Ticket, now: datetime, cache: Optional[dict] = None) -> None:
     if ticket.sla_paused_at is None:
         return
     start = _aware(ticket.sla_paused_at)
-    cal = calendar_for(db, ticket)
+    cal = calendar_for(db, ticket, cache)
     ticket.pause_seconds = int(ticket.pause_seconds or 0) + int((_aware(now) - start).total_seconds())
-    ticket.pause_work_seconds = int(ticket.pause_work_seconds or 0) + int(work_seconds(start, _aware(now), cal))
+    ticket.pause_work_seconds = int(ticket.pause_work_seconds or 0) + int(work_seconds(start, _aware(now), cal, cache))
     ticket.sla_paused_at = None
 
 
-def paused_now(db: Session, ticket: Ticket, now: datetime) -> tuple[int, int]:
+def paused_now(db: Session, ticket: Ticket, now: datetime,
+               cache: Optional[dict] = None) -> tuple[int, int]:
     """(pausa natural, pausa laboral) incluyendo la pausa en curso si la hay."""
     nat, work = int(ticket.pause_seconds or 0), int(ticket.pause_work_seconds or 0)
     if ticket.sla_paused_at is not None:
         start = _aware(ticket.sla_paused_at)
-        cal = calendar_for(db, ticket)
+        cal = calendar_for(db, ticket, cache)
         nat += int((_aware(now) - start).total_seconds())
-        work += int(work_seconds(start, _aware(now), cal))
+        work += int(work_seconds(start, _aware(now), cal, cache))
     return nat, work
 
 
@@ -237,22 +287,26 @@ def _clock_status(consumed_min: float, target_min: int, met: bool, breached: boo
     return "en_curso"
 
 
-def sla_status(db: Session, ticket: Ticket, *, now: datetime | None = None) -> dict[str, Any]:
-    """Estado de los dos relojes (respuesta y resolución) para UI y reporting."""
+def sla_status(db: Session, ticket: Ticket, *, now: datetime | None = None,
+               cache: Optional[dict] = None) -> dict[str, Any]:
+    """Estado de los dos relojes (respuesta y resolución) para UI y reporting.
+    Solo lectura: el incumplimiento se deriva del plazo aunque el barrido del
+    ticker aún no haya escrito la marca ``breached``."""
     now = now or datetime.utcnow()
-    cal = calendar_for(db, ticket)
-    pol = policy_for(db, ticket)
+    cal = calendar_for(db, ticket, cache)
+    pol = policy_for(db, ticket, cache)
     warn = pol.warn_pct if pol else 75
     esc = pol.escalate_pct if pol else 90
-    _, paused_work = paused_now(db, ticket, now)
+    _, paused_work = paused_now(db, ticket, now, cache)
 
     def one(target_min: int | None, met_at: datetime | None, due: datetime | None,
             breached: bool) -> dict[str, Any] | None:
         if not target_min or not due:
             return None
         end = met_at or (ticket.sla_paused_at or now)
-        consumed = max(0.0, work_seconds(ticket.created_at, end, cal) - paused_work) / 60
+        consumed = max(0.0, work_seconds(ticket.created_at, end, cal, cache) - paused_work) / 60
         pct = consumed / target_min * 100 if target_min else 0
+        is_breached = breached or (not met_at and _aware(due) <= _aware(now))
         return {
             "objetivo_min": target_min,
             "objetivo_inicial_min": None,
@@ -260,7 +314,7 @@ def sla_status(db: Session, ticket: Ticket, *, now: datetime | None = None) -> d
             "cumplido_en": met_at.isoformat() + "Z" if met_at else None,
             "consumido_min": round(consumed, 1),
             "pct": round(pct, 1),
-            "estado": _clock_status(consumed, target_min, bool(met_at), breached, warn, esc),
+            "estado": _clock_status(consumed, target_min, bool(met_at), is_breached, warn, esc),
         }
 
     resp = one(ticket.sla_response_target_min, ticket.first_response_at,
@@ -271,7 +325,7 @@ def sla_status(db: Session, ticket: Ticket, *, now: datetime | None = None) -> d
         resp["objetivo_inicial_min"] = ticket.sla_response_target_min_orig
     if res:
         res["objetivo_inicial_min"] = ticket.sla_resolution_target_min_orig
-    nat_pause, _ = paused_now(db, ticket, now)
+    nat_pause, _ = paused_now(db, ticket, now, cache)
     return {
         "respuesta": resp,
         "resolucion": res,

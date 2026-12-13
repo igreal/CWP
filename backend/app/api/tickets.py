@@ -6,7 +6,7 @@ import csv
 import io
 import os
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from fastapi.responses import FileResponse, StreamingResponse
@@ -175,7 +175,8 @@ def list_tickets(proyecto: Optional[str] = None,
                                   status=estado, text=texto,
                                   assignee_user_id=str(user.id) if mios else None,
                                   limit=limite)
-        return {"tickets": [TS.ticket_out(db, t) for t in tickets]}
+        ctx = TS._out_context(db, tickets)
+        return {"tickets": [TS.ticket_out(db, t, ctx=ctx) for t in tickets]}
     except TS.TicketError as exc:
         raise _err(exc)
 
@@ -356,12 +357,19 @@ def metric_definitions(user=Depends(require_page_view(VIEW))):
 # ─────────────────────────── exportación (dato crudo para BI) ───────────────────────────
 
 
+def _csv_safe(v: Any) -> Any:
+    """Neutraliza la inyección de fórmulas al abrir el CSV en Excel/Sheets."""
+    if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + v
+    return v
+
+
 def _csv(rows: list[dict], name: str) -> StreamingResponse:
     buf = io.StringIO()
     if rows:
         w = csv.DictWriter(buf, fieldnames=list(rows[0].keys()))
         w.writeheader()
-        w.writerows(rows)
+        w.writerows({k: _csv_safe(v) for k, v in r.items()} for r in rows)
     buf.seek(0)
     return StreamingResponse(iter([buf.getvalue()]), media_type="text/csv",
                              headers={"Content-Disposition": f'attachment; filename="{name}"'})

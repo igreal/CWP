@@ -122,7 +122,9 @@ class TicketSprint(TenantScoped, Base):
     project = relationship("TicketProject", back_populates="sprints")
 
 
-class Ticket(TenantScoped, Base):
+class Ticket(DepartmentShared, TenantScoped, Base):
+    # DepartmentShared: hereda el departamento del proyecto al crearse; los de
+    # proyectos generales (department_id NULL) los ven todos los departamentos.
     __tablename__ = "tickets"
     __table_args__ = (UniqueConstraint("tenant_id", "code", name="uq_tickets_tenant_code"),)
 

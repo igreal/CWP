@@ -16,8 +16,8 @@ import uuid
 from datetime import datetime
 from typing import Any, Optional
 
-from sqlalchemy import func
-from sqlalchemy.orm import Session
+from sqlalchemy import and_, func, or_
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.logger import get_logger
 from app.models.agent import Agent
@@ -439,6 +439,13 @@ def create_ticket(db: Session, *, project: TicketProject, title: str,
         requester_tz=structured.get("requester_tz"),
         rank=_now().timestamp(),
     )
+    # Segregación por departamento: el ticket hereda la del proyecto; si el
+    # proyecto es general (NULL) el ticket también lo es (visible para todos).
+    if project.department_id is not None:
+        t.department_id = project.department_id
+    else:
+        from app.core.tenancy import mark_general
+        mark_general(t)
     if assignee:
         agent_id, user_id, label = resolve_assignee(db, assignee)
         t.assignee_agent_id, t.assignee_user_id, t.assignee_label = agent_id, user_id, label
@@ -843,29 +850,46 @@ def list_tickets(db: Session, *, project: TicketProject | None = None,
                  assignee_user_id: str | None = None, assignee_agent_id: str | None = None,
                  status: str | None = None, text: str | None = None,
                  limit: int = 300) -> list[Ticket]:
-    q = db.query(Ticket)
+    q = db.query(Ticket).options(joinedload(Ticket.project))
     if project is not None:
         q = q.filter(Ticket.project_id == project.id)
     if status:
         q = q.filter(Ticket.status == status)
-    tickets = q.order_by(Ticket.rank.desc(), Ticket.updated_at.desc()).limit(2000).all()
-    if scope == "abiertos":
-        tickets = [t for t in tickets if status_group(t.project, t.status) not in closed_groups()]
-    elif scope == "cerrados":
-        tickets = [t for t in tickets if status_group(t.project, t.status) in closed_groups()]
     if sprint == "backlog":
-        tickets = [t for t in tickets if t.sprint_id is None]
+        q = q.filter(Ticket.sprint_id.is_(None))
     elif sprint:
-        tickets = [t for t in tickets if str(t.sprint_id) == sprint]
+        try:
+            q = q.filter(Ticket.sprint_id == uuid.UUID(sprint))
+        except ValueError:
+            return []
     if assignee_user_id:
-        tickets = [t for t in tickets if str(t.assignee_user_id) == assignee_user_id]
+        try:
+            q = q.filter(Ticket.assignee_user_id == uuid.UUID(assignee_user_id))
+        except ValueError:
+            return []
     if assignee_agent_id:
-        tickets = [t for t in tickets if str(t.assignee_agent_id) == assignee_agent_id]
+        try:
+            q = q.filter(Ticket.assignee_agent_id == uuid.UUID(assignee_agent_id))
+        except ValueError:
+            return []
     if text:
-        low = text.lower()
-        tickets = [t for t in tickets
-                   if low in (t.code or "").lower() or low in (t.title or "").lower()
-                   or low in (t.description or "").lower()]
+        like = f"%{text}%"
+        q = q.filter(or_(Ticket.code.ilike(like), Ticket.title.ilike(like),
+                         Ticket.description.ilike(like)))
+    if project is not None:
+        closed = {s["id"] for s in workflow(project)["estados"]
+                  if s.get("grupo") in closed_groups()}
+        if scope == "abiertos" and closed:
+            q = q.filter(Ticket.status.notin_(closed))
+        elif scope == "cerrados":
+            q = q.filter(Ticket.status.in_(closed)) if closed else q.filter(False)
+    tickets = q.order_by(Ticket.rank.desc(), Ticket.updated_at.desc()).limit(2000).all()
+    if project is None:
+        # Sin proyecto el grupo del estado depende del workflow de cada uno: filtro en Python.
+        if scope == "abiertos":
+            tickets = [t for t in tickets if status_group(t.project, t.status) not in closed_groups()]
+        elif scope == "cerrados":
+            tickets = [t for t in tickets if status_group(t.project, t.status) in closed_groups()]
     return tickets[:limit]
 
 
@@ -874,25 +898,74 @@ def board_columns(db: Session, project: TicketProject) -> list[dict[str, Any]]:
     (o sin sprint si no hay activo)."""
     active = db.query(TicketSprint).filter(
         TicketSprint.project_id == project.id, TicketSprint.status == "activo").first()
-    tickets = db.query(Ticket).filter(Ticket.project_id == project.id).order_by(Ticket.rank.desc()).all()
+    q = (db.query(Ticket)
+         .options(joinedload(Ticket.project), selectinload(Ticket.comments),
+                  selectinload(Ticket.attachments))
+         .filter(Ticket.project_id == project.id))
     if active:
-        scoped = [t for t in tickets if str(t.sprint_id) == str(active.id)]
+        q = q.filter(Ticket.sprint_id == active.id)
     else:
-        scoped = [t for t in tickets if t.sprint_id is None]
+        q = q.filter(Ticket.sprint_id.is_(None))
+    scoped = q.order_by(Ticket.rank.desc()).all()
+    ctx = _out_context(db, scoped)
     cols = []
     for st in workflow(project)["estados"]:
         ts = [t for t in scoped if t.status == st["id"]]
         cols.append({
             "id": st["id"], "nombre": st.get("nombre") or st["id"], "grupo": st.get("grupo"),
-            "tickets": [ticket_out(db, t) for t in ts],
+            "tickets": [ticket_out(db, t, ctx=ctx) for t in ts],
         })
     return cols
 
 
-def ticket_out(db: Session, t: Ticket, *, full: bool = False) -> dict[str, Any]:
-    sla.check_breach(db, t, on_breach=lambda k, tk: _event(
-        db, tk, "sla_incumplido", actor_kind="sistema", actor_label="SLA",
-        field=f"sla_{k}", new="incumplido"))
+def mark_due_breaches(db: Session, *, now: datetime | None = None) -> int:
+    """Marca ``breached`` y registra el evento ``sla_incumplido`` en los tickets
+    cuyo plazo venció sin cumplirse. Lo ejecuta el ticker (barrido por tenant);
+    las lecturas (``ticket_out``/``sla_status``) no escriben."""
+    now = now or datetime.utcnow()
+    stale = (db.query(Ticket)
+             .filter(or_(
+                 and_(Ticket.sla_response_due.isnot(None),
+                      Ticket.sla_response_due <= now,
+                      Ticket.first_response_at.is_(None),
+                      Ticket.sla_response_breached.isnot(True)),
+                 and_(Ticket.sla_resolution_due.isnot(None),
+                      Ticket.sla_resolution_due <= now,
+                      Ticket.resolved_at.is_(None),
+                      Ticket.sla_resolution_breached.isnot(True))))
+             .all())
+    for t in stale:
+        sla.check_breach(db, t, now=now, on_breach=lambda k, tk: _event(
+            db, tk, "sla_incumplido", actor_kind="sistema", actor_label="SLA",
+            field=f"sla_{k}", new="incumplido"))
+    if stale:
+        db.flush()
+    return len(stale)
+
+
+def _out_context(db: Session, tickets: list[Ticket]) -> dict[str, Any]:
+    """Contexto compartido al serializar muchos tickets: cache SLA + códigos de
+    épica/padre resueltos en una sola query (evita el N+1 de ``ticket_out``)."""
+    ids = {str(t.epic_id) for t in tickets if t.epic_id}
+    ids |= {str(t.parent_id) for t in tickets if t.parent_id}
+    refs: dict[str, str] = {}
+    if ids:
+        refs = {str(r.id): r.code for r in
+                db.query(Ticket.id, Ticket.code).filter(Ticket.id.in_(ids))}
+    return {"sla": {}, "refs": refs}
+
+
+def _ref_code(db: Session, ref_id, ctx: Optional[dict]) -> Optional[str]:
+    if ref_id is None:
+        return None
+    if ctx is not None:
+        return ctx["refs"].get(str(ref_id))
+    ref = db.get(Ticket, ref_id)
+    return ref.code if ref else None
+
+
+def ticket_out(db: Session, t: Ticket, *, full: bool = False,
+               ctx: Optional[dict] = None) -> dict[str, Any]:
     out = {
         "id": str(t.id), "codigo": t.code, "proyecto": t.project.key,
         "proyecto_id": str(t.project_id), "tipo": t.type, "titulo": t.title,
@@ -905,8 +978,8 @@ def ticket_out(db: Session, t: Ticket, *, full: bool = False) -> dict[str, Any]:
         "asignado_usuario_id": str(t.assignee_user_id) if t.assignee_user_id else None,
         "informador": t.reporter_label or None,
         "sprint_id": str(t.sprint_id) if t.sprint_id else None,
-        "epica": db.get(Ticket, t.epic_id).code if t.epic_id else None,
-        "padre": db.get(Ticket, t.parent_id).code if t.parent_id else None,
+        "epica": _ref_code(db, t.epic_id, ctx),
+        "padre": _ref_code(db, t.parent_id, ctx),
         "plazo": _iso(t.due_at), "origen": t.source, "ref_externa": t.external_ref,
         "creado": _iso(t.created_at), "actualizado": _iso(t.updated_at),
         "resuelto": _iso(t.resolved_at),
@@ -927,7 +1000,7 @@ def ticket_out(db: Session, t: Ticket, *, full: bool = False) -> dict[str, Any]:
         "pausa_seg": int(t.pause_seconds or 0),
         "csat": {"puntuacion": t.csat_score, "comentario": t.csat_comment, "fecha": _iso(t.csat_at)}
         if t.csat_score is not None else None,
-        "sla": sla.sla_status(db, t),
+        "sla": sla.sla_status(db, t, cache=ctx["sla"] if ctx else None),
     }
     if full:
         out["comentarios_detalle"] = [
