@@ -340,6 +340,15 @@ def metrics_productivity(proyecto: Optional[str] = None, desde: Optional[str] = 
                            hasta=TM._parse_date(hasta, end=True))
 
 
+@router.get("/metricas/mapa")
+def metrics_mapa(proyecto: Optional[str] = None, desde: Optional[str] = None,
+                 hasta: Optional[str] = None, db: Session = Depends(get_db),
+                 user=Depends(require_page_view(VIEW))):
+    project = _project_or_404(db, proyecto) if proyecto else None
+    return TM.mapa(db, project=project, desde=TM._parse_date(desde),
+                   hasta=TM._parse_date(hasta, end=True))
+
+
 @router.get("/metricas/estados/{ticket_ref}")
 def metrics_state_times(ticket_ref: str, db: Session = Depends(get_db),
                         user=Depends(require_page_view(VIEW))):

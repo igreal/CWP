@@ -120,6 +120,7 @@ _ROW_COLS = (
     Ticket.created_at, Ticket.first_response_at, Ticket.first_assigned_at,
     Ticket.resolved_at, Ticket.closed_at, Ticket.pause_seconds, Ticket.reopened_count,
     Ticket.reopen_reason, Ticket.assignee_label, Ticket.csat_score,
+    Ticket.assignee_agent_id, Ticket.assignee_user_id,
     Ticket.sla_response_target_min, Ticket.sla_resolution_target_min,
     Ticket.sla_response_breached, Ticket.sla_resolution_breached,
 )
@@ -579,3 +580,140 @@ def raw_events(db: Session, *, project: Optional[TicketProject] = None,
          "fecha": e.created_at.isoformat() + "Z"}
         for e in q.order_by(TicketEvent.created_at).limit(limit).all()
     ]
+
+
+# ─────────────────────────── mapa de flujo entre proyectos/equipos/personas ───────────────────────────
+
+
+def _actor_index(db: Session) -> dict[str, dict[str, Any]]:
+    """label → {tipo, equipo} para personas (membership) y agentes (department_id)."""
+    from app.models.agent import Agent
+    from app.models.department import Department
+    from app.models.tenant import TenantMembership
+    from app.models.user import User
+
+    dept_names = {str(d.id): d.name for d in db.query(Department).all()}
+    idx: dict[str, dict[str, Any]] = {}
+    for name, dept_id in db.query(Agent.name, Agent.department_id).all():
+        idx[name] = {"tipo": "agente", "equipo": dept_names.get(str(dept_id))}
+    rows = (db.query(User, TenantMembership.department_id)
+            .outerjoin(TenantMembership, TenantMembership.user_id == User.id).all())
+    for u, dept_id in rows:
+        label = u.display_name
+        idx.setdefault(label, {"tipo": "persona",
+                               "equipo": dept_names.get(str(dept_id))})
+    return idx
+
+
+def mapa(db: Session, *, project: Optional[TicketProject] = None,
+         desde: datetime | None = None, hasta: datetime | None = None) -> dict[str, Any]:
+    """Visión unificada: dónde nacen los tickets (canal → proyecto), dónde están
+    (proyecto → responsable actual), cómo se traspasan entre personas (eventos
+    'asignacion') y entre proyectos (vínculos entre proyectos distintos)."""
+    from sqlalchemy.orm import aliased
+
+    from app.models.department import Department
+    from app.models.ticket import TicketLink
+
+    rows = _scoped_rows(db, project, desde, hasta)
+    ctx = _MetricsContext(db)
+    dept_by_id = {str(d.id): d for d in db.query(Department).all()}
+
+    origen_tot: dict[str, int] = defaultdict(int)
+    nacimiento: dict[tuple[str, str], int] = defaultdict(int)
+    destino: dict[tuple[str, str], int] = defaultdict(int)
+    resp_tot: dict[str, int] = defaultdict(int)
+    resp_tipo: dict[str, str] = {}
+    proj_tot: dict[str, int] = defaultdict(int)
+    proj_vivos: dict[str, int] = defaultdict(int)
+
+    for t in rows:
+        canal = t["channel"] or "consola"
+        pk = str(t["project_id"])
+        origen_tot[canal] += 1
+        nacimiento[(canal, pk)] += 1
+        proj_tot[pk] += 1
+        if ctx.group(t) != "cerrado":
+            proj_vivos[pk] += 1
+        label = t["assignee_label"] or "sin asignar"
+        destino[(pk, label)] += 1
+        resp_tot[label] += 1
+        if t["assignee_agent_id"]:
+            resp_tipo[label] = "agente"
+        elif t["assignee_user_id"]:
+            resp_tipo.setdefault(label, "persona")
+
+    # Traspasos persona↔persona: aristas old_value → new_value del event log.
+    handoff_q = (db.query(TicketEvent.old_value, TicketEvent.new_value, func.count())
+                 .join(Ticket, TicketEvent.ticket_id == Ticket.id)
+                 .filter(TicketEvent.kind == "asignacion")
+                 .group_by(TicketEvent.old_value, TicketEvent.new_value))
+    traspasos = [
+        {"desde": old or "sin asignar", "hasta": new or "sin asignar", "n": n}
+        for old, new, n in _scope_filters(handoff_q, project, desde, hasta).all()
+        if (new or "sin asignar") != (old or "sin asignar")
+    ]
+
+    # Flujos entre proyectos: vínculos cuyos extremos cuelgan de proyectos distintos.
+    T2 = aliased(Ticket)
+    links_q = (db.query(Ticket.project_id, T2.project_id, TicketLink.kind, func.count())
+               .join(Ticket, TicketLink.from_id == Ticket.id)
+               .join(T2, TicketLink.to_id == T2.id)
+               .group_by(Ticket.project_id, T2.project_id, TicketLink.kind))
+    entre: dict[tuple[str, str], dict[str, Any]] = {}
+    for fp, tp, kind, n in _scope_filters(links_q, project, desde, hasta).all():
+        if str(fp) == str(tp):
+            continue
+        edge = entre.setdefault((str(fp), str(tp)), {"n": 0, "tipos": defaultdict(int)})
+        edge["n"] += n
+        edge["tipos"][kind] += n
+
+    def proj_key(pid: str) -> str:
+        p = ctx.projects.get(pid)
+        return p.key if p else pid[:8]
+
+    actor_idx = _actor_index(db)
+
+    def nodo_responsable(label: str) -> dict[str, Any]:
+        meta = actor_idx.get(label) or {}
+        return {"id": label, "nombre": label,
+                "tipo": resp_tipo.get(label) or meta.get("tipo")
+                        or ("sin_asignar" if label == "sin asignar" else "persona"),
+                "equipo": meta.get("equipo"),
+                "total": resp_tot.get(label, 0)}
+
+    proyectos = []
+    equipos: dict[str, dict[str, Any]] = {}
+    for pid, p in ctx.projects.items():
+        if project is not None and pid != str(project.id):
+            continue
+        d = dept_by_id.get(str(p.department_id)) if p.department_id else None
+        proyectos.append({"id": p.key, "key": p.key, "nombre": p.name,
+                          "equipo": d.name if d else None,
+                          "equipo_color": d.color if d else None,
+                          "total": proj_tot.get(pid, 0),
+                          "vivos": proj_vivos.get(pid, 0)})
+        if d:
+            e = equipos.setdefault(str(d.id), {"id": str(d.id), "nombre": d.name,
+                                               "color": d.color, "total": 0})
+            e["total"] += proj_tot.get(pid, 0)
+
+    return {
+        "total": len(rows),
+        "origenes": [{"id": k, "nombre": k, "total": v}
+                     for k, v in sorted(origen_tot.items(), key=lambda kv: -kv[1])],
+        "proyectos": sorted(proyectos, key=lambda p: -p["total"]),
+        "equipos": sorted(equipos.values(), key=lambda e: -e["total"]),
+        "responsables": sorted((nodo_responsable(l) for l in resp_tot),
+                               key=lambda r: -r["total"]),
+        "flujos": {
+            "nacimiento": [{"desde": c, "hasta": proj_key(pid), "n": n}
+                           for (c, pid), n in sorted(nacimiento.items(), key=lambda kv: -kv[1])],
+            "destino": [{"desde": proj_key(pid), "hasta": lab, "n": n}
+                        for (pid, lab), n in sorted(destino.items(), key=lambda kv: -kv[1])],
+        },
+        "traspasos": sorted(traspasos, key=lambda e: -e["n"]),
+        "entre_proyectos": [{"desde": proj_key(fp), "hasta": proj_key(tp),
+                             "n": e["n"], "tipos": dict(e["tipos"])}
+                            for (fp, tp), e in sorted(entre.items(), key=lambda kv: -kv[1]["n"])],
+    }

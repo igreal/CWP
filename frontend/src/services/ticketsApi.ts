@@ -318,6 +318,25 @@ export interface MetricsProductivity {
   }>;
 }
 
+export interface MetricsMapa {
+  total: number;
+  origenes: { id: string; nombre: string; total: number }[];
+  proyectos: { id: string; key: string; nombre: string;
+    equipo: string | null; equipo_color: string | null;
+    total: number; vivos: number }[];
+  equipos: { id: string; nombre: string; color: string; total: number }[];
+  responsables: { id: string; nombre: string;
+    tipo: 'agente' | 'persona' | 'sin_asignar';
+    equipo: string | null; total: number }[];
+  flujos: {
+    nacimiento: { desde: string; hasta: string; n: number }[];
+    destino: { desde: string; hasta: string; n: number }[];
+  };
+  traspasos: { desde: string; hasta: string; n: number }[];
+  entre_proyectos: { desde: string; hasta: string; n: number;
+    tipos: Record<string, number> }[];
+}
+
 export const ticketsApi = {
   meta: async () => (await http().get('/tickets/meta')).data,
   destinations: async (): Promise<TicketDestination[]> =>
@@ -407,6 +426,8 @@ export const ticketsApi = {
     (await http().get('/tickets/metricas/calidad', { params })).data,
   metricsProductivity: async (params?: { proyecto?: string; desde?: string; hasta?: string }): Promise<MetricsProductivity> =>
     (await http().get('/tickets/metricas/productividad', { params })).data,
+  metricsMapa: async (params?: { proyecto?: string; desde?: string; hasta?: string }): Promise<MetricsMapa> =>
+    (await http().get('/tickets/metricas/mapa', { params })).data,
 
   /** Descarga CSV con auth Bearer (blob → object URL). */
   downloadCsv: async (kind: 'tickets' | 'eventos', params?: { proyecto?: string; desde?: string; hasta?: string }) => {

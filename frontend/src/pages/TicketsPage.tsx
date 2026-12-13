@@ -63,11 +63,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { PageHeader, PageShell, KpiStrip } from '../components/ui';
 import { AreaChart, BarList, Donut } from '../components/charts/Charts';
+import { Sankey } from '../components/charts/Sankey';
 import { colors } from '../theme/designTokens';
 import {
   BoardColumn,
   MetricsAging,
   MetricsFlow,
+  MetricsMapa,
   MetricsProductivity,
   MetricsQuality,
   MetricsSummary,
@@ -2252,7 +2254,7 @@ function nIntent(v: number | null | undefined) {
 
 const fmtH = (v: number | null | undefined) => (v == null ? '—' : `${v} h`);
 
-type DashVista = 'operativo' | 'servicio' | 'gestion';
+type DashVista = 'operativo' | 'servicio' | 'gestion' | 'mapa';
 
 function DashboardsPanel({ project, onOpen, onError }: {
   project: TicketProject | null;
@@ -2302,6 +2304,7 @@ function DashboardsPanel({ project, onOpen, onError }: {
           <Tab value="operativo" label="Operativo" sx={{ minHeight: 36, py: 0.5 }} />
           <Tab value="servicio" label="Servicio y SLA" sx={{ minHeight: 36, py: 0.5 }} />
           <Tab value="gestion" label="Gestión y calidad" sx={{ minHeight: 36, py: 0.5 }} />
+          <Tab value="mapa" label="Mapa de flujo" sx={{ minHeight: 36, py: 0.5 }} />
         </Tabs>
         <Box sx={{ flex: 1 }} />
         <TextField select size="small" label="Periodo" value={dias}
@@ -2457,6 +2460,142 @@ function DashboardsPanel({ project, onOpen, onError }: {
           </Box>
         </>
       )}
+
+      {vista === 'mapa' && <MapaPanel dias={dias} onError={onError} />}
+    </Box>
+  );
+}
+
+/* ── Mapa de flujo: nacimiento, traspasos y vínculos entre proyectos ── */
+
+function MapaPanel({ dias, onError }: { dias: number; onError: (e: unknown) => void }) {
+  const [mapa, setMapa] = useState<MetricsMapa | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    const desde = new Date(Date.now() - dias * 86400000).toISOString().slice(0, 10);
+    ticketsApi.metricsMapa({ desde })
+      .then((m) => { if (alive) setMapa(m); })
+      .catch(onError)
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [dias, onError]);
+
+  const pal = colors.chartPalette;
+  const respColor = useCallback((tipo: string) => ({
+    agente: pal[5], persona: pal[2], sin_asignar: colors.text.disabled,
+  } as Record<string, string>)[tipo] || pal[1], [pal]);
+  const respMeta = useMemo(() => {
+    const m = new Map<string, { tipo: string; equipo: string | null }>();
+    (mapa?.responsables || []).forEach((r) => m.set(r.id, { tipo: r.tipo, equipo: r.equipo }));
+    return m;
+  }, [mapa]);
+
+  const traspasosTot = (mapa?.traspasos || []).reduce((s, e) => s + e.n, 0);
+  const entreTot = (mapa?.entre_proyectos || []).reduce((s, e) => s + e.n, 0);
+
+  // Diagrama principal: Origen → Proyecto → Responsable.
+  const mainCols = useMemo(() => ([
+    { title: 'Nace en (canal)', nodes: (mapa?.origenes || []).map((o, i) => ({
+        id: `c0:${o.id}`, label: o.nombre, color: pal[(i + 4) % pal.length] })) },
+    { title: 'Proyecto', nodes: (mapa?.proyectos || []).map((p) => ({
+        id: `c1:${p.key}`, label: `${p.key} · ${p.nombre}`, sub: p.equipo || 'sin equipo',
+        color: p.equipo_color || pal[0] })) },
+    { title: 'Responsable actual', nodes: (mapa?.responsables || []).map((r) => ({
+        id: `c2:${r.id}`, label: r.nombre, sub: r.equipo || r.tipo,
+        color: respColor(r.tipo) })) },
+  ]), [mapa, pal, respColor]);
+
+  const mainLinks = useMemo(() => ([
+    ...(mapa?.flujos.nacimiento || []).map((f) => ({ from: `c0:${f.desde}`, to: `c1:${f.hasta}`, value: f.n })),
+    ...(mapa?.flujos.destino || []).map((f) => ({ from: `c1:${f.desde}`, to: `c2:${f.hasta}`, value: f.n })),
+  ]), [mapa]);
+
+  // Traspasos: quién lo pasa → quién lo recibe (eventos de asignación).
+  const handCols = useMemo(() => {
+    const hand = new Map<string, number>();
+    const recv = new Map<string, number>();
+    (mapa?.traspasos || []).forEach((e) => {
+      hand.set(e.desde, (hand.get(e.desde) || 0) + e.n);
+      recv.set(e.hasta, (recv.get(e.hasta) || 0) + e.n);
+    });
+    const nodeOf = (id: string, prefix: string) => {
+      const meta = respMeta.get(id);
+      return { id: `${prefix}:${id}`, label: id, sub: meta?.equipo || meta?.tipo || '',
+               color: respColor(meta?.tipo || 'persona') };
+    };
+    return [
+      { title: 'Quién lo pasa', nodes: [...hand.keys()].map((k) => nodeOf(k, 'hp')) },
+      { title: 'Quién lo recibe', nodes: [...recv.keys()].map((k) => nodeOf(k, 'hr')) },
+    ];
+  }, [mapa, respMeta, respColor]);
+
+  const handLinks = useMemo(() => (mapa?.traspasos || [])
+    .map((e) => ({ from: `hp:${e.desde}`, to: `hr:${e.hasta}`, value: e.n })), [mapa]);
+
+  // Entre proyectos: vínculos cuyos extremos cuelgan de proyectos distintos.
+  const projColor = useMemo(() => {
+    const m = new Map<string, string>();
+    (mapa?.proyectos || []).forEach((p) => m.set(p.key, p.equipo_color || pal[0]));
+    return m;
+  }, [mapa, pal]);
+
+  const xpCols = useMemo(() => {
+    const out = new Set<string>();
+    const inn = new Set<string>();
+    (mapa?.entre_proyectos || []).forEach((e) => { out.add(e.desde); inn.add(e.hasta); });
+    return [
+      { title: 'Proyecto origen', nodes: [...out].map((k) => ({ id: `xo:${k}`, label: k, color: projColor.get(k) || pal[0] })) },
+      { title: 'Proyecto destino', nodes: [...inn].map((k) => ({ id: `xd:${k}`, label: k, color: projColor.get(k) || pal[0] })) },
+    ];
+  }, [mapa, projColor, pal]);
+
+  const xpLinks = useMemo(() => (mapa?.entre_proyectos || [])
+    .map((e) => ({ from: `xo:${e.desde}`, to: `xd:${e.hasta}`, value: e.n })), [mapa]);
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <KpiStrip layout="grid" md="auto" cellVariant="card" items={[
+        { label: 'Tickets en periodo', value: mapa?.total ?? '—' },
+        { label: 'Proyectos', value: mapa?.proyectos.length ?? '—' },
+        { label: 'Equipos', value: mapa?.equipos.length ?? '—' },
+        { label: 'Responsables', value: mapa?.responsables.length ?? '—' },
+        { label: 'Traspasos', value: traspasosTot },
+        { label: 'Vínculos entre proyectos', value: entreTot },
+      ]} />
+
+      <ReportCard title="Ciclo de vida: dónde nacen, en qué proyecto y quién los tiene">
+        {loading && !mapa ? <CircularProgress size={20} /> : (
+          <Sankey columns={mainCols} links={mainLinks} height={Math.max(320, 26 * Math.max(
+            mainCols[0].nodes.length, mainCols[1].nodes.length, mainCols[2].nodes.length))} />
+        )}
+      </ReportCard>
+
+      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+        <ReportCard title="Traspasos entre personas y agentes">
+          {handLinks.length === 0
+            ? <Typography variant="body2" color="text.secondary">Sin traspasos en el periodo.</Typography>
+            : <Sankey columns={handCols} links={handLinks}
+                      height={Math.max(260, 26 * Math.max(handCols[0].nodes.length, handCols[1].nodes.length))} />}
+        </ReportCard>
+        <ReportCard title="Vínculos entre proyectos">
+          {xpLinks.length === 0
+            ? <Typography variant="body2" color="text.secondary">Sin vínculos entre proyectos en el periodo.</Typography>
+            : <>
+                <Sankey columns={xpCols} links={xpLinks}
+                        height={Math.max(200, 26 * Math.max(xpCols[0].nodes.length, xpCols[1].nodes.length))} />
+                <MiniTable
+                  head={['Origen', 'Destino', 'Vínculos', 'Tipos']}
+                  rows={(mapa?.entre_proyectos || []).map((e) => [
+                    e.desde, e.hasta, e.n,
+                    Object.entries(e.tipos).map(([k, v]) => `${k}×${v}`).join(', '),
+                  ])}
+                />
+              </>}
+        </ReportCard>
+      </Box>
     </Box>
   );
 }

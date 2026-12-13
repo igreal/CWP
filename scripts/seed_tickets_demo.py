@@ -172,6 +172,7 @@ def main():
             print("calendario:", cal.name)
 
             made_projects = 0
+            all_tickets: list = []
             for spec in PROJECTS:
                 if db.query(TicketProject).filter(TicketProject.key == spec["key"]).first():
                     print(f"proyecto {spec['key']} ya existe — omitido")
@@ -196,6 +197,7 @@ def main():
                 tickets = [gen_ticket(db, p, i + 1, users, agents) for i in range(N_TICKETS)]
                 db.add_all(tickets)
                 db.flush()
+                all_tickets.extend(tickets)
                 # Vínculos: 3% duplicados + 2% recurrencias dentro del proyecto.
                 for _ in range(max(1, N_TICKETS // 40)):
                     a, b = random.sample(tickets, 2)
@@ -206,6 +208,21 @@ def main():
                 db.commit()
                 made_projects += 1
                 print(f"{p.key}: {N_TICKETS} tickets ({spec['name']})")
+
+            # Flujos entre proyectos: ~1% de los tickets enlazan a otro proyecto
+            # (duplica · relacionada · recurrencia) — alimenta el mapa de flujo.
+            if len(all_tickets) >= 2:
+                by_proj: dict[str, list] = {}
+                for t in all_tickets:
+                    by_proj.setdefault(str(t.project_id), []).append(t)
+                keys = list(by_proj)
+                for _ in range(max(4, len(all_tickets) // 100)):
+                    ka, kb = random.sample(keys, 2)
+                    a, b = random.choice(by_proj[ka]), random.choice(by_proj[kb])
+                    db.add(TicketLink(from_id=a.id, to_id=b.id,
+                                      kind=wchoice([("relacionada", 50), ("duplica", 30),
+                                                    ("recurrencia", 20)])))
+                db.commit()
 
             print(f"TOTAL: {made_projects} proyectos nuevos x {N_TICKETS} tickets")
     finally:
