@@ -532,6 +532,93 @@ def fs_recoger(ruta: str, key: str = "") -> str:
         return _json({"ok": False, "error": str(exc)})
 
 
+def _pdf_bytes(file_id: str, content_base64: str, ruta: str) -> bytes:
+    if ruta:
+        path = resolve_safe(ruta)
+        if not path.is_file():
+            raise ValueError(f"No es un fichero del sandbox: {ruta}")
+        return path.read_bytes()
+    return _b64_to_bytes(content_base64)
+
+
+def _pdf_reader(file_id: str, content_base64: str, ruta: str):
+    import io
+
+    from pypdf import PdfReader
+
+    return PdfReader(io.BytesIO(_pdf_bytes(file_id, content_base64, ruta)))
+
+
+@mcp.tool(name="pdf_metadatos")
+def pdf_metadatos(file_id: str = "", content_base64: str = "", ruta: str = "") -> str:
+    """Forma del PDF: número de páginas y si tiene texto extraíble. No devuelve contenido.
+
+    Llama esto ANTES de pdf_leer. PDF escaneado (sin capa de texto) → escaneado=true; no hay OCR.
+    """
+    try:
+        reader = _pdf_reader(file_id, content_base64, ruta)
+        paginas = len(reader.pages)
+        muestra = reader.pages[: min(5, paginas)]
+        con_texto = sum(1 for p in muestra if (p.extract_text() or "").strip())
+        meta = reader.metadata or {}
+        return _json({
+            "ok": True,
+            "paginas": paginas,
+            "escaneado": con_texto == 0,
+            "titulo": str(meta.title) if meta.title else None,
+            "file_id": file_id or None,
+        })
+    except Exception as exc:
+        return _json({"ok": False, "error": str(exc)})
+
+
+@mcp.tool(name="pdf_leer")
+def pdf_leer(
+    file_id: str = "",
+    content_base64: str = "",
+    ruta: str = "",
+    desde: int = 1,
+    hasta: int = 0,
+    max_chars: int = 14000,
+) -> str:
+    """Texto extraído de las páginas desde..hasta (1-based; hasta=0 = hasta el final).
+
+    La salida se acota a max_chars. Si queda truncado, siguiente_desde es la página por la que continuar.
+    Páginas sin capa de texto (escaneadas) devuelven texto vacío; no hay OCR.
+    """
+    try:
+        reader = _pdf_reader(file_id, content_base64, ruta)
+        paginas = len(reader.pages)
+        ini = max(1, desde)
+        fin = paginas if not hasta or hasta <= 0 else min(hasta, paginas)
+        if ini > paginas:
+            return _json({"ok": False, "error": f"desde={desde} fuera de rango ({paginas} páginas)"})
+        chunks: list[str] = []
+        usados = 0
+        ultima = ini - 1
+        for n in range(ini, fin + 1):
+            texto = (reader.pages[n - 1].extract_text() or "").strip()
+            bloque = f"--- página {n}/{paginas} ---\n{texto}\n"
+            if usados + len(bloque) > max_chars:
+                resto = max_chars - usados
+                if resto > 200:
+                    chunks.append(bloque[:resto])
+                break
+            chunks.append(bloque)
+            usados += len(bloque)
+            ultima = n
+        return _json({
+            "ok": True,
+            "paginas": paginas,
+            "rango": [ini, ultima],
+            "texto": "".join(chunks),
+            "siguiente_desde": ultima + 1 if ultima < fin else None,
+            "file_id": file_id or None,
+        })
+    except Exception as exc:
+        return _json({"ok": False, "error": str(exc)})
+
+
 @mcp.tool(name="fs_sanear_nombre")
 def fs_sanear_nombre(nombre: str) -> str:
     """Normaliza un nombre de fichero (sin rutas ni caracteres peligrosos). No escribe nada."""
