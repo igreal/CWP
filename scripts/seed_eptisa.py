@@ -1136,6 +1136,209 @@ with tenant_scope(TID):
             flag_modified(a, "reglas")
     db.commit()
 
+# ─────────────────────────── 9 · procesos del organigrama ───────────────────────────
+
+titulo("Procesos (org)")
+from app.models.org import OrgProcess, OrgProcessStep
+from app.services.org_service import create_process
+
+
+def _track(tabla: str, id_f: str, tit_f: str, est_f: str, fecha_f: str,
+           estados: dict, terminales: dict, retrabajo: list | None = None) -> dict:
+    return {
+        "fuente": {"mcp": "utils", "tool": "db_leer",
+                   "args": {"tabla": tabla}, "registros": "filas"},
+        "id": id_f, "titulo": tit_f, "estado": est_f,
+        "actualizado": "updated_at", "fecha": fecha_f,
+        "estados": estados, "terminales": terminales,
+        "retrabajo": retrabajo or [], "bloqueo_horas": 72,
+    }
+
+
+PROCESSES: list[tuple[str, dict]] = [
+("captacion", {
+    "code": "CAP-VIG", "name": "Vigilancia y scoring de convocatorias",
+    "trigger": "Cron diario 07:30 (L-V) del agente Vigía; también manual ante aviso de una fuente.",
+    "description": ("Barrido de fuentes de licitación, normalización en la tabla convocatorias, "
+                    "puntuación con la matriz de criterios y ranking con veredicto para Dirección de Captación."),
+    "frequency": "diaria (laborables)", "volume_month": 20,
+    "lanes": [
+        {"key": "fuentes", "name": "Fuentes y plataformas", "kind": "externo"},
+        {"key": "vigia", "name": "Vigía", "kind": "agente", "agent_id": "vigia_vigilancia_de_convocatorias"},
+        {"key": "direccion", "name": "Dirección de Captación", "kind": "humano"},
+        {"key": "datos", "name": "Workspace DB", "kind": "sistema"},
+    ],
+    "steps": [
+        {"key": "inicio", "name": "Disparo programado o aviso de fuente", "kind": "inicio", "lane_key": "fuentes"},
+        {"key": "barrido", "name": "Barrido de fuentes de licitación", "kind": "tarea", "lane_key": "vigia",
+         "agent_id": "vigia_vigilancia_de_convocatorias", "tools": ["inv_buscar_web", "inv_leer_web", "inv_competencia_rss"],
+         "skills": ["sk-vigilancia-convocatorias"], "dara": "automatizar",
+         "current_level": 4, "target_level": 5, "sla": "1 día", "duration_min": 20},
+        {"key": "registrar", "name": "Normalizar y registrar en convocatorias", "kind": "tarea", "lane_key": "vigia",
+         "agent_id": "vigia_vigilancia_de_convocatorias", "tools": ["db_leer", "db_insertar", "db_actualizar"],
+         "skills": ["sk-vigilancia-convocatorias"], "dara": "automatizar", "current_level": 4, "duration_min": 10},
+        {"key": "puntuar", "name": "Puntuar con la matriz de criterios", "kind": "tarea", "lane_key": "vigia",
+         "agent_id": "vigia_vigilancia_de_convocatorias", "tools": ["db_leer", "db_actualizar"],
+         "skills": ["sk-vigilancia-convocatorias"], "dara": "automatizar",
+         "current_level": 3, "target_level": 4, "duration_min": 15},
+        {"key": "ranking", "name": "Publicar ranking y veredicto", "kind": "accion", "lane_key": "vigia",
+         "agent_id": "vigia_vigilancia_de_convocatorias", "tools": ["docs_crear", "docs_dejar"],
+         "dara": "mantener", "current_level": 3, "duration_min": 10},
+        {"key": "decidir", "name": "Dirección decide el interés", "kind": "decision", "lane_key": "direccion",
+         "dara": "mantener", "current_level": 1, "target_level": 2, "sla": "3 días",
+         "next": [{"to": "marcar", "label": "interesa"}, {"to": "fin", "label": "descartar"}]},
+        {"key": "marcar", "name": "Marcar ficha (en_estudio / a_presentar)", "kind": "tarea", "lane_key": "direccion",
+         "tools": ["db_actualizar"], "dara": "mantener", "current_level": 2, "duration_min": 5},
+        {"key": "fin", "name": "Convocatoria registrada", "kind": "fin", "lane_key": "datos"},
+    ],
+    "tracking": _track("convocatorias", "ref", "titulo", "estado", "plazo_presentacion",
+        {"nueva": ["registrar", "puntuar"], "en_estudio": ["ranking", "decidir"],
+         "a_presentar": ["marcar"], "presentada": ["fin"], "descartada": ["fin"], "vencida": ["fin"]},
+        {"presentada": "hecho", "descartada": "descartado", "vencida": "descartado"}),
+}),
+("captacion", {
+    "code": "CAP-TDR", "name": "Análisis de términos de referencia",
+    "trigger": "Convocatoria marcada «en_estudio» o pliego/TdR subido a «Mis documentos».",
+    "description": ("El Analista TdR lee el pliego (PDF adjunto o del gestor), extrae requisitos y solvencia, "
+                    "los contrasta con la memoria técnica y emite el informe go/no-go con riesgos."),
+    "frequency": "por convocatoria", "volume_month": 6,
+    "lanes": [
+        {"key": "analista", "name": "Analista TdR", "kind": "agente", "agent_id": "analista_tdr_terminos_de_referencia"},
+        {"key": "direccion", "name": "Dirección de Captación", "kind": "humano"},
+        {"key": "documentos", "name": "Mis documentos / DB", "kind": "sistema"},
+    ],
+    "steps": [
+        {"key": "inicio", "name": "Convocatoria en estudio o pliego recibido", "kind": "inicio", "lane_key": "documentos"},
+        {"key": "localizar", "name": "Localizar el pliego/TdR", "kind": "tarea", "lane_key": "analista",
+         "agent_id": "analista_tdr_terminos_de_referencia", "tools": ["docs_listar", "pdf_metadatos", "pdf_leer", "db_leer"],
+         "skills": ["sk-analisis-tdr"], "dara": "automatizar", "current_level": 4, "duration_min": 5},
+        {"key": "extraer", "name": "Extraer requisitos, solvencia y criterios", "kind": "tarea", "lane_key": "analista",
+         "agent_id": "analista_tdr_terminos_de_referencia", "tools": ["pdf_leer"],
+         "skills": ["sk-analisis-tdr"], "dara": "automatizar", "current_level": 3, "target_level": 4, "duration_min": 20},
+        {"key": "contrastar", "name": "Contrastar solvencia con la memoria técnica", "kind": "tarea", "lane_key": "analista",
+         "agent_id": "analista_tdr_terminos_de_referencia", "tools": ["db_leer", "docs_coger"],
+         "skills": ["sk-analisis-tdr"], "dara": "automatizar", "current_level": 3, "duration_min": 10},
+        {"key": "informe", "name": "Emitir informe con riesgos y go/no-go", "kind": "accion", "lane_key": "analista",
+         "agent_id": "analista_tdr_terminos_de_referencia", "tools": ["docs_crear", "docs_dejar"],
+         "skills": ["sk-analisis-tdr"], "dara": "mantener", "current_level": 3, "duration_min": 10},
+        {"key": "decidir", "name": "Dirección decide go / no-go", "kind": "aprobacion", "lane_key": "direccion",
+         "dara": "mantener", "current_level": 1, "target_level": 1, "sla": "2 días",
+         "next": [{"to": "marcar", "label": "go"}, {"to": "fin", "label": "no-go"}]},
+        {"key": "marcar", "name": "Actualizar ficha (a_presentar / descartada)", "kind": "tarea", "lane_key": "direccion",
+         "tools": ["db_actualizar"], "dara": "mantener", "current_level": 2, "duration_min": 5},
+        {"key": "fin", "name": "Decisión registrada", "kind": "fin", "lane_key": "documentos"},
+    ],
+    "tracking": _track("convocatorias", "ref", "titulo", "estado", "plazo_presentacion",
+        {"en_estudio": ["localizar", "extraer", "contrastar", "informe"],
+         "a_presentar": ["marcar", "fin"], "descartada": ["fin"]},
+        {"a_presentar": "hecho", "descartada": "descartado"}),
+}),
+("captacion", {
+    "code": "CAP-PROP", "name": "Montaje de propuesta técnica",
+    "trigger": "Decisión «go» del análisis del TdR (ficha a_presentar).",
+    "description": ("El Montador reúne CVs y referencias que más puntúan, redacta metodología y plan, "
+                    "genera el borrador de propuesta y lo deja listo para revisión humana antes del envío."),
+    "frequency": "por convocatoria", "volume_month": 4,
+    "lanes": [
+        {"key": "montador", "name": "Montador", "kind": "agente", "agent_id": "montador_propuesta_tecnica"},
+        {"key": "direccion", "name": "Dirección de Captación", "kind": "humano"},
+        {"key": "plataforma", "name": "Plataforma de contratación", "kind": "externo"},
+    ],
+    "steps": [
+        {"key": "inicio", "name": "Go del análisis (ficha a_presentar)", "kind": "inicio", "lane_key": "direccion"},
+        {"key": "equipo", "name": "Seleccionar equipo y referencias", "kind": "tarea", "lane_key": "montador",
+         "agent_id": "montador_propuesta_tecnica", "tools": ["db_leer"],
+         "skills": ["sk-montaje-propuesta"], "dara": "automatizar", "current_level": 3, "target_level": 4, "duration_min": 15},
+        {"key": "metodologia", "name": "Redactar metodología y plan de trabajo", "kind": "tarea", "lane_key": "montador",
+         "agent_id": "montador_propuesta_tecnica", "tools": ["docs_coger"],
+         "skills": ["sk-montaje-propuesta"], "dara": "automatizar", "current_level": 3, "duration_min": 30},
+        {"key": "borrador", "name": "Generar borrador + checklist de revisión", "kind": "accion", "lane_key": "montador",
+         "agent_id": "montador_propuesta_tecnica", "tools": ["docs_crear", "docs_dejar"],
+         "skills": ["sk-montaje-propuesta"], "dara": "mantener", "current_level": 3, "duration_min": 10},
+        {"key": "revision", "name": "Revisión humana de la propuesta", "kind": "aprobacion", "lane_key": "direccion",
+         "dara": "mantener", "current_level": 1, "target_level": 1, "sla": "2 días",
+         "next": [{"to": "ajustes", "label": "con ajustes"}, {"to": "entrega", "label": "aprobar"}]},
+        {"key": "ajustes", "name": "Ajustar el borrador", "kind": "tarea", "lane_key": "montador",
+         "agent_id": "montador_propuesta_tecnica", "tools": ["docs_crear"],
+         "dara": "automatizar", "current_level": 3, "duration_min": 15,
+         "next": [{"to": "revision"}]},
+        {"key": "entrega", "name": "Presentación en plataforma", "kind": "tarea", "lane_key": "plataforma",
+         "dara": "mantener", "current_level": 0, "target_level": 2, "duration_min": 30},
+        {"key": "fin", "name": "Propuesta presentada", "kind": "fin", "lane_key": "plataforma"},
+    ],
+    "tracking": _track("convocatorias", "ref", "titulo", "estado", "plazo_presentacion",
+        {"a_presentar": ["equipo", "metodologia", "borrador", "revision", "ajustes", "entrega"],
+         "presentada": ["fin"]},
+        {"presentada": "hecho"}),
+}),
+("control-calidad", {
+    "code": "CC-REV", "name": "Revisión de calidad de entregables",
+    "trigger": "Entregable marcado «en_revision» o «sin_revisar» antes de remitir al cliente.",
+    "description": ("El Revisor aplica la checklist de calidad (coherencia, unidades, referencias cruzadas), "
+                    "emite el informe de hallazgos y, si hay observaciones, el autor corrige y se vuelve a revisar."),
+    "frequency": "por entregable", "volume_month": 15,
+    "lanes": [
+        {"key": "autor", "name": "Autor del entregable", "kind": "humano"},
+        {"key": "revisor", "name": "Revisor", "kind": "agente", "agent_id": "revisor_calidad_de_entregables"},
+        {"key": "calidad", "name": "Control y Calidad", "kind": "humano"},
+        {"key": "datos", "name": "Workspace DB", "kind": "sistema"},
+    ],
+    "steps": [
+        {"key": "inicio", "name": "Entregable listo para revisión", "kind": "inicio", "lane_key": "autor"},
+        {"key": "checklist", "name": "Checklist: coherencia, unidades, refs cruzadas", "kind": "tarea", "lane_key": "revisor",
+         "agent_id": "revisor_calidad_de_entregables",
+         "tools": ["db_leer", "docs_listar", "docs_coger", "pdf_metadatos", "pdf_leer"],
+         "skills": ["sk-revision-entregables"], "dara": "automatizar",
+         "current_level": 3, "target_level": 4, "sla": "2 días", "duration_min": 20},
+        {"key": "hallazgos", "name": "Emitir informe de hallazgos", "kind": "accion", "lane_key": "revisor",
+         "agent_id": "revisor_calidad_de_entregables", "tools": ["docs_crear", "docs_dejar", "db_actualizar"],
+         "skills": ["sk-revision-entregables"], "dara": "mantener", "current_level": 3, "duration_min": 10},
+        {"key": "veredicto", "name": "Veredicto de calidad", "kind": "decision", "lane_key": "calidad",
+         "dara": "mantener", "current_level": 1, "target_level": 2, "sla": "1 día",
+         "next": [{"to": "correccion", "label": "observado"}, {"to": "entrega", "label": "apto"}]},
+        {"key": "correccion", "name": "Corrección del autor (retrabajo)", "kind": "tarea", "lane_key": "autor",
+         "dara": "mantener", "current_level": 1, "duration_min": 120,
+         "next": [{"to": "checklist"}]},
+        {"key": "entrega", "name": "Entrega al cliente", "kind": "accion", "lane_key": "calidad",
+         "dara": "mantener", "current_level": 1, "target_level": 1, "duration_min": 15},
+        {"key": "fin", "name": "Entregable emitido", "kind": "fin", "lane_key": "datos"},
+    ],
+    "tracking": _track("entregables", "codigo", "titulo", "estado", "fecha_entrega",
+        {"borrador": ["inicio"], "en_revision": ["checklist", "hallazgos"],
+         "sin_revisar": ["checklist"], "observado": ["correccion"], "emitido": ["entrega", "fin"]},
+        {"emitido": "hecho"}, retrabajo=["observado"]),
+}),
+]
+
+
+def proceso(dept: str, data: dict, agent_ids: dict) -> None:
+    existing = db.query(OrgProcess).filter(OrgProcess.code == data["code"]).first()
+    if existing:
+        ok(f"proceso {data['code']} ya existía")
+        return
+    # resolver agent_id por slug
+    data = dict(data)
+    def _aid(slug):
+        aid = agent_ids.get(slug or "")
+        return str(aid) if aid else None
+    data["lanes"] = [
+        {k: v for k, v in {**l, "agent_id": _aid(l.get("agent_id"))}.items() if v is not None}
+        for l in data["lanes"]
+    ]
+    data["steps"] = [
+        {**s, "agent_id": _aid(s.get("agent_id"))} if s.get("agent_id") else s
+        for s in data["steps"]
+    ]
+    with department_scope(dept_ids[dept]):
+        p = create_process(db, data)
+        ok(f"proceso {p['code']} ({dept})")
+
+
+with tenant_scope(TID):
+    _agent_ids = {a.slug: a.id for a in db.query(Agent).all()}
+    for dept, pdata in PROCESSES:
+        proceso(dept, pdata, _agent_ids)
+
 # ─────────────────────────── verificación ───────────────────────────
 
 titulo("Verificación")
