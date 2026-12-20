@@ -1016,6 +1016,95 @@ with tenant_scope(TID):
     for dept, adata in AGENTS:
         agente(dept, adata)
 
+# ─────────────────────────── 8 · gobierno de tools + allowlists ───────────────────────────
+# Las tools descubiertas nacen con governance="" (fail-closed): hay que clasificarlas.
+# Los agentes pasan a access_level="custom" con allowlist explícita por función.
+
+titulo("Gobierno de tools y grants por tool")
+from app.models.agent import AgentMcpGrant, AgentMcpToolGrant
+from app.models.mcp_tool import McpTool
+
+GOVERNANCE: dict[str, dict[str, list[str]]] = {
+    "utils": {
+        "read": ["pdf_metadatos", "pdf_leer", "docs_listar", "docs_coger",
+                 "db_tablas", "db_leer", "web_listar", "web_leer"],
+        "write": ["docs_dejar", "docs_crear", "db_crear_tabla", "db_insertar",
+                  "db_actualizar", "db_borrar", "db_eliminar_tabla", "tabla_limpiar"],
+        "external": ["web_publicar", "web_borrar"],
+    },
+    "mcp-docs": {
+        "read": ["docs_buscar", "docs_leer"],
+        "external": ["docs_crear", "docs_anexar", "docs_desde_plantilla",
+                     "docs_exportar_pdf", "google_preparar_espacio"],
+    },
+    "mcp-investigacion": {
+        "read": ["inv_autocompletar", "inv_buscar_web", "inv_competencia_rss", "inv_especie",
+                 "inv_fecha", "inv_leer_web", "inv_reddit", "inv_wikipedia"],
+    },
+    "mcp-email": {
+        "read": ["email_bandeja", "email_buscar", "email_leer", "email_estado"],
+        "external": ["email_enviar", "email_marcar_leido"],
+    },
+}
+
+_COMMON = ["docs_listar", "docs_coger", "pdf_metadatos", "pdf_leer", "db_tablas", "db_leer",
+           "fs_listar", "fs_recoger", "fs_sanear_nombre",
+           "excel_metadatos", "excel_rango", "excel_validar"]
+_PROD = ["docs_dejar", "docs_crear"]
+_DBW = ["db_insertar", "db_actualizar", "db_crear_tabla"]
+AGENT_UTILS_TOOLS: dict[str, list[str]] = {
+    "vigia_vigilancia_de_convocatorias": _COMMON + _PROD + _DBW + ["fs_renombrar", "tabla_limpiar"],
+    "analista_tdr_terminos_de_referencia": _COMMON + _PROD,
+    "montador_propuesta_tecnica": _COMMON + _PROD,
+    "consultor_bimgis": _COMMON,
+    "redactor_informes_de_supervision": _COMMON + _PROD,
+    "controller_hitos_y_certificaciones": _COMMON + _PROD + ["db_actualizar"],
+    "memoria_memoria_tecnica_de_la_firma": _COMMON,
+    "inspector_control_documental": _COMMON + _PROD + ["db_actualizar"],
+    "revisor_calidad_de_entregables": _COMMON + _PROD + ["db_actualizar"],
+}
+
+from app.services.mcp_catalog_service import discover_mcp_tools
+
+with tenant_scope(TID):
+    for srv in db.query(McpServer).all():
+        try:
+            discover_mcp_tools(db, srv)
+        except Exception as exc:
+            print(f"  · discovery {srv.slug}: {exc}")
+    for sslug, groups in GOVERNANCE.items():
+        srv = db.query(McpServer).filter(McpServer.slug == sslug).first()
+        if not srv:
+            continue
+        for gov, names in groups.items():
+            for t in db.query(McpTool).filter(McpTool.server_id == srv.id, McpTool.name.in_(names)):
+                t.governance = gov
+        db.flush()
+        ok(f"governance {sslug}")
+
+    utils_srv = db.query(McpServer).filter(McpServer.slug == "utils").one()
+    tools_by_name = {t.name: t for t in db.query(McpTool).filter(McpTool.server_id == utils_srv.id)}
+    utils_ids = {str(t.id) for t in tools_by_name.values()}
+    for a in db.query(Agent).all():
+        want = AGENT_UTILS_TOOLS.get(a.slug)
+        if want is None:
+            continue
+        g = db.query(AgentMcpGrant).filter_by(agent_id=a.id, mcp_server_id=utils_srv.id).first()
+        if g is None:
+            g = AgentMcpGrant(agent_id=a.id, mcp_server_id=utils_srv.id)
+            db.add(g)
+        g.access_level = "custom"
+        for tg in list(a.mcp_tool_grants):
+            if str(tg.mcp_tool_id) in utils_ids:
+                db.delete(tg)
+        db.flush()
+        for name in want:
+            t = tools_by_name.get(name)
+            if t:
+                db.add(AgentMcpToolGrant(agent_id=a.id, mcp_tool_id=t.id))
+        ok(f"{a.slug}: utils custom ({len(want)} tools)")
+    db.commit()
+
 # ─────────────────────────── verificación ───────────────────────────
 
 titulo("Verificación")
