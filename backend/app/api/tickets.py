@@ -655,6 +655,8 @@ class AutomationIn(BaseModel):
     trigger: str
     condiciones: list = []
     acciones: list = []
+    match: str = "todas"
+    cada_min: int | None = None
 
 
 @router.post("/proyectos/{ref}/automatismos", status_code=201)
@@ -663,7 +665,8 @@ def create_automation(ref: str, data: AutomationIn, db: Session = Depends(get_db
     p = _project_or_404(db, ref)
     try:
         r = TS.create_automation(db, project=p, name=data.nombre, trigger=data.trigger,
-                                 conditions=data.condiciones, actions=data.acciones)
+                                 conditions=data.condiciones, actions=data.acciones,
+                                 match=data.match, schedule_min=data.cada_min)
         db.commit()
         return TS.automation_out(r)
     except TS.TicketError as exc:
@@ -680,6 +683,7 @@ def update_automation(rule_id: str, data: AutomationIn, db: Session = Depends(ge
     try:
         r.name, r.trigger = data.nombre, data.trigger
         r.conditions, r.actions = data.condiciones, data.acciones
+        r.match, r.schedule_min = data.match, data.cada_min
         db.commit()
         return TS.automation_out(r)
     except TS.TicketError as exc:
@@ -705,6 +709,128 @@ def delete_automation(rule_id: str, db: Session = Depends(get_db),
     if r is None:
         raise HTTPException(status_code=404, detail="Regla no encontrada")
     db.delete(r)
+    db.commit()
+
+
+# ─────────────────────────── colas (queues JSM) ───────────────────────────
+
+
+class QueueIn(BaseModel):
+    nombre: str = Field(min_length=2, max_length=120)
+    filtros: dict = {}
+    orden: int = 0
+
+
+@router.get("/proyectos/{ref}/colas")
+def list_queues(ref: str, db: Session = Depends(get_db),
+                user=Depends(require_page_view(VIEW))):
+    out = TS.list_queues(db, _project_or_404(db, ref))
+    db.commit()  # ensure_default_queues siembra las colas de sistema la 1ª vez
+    return out
+
+
+@router.post("/proyectos/{ref}/colas", status_code=201)
+def create_queue(ref: str, data: QueueIn, db: Session = Depends(get_db),
+                 user=Depends(require_page_edit(VIEW))):
+    try:
+        q = TS.save_queue(db, project=_project_or_404(db, ref), name=data.nombre,
+                          filters=data.filtros, sort_order=data.orden)
+        db.commit()
+        return TS.queue_out(q)
+    except TS.TicketError as exc:
+        db.rollback()
+        raise _err(exc)
+
+
+@router.patch("/colas/{queue_id}")
+def update_queue(queue_id: str, data: QueueIn, db: Session = Depends(get_db),
+                 user=Depends(require_page_edit(VIEW))):
+    q = TS.by_pk(db, TS.TicketQueue, queue_id)
+    if q is None:
+        raise HTTPException(status_code=404, detail="Cola no encontrada")
+    try:
+        TS.save_queue(db, project=q.project, name=data.nombre,
+                      filters=data.filtros, queue_id=queue_id, sort_order=data.orden)
+        db.commit()
+        return TS.queue_out(q)
+    except TS.TicketError as exc:
+        db.rollback()
+        raise _err(exc)
+
+
+@router.delete("/colas/{queue_id}", status_code=204)
+def delete_queue(queue_id: str, db: Session = Depends(get_db),
+                 user=Depends(require_page_edit(VIEW))):
+    q = TS.by_pk(db, TS.TicketQueue, queue_id)
+    if q is None:
+        raise HTTPException(status_code=404, detail="Cola no encontrada")
+    db.delete(q)
+    db.commit()
+
+
+@router.get("/colas/{queue_id}/tickets")
+def queue_tickets(queue_id: str, db: Session = Depends(get_db),
+                  user=Depends(require_page_view(VIEW))):
+    q = TS.by_pk(db, TS.TicketQueue, queue_id)
+    if q is None:
+        raise HTTPException(status_code=404, detail="Cola no encontrada")
+    tickets = TS.queue_tickets(db, q)
+    ctx = TS._out_context(db, tickets)
+    return {"cola": TS.queue_out(q), "total": len(tickets),
+            "items": [TS.ticket_out(db, t, ctx=ctx) for t in tickets]}
+
+
+# ─────────────────────────── equipos de asignación ───────────────────────────
+
+
+class GroupIn(BaseModel):
+    nombre: str = Field(min_length=2, max_length=120)
+    estrategia: str = "round_robin"
+    miembros: list = []          # [{tipo: usuario|agente, ref, nombre?, skills?, max_abiertos?}]
+
+
+@router.get("/proyectos/{ref}/equipos")
+def list_groups(ref: str, db: Session = Depends(get_db),
+                user=Depends(require_page_view(VIEW))):
+    return TS.list_groups(db, _project_or_404(db, ref))
+
+
+@router.post("/proyectos/{ref}/equipos", status_code=201)
+def create_group(ref: str, data: GroupIn, db: Session = Depends(get_db),
+                 user=Depends(require_page_edit(VIEW))):
+    try:
+        g = TS.save_group(db, project=_project_or_404(db, ref), name=data.nombre,
+                          strategy=data.estrategia, members=data.miembros)
+        db.commit()
+        return TS.group_out(g)
+    except TS.TicketError as exc:
+        db.rollback()
+        raise _err(exc)
+
+
+@router.patch("/equipos/{group_id}")
+def update_group(group_id: str, data: GroupIn, db: Session = Depends(get_db),
+                 user=Depends(require_page_edit(VIEW))):
+    g = TS.by_pk(db, TS.TicketGroup, group_id)
+    if g is None:
+        raise HTTPException(status_code=404, detail="Equipo no encontrado")
+    try:
+        g = TS.save_group(db, project=g.project, name=data.nombre,
+                          strategy=data.estrategia, members=data.miembros, group_id=group_id)
+        db.commit()
+        return TS.group_out(g)
+    except TS.TicketError as exc:
+        db.rollback()
+        raise _err(exc)
+
+
+@router.delete("/equipos/{group_id}", status_code=204)
+def delete_group(group_id: str, db: Session = Depends(get_db),
+                 user=Depends(require_page_edit(VIEW))):
+    g = TS.by_pk(db, TS.TicketGroup, group_id)
+    if g is None:
+        raise HTTPException(status_code=404, detail="Equipo no encontrado")
+    db.delete(g)
     db.commit()
 
 

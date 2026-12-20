@@ -30,8 +30,35 @@ export interface TicketAutomation {
   trigger: string;
   condiciones: Record<string, unknown>[];
   acciones: Record<string, unknown>[];
+  match: 'todas' | 'cualquiera';
+  cada_min: number | null;
+  ultima_corrida: string | null;
   activa: boolean;
   creado: string | null;
+}
+
+export interface TicketQueue {
+  id: string;
+  nombre: string;
+  filtros: Record<string, unknown>;
+  orden: number;
+  sistema: boolean;
+}
+
+export interface TicketGroupMember {
+  id: string;
+  tipo: 'usuario' | 'agente';
+  ref: string;
+  nombre: string;
+  skills: string[];
+  max_abiertos: number | null;
+}
+
+export interface TicketGroup {
+  id: string;
+  nombre: string;
+  estrategia: string;
+  miembros: TicketGroupMember[];
 }
 
 export interface TicketCatalogs {
@@ -447,12 +474,40 @@ export const ticketsApi = {
   closeSprint: async (id: string): Promise<TicketSprint> =>
     (await http().post(`/tickets/sprints/${id}/cerrar`)).data,
 
-  createAutomation: async (proyecto: string, p: { nombre: string; trigger: string; condiciones?: object[]; acciones?: object[] }): Promise<TicketAutomation> =>
+  createAutomation: async (proyecto: string, p: {
+    nombre: string; trigger: string; condiciones?: object[]; acciones?: object[];
+    match?: string; cada_min?: number | null;
+  }): Promise<TicketAutomation> =>
     (await http().post(`/tickets/proyectos/${proyecto}/automatismos`, p)).data,
+  updateAutomation: async (id: string, p: {
+    nombre: string; trigger: string; condiciones?: object[]; acciones?: object[];
+    match?: string; cada_min?: number | null;
+  }): Promise<TicketAutomation> =>
+    (await http().patch(`/tickets/automatismos/${id}`, p)).data,
   toggleAutomation: async (id: string): Promise<TicketAutomation> =>
     (await http().post(`/tickets/automatismos/${id}/toggle`)).data,
   deleteAutomation: async (id: string): Promise<void> =>
     http().delete(`/tickets/automatismos/${id}`),
+
+  queues: async (proyecto: string): Promise<TicketQueue[]> =>
+    (await http().get(`/tickets/proyectos/${proyecto}/colas`)).data,
+  createQueue: async (proyecto: string, p: { nombre: string; filtros?: Record<string, unknown>; orden?: number }): Promise<TicketQueue> =>
+    (await http().post(`/tickets/proyectos/${proyecto}/colas`, p)).data,
+  updateQueue: async (id: string, p: { nombre: string; filtros?: Record<string, unknown>; orden?: number }): Promise<TicketQueue> =>
+    (await http().patch(`/tickets/colas/${id}`, p)).data,
+  deleteQueue: async (id: string): Promise<void> =>
+    http().delete(`/tickets/colas/${id}`),
+  queueTickets: async (id: string): Promise<{ cola: TicketQueue; total: number; items: TicketInfo[] }> =>
+    (await http().get(`/tickets/colas/${id}/tickets`)).data,
+
+  groups: async (proyecto: string): Promise<TicketGroup[]> =>
+    (await http().get(`/tickets/proyectos/${proyecto}/equipos`)).data,
+  createGroup: async (proyecto: string, p: { nombre: string; estrategia?: string; miembros?: object[] }): Promise<TicketGroup> =>
+    (await http().post(`/tickets/proyectos/${proyecto}/equipos`, p)).data,
+  updateGroup: async (id: string, p: { nombre: string; estrategia?: string; miembros?: object[] }): Promise<TicketGroup> =>
+    (await http().patch(`/tickets/equipos/${id}`, p)).data,
+  deleteGroup: async (id: string): Promise<void> =>
+    http().delete(`/tickets/equipos/${id}`),
 
   uploadAttachment: async (id: string, file: File): Promise<{ id: string; nombre: string; bytes: number }> => {
     const fd = new FormData();

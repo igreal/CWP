@@ -95,7 +95,8 @@ from app.models.discovery import (  # noqa: E402
 from app.models.agent_bus import AgentNotice, BusChannel, BusMessage  # noqa: E402,F401
 from app.models.ticket import (  # noqa: E402,F401
     Ticket, TicketAttachment, TicketAutomation, TicketCalendar, TicketComment,
-    TicketEvent, TicketLink, TicketProject, TicketSlaPolicy, TicketSprint,
+    TicketEvent, TicketGroup, TicketGroupMember, TicketLink, TicketProject,
+    TicketQueue, TicketSlaPolicy, TicketSprint,
     TicketTimeEntry,
 )
 from app.models.sala import DiscussionRoom  # noqa: E402,F401

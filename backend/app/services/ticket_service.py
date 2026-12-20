@@ -11,9 +11,10 @@
 """
 from __future__ import annotations
 
+import random
 import re
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Optional
 
 from sqlalchemy import and_, func, or_
@@ -22,8 +23,10 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from app.core.logger import get_logger
 from app.models.agent import Agent
 from app.models.ticket import (
+    ASSIGN_STRATEGIES,
     AUTOMATION_ACTIONS,
     AUTOMATION_TRIGGERS,
+    CONDITION_OPS,
     DEFAULT_CATALOGS,
     DEFAULT_WORKFLOW,
     LINK_KINDS,
@@ -39,8 +42,11 @@ from app.models.ticket import (
     TicketCalendar,
     TicketComment,
     TicketEvent,
+    TicketGroup,
+    TicketGroupMember,
     TicketLink,
     TicketProject,
+    TicketQueue,
     TicketSlaPolicy,
     TicketSprint,
     TicketTimeEntry,
@@ -615,6 +621,10 @@ def transition(db: Session, ticket: Ticket, to_status: str, *, actor_label: str 
     db.flush()
     run_automations(db, ticket, "al_transicionar", actor_label=actor_label,
                     context={"estado_destino": to_status}, _depth=_depth)
+    if reopened:
+        run_automations(db, ticket, "al_reabrir", actor_label=actor_label,
+                        context={"estado_destino": to_status, "motivo": motivo,
+                                 "modo": reopen_mode}, _depth=_depth)
     return ticket
 
 
@@ -733,21 +743,131 @@ def sprint_out(s: TicketSprint) -> dict[str, Any]:
 # ─────────────────────────── automatismos ───────────────────────────
 
 
-def _condition_ok(ticket: Ticket, cond: dict, context: dict) -> bool:
-    campo, esperado = (cond or {}).get("campo"), str((cond or {}).get("es", "")).lower()
+_SLA_ORDER = {"incumplido": 4, "escalado": 3, "aviso": 2, "en_curso": 1, "cumplido": 0}
+# «en_riesgo» (JSM "at risk") = reloj en aviso o escalado, aún no incumplido.
+_SLA_RISK = ("aviso", "escalado")
+
+
+def _sla_worst(db: Session, ticket: Ticket, context: dict) -> str:
+    """Peor estado de los dos relojes: cumplido · en_curso · aviso · escalado ·
+    incumplido (``sin_sla`` si el ticket no tiene relojes)."""
+    cache = context.setdefault("sla_cache", {})
+    st = sla.sla_status(db, ticket, cache=cache)
+    estados = [c["estado"] for c in (st.get("respuesta"), st.get("resolucion")) if c]
+    if not estados:
+        return "sin_sla"
+    return max(estados, key=lambda e: _SLA_ORDER.get(e, 0))
+
+
+def _days_in_status(db: Session, ticket: Ticket) -> float:
+    last = (db.query(func.max(TicketEvent.created_at))
+            .filter(TicketEvent.ticket_id == ticket.id,
+                    TicketEvent.kind.in_(("transicion", "reapertura", "creacion")))
+            .scalar())
+    if last is None:
+        return 0.0
+    return max(0.0, (_now() - last).total_seconds() / 86400.0)
+
+
+def _cond_actual(db: Session, ticket: Ticket, campo: str, context: dict) -> Any:
+    if campo == "estado_destino":
+        return context.get("estado_destino", "")
+    if campo == "asignado_tipo":
+        return "agente" if ticket.assignee_agent_id else "usuario" if ticket.assignee_user_id else "nadie"
+    if campo == "sin_asignar":
+        return not ticket.assignee_label
+    if campo == "sla_estado":
+        return _sla_worst(db, ticket, context)
+    if campo == "vencido":
+        return bool(ticket.due_at and ticket.due_at <= _now())
+    if campo == "reopened_count":
+        return int(ticket.reopened_count or 0)
+    if campo == "dias_sin_actualizar":
+        return max(0.0, (_now() - (ticket.updated_at or ticket.created_at)).total_seconds() / 86400.0)
+    if campo == "dias_en_estado":
+        return _days_in_status(db, ticket)
+    if campo == "etiqueta":
+        return [str(e).lower() for e in (ticket.labels or [])]
+    if campo == "titulo_contiene":
+        return (ticket.title or "").lower()
+    return {
+        "tipo": ticket.type, "prioridad": ticket.priority, "estado": ticket.status,
+        "categoria": ticket.category, "subcategoria": ticket.subcategory,
+        "servicio": ticket.service, "canal": ticket.channel, "cliente": ticket.client,
+        "proveedor": ticket.provider, "ubicacion": ticket.location,
+        "impacto": ticket.impact, "urgencia": ticket.urgency,
+        "resolucion": ticket.resolution_code, "motivo_reapertura": ticket.reopen_reason,
+        "asignado": ticket.assignee_label, "fuente": ticket.source,
+    }.get(campo)
+
+
+def _condition_ok(db: Session, ticket: Ticket, cond: dict, context: dict) -> bool:
+    """Condición ``{campo, op, valor}`` — back-compat con ``{campo, es}`` (op=es).
+
+    ops: es · no_es · contiene · no_contiene · en (valor=lista) · mayor · menor ·
+    vacio · no_vacio. Campos calculados: sla_estado, vencido, sin_asignar,
+    reopened_count, dias_sin_actualizar, dias_en_estado."""
+    campo = (cond or {}).get("campo")
     if not campo:
         return False
-    if campo == "estado_destino":
-        return esperado == str(context.get("estado_destino", "")).lower()
-    if campo == "asignado_tipo":
-        tipo = "agente" if ticket.assignee_agent_id else "usuario" if ticket.assignee_user_id else "nadie"
-        return esperado == tipo
-    if campo == "etiqueta":
-        return esperado in [str(e).lower() for e in (ticket.labels or [])]
+    op = str(cond.get("op") or ("es" if "es" in cond else "es")).lower()
+    if op not in CONDITION_OPS:
+        return False
+    esperado = cond.get("valor", cond.get("es"))
     if campo == "titulo_contiene":
-        return esperado in (ticket.title or "").lower()
-    actual = {"tipo": ticket.type, "prioridad": ticket.priority, "estado": ticket.status}.get(campo)
-    return actual is not None and esperado == str(actual).lower()
+        op = "contiene"
+
+    actual = _cond_actual(db, ticket, campo, context)
+    if op == "vacio":
+        return actual in (None, "", [], 0) or actual is False
+    if op == "no_vacio":
+        return not (actual in (None, "", [], 0) or actual is False)
+
+    if isinstance(actual, bool):
+        truth = str(esperado).lower() in ("1", "true", "si", "sí", "yes")
+        return actual == truth if op == "es" else actual != truth
+    if isinstance(actual, (int, float)):
+        try:
+            num = float(esperado)
+        except (TypeError, ValueError):
+            return False
+        if op == "es":
+            return actual == num
+        if op == "no_es":
+            return actual != num
+        if op == "mayor":
+            return actual > num
+        if op == "menor":
+            return actual < num
+        return False
+    if isinstance(actual, list):
+        low = [str(e).lower() for e in (esperado if isinstance(esperado, list) else [esperado])]
+        have = [str(e).lower() for e in actual]
+        if op == "es":
+            return bool(set(low) & set(have))
+        if op == "no_es":
+            return not set(low) & set(have)
+        if op == "en":
+            return bool(set(low) & set(have))
+        return False
+
+    a = str(actual or "").lower()
+    if op == "es":
+        return a == str(esperado or "").lower()
+    if op == "no_es":
+        return a != str(esperado or "").lower()
+    if op == "contiene":
+        return str(esperado or "").lower() in a
+    if op == "no_contiene":
+        return str(esperado or "").lower() not in a
+    if op == "en":
+        vals = esperado if isinstance(esperado, list) else [esperado]
+        return a in [str(v).lower() for v in vals]
+    if op == "mayor":
+        return a > str(esperado or "").lower()
+    if op == "menor":
+        return a < str(esperado or "").lower()
+    return False
 
 
 def run_automations(db: Session, ticket: Ticket, trigger: str, *, actor_label: str,
@@ -769,13 +889,20 @@ def run_automations(db: Session, ticket: Ticket, trigger: str, *, actor_label: s
     )
     for rule in rules:
         try:
-            conds = rule.conditions or []
-            if conds and not all(_condition_ok(ticket, c, ctx) for c in conds):
-                continue
-            _event(db, ticket, "automatismo", actor_kind="sistema", actor_label=f"Regla «{rule.name}»",
-                   text=f"trigger {trigger}")
-            for action in rule.actions or []:
-                _run_action(db, ticket, action, actor_label=actor_label, _depth=_depth)
+            # SAVEPOINT: si una acción rompe una sentencia SQL, Postgres aborta la
+            # transacción entera; el savepoint la restaura y la regla se marca
+            # fallida sin arrastrar al ticket.
+            with db.begin_nested():
+                conds = rule.conditions or []
+                if conds:
+                    checks = [_condition_ok(db, ticket, c, ctx) for c in conds]
+                    hit = any(checks) if getattr(rule, "match", "todas") == "cualquiera" else all(checks)
+                    if not hit:
+                        continue
+                _event(db, ticket, "automatismo", actor_kind="sistema", actor_label=f"Regla «{rule.name}»",
+                       text=f"trigger {trigger}")
+                for action in rule.actions or []:
+                    _run_action(db, ticket, action, actor_label=actor_label, _depth=_depth)
         except Exception as exc:  # noqa: BLE001 — una regla rota no rompe el ticket
             logger.warning("Automatismo falló", extra_data={"rule": rule.name, "error": str(exc)})
             _event(db, ticket, "automatismo", actor_kind="sistema",
@@ -784,9 +911,36 @@ def run_automations(db: Session, ticket: Ticket, trigger: str, *, actor_label: s
 
 def _run_action(db: Session, ticket: Ticket, action: dict, *, actor_label: str, _depth: int) -> None:
     tipo = (action or {}).get("tipo")
-    if tipo == "asignar_agente":
+    if tipo == "asignar":
+        auto_assign(db, ticket, str(action.get("grupo") or ""),
+                    strategy=str(action.get("estrategia") or ""), _depth=_depth)
+    elif tipo == "asignar_agente":
         assign(db, ticket, "agente:" + str(action.get("slug") or ""), actor_label="Automatismo",
                actor_kind="sistema", _depth=_depth + 1)
+    elif tipo == "editar_campo":
+        _edit_field(db, ticket, str(action.get("campo") or ""), action.get("valor"))
+    elif tipo == "escalar":
+        _escalate(db, ticket, str(action.get("a") or "lead"),
+                  str(action.get("mensaje") or ""))
+    elif tipo == "pausar_sla":
+        sla.pause_clock(ticket, _now())
+        _event(db, ticket, "sla_pausa", actor_kind="sistema", actor_label="Automatismo",
+               field="sla", old="corriendo", new="pausado")
+    elif tipo == "reanudar_sla":
+        sla.resume_clock(db, ticket, _now())
+        _event(db, ticket, "sla_reanuda", actor_kind="sistema", actor_label="Automatismo",
+               field="sla", old="pausado", new="corriendo")
+    elif tipo == "vincular":
+        link_tickets(db, ticket, str(action.get("destino") or ""),
+                     str(action.get("tipo_vinculo") or action.get("vinculo") or "relacionada"),
+                     actor_label="Automatismo", actor_kind="sistema", _depth=_depth + 1)
+    elif tipo == "crear_subtarea":
+        create_ticket(db, project=ticket.project,
+                      title=str(action.get("titulo") or f"Subtarea de {ticket.code}"),
+                      type=str(action.get("tipo_ticket") or "tarea"),
+                      priority=ticket.priority, parent_id=str(ticket.id),
+                      description=ticket.description,
+                      _depth=_depth + 1)
     elif tipo == "enviar_bus":
         from app.services import agent_bus
 
@@ -820,23 +974,435 @@ def _run_action(db: Session, ticket: Ticket, action: dict, *, actor_label: str, 
         raise TicketError(f"Acción de automatismo desconocida: {tipo}")
 
 
+# ── asignación automática (equipos + estrategias, estilo JSM) ──
+
+_EDITABLE_AUTOMATION = {"priority", "type", "category", "subcategory", "service",
+                        "channel", "client", "provider", "location", "impact",
+                        "urgency", "resolution_code", "root_cause", "cost_center"}
+
+
+def _edit_field(db: Session, ticket: Ticket, campo: str, valor: Any) -> None:
+    if campo not in _EDITABLE_AUTOMATION:
+        raise TicketError(f"Campo «{campo}» no editable por automatismo "
+                          f"({', '.join(sorted(_EDITABLE_AUTOMATION))})")
+    old = getattr(ticket, campo)
+    if str(old or "") == str(valor or ""):
+        return
+    setattr(ticket, campo, valor)
+    ticket.updated_at = _now()
+    _event(db, ticket, "edicion", actor_kind="sistema", actor_label="Automatismo",
+           field=campo, old=None if old is None else str(old),
+           new=None if valor is None else str(valor))
+
+
+def _escalate(db: Session, ticket: Ticket, a: str, mensaje: str) -> None:
+    """Aviso de escalado: al lead del proyecto o a un usuario concreto."""
+    if a in ("lead", "lider", ""):
+        uid = ticket.project.lead_user_id
+        if not uid:
+            raise TicketError("El proyecto no tiene lead configurado")
+        _notify_users(db, [str(uid)], kind="accion",
+                      title=f"Escalado {ticket.code}: {ticket.title}",
+                      body=mensaje or f"El ticket {ticket.code} requiere atención.", ticket=ticket)
+    else:
+        u = db.get(User, a) if _is_uuid(a) else user_by_ref(db, a)
+        if u is None:
+            raise TicketError(f"Destino de escalado «{a}» no encontrado")
+        _notify_users(db, [str(u.id)], kind="accion",
+                      title=f"Escalado {ticket.code}: {ticket.title}",
+                      body=mensaje or f"El ticket {ticket.code} requiere atención.", ticket=ticket)
+
+
+def auto_assign(db: Session, ticket: Ticket, group_ref: str, *,
+                strategy: str = "", _depth: int = 0) -> Ticket:
+    """Asigna el ticket a un miembro del equipo según la estrategia del grupo
+    (o la dada): round_robin · menos_carga · aleatorio · capacidad · por_skill."""
+    group_q = db.query(TicketGroup).filter(TicketGroup.project_id == ticket.project_id)
+    if _is_uuid(group_ref):
+        group = group_q.filter(or_(TicketGroup.id == group_ref,
+                                   func.lower(TicketGroup.name) == group_ref.lower())).first()
+    else:
+        group = group_q.filter(func.lower(TicketGroup.name) == group_ref.lower()).first()
+    if group is None:
+        raise TicketError(f"Equipo de asignación «{group_ref}» no encontrado")
+    members = list(group.members or [])
+    if not members:
+        raise TicketError(f"El equipo «{group.name}» no tiene miembros")
+
+    strategy = (strategy or group.strategy or "round_robin").lower()
+    if strategy not in ASSIGN_STRATEGIES:
+        raise TicketError(f"Estrategia «{strategy}» no válida ({', '.join(ASSIGN_STRATEGIES)})")
+
+    # Carga actual: tickets vivos por miembro (un GROUP BY).
+    closed = _closed_statuses(ticket.project)
+    loads = {str(uid): n for uid, n in
+             db.query(Ticket.assignee_user_id, func.count())
+             .filter(Ticket.project_id == ticket.project_id,
+                     Ticket.status.notin_(closed) if closed else True,
+                     Ticket.assignee_user_id.isnot(None))
+             .group_by(Ticket.assignee_user_id).all()}
+    loads.update({str(aid): n for aid, n in
+                  db.query(Ticket.assignee_agent_id, func.count())
+                  .filter(Ticket.project_id == ticket.project_id,
+                          Ticket.status.notin_(closed) if closed else True,
+                          Ticket.assignee_agent_id.isnot(None))
+                  .group_by(Ticket.assignee_agent_id).all()})
+
+    def load(m: TicketGroupMember) -> int:
+        return loads.get(str(m.user_id or m.agent_id), 0)
+
+    candidates = members
+    if strategy == "por_skill":
+        needles = {str(x).lower() for x in
+                   (ticket.category, ticket.subcategory, ticket.service) if x}
+        skilled = [m for m in members if needles & {str(s).lower() for s in (m.skills or [])}]
+        candidates = skilled or members          # nadie especializado → cae al resto
+        strategy = "menos_carga"                 # y entre ellos, el menos cargado
+    if strategy == "capacidad":
+        free = [m for m in members if m.max_open is None or load(m) < m.max_open]
+        if not free:
+            raise TicketError(f"Todos los miembros de «{group.name}» están a tope de capacidad")
+        candidates = free
+        strategy = "menos_carga"
+
+    if strategy == "round_robin":
+        idx = (group.last_member_idx + 1) % len(members)
+        chosen = members[idx]
+        group.last_member_idx = idx
+    elif strategy == "aleatorio":
+        chosen = random.choice(candidates)
+    else:  # menos_carga
+        chosen = min(candidates, key=load)
+
+    if chosen.agent_id:
+        ref = f"agente:{_agent_slug_of(db, chosen.agent_id)}"
+    else:
+        u = db.get(User, chosen.user_id)
+        if u is None:
+            raise TicketError(f"Miembro {chosen.user_id} ya no existe")
+        ref = f"usuario:{u.email}"
+    _event(db, ticket, "automatismo", actor_kind="sistema",
+           actor_label="Automatismo",
+           text=f"asignar → {chosen.label or ref} ({group.name}, {strategy})")
+    return assign(db, ticket, ref, actor_label="Automatismo", actor_kind="sistema",
+                  _depth=_depth + 1)
+
+
+def _agent_slug_of(db: Session, agent_id) -> str:
+    a = db.get(Agent, agent_id)
+    return a.slug if a else str(agent_id)
+
+
+def _closed_statuses(project: TicketProject) -> set[str]:
+    return {s["id"] for s in workflow(project)["estados"] if s.get("grupo") in closed_groups()}
+
+
+# ── colas guardadas (queues JSM) ──
+
+DEFAULT_QUEUES = [
+    {"name": "Sin asignar", "filters": {"sin_asignar": True}, "builtin": True},
+    {"name": "SLA incumplido", "filters": {"sla": "incumplido"}, "builtin": True},
+    {"name": "En pausa (tercero)", "filters": {"grupo_estado": "pausa"}, "builtin": True},
+    {"name": "Críticas abiertas", "filters": {"prioridad": "critica"}, "builtin": True},
+    {"name": "Sin tocar >7 días", "filters": {"dias_sin_actualizar": 7}, "builtin": True},
+]
+
+
+def ensure_default_queues(db: Session, project: TicketProject) -> None:
+    if db.query(TicketQueue).filter(TicketQueue.project_id == project.id).count():
+        return
+    for i, spec in enumerate(DEFAULT_QUEUES):
+        db.add(TicketQueue(project_id=project.id, name=spec["name"],
+                           filters=spec["filters"], sort_order=i,
+                           builtin=spec["builtin"]))
+    db.flush()
+
+
+def list_queues(db: Session, project: TicketProject) -> list[dict[str, Any]]:
+    ensure_default_queues(db, project)
+    return [queue_out(q) for q in
+            db.query(TicketQueue).filter(TicketQueue.project_id == project.id)
+            .order_by(TicketQueue.sort_order, TicketQueue.name).all()]
+
+
+def queue_out(q: TicketQueue) -> dict[str, Any]:
+    return {"id": str(q.id), "nombre": q.name, "filtros": q.filters or {},
+            "orden": q.sort_order, "sistema": q.builtin}
+
+
+def _queue_sql(q, project: TicketProject, f: dict):
+    """Predicados de la cola traducidos a SQL (los dinámicos van después en Python)."""
+    closed = _closed_statuses(project)
+    scope = f.get("scope") or ("cerrados" if f.get("grupo_estado") in closed_groups() else "abiertos")
+    if scope == "abiertos" and closed:
+        q = q.filter(Ticket.status.notin_(closed))
+    elif scope == "cerrados":
+        q = q.filter(Ticket.status.in_(closed)) if closed else q.filter(False)
+    if f.get("estado"):
+        q = q.filter(Ticket.status == f["estado"])
+    if f.get("prioridad"):
+        q = q.filter(Ticket.priority == f["prioridad"])
+    if f.get("tipo"):
+        q = q.filter(Ticket.type == f["tipo"])
+    for campo, col in (("categoria", Ticket.category), ("servicio", Ticket.service),
+                       ("canal", Ticket.channel), ("cliente", Ticket.client),
+                       ("proveedor", Ticket.provider), ("impacto", Ticket.impact),
+                       ("urgencia", Ticket.urgency)):
+        if f.get(campo):
+            q = q.filter(col == f[campo])
+    if f.get("sin_asignar"):
+        q = q.filter(or_(Ticket.assignee_label.is_(None), Ticket.assignee_label == ""))
+    elif f.get("asignado"):
+        q = q.filter(Ticket.assignee_label == f["asignado"])
+    if f.get("sla") == "incumplido":
+        now = datetime.utcnow()
+        q = q.filter(or_(
+            Ticket.sla_response_breached.is_(True), Ticket.sla_resolution_breached.is_(True),
+            and_(Ticket.sla_response_due.isnot(None), Ticket.sla_response_due <= now,
+                 Ticket.first_response_at.is_(None)),
+            and_(Ticket.sla_resolution_due.isnot(None), Ticket.sla_resolution_due <= now,
+                 Ticket.resolved_at.is_(None))))
+    if f.get("vencido"):
+        q = q.filter(Ticket.due_at.isnot(None), Ticket.due_at <= datetime.utcnow())
+    if f.get("dias_sin_actualizar"):
+        q = q.filter(Ticket.updated_at <= datetime.utcnow() - timedelta(days=float(f["dias_sin_actualizar"])))
+    if f.get("texto"):
+        like = f"%{f['texto']}%"
+        q = q.filter(or_(Ticket.code.ilike(like), Ticket.title.ilike(like),
+                         Ticket.description.ilike(like)))
+    return q
+
+
+def queue_tickets(db: Session, queue: TicketQueue, *, limit: int = 300) -> list[Ticket]:
+    project = queue.project
+    f = dict(queue.filters or {})
+    q = db.query(Ticket).options(joinedload(Ticket.project)).filter(Ticket.project_id == project.id)
+    q = _queue_sql(q, project, f)
+    tickets = q.order_by((Ticket.priority == "critica").desc(),
+                         Ticket.updated_at.desc()).limit(2000).all()
+    # Predicados que exigen cálculo por ticket (estado SLA corriente/riesgo, grupo pausa).
+    sla_f = f.get("sla")
+    if sla_f and sla_f != "incumplido":
+        wanted = _SLA_RISK if sla_f == "en_riesgo" else (sla_f,)
+        cache: dict = {}
+        tickets = [t for t in tickets if _sla_worst(db, t, {"sla_cache": cache}) in wanted]
+    if f.get("grupo_estado") and f["grupo_estado"] in live_groups():
+        tickets = [t for t in tickets if status_group(project, t.status) == f["grupo_estado"]]
+    return tickets[:limit]
+
+
+def save_queue(db: Session, *, project: TicketProject, name: str,
+               filters: dict | None = None, queue_id: str | None = None,
+               sort_order: int = 0) -> TicketQueue:
+    if queue_id:
+        q = db.get(TicketQueue, queue_id)
+        if q is None or str(q.project_id) != str(project.id):
+            raise TicketError("Cola no encontrada")
+        q.name, q.filters, q.sort_order = name.strip(), filters or {}, sort_order
+        return q
+    q = TicketQueue(project_id=project.id, name=name.strip(),
+                    filters=filters or {}, sort_order=sort_order)
+    db.add(q)
+    db.flush()
+    return q
+
+
+def delete_queue(db: Session, queue_id: str) -> None:
+    q = db.get(TicketQueue, queue_id)
+    if q is None:
+        raise TicketError("Cola no encontrada")
+    db.delete(q)
+
+
+# ── equipos de asignación ──
+
+def group_out(g: TicketGroup) -> dict[str, Any]:
+    return {
+        "id": str(g.id), "nombre": g.name, "estrategia": g.strategy,
+        "miembros": [
+            {"id": str(m.id), "tipo": "agente" if m.agent_id else "usuario",
+             "ref": str(m.agent_id or m.user_id), "nombre": m.label,
+             "skills": m.skills or [], "max_abiertos": m.max_open}
+            for m in g.members or []],
+    }
+
+
+def list_groups(db: Session, project: TicketProject) -> list[dict[str, Any]]:
+    return [group_out(g) for g in
+            db.query(TicketGroup).filter(TicketGroup.project_id == project.id)
+            .options(selectinload(TicketGroup.members))
+            .order_by(TicketGroup.name).all()]
+
+
+def save_group(db: Session, *, project: TicketProject, name: str,
+               strategy: str = "round_robin", members: list[dict] | None = None,
+               group_id: str | None = None) -> TicketGroup:
+    strategy = (strategy or "round_robin").lower()
+    if strategy not in ASSIGN_STRATEGIES:
+        raise TicketError(f"Estrategia «{strategy}» no válida ({', '.join(ASSIGN_STRATEGIES)})")
+    if group_id:
+        g = db.get(TicketGroup, group_id)
+        if g is None or str(g.project_id) != str(project.id):
+            raise TicketError("Equipo no encontrado")
+        g.name, g.strategy = name.strip(), strategy
+        g.members.clear()
+        db.flush()
+    else:
+        g = TicketGroup(project_id=project.id, name=name.strip(), strategy=strategy)
+        db.add(g)
+        db.flush()
+    for spec in members or []:
+        m = TicketGroupMember(group_id=g.id, skills=list(spec.get("skills") or []),
+                              max_open=spec.get("max_abiertos"))
+        ref = str(spec.get("ref") or "")
+        if spec.get("tipo") == "agente":
+            m.agent_id = ref if _is_uuid(ref) else str(agent_by_ref(db, ref).id)
+        else:
+            m.user_id = ref if _is_uuid(ref) else str(user_by_ref(db, ref).id)
+        m.label = spec.get("nombre") or _member_label(db, m)
+        db.add(m)
+    db.flush()
+    return g
+
+
+def _is_uuid(v: str) -> bool:
+    try:
+        uuid.UUID(v)
+        return True
+    except ValueError:
+        return False
+
+
+def _member_label(db: Session, m: TicketGroupMember) -> str:
+    if m.agent_id:
+        a = db.get(Agent, m.agent_id)
+        return a.name if a else str(m.agent_id)
+    u = db.get(User, m.user_id)
+    return u.display_name if u else str(m.user_id)
+
+
+def delete_group(db: Session, group_id: str) -> None:
+    g = db.get(TicketGroup, group_id)
+    if g is None:
+        raise TicketError("Equipo no encontrado")
+    db.delete(g)
+
+
+# ── triggers disparados por el ticker (programado · al_vencer · sla_riesgo) ──
+
+def run_scheduled_automations(db: Session, *, now: datetime | None = None) -> dict[str, int]:
+    """Barrido del ticker por tenant: reglas ``programado`` (cada N min) +
+    triggers ``al_vencer`` y ``sla_riesgo`` sobre los tickets afectados."""
+    now = now or _now()
+    fired = {"programado": 0, "al_vencer": 0, "sla_riesgo": 0}
+
+    for rule in db.query(TicketAutomation).filter(TicketAutomation.enabled.is_(True)):
+        if rule.trigger == "programado":
+            if not rule.schedule_min:
+                continue
+            last = rule.last_run_at or rule.created_at or now
+            if (now - last).total_seconds() < rule.schedule_min * 60:
+                continue
+            rule.last_run_at = now
+            for t in _rule_candidates(db, rule, now):
+                try:
+                    with db.begin_nested():
+                        ctx: dict = {}
+                        conds = rule.conditions or []
+                        hit = (any if rule.match == "cualquiera" else all)(
+                            _condition_ok(db, t, c, ctx) for c in conds) if conds else True
+                        if not hit:
+                            continue
+                        _event(db, t, "automatismo", actor_kind="sistema",
+                               actor_label=f"Regla «{rule.name}»", text="trigger programado")
+                        for action in rule.actions or []:
+                            _run_action(db, t, action, actor_label="Automatismo", _depth=0)
+                        fired["programado"] += 1
+                except Exception as exc:  # noqa: BLE001
+                    logger.warning("Automatismo programado falló",
+                                   extra_data={"rule": rule.name, "error": str(exc)})
+        elif rule.trigger == "al_vencer":
+            for t in _rule_candidates(db, rule, now, due_window=True):
+                fired["al_vencer"] += _fire_rule(db, rule, t, "al_vencer",
+                                                 dedup_text="trigger al_vencer")
+        elif rule.trigger == "sla_riesgo":
+            for t in _rule_candidates(db, rule, now):
+                fired["sla_riesgo"] += _fire_rule(db, rule, t, "sla_riesgo",
+                                                  dedup_text="trigger sla_riesgo")
+    return fired
+
+
+def _rule_candidates(db: Session, rule: TicketAutomation, now: datetime,
+                     due_window: bool = False) -> list[Ticket]:
+    """Tickets vivos del proyecto de la regla; para ``al_vencer`` solo los que
+    acaban de cruzar su vencimiento (ventana de 15 min para no repetir)."""
+    closed = _closed_statuses(rule.project)
+    q = db.query(Ticket).options(joinedload(Ticket.project)) \
+            .filter(Ticket.project_id == rule.project_id)
+    if closed:
+        q = q.filter(Ticket.status.notin_(closed))
+    if due_window:
+        q = q.filter(Ticket.due_at.isnot(None),
+                     Ticket.due_at <= now,
+                     Ticket.due_at >= now - timedelta(minutes=15))
+    return q.all()
+
+
+def _fire_rule(db: Session, rule: TicketAutomation, ticket: Ticket, trigger: str,
+               dedup_text: str | None = None) -> int:
+    """Evalúa condiciones y ejecuta acciones; dedup opcional por evento ya emitido."""
+    try:
+        if dedup_text and db.query(TicketEvent.id).filter(
+                TicketEvent.ticket_id == ticket.id, TicketEvent.kind == "automatismo",
+                TicketEvent.text == dedup_text).first():
+            return 0
+        if trigger == "sla_riesgo":
+            ctx: dict = {}
+            if _sla_worst(db, ticket, ctx) not in _SLA_RISK:
+                return 0
+        with db.begin_nested():
+            ctx = {}
+            conds = rule.conditions or []
+            hit = (any if rule.match == "cualquiera" else all)(
+                _condition_ok(db, ticket, c, ctx) for c in conds) if conds else True
+            if not hit:
+                return 0
+            _event(db, ticket, "automatismo", actor_kind="sistema",
+                   actor_label=f"Regla «{rule.name}»", text=f"trigger {trigger}")
+            for action in rule.actions or []:
+                _run_action(db, ticket, action, actor_label="Automatismo", _depth=0)
+            return 1
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Trigger de barrido falló",
+                       extra_data={"rule": rule.name, "trigger": trigger, "error": str(exc)})
+        return 0
+
+
 def automation_out(a: TicketAutomation) -> dict[str, Any]:
     return {
         "id": str(a.id), "nombre": a.name, "trigger": a.trigger,
         "condiciones": a.conditions or [], "acciones": a.actions or [],
+        "match": getattr(a, "match", "todas") or "todas",
+        "cada_min": a.schedule_min, "ultima_corrida": _iso(a.last_run_at) if a.last_run_at else None,
         "activa": a.enabled, "creado": _iso(a.created_at),
     }
 
 
 def create_automation(db: Session, *, project: TicketProject, name: str, trigger: str,
-                      conditions: list | None = None, actions: list | None = None) -> TicketAutomation:
+                      conditions: list | None = None, actions: list | None = None,
+                      match: str = "todas", schedule_min: int | None = None) -> TicketAutomation:
     if trigger not in AUTOMATION_TRIGGERS:
         raise TicketError(f"Trigger «{trigger}» no válido ({', '.join(AUTOMATION_TRIGGERS)})")
+    if match not in ("todas", "cualquiera"):
+        raise TicketError("match debe ser «todas» o «cualquiera»")
+    if trigger == "programado" and not (schedule_min and int(schedule_min) >= 5):
+        raise TicketError("El trigger «programado» requiere cada_min ≥ 5")
     for a in actions or []:
         if a.get("tipo") not in AUTOMATION_ACTIONS:
             raise TicketError(f"Acción «{a.get('tipo')}» no válida ({', '.join(AUTOMATION_ACTIONS)})")
     r = TicketAutomation(project_id=project.id, name=(name or "Regla").strip(), trigger=trigger,
-                         conditions=list(conditions or []), actions=list(actions or []))
+                         conditions=list(conditions or []), actions=list(actions or []),
+                         match=match, schedule_min=schedule_min)
     db.add(r)
     db.flush()
     return r
@@ -934,10 +1500,14 @@ def mark_due_breaches(db: Session, *, now: datetime | None = None) -> int:
                       Ticket.resolved_at.is_(None),
                       Ticket.sla_resolution_breached.isnot(True))))
              .all())
+    def _breach(k: str, tk: Ticket) -> None:
+        _event(db, tk, "sla_incumplido", actor_kind="sistema", actor_label="SLA",
+               field=f"sla_{k}", new="incumplido")
+        run_automations(db, tk, "sla_incumplido", actor_label="SLA",
+                        context={"reloj": k})
+
     for t in stale:
-        sla.check_breach(db, t, now=now, on_breach=lambda k, tk: _event(
-            db, tk, "sla_incumplido", actor_kind="sistema", actor_label="SLA",
-            field=f"sla_{k}", new="incumplido"))
+        sla.check_breach(db, t, now=now, on_breach=_breach)
     if stale:
         db.flush()
     return len(stale)

@@ -78,8 +78,13 @@ DEFAULT_CATALOGS = {
 LINK_KINDS = ("duplica", "relacionada", "causa_raiz", "recurrencia", "cambio", "padre")
 
 # Triggers y acciones de los automatismos.
-AUTOMATION_TRIGGERS = ("al_crear", "al_transicionar", "al_asignar", "al_comentar")
-AUTOMATION_ACTIONS = ("asignar_agente", "enviar_bus", "notificar_usuario", "comentar", "transicionar", "etiquetar")
+AUTOMATION_TRIGGERS = ("al_crear", "al_transicionar", "al_asignar", "al_comentar",
+                       "al_reabrir", "al_vencer", "sla_riesgo", "sla_incumplido", "programado")
+AUTOMATION_ACTIONS = ("asignar", "asignar_agente", "editar_campo", "escalar", "enviar_bus",
+                      "notificar_usuario", "comentar", "transicionar", "etiquetar",
+                      "pausar_sla", "reanudar_sla", "vincular", "crear_subtarea")
+ASSIGN_STRATEGIES = ("round_robin", "menos_carga", "aleatorio", "capacidad", "por_skill")
+CONDITION_OPS = ("es", "no_es", "contiene", "no_contiene", "en", "mayor", "menor", "vacio", "no_vacio")
 
 
 class TicketProject(DepartmentShared, TenantScoped, Base):
@@ -277,11 +282,67 @@ class TicketAutomation(TenantScoped, Base):
     trigger = Column(String(24), nullable=False, default="al_crear")
     conditions = Column(PortableJSON, nullable=False, default=list)
     actions = Column(PortableJSON, nullable=False, default=list)
+    match = Column(String(8), nullable=False, default="todas")       # todas (AND) · cualquiera (OR)
+    schedule_min = Column(Integer, nullable=True)                    # trigger programado: cada N minutos
+    last_run_at = Column(DateTime, nullable=True)                    # última corrida del trigger programado
     enabled = Column(Boolean, nullable=False, default=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
     project = relationship("TicketProject", back_populates="automations")
+
+
+class TicketQueue(TenantScoped, Base):
+    """Cola guardada de un proyecto (equivalente a las queues de JSM):
+    un filtro nombrado sobre tickets — p.ej. «sin asignar», «SLA incumplido».
+
+    ``filters``: {scope, prioridad, tipo, categoria, servicio, canal, cliente,
+                  asignado_ref, sin_asignar, sla (incumplido|en_riesgo|corriendo),
+                  texto, dias_sin_actualizar}."""
+
+    __tablename__ = "ticket_queues"
+
+    id = Column(GUID(), primary_key=True, default=_uuid)
+    project_id = Column(GUID(), ForeignKey("ticket_projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    name = Column(Unicode(120), nullable=False)
+    filters = Column(PortableJSON, nullable=False, default=dict)
+    sort_order = Column(Integer, nullable=False, default=0)
+    builtin = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    project = relationship("TicketProject", backref="queues")
+
+
+class TicketGroup(TenantScoped, Base):
+    """Equipo de asignación de un proyecto: lista ordenable de miembros
+    (personas y agentes) para auto-asignación por estrategia."""
+
+    __tablename__ = "ticket_groups"
+
+    id = Column(GUID(), primary_key=True, default=_uuid)
+    project_id = Column(GUID(), ForeignKey("ticket_projects.id", ondelete="CASCADE"), nullable=False, index=True)
+    name = Column(Unicode(120), nullable=False)
+    strategy = Column(String(24), nullable=False, default="round_robin")
+    last_member_idx = Column(Integer, nullable=False, default=-1)    # cursor round-robin
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    project = relationship("TicketProject", backref="groups")
+    members = relationship("TicketGroupMember", back_populates="group",
+                           cascade="all, delete-orphan", order_by="TicketGroupMember.id")
+
+
+class TicketGroupMember(TenantScoped, Base):
+    __tablename__ = "ticket_group_members"
+
+    id = Column(GUID(), primary_key=True, default=_uuid)
+    group_id = Column(GUID(), ForeignKey("ticket_groups.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(GUID(), ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    agent_id = Column(GUID(), ForeignKey("agents.id", ondelete="CASCADE"), nullable=True, index=True)
+    label = Column(Unicode(200), nullable=False, default="")
+    skills = Column(PortableJSON, nullable=False, default=list)      # categorías/servicios que atiende (por_skill)
+    max_open = Column(Integer, nullable=True)                        # tope de tickets abiertos (estrategia capacidad)
+
+    group = relationship("TicketGroup", back_populates="members")
 
 
 # ─────────────────────────── reporting / SLA ───────────────────────────

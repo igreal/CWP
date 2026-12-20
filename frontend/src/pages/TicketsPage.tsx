@@ -76,8 +76,10 @@ import {
   SlaClock,
   TicketCalendar,
   TicketDestination,
+  TicketGroup,
   TicketInfo,
   TicketProject,
+  TicketQueue,
   TicketSlaPolicy,
   ticketsApi,
 } from '../services/ticketsApi';
@@ -125,6 +127,35 @@ const SPRINT_COLOR: Record<string, 'default' | 'success'> = { futuro: 'default',
 const TRIGGERS: Record<string, string> = {
   al_crear: 'Al crear', al_transicionar: 'Al transicionar',
   al_asignar: 'Al asignar', al_comentar: 'Al comentar',
+  al_reabrir: 'Al reabrir', al_vencer: 'Al vencer (fecha límite)',
+  sla_riesgo: 'SLA en riesgo', sla_incumplido: 'SLA incumplido',
+  programado: 'Programado (barrido)',
+};
+const COND_FIELDS: Record<string, string> = {
+  tipo: 'Tipo', prioridad: 'Prioridad', estado: 'Estado',
+  estado_destino: 'Estado destino', categoria: 'Categoría', subcategoria: 'Subcategoría',
+  servicio: 'Servicio', canal: 'Canal', cliente: 'Cliente', proveedor: 'Proveedor',
+  ubicacion: 'Ubicación', impacto: 'Impacto', urgencia: 'Urgencia',
+  asignado_tipo: 'Asignado (tipo)', asignado: 'Asignado', sin_asignar: 'Sin asignar',
+  sla_estado: 'Estado SLA', vencido: 'Vencido', etiqueta: 'Etiqueta',
+  titulo_contiene: 'Título contiene', reopened_count: 'Nº reaperturas',
+  dias_sin_actualizar: 'Días sin actualizar', dias_en_estado: 'Días en el estado',
+  resolucion: 'Código resolución', motivo_reapertura: 'Motivo reapertura',
+};
+const COND_OPS: Record<string, string> = {
+  es: '=', no_es: '≠', contiene: 'contiene', no_contiene: 'no contiene',
+  en: 'en (lista)', mayor: '>', menor: '<', vacio: 'vacío', no_vacio: 'no vacío',
+};
+const ACTION_TYPES: Record<string, string> = {
+  asignar: 'Asignar a equipo', asignar_agente: 'Asignar a agente',
+  editar_campo: 'Editar campo', escalar: 'Escalar', transicionar: 'Transicionar',
+  etiquetar: 'Etiquetar', comentar: 'Comentar', notificar_usuario: 'Notificar',
+  enviar_bus: 'Enviar al bus', vincular: 'Vincular', crear_subtarea: 'Crear subtarea',
+  pausar_sla: 'Pausar SLA', reanudar_sla: 'Reanudar SLA',
+};
+const ASSIGN_STRATEGIES: Record<string, string> = {
+  round_robin: 'Turno rotativo', menos_carga: 'Menos cargado',
+  aleatorio: 'Aleatorio', capacidad: 'Por capacidad', por_skill: 'Por habilidad',
 };
 
 function when(iso: string | null | undefined): string {
@@ -310,6 +341,9 @@ export function TicketsPage() {
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'tablero' | 'cuadros' | 'backlog' | 'lista' | 'informes' | 'sla' | 'automatismos'>('tablero');
   const [filtro, setFiltro] = useState('');
+  const [queues, setQueues] = useState<TicketQueue[]>([]);
+  const [queueId, setQueueId] = useState('');
+  const [queueRows, setQueueRows] = useState<TicketInfo[] | null>(null);
   const [detail, setDetail] = useState<TicketInfo | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [sprintOpen, setSprintOpen] = useState(false);
@@ -348,6 +382,18 @@ export function TicketsPage() {
 
   useEffect(() => { setLoading(true); reload(); }, [reload]);
   useEffect(() => { ticketsApi.destinations().then(setDestinations).catch(() => {}); }, []);
+
+  // Colas del proyecto + evaluación de la cola elegida en la pestaña «Lista».
+  useEffect(() => {
+    if (!projectKey) { setQueues([]); return; }
+    ticketsApi.queues(projectKey).then(setQueues).catch(() => {});
+  }, [projectKey]);
+  useEffect(() => {
+    if (!queueId) { setQueueRows(null); return; }
+    ticketsApi.queueTickets(queueId)
+      .then((r) => setQueueRows(r.items))
+      .catch((exc) => { fail(exc); setQueueRows([]); });
+  }, [queueId]);
 
   // Detalle: /app/tickets/:ticketId
   useEffect(() => {
@@ -558,7 +604,32 @@ export function TicketsPage() {
           )}
 
           {tab === 'lista' && (
-            <TicketTable rows={filtered} onOpen={openTicket} showEstado />
+            <Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5, flexWrap: 'wrap' }}>
+                <TextField
+                  select size="small" label="Cola" value={queueId}
+                  onChange={(e) => setQueueId(e.target.value)}
+                  sx={{ minWidth: 240 }}
+                >
+                  <MenuItem value=""><em>Todos los tickets</em></MenuItem>
+                  {queues.map((q) => (
+                    <MenuItem key={q.id} value={q.id}>
+                      {q.nombre}{q.sistema ? ' (sistema)' : ''}
+                    </MenuItem>
+                  ))}
+                </TextField>
+                {queueId && queueRows && (
+                  <Typography variant="caption" color="text.secondary">
+                    {queueRows.length} ticket{queueRows.length === 1 ? '' : 's'} en la cola
+                  </Typography>
+                )}
+              </Box>
+              {queueId && queueRows === null ? (
+                <CircularProgress size={24} />
+              ) : (
+                <TicketTable rows={queueId ? (queueRows || []) : filtered} onOpen={openTicket} showEstado />
+              )}
+            </Box>
           )}
 
           {tab === 'informes' && (
@@ -1564,6 +1635,69 @@ function SprintDialog({ open, onClose, project, onDone, onError }: {
 
 // ─────────────────────────── automatismos ───────────────────────────
 
+type CondRow = { campo: string; op: string; valor: string };
+type ActRow = Record<string, string>;
+
+function condToRow(c: Record<string, unknown>): CondRow {
+  const valor = c.valor ?? c.es;
+  return {
+    campo: String(c.campo || 'prioridad'),
+    op: String(c.op || 'es'),
+    valor: Array.isArray(valor) ? valor.join(', ') : String(valor ?? ''),
+  };
+}
+
+function rowToCond(r: CondRow): Record<string, unknown> {
+  const out: Record<string, unknown> = { campo: r.campo, op: r.op };
+  if (r.op === 'en') {
+    out.valor = r.valor.split(',').map((s) => s.trim()).filter(Boolean);
+  } else if (r.op !== 'vacio' && r.op !== 'no_vacio') {
+    const n = Number(r.valor);
+    out.valor = r.valor !== '' && !Number.isNaN(n) ? n : r.valor;
+  }
+  return out;
+}
+
+const ACTION_PARAMS: Record<string, { key: string; label: string; ph: string }[]> = {
+  asignar: [{ key: 'grupo', label: 'Equipo', ph: 'nombre del equipo' },
+            { key: 'estrategia', label: 'Estrategia (opc.)', ph: 'round_robin' }],
+  asignar_agente: [{ key: 'slug', label: 'Agente', ph: 'slug del agente' }],
+  editar_campo: [{ key: 'campo', label: 'Campo', ph: 'prioridad' },
+                 { key: 'valor', label: 'Valor', ph: 'alta' }],
+  escalar: [{ key: 'a', label: 'A', ph: 'lead | email' },
+            { key: 'mensaje', label: 'Mensaje', ph: 'requiere atención' }],
+  transicionar: [{ key: 'estado', label: 'Estado destino', ph: 'en_curso' }],
+  etiquetar: [{ key: 'etiqueta', label: 'Etiqueta', ph: 'escalado' }],
+  comentar: [{ key: 'texto', label: 'Texto', ph: 'Comentario automático' },
+             { key: 'interna', label: 'Interna (si/no)', ph: 'si' }],
+  notificar_usuario: [{ key: 'a', label: 'Destinatario', ph: 'lead | email' },
+                      { key: 'mensaje', label: 'Mensaje', ph: 'aviso' }],
+  enviar_bus: [{ key: 'destino', label: 'Destino', ph: 'slug del agente' },
+               { key: 'mensaje', label: 'Mensaje', ph: 'revisa el ticket' }],
+  vincular: [{ key: 'destino', label: 'Ticket destino', ph: 'OPS-12' },
+             { key: 'tipo_vinculo', label: 'Tipo', ph: 'relacionada' }],
+  crear_subtarea: [{ key: 'titulo', label: 'Título', ph: 'Subtarea' },
+                   { key: 'tipo_ticket', label: 'Tipo', ph: 'tarea' }],
+};
+
+const noValueOps = new Set(['vacio', 'no_vacio']);
+
+function describeCond(c: Record<string, unknown>): string {
+  const campo = COND_FIELDS[String(c.campo)] || String(c.campo);
+  const op = COND_OPS[String(c.op || 'es')] || String(c.op || 'es');
+  const valor = c.valor ?? c.es;
+  const v = Array.isArray(valor) ? valor.join(', ') : String(valor ?? '');
+  return `${campo} ${op}${v ? ` ${v}` : ''}`;
+}
+
+function describeAct(a: Record<string, unknown>): string {
+  const tipo = ACTION_TYPES[String(a.tipo)] || String(a.tipo);
+  const det = Object.entries(a)
+    .filter(([k, v]) => k !== 'tipo' && v !== '' && v != null)
+    .map(([k, v]) => `${k}=${v}`).join(' ');
+  return det ? `${tipo} (${det})` : tipo;
+}
+
 function AutomationsPanel({ project, canEdit, onChanged, onError, onNotice }: {
   project: TicketProject;
   canEdit: boolean;
@@ -1571,115 +1705,589 @@ function AutomationsPanel({ project, canEdit, onChanged, onError, onNotice }: {
   onError: (e: unknown) => void;
   onNotice: (m: string) => void;
 }) {
+  const [section, setSection] = useState<'reglas' | 'equipos' | 'colas'>('reglas');
+  const [groups, setGroups] = useState<TicketGroup[]>([]);
+  const [queues, setQueues] = useState<TicketQueue[]>([]);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ nombre: '', trigger: 'al_crear', condiciones: '[]', acciones: '[]' });
+  const [editId, setEditId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [formErr, setFormErr] = useState('');
+  const [form, setForm] = useState<{
+    nombre: string; trigger: string; match: 'todas' | 'cualquiera';
+    cada_min: string; condiciones: CondRow[]; acciones: ActRow[];
+  }>({ nombre: '', trigger: 'al_crear', match: 'todas', cada_min: '',
+      condiciones: [], acciones: [{ tipo: 'comentar' }] });
 
-  const create = async () => {
+  const loadExtra = useCallback(() => {
+    ticketsApi.groups(project.clave).then(setGroups).catch(() => {});
+    ticketsApi.queues(project.clave).then(setQueues).catch(() => {});
+  }, [project.clave]);
+  useEffect(loadExtra, [loadExtra]);
+
+  const blankForm = {
+    nombre: '', trigger: 'al_crear', match: 'todas' as const, cada_min: '',
+    condiciones: [] as CondRow[], acciones: [{ tipo: 'comentar' }] as ActRow[],
+  };
+
+  const openNew = () => { setEditId(null); setForm(blankForm); setFormErr(''); setOpen(true); };
+  const openEdit = (r: TicketProject['automatismos'][0]) => {
+    setEditId(r.id);
+    setForm({
+      nombre: r.nombre, trigger: r.trigger, match: r.match || 'todas',
+      cada_min: r.cada_min ? String(r.cada_min) : '',
+      condiciones: (r.condiciones || []).map(condToRow),
+      acciones: (r.acciones || []).map((a) => Object.fromEntries(
+        Object.entries(a).map(([k, v]) => [k, String(v ?? '')]))),
+    });
+    setFormErr('');
+    setOpen(true);
+  };
+
+  const save = async () => {
     setBusy(true);
     setFormErr('');
     try {
-      await ticketsApi.createAutomation(project.clave, {
-        nombre: form.nombre, trigger: form.trigger,
-        condiciones: JSON.parse(form.condiciones || '[]'),
-        acciones: JSON.parse(form.acciones || '[]'),
-      });
+      const payload = {
+        nombre: form.nombre.trim(), trigger: form.trigger, match: form.match,
+        cada_min: form.cada_min ? Number(form.cada_min) : null,
+        condiciones: form.condiciones.map(rowToCond),
+        acciones: form.acciones.map((a) => Object.fromEntries(
+          Object.entries(a).filter(([, v]) => v !== ''))),
+      };
+      if (editId) await ticketsApi.updateAutomation(editId, payload);
+      else await ticketsApi.createAutomation(project.clave, payload);
       setOpen(false);
-      setForm({ nombre: '', trigger: 'al_crear', condiciones: '[]', acciones: '[]' });
       onChanged();
-      onNotice('Regla creada');
+      onNotice(editId ? 'Regla actualizada' : 'Regla creada');
     } catch (exc) {
-      setFormErr(exc instanceof SyntaxError ? 'Condiciones o acciones no son JSON válido' : errorMessage(exc));
+      setFormErr(errorMessage(exc));
     } finally { setBusy(false); }
   };
 
+  const setCond = (i: number, patch: Partial<CondRow>) =>
+    setForm((f) => ({ ...f, condiciones: f.condiciones.map((c, j) => (j === i ? { ...c, ...patch } : c)) }));
+  const setAct = (i: number, patch: ActRow) =>
+    setForm((f) => ({ ...f, acciones: f.acciones.map((a, j) => (j === i ? { ...a, ...patch } : a)) }));
+
   return (
     <Box>
-      <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, mb: 2 }}>
-        <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 640 }}>
-          Reglas que se ejecutan solas: «cuando pase X → hacer Y». Pueden asignar tickets a agentes,
-          avisar por el bus, comentar o cambiar estados.
-        </Typography>
-        {canEdit && (
-          <Button variant="contained" startIcon={<Plus size={16} weight="bold" />} onClick={() => setOpen(true)}>
-            Nueva regla
-          </Button>
-        )}
-      </Box>
+      <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 720, mb: 2 }}>
+        Motor de automatización estilo JSM: reglas «cuando pase X → hacer Y», equipos de
+        asignación con estrategias (turno rotativo, menos cargado, por habilidad…) y colas
+        de trabajo guardadas.
+      </Typography>
+      <Tabs value={section} onChange={(_, v) => setSection(v)} sx={{ mb: 2, borderBottom: 1, borderColor: 'divider' }}>
+        <Tab value="reglas" label={`Reglas (${project.automatismos.length})`} />
+        <Tab value="equipos" label={`Equipos (${groups.length})`} />
+        <Tab value="colas" label={`Colas (${queues.length})`} />
+      </Tabs>
 
-      {!project.automatismos.length ? (
-        <Alert severity="info">
-          Sin reglas todavía. Ejemplo: «al crear, si prioridad=crítica → asignar al agente de soporte».
-        </Alert>
-      ) : (
-        project.automatismos.map((r) => (
-          <Paper
-            key={r.id}
-            variant="outlined"
-            sx={{ display: 'flex', alignItems: 'center', gap: 2, px: 2, py: 1.5, mb: 1 }}
-          >
-            <Switch
-              size="small"
-              checked={r.activa}
-              disabled={!canEdit}
-              onChange={() => ticketsApi.toggleAutomation(r.id).then(onChanged).catch(onError)}
-            />
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography variant="body2" fontWeight={600}>{r.nombre}</Typography>
-              <Typography variant="caption" color="text.secondary">
-                {TRIGGERS[r.trigger] || r.trigger}
-                {r.condiciones.length ? ` · si ${r.condiciones.map((c) => `${c.campo}=${c.es}`).join(' y ')}` : ''}
-                {` → ${r.acciones.map((a) => a.tipo).join(', ')}`}
-              </Typography>
-            </Box>
-            <Chip size="small" color={r.activa ? 'success' : 'default'} label={r.activa ? 'Activa' : 'Pausada'} />
+      {section === 'reglas' && (
+        <Box>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1 }}>
             {canEdit && (
-              <Tooltip title="Eliminar regla">
-                <IconButton
-                  size="small"
-                  onClick={() => ticketsApi.deleteAutomation(r.id).then(onChanged).catch(onError)}
-                >
-                  <Trash size={16} weight="bold" />
-                </IconButton>
-              </Tooltip>
+              <Button variant="contained" size="small" startIcon={<Plus size={16} weight="bold" />} onClick={openNew}>
+                Nueva regla
+              </Button>
             )}
-          </Paper>
-        ))
+          </Box>
+          {!project.automatismos.length ? (
+            <Alert severity="info">
+              Sin reglas todavía. Ejemplo: «al crear, si prioridad=crítica → asignar al equipo de soporte».
+            </Alert>
+          ) : (
+            project.automatismos.map((r) => (
+              <Paper
+                key={r.id}
+                variant="outlined"
+                sx={{ display: 'flex', alignItems: 'center', gap: 2, px: 2, py: 1.5, mb: 1 }}
+              >
+                <Switch
+                  size="small"
+                  checked={r.activa}
+                  disabled={!canEdit}
+                  onChange={() => ticketsApi.toggleAutomation(r.id).then(onChanged).catch(onError)}
+                />
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography variant="body2" fontWeight={600}>{r.nombre}</Typography>
+                  <Typography variant="caption" color="text.secondary" component="div">
+                    {TRIGGERS[r.trigger] || r.trigger}
+                    {r.trigger === 'programado' && r.cada_min ? ` · cada ${r.cada_min} min` : ''}
+                    {r.condiciones.length
+                      ? ` · si ${r.match === 'cualquiera' ? 'cualquiera de' : 'todas'}: `
+                        + r.condiciones.map(describeCond).join(r.match === 'cualquiera' ? ' o ' : ' y ')
+                      : ''}
+                    {` → ${r.acciones.map(describeAct).join(', ')}`}
+                  </Typography>
+                </Box>
+                <Chip size="small" color={r.activa ? 'success' : 'default'} label={r.activa ? 'Activa' : 'Pausada'} />
+                {canEdit && (
+                  <>
+                    <Tooltip title="Editar regla">
+                      <IconButton size="small" onClick={() => openEdit(r)}>
+                        <DotsThree size={18} weight="bold" />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Eliminar regla">
+                      <IconButton
+                        size="small"
+                        onClick={() => ticketsApi.deleteAutomation(r.id).then(onChanged).catch(onError)}
+                      >
+                        <Trash size={16} weight="bold" />
+                      </IconButton>
+                    </Tooltip>
+                  </>
+                )}
+              </Paper>
+            ))
+          )}
+        </Box>
       )}
 
-      <Dialog open={open} onClose={() => !busy && setOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Nueva regla de automatismo · {project.clave}</DialogTitle>
+      {section === 'equipos' && (
+        <GroupsSection
+          project={project} groups={groups} canEdit={canEdit}
+          onChanged={loadExtra} onError={onError} onNotice={onNotice}
+        />
+      )}
+
+      {section === 'colas' && (
+        <QueuesSection
+          project={project} queues={queues} canEdit={canEdit}
+          onChanged={loadExtra} onError={onError} onNotice={onNotice}
+        />
+      )}
+
+      <Dialog open={open} onClose={() => !busy && setOpen(false)} maxWidth="md" fullWidth>
+        <DialogTitle>{editId ? 'Editar' : 'Nueva'} regla de automatismo · {project.clave}</DialogTitle>
         <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '12px !important' }}>
           {formErr && <Alert severity="error">{formErr}</Alert>}
-          <TextField
-            size="small" label="Nombre" value={form.nombre}
-            onChange={(e) => setForm({ ...form, nombre: e.target.value })}
-            placeholder="Escalar críticas a soporte"
-          />
-          <TextField
-            select size="small" label="Cuándo" value={form.trigger}
-            onChange={(e) => setForm({ ...form, trigger: e.target.value })}
-          >
-            {Object.entries(TRIGGERS).map(([k, v]) => <MenuItem key={k} value={k}>{v}</MenuItem>)}
-          </TextField>
-          <TextField
-            size="small" label='Condiciones (JSON)' value={form.condiciones} multiline minRows={2}
-            onChange={(e) => setForm({ ...form, condiciones: e.target.value })}
-            placeholder='[{"campo":"prioridad","es":"critica"}]'
-            InputProps={{ sx: { fontFamily: 'monospace', fontSize: 13 } }}
-          />
-          <TextField
-            size="small" label='Acciones (JSON)' value={form.acciones} multiline minRows={2}
-            onChange={(e) => setForm({ ...form, acciones: e.target.value })}
-            placeholder='[{"tipo":"asignar","destino":"agente:soporte"}]'
-            InputProps={{ sx: { fontFamily: 'monospace', fontSize: 13 } }}
-          />
+          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+            <TextField
+              size="small" label="Nombre" value={form.nombre} sx={{ flex: 1, minWidth: 240 }}
+              onChange={(e) => setForm({ ...form, nombre: e.target.value })}
+              placeholder="Escalar críticas a soporte"
+            />
+            <TextField
+              select size="small" label="Cuándo" value={form.trigger} sx={{ minWidth: 220 }}
+              onChange={(e) => setForm({ ...form, trigger: e.target.value })}
+            >
+              {Object.entries(TRIGGERS).map(([k, v]) => <MenuItem key={k} value={k}>{v}</MenuItem>)}
+            </TextField>
+            {form.trigger === 'programado' && (
+              <TextField
+                size="small" label="Cada (min, ≥5)" type="number" value={form.cada_min}
+                onChange={(e) => setForm({ ...form, cada_min: e.target.value })}
+                sx={{ width: 140 }}
+              />
+            )}
+          </Box>
+
+          <Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+              <Typography variant="caption" fontWeight={600}>Condiciones</Typography>
+              {form.condiciones.length > 1 && (
+                <TextField
+                  select size="small" value={form.match} sx={{ width: 140 }}
+                  onChange={(e) => setForm({ ...form, match: e.target.value as 'todas' | 'cualquiera' })}
+                >
+                  <MenuItem value="todas">todas (AND)</MenuItem>
+                  <MenuItem value="cualquiera">cualquiera (OR)</MenuItem>
+                </TextField>
+              )}
+              <Button
+                size="small"
+                onClick={() => setForm({ ...form, condiciones: [...form.condiciones, { campo: 'prioridad', op: 'es', valor: '' }] })}
+              >
+                + Añadir
+              </Button>
+            </Box>
+            {form.condiciones.map((c, i) => (
+              <Box key={i} sx={{ display: 'flex', gap: 1, mb: 1, alignItems: 'center' }}>
+                <TextField select size="small" value={c.campo} sx={{ minWidth: 180 }}
+                  onChange={(e) => setCond(i, { campo: e.target.value })}>
+                  {Object.entries(COND_FIELDS).map(([k, v]) => <MenuItem key={k} value={k}>{v}</MenuItem>)}
+                </TextField>
+                <TextField select size="small" value={c.op} sx={{ minWidth: 130 }}
+                  onChange={(e) => setCond(i, { op: e.target.value })}>
+                  {Object.entries(COND_OPS).map(([k, v]) => <MenuItem key={k} value={k}>{v}</MenuItem>)}
+                </TextField>
+                {!noValueOps.has(c.op) && (
+                  <TextField
+                    size="small" label="Valor" value={c.valor} sx={{ flex: 1 }}
+                    onChange={(e) => setCond(i, { valor: e.target.value })}
+                  />
+                )}
+                <IconButton size="small" onClick={() => setForm({
+                  ...form, condiciones: form.condiciones.filter((_, j) => j !== i),
+                })}>
+                  <Trash size={15} weight="bold" />
+                </IconButton>
+              </Box>
+            ))}
+          </Box>
+
+          <Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+              <Typography variant="caption" fontWeight={600}>Acciones</Typography>
+              <Button
+                size="small"
+                onClick={() => setForm({ ...form, acciones: [...form.acciones, { tipo: 'comentar' }] })}
+              >
+                + Añadir
+              </Button>
+            </Box>
+            {form.acciones.map((a, i) => (
+              <Box key={i} sx={{ display: 'flex', gap: 1, mb: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+                <TextField select size="small" value={a.tipo || 'comentar'} sx={{ minWidth: 180 }}
+                  onChange={(e) => setAct(i, { tipo: e.target.value })}>
+                  {Object.entries(ACTION_TYPES).map(([k, v]) => <MenuItem key={k} value={k}>{v}</MenuItem>)}
+                </TextField>
+                {(ACTION_PARAMS[a.tipo || ''] || []).map((p) => (
+                  <TextField
+                    key={p.key} size="small" label={p.label} placeholder={p.ph}
+                    value={a[p.key] || ''} sx={{ minWidth: 160, flex: 1 }}
+                    onChange={(e) => setAct(i, { [p.key]: e.target.value })}
+                  />
+                ))}
+                <IconButton size="small" onClick={() => setForm({
+                  ...form, acciones: form.acciones.filter((_, j) => j !== i),
+                })}>
+                  <Trash size={15} weight="bold" />
+                </IconButton>
+              </Box>
+            ))}
+          </Box>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setOpen(false)} disabled={busy}>Cancelar</Button>
-          <Button variant="contained" onClick={create} disabled={busy || !form.nombre.trim()}>
-            Crear regla
+          <Button variant="contained" onClick={save} disabled={busy || !form.nombre.trim()}>
+            {editId ? 'Guardar' : 'Crear regla'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
+}
+
+function GroupsSection({ project, groups, canEdit, onChanged, onError, onNotice }: {
+  project: TicketProject; groups: TicketGroup[]; canEdit: boolean;
+  onChanged: () => void; onError: (e: unknown) => void; onNotice: (m: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [formErr, setFormErr] = useState('');
+  const [form, setForm] = useState<{ nombre: string; estrategia: string; miembros: ActRow[] }>({
+    nombre: '', estrategia: 'round_robin', miembros: [],
+  });
+
+  const openNew = () => {
+    setEditId(null);
+    setForm({ nombre: '', estrategia: 'round_robin', miembros: [] });
+    setFormErr('');
+    setOpen(true);
+  };
+  const openEdit = (g: TicketGroup) => {
+    setEditId(g.id);
+    setForm({
+      nombre: g.nombre, estrategia: g.estrategia,
+      miembros: g.miembros.map((m) => ({
+        tipo: m.tipo, ref: m.ref, nombre: m.nombre,
+        skills: (m.skills || []).join(', '),
+        max_abiertos: m.max_abiertos != null ? String(m.max_abiertos) : '',
+      })),
+    });
+    setFormErr('');
+    setOpen(true);
+  };
+
+  const save = async () => {
+    setBusy(true);
+    setFormErr('');
+    try {
+      const miembros = form.miembros.map((m) => ({
+        tipo: m.tipo || 'usuario', ref: m.ref || '',
+        nombre: m.nombre || undefined,
+        skills: (m.skills || '').split(',').map((s) => s.trim()).filter(Boolean),
+        max_abiertos: m.max_abiertos ? Number(m.max_abiertos) : null,
+      })).filter((m) => m.ref);
+      const payload = { nombre: form.nombre.trim(), estrategia: form.estrategia, miembros };
+      if (editId) await ticketsApi.updateGroup(editId, payload);
+      else await ticketsApi.createGroup(project.clave, payload);
+      setOpen(false);
+      onChanged();
+      onNotice(editId ? 'Equipo actualizado' : 'Equipo creado');
+    } catch (exc) {
+      setFormErr(errorMessage(exc));
+    } finally { setBusy(false); }
+  };
+
+  const setMember = (i: number, patch: ActRow) =>
+    setForm((f) => ({ ...f, miembros: f.miembros.map((m, j) => (j === i ? { ...m, ...patch } : m)) }));
+
+  return (
+    <Box>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2, mb: 1 }}>
+        <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 620 }}>
+          Equipos a los que las reglas «asignar a equipo» reparten tickets según la estrategia.
+        </Typography>
+        {canEdit && (
+          <Button variant="contained" size="small" startIcon={<Plus size={16} weight="bold" />} onClick={openNew}>
+            Nuevo equipo
+          </Button>
+        )}
+      </Box>
+      {!groups.length ? (
+        <Alert severity="info">Sin equipos. Crea uno para reparto automático (turno rotativo, menos cargado…).</Alert>
+      ) : groups.map((g) => (
+        <Paper key={g.id} variant="outlined"
+          sx={{ display: 'flex', alignItems: 'center', gap: 2, px: 2, py: 1.5, mb: 1 }}>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography variant="body2" fontWeight={600}>{g.nombre}</Typography>
+            <Typography variant="caption" color="text.secondary">
+              {ASSIGN_STRATEGIES[g.estrategia] || g.estrategia} ·{' '}
+              {g.miembros.map((m) => `${m.nombre}${m.tipo === 'agente' ? ' (agente)' : ''}`).join(', ') || 'sin miembros'}
+            </Typography>
+          </Box>
+          <Chip size="small" label={`${g.miembros.length} miembros`} />
+          {canEdit && (
+            <>
+              <Tooltip title="Editar equipo">
+                <IconButton size="small" onClick={() => openEdit(g)}>
+                  <DotsThree size={18} weight="bold" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Eliminar equipo">
+                <IconButton size="small"
+                  onClick={() => ticketsApi.deleteGroup(g.id).then(onChanged).catch(onError)}>
+                  <Trash size={16} weight="bold" />
+                </IconButton>
+              </Tooltip>
+            </>
+          )}
+        </Paper>
+      ))}
+
+      <Dialog open={open} onClose={() => !busy && setOpen(false)} maxWidth="md" fullWidth>
+        <DialogTitle>{editId ? 'Editar' : 'Nuevo'} equipo de asignación · {project.clave}</DialogTitle>
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '12px !important' }}>
+          {formErr && <Alert severity="error">{formErr}</Alert>}
+          <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+            <TextField
+              size="small" label="Nombre" value={form.nombre} sx={{ flex: 1, minWidth: 240 }}
+              onChange={(e) => setForm({ ...form, nombre: e.target.value })}
+            />
+            <TextField
+              select size="small" label="Estrategia" value={form.estrategia} sx={{ minWidth: 200 }}
+              onChange={(e) => setForm({ ...form, estrategia: e.target.value })}
+            >
+              {Object.entries(ASSIGN_STRATEGIES).map(([k, v]) => <MenuItem key={k} value={k}>{v}</MenuItem>)}
+            </TextField>
+          </Box>
+          <Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+              <Typography variant="caption" fontWeight={600}>Miembros</Typography>
+              <Button size="small" onClick={() => setForm({
+                ...form, miembros: [...form.miembros, { tipo: 'usuario', ref: '', skills: '', max_abiertos: '' }],
+              })}>
+                + Añadir
+              </Button>
+            </Box>
+            {form.miembros.map((m, i) => (
+              <Box key={i} sx={{ display: 'flex', gap: 1, mb: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+                <TextField select size="small" value={m.tipo || 'usuario'} sx={{ width: 120 }}
+                  onChange={(e) => setMember(i, { tipo: e.target.value })}>
+                  <MenuItem value="usuario">Persona</MenuItem>
+                  <MenuItem value="agente">Agente</MenuItem>
+                </TextField>
+                <TextField
+                  size="small" label={m.tipo === 'agente' ? 'Slug del agente' : 'Email / id'} value={m.ref || ''}
+                  onChange={(e) => setMember(i, { ref: e.target.value })} sx={{ minWidth: 200, flex: 1 }}
+                />
+                <TextField
+                  size="small" label="Skills (separadas por coma)" value={m.skills || ''}
+                  onChange={(e) => setMember(i, { skills: e.target.value })} sx={{ minWidth: 180, flex: 1 }}
+                />
+                <TextField
+                  size="small" label="Máx. abiertos" type="number" value={m.max_abiertos || ''}
+                  onChange={(e) => setMember(i, { max_abiertos: e.target.value })} sx={{ width: 120 }}
+                />
+                <IconButton size="small" onClick={() => setForm({
+                  ...form, miembros: form.miembros.filter((_, j) => j !== i),
+                })}>
+                  <Trash size={15} weight="bold" />
+                </IconButton>
+              </Box>
+            ))}
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpen(false)} disabled={busy}>Cancelar</Button>
+          <Button variant="contained" onClick={save} disabled={busy || !form.nombre.trim()}>
+            {editId ? 'Guardar' : 'Crear equipo'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  );
+}
+
+const QUEUE_FILTERS: Record<string, string> = {
+  estado: 'Estado', prioridad: 'Prioridad', tipo: 'Tipo', categoria: 'Categoría',
+  servicio: 'Servicio', canal: 'Canal', cliente: 'Cliente', proveedor: 'Proveedor',
+  impacto: 'Impacto', urgencia: 'Urgencia', asignado: 'Asignado', texto: 'Texto',
+  sla: 'SLA (en_riesgo/incumplido…)', grupo_estado: 'Grupo de estado',
+  scope: 'Scope (abiertos/cerrados/todos)', dias_sin_actualizar: 'Días sin tocar',
+  sin_asignar: 'Sin asignar (true)', vencido: 'Vencido (true)',
+};
+
+function QueuesSection({ project, queues, canEdit, onChanged, onError, onNotice }: {
+  project: TicketProject; queues: TicketQueue[]; canEdit: boolean;
+  onChanged: () => void; onError: (e: unknown) => void; onNotice: (m: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [formErr, setFormErr] = useState('');
+  const [form, setForm] = useState<{ nombre: string; orden: string; filtros: ActRow[] }>({
+    nombre: '', orden: '0', filtros: [],
+  });
+
+  const openNew = () => {
+    setEditId(null);
+    setForm({ nombre: '', orden: String(queues.length), filtros: [] });
+    setFormErr('');
+    setOpen(true);
+  };
+  const openEdit = (q: TicketQueue) => {
+    setEditId(q.id);
+    setForm({
+      nombre: q.nombre, orden: String(q.orden),
+      filtros: Object.entries(q.filtros || {}).map(([clave, v]) => ({
+        clave, valor: String(v ?? ''),
+      })),
+    });
+    setFormErr('');
+    setOpen(true);
+  };
+
+  const save = async () => {
+    setBusy(true);
+    setFormErr('');
+    try {
+      const filtros: Record<string, unknown> = {};
+      for (const f of form.filtros) {
+        if (!f.clave) continue;
+        const v = f.valor || '';
+        if (v === 'true' || v === 'si') filtros[f.clave] = true;
+        else if (v !== '' && !Number.isNaN(Number(v)) && ['dias_sin_actualizar', 'orden'].includes(f.clave)) {
+          filtros[f.clave] = Number(v);
+        } else filtros[f.clave] = v;
+      }
+      const payload = { nombre: form.nombre.trim(), filtros, orden: Number(form.orden) || 0 };
+      if (editId) await ticketsApi.updateQueue(editId, payload);
+      else await ticketsApi.createQueue(project.clave, payload);
+      setOpen(false);
+      onChanged();
+      onNotice(editId ? 'Cola actualizada' : 'Cola creada');
+    } catch (exc) {
+      setFormErr(errorMessage(exc));
+    } finally { setBusy(false); }
+  };
+
+  const setFiltro = (i: number, patch: ActRow) =>
+    setForm((f) => ({ ...f, filtros: f.filtros.map((r, j) => (j === i ? { ...r, ...patch } : r)) }));
+
+  return (
+    <Box>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 2, mb: 1 }}>
+        <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 620 }}>
+          Colas guardadas de trabajo (vista de la pestaña «Lista»): triaje, SLA, pendientes…
+        </Typography>
+        {canEdit && (
+          <Button variant="contained" size="small" startIcon={<Plus size={16} weight="bold" />} onClick={openNew}>
+            Nueva cola
+          </Button>
+        )}
+      </Box>
+      {!queues.length ? (
+        <Alert severity="info">Sin colas todavía.</Alert>
+      ) : queues.map((q) => (
+        <Paper key={q.id} variant="outlined"
+          sx={{ display: 'flex', alignItems: 'center', gap: 2, px: 2, py: 1.5, mb: 1 }}>
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography variant="body2" fontWeight={600}>
+              {q.nombre} {q.sistema && <Chip size="small" label="sistema" sx={{ ml: 1, height: 20 }} />}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
+              {Object.entries(q.filtros || {}).map(([k, v]) => `${k}=${v}`).join(' · ') || 'sin filtros'}
+            </Typography>
+          </Box>
+          {canEdit && (
+            <>
+              <Tooltip title="Editar cola">
+                <IconButton size="small" onClick={() => openEdit(q)}>
+                  <DotsThree size={18} weight="bold" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Eliminar cola">
+                <IconButton size="small"
+                  onClick={() => ticketsApi.deleteQueue(q.id).then(onChanged).catch(onError)}>
+                  <Trash size={16} weight="bold" />
+                </IconButton>
+              </Tooltip>
+            </>
+          )}
+        </Paper>
+      ))}
+
+      <Dialog open={open} onClose={() => !busy && setOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>{editId ? 'Editar' : 'Nueva'} cola · {project.clave}</DialogTitle>
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: '12px !important' }}>
+          {formErr && <Alert severity="error">{formErr}</Alert>}
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            <TextField
+              size="small" label="Nombre" value={form.nombre} sx={{ flex: 1 }}
+              onChange={(e) => setForm({ ...form, nombre: e.target.value })}
+            />
+            <TextField
+              size="small" label="Orden" type="number" value={form.orden} sx={{ width: 100 }}
+              onChange={(e) => setForm({ ...form, orden: e.target.value })}
+            />
+          </Box>
+          <Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
+              <Typography variant="caption" fontWeight={600}>Filtros</Typography>
+              <Button size="small" onClick={() => setForm({
+                ...form, filtros: [...form.filtros, { clave: 'prioridad', valor: '' }],
+              })}>
+                + Añadir
+              </Button>
+            </Box>
+            {form.filtros.map((f, i) => (
+              <Box key={i} sx={{ display: 'flex', gap: 1, mb: 1, alignItems: 'center' }}>
+                <TextField select size="small" value={f.clave} sx={{ minWidth: 210 }}
+                  onChange={(e) => setFiltro(i, { clave: e.target.value })}>
+                  {Object.entries(QUEUE_FILTERS).map(([k, v]) => <MenuItem key={k} value={k}>{v}</MenuItem>)}
+                </TextField>
+                <TextField
+                  size="small" label="Valor" value={f.valor || ''} sx={{ flex: 1 }}
+                  onChange={(e) => setFiltro(i, { valor: e.target.value })}
+                />
+                <IconButton size="small" onClick={() => setForm({
+                  ...form, filtros: form.filtros.filter((_, j) => j !== i),
+                })}>
+                  <Trash size={15} weight="bold" />
+                </IconButton>
+              </Box>
+            ))}
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpen(false)} disabled={busy}>Cancelar</Button>
+          <Button variant="contained" onClick={save} disabled={busy || !form.nombre.trim()}>
+            {editId ? 'Guardar' : 'Crear cola'}
           </Button>
         </DialogActions>
       </Dialog>

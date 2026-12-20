@@ -98,6 +98,24 @@ def _tick_once() -> int:
 
         run_for_each_tenant(_sla_breaches)
 
+        def _ticket_automations(db, tid) -> None:
+            """Triggers de barrido: «programado» (cada N min), «al_vencer» y
+            «sla_riesgo» sobre tickets vivos del tenant."""
+            from app.services import ticket_service as ts
+
+            try:
+                fired = ts.run_scheduled_automations(db)
+                db.commit()
+                if any(fired.values()):
+                    logger.info("Automatismos de tickets disparados",
+                                extra_data=fired)
+            except Exception as exc:  # noqa: BLE001
+                db.rollback()
+                logger.warning("Fallo en automatismos programados de tickets",
+                               extra_data={"error": str(exc)})
+
+        run_for_each_tenant(_ticket_automations)
+
     if fuentes_tick:
         def _fuentes(db, tid) -> None:
             """Fuentes locales → área «fuentes» y exportación de «aprendizajes»."""
