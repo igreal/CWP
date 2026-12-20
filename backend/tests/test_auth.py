@@ -98,3 +98,24 @@ def test_refresh_returns_rotated_tokens_in_headers(monkeypatch):
     again = TestClient(app).post("/api/auth/refresh", json={"refresh_token": new_refresh})
     assert again.status_code == 200
     assert again.headers.get("X-Refresh-Token")
+
+
+def test_build_user_out_superadmin_sin_empresa():
+    """Superadmin desde el dominio de plataforma (sin empresa): el login no debe dar 500."""
+    from datetime import datetime, timezone
+
+    from app.core.tenancy import reset_current_tenant, set_current_tenant
+    from app.utils.user_helpers import build_user_out
+
+    db = SessionLocal()
+    tok = set_current_tenant(None)
+    try:
+        user = User(email="root@example.com", first_name="Root", is_superadmin=True,
+                    is_active=True, is_verified=True, password_reset_required=False,
+                    created_at=datetime.now(timezone.utc))
+        out = build_user_out(user, db)
+        assert out.is_superadmin and out.is_platform_operator
+        assert out.role_id == "" and out.role_name is None and out.permissions == []
+    finally:
+        reset_current_tenant(tok)
+        db.close()
