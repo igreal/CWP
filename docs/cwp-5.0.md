@@ -163,7 +163,7 @@ docker compose run --rm -v "$PWD":/repo -w /repo --entrypoint bash backend paque
 
 ## Marca CWP
 
-Desde la 5.0 todo se llama **CWP** (la 4.0 se presentaba como «Kiril»): consola, logotipo, título, API, avisos, textos que leen los agentes y paquetes. `deploy/cwp_rebrand.py` hace el cambio en el código; la migración `028_marca_cwp` cambia los textos ya guardados en la base de datos (misiones, reglas, skills, organigrama, procesos, conectores, canales y roles; el histórico de mensajes y auditoría no se toca) y `backend/scripts/marca_cwp.py` los documentos del conocimiento (una sola vez, al arrancar). Los parsers de kits siguen aceptando paquetes 4.0 que digan «Kiril». El dominio publicado (`kiril.nostromo2122.synology.me`) no cambia: es un nombre del DNS y del proxy inverso de DSM.
+Desde la 5.0 la plataforma se llama **CWP · Cognition Workers Platform**: consola, logotipo, título, API, avisos, textos que leen los agentes y paquetes. La migración `028_marca_cwp` (aplicada) cambió los textos ya guardados en la base de datos; el rebrand de código y documentos se completó eliminando las herramientas one-shot (`deploy/cwp_rebrand.py`, `backend/scripts/marca_cwp.py`) y cualquier referencia a la marca anterior en código y parsers de kits. Nota: el dominio publicado del NAS (`*.nostromo2122.synology.me`) es un nombre del DNS y del proxy inverso de DSM — cambiarlo requiere reconfigurar DSM, no código.
 
 ## Migración 027
 

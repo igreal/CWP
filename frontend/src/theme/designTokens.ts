@@ -552,9 +552,9 @@ export const logoPaths = {
 
 export const brandAssets = {
   loginHero: '',
-  productName: 'K2',
-  productLongName: '',
-  companyName: 'Kiril2',
+  productName: 'CWP',
+  productLongName: 'Cognition Workers Platform',
+  companyName: 'Cognition Workers Platform',
 };
 
 export type { ThemeMode };

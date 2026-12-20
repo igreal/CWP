@@ -1,7 +1,7 @@
 # CWP 4.0 en Synology · nostromo2122.synology.me
 
 DS724+ (x86_64, 16 GB) · DSM 7.2 · Container Manager. IA en la nube (Gemini), sin Ollama.
-URL: https://kiril.nostromo2122.synology.me → proxy inverso DSM → 127.0.0.1:5179 (nginx de la consola → backend).
+URL: https://cwp.nostromo2122.synology.me → proxy inverso DSM → 127.0.0.1:5179 (nginx de la consola → backend).
 Mismo proyecto Docker (`name: cwp`); en el NAS no hay override del ZGX: siempre `./cwp-nas.sh`.
 
 ## 1 · Mac: código a GitHub (rama cwp-4.0)
@@ -33,13 +33,13 @@ Primera build: 10-20 min (frontend + backend + 14 imágenes MCP).
 
 ## 5 · DSM: HTTPS
 1. Panel de control › Acceso externo › DDNS: `nostromo2122.synology.me` activo.
-2. Seguridad › Certificado › Añadir › Let's Encrypt: dominio `nostromo2122.synology.me`, marcar **incluir certificado comodín** (o SAN `kiril.nostromo2122.synology.me`).
+2. Seguridad › Certificado › Añadir › Let's Encrypt: dominio `nostromo2122.synology.me`, marcar **incluir certificado comodín** (o SAN `cwp.nostromo2122.synology.me`).
 3. Portal de inicio de sesión › Avanzado › Proxy inverso › Crear:
-   - Origen: HTTPS · `kiril.nostromo2122.synology.me` · 443 · HSTS
+   - Origen: HTTPS · `cwp.nostromo2122.synology.me` · 443 · HSTS
    - Destino: HTTP · `localhost` · 5179
    - Encabezado personalizado › Crear › **WebSocket**
    - Configuración avanzada: tiempos de espera de conexión/envío/lectura **330 s**; tamaño máx. de cuerpo ≥ 210 MB si DSM lo ofrece.
-4. Certificado › Configuración: asignar el certificado al servicio del proxy `kiril…`.
+4. Certificado › Configuración: asignar el certificado al servicio del proxy `cwp…`.
 5. Router: reenviar **443** (TCP) al NAS. No abrir 5179/8003/5433.
 
 ## 6 · Operación
