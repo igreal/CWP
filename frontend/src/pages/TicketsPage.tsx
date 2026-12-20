@@ -420,6 +420,54 @@ export function TicketsPage() {
 
   const boardTickets = useMemo(() => boardCols.flatMap((c) => c.tickets), [boardCols]);
 
+  // Filtros + agrupación del modo tabla del tablero.
+  const [tblGroupBy, setTblGroupBy] = useState<'none' | 'tipo' | 'estado' | 'prioridad' | 'asignado'>('tipo');
+  const [tblTipo, setTblTipo] = useState('');
+  const [tblPrio, setTblPrio] = useState('');
+  const [tblEstado, setTblEstado] = useState('');
+  const [tblAsig, setTblAsig] = useState('');
+
+  const asignados = useMemo(() => {
+    const s = new Set<string>();
+    for (const t of boardTickets) s.add(t.asignado || 'Sin asignar');
+    return [...s].sort();
+  }, [boardTickets]);
+
+  const boardRows = useMemo(() => {
+    return boardTickets.filter((t) => {
+      if (tblEstado && t.estado !== tblEstado) return false;
+      if (tblTipo && t.tipo !== tblTipo) return false;
+      if (tblPrio && t.prioridad !== tblPrio) return false;
+      if (tblAsig && (t.asignado || 'Sin asignar') !== tblAsig) return false;
+      if (filtro.trim() &&
+          !t.codigo.toLowerCase().includes(filtro.toLowerCase()) &&
+          !t.titulo.toLowerCase().includes(filtro.toLowerCase()))
+        return false;
+      return true;
+    });
+  }, [boardTickets, filtro, tblTipo, tblPrio, tblEstado, tblAsig]);
+
+  const boardGroups = useMemo((): [string, TicketInfo[]][] => {
+    if (tblGroupBy === 'none') return [['', boardRows]];
+    const key = (t: TicketInfo): string => {
+      switch (tblGroupBy) {
+        case 'tipo': return TYPE_LABEL[t.tipo] || t.tipo;
+        case 'estado': return project?.workflow.estados.find((s) => s.id === t.estado)?.nombre || t.estado;
+        case 'prioridad': return PRIO[t.prioridad]?.label || t.prioridad;
+        case 'asignado': return t.asignado || 'Sin asignar';
+        default: return '';
+      }
+    };
+    const order: string[] = [];
+    const map = new Map<string, TicketInfo[]>();
+    for (const t of boardRows) {
+      const k = key(t);
+      if (!map.has(k)) { map.set(k, []); order.push(k); }
+      map.get(k)!.push(t);
+    }
+    return order.map((k) => [k, map.get(k)!]);
+  }, [boardRows, tblGroupBy, project]);
+
   const backlog = useMemo(() => filtered.filter((t) => !t.sprint_id), [filtered]);
   const bySprint = useMemo(() => {
     const map = new Map<string, TicketInfo[]>();
@@ -578,7 +626,63 @@ export function TicketsPage() {
                   </DragOverlay>
                 </DndContext>
               ) : (
-                <TicketTable rows={boardTickets} onOpen={openTicket} showEstado />
+                <Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5, flexWrap: 'wrap' }}>
+                    <TextField select size="small" label="Agrupar" value={tblGroupBy}
+                      onChange={(e) => setTblGroupBy(e.target.value as typeof tblGroupBy)}
+                      sx={{ minWidth: 140 }}>
+                      <MenuItem value="none"><em>Sin agrupar</em></MenuItem>
+                      <MenuItem value="tipo">Tipo</MenuItem>
+                      <MenuItem value="estado">Estado</MenuItem>
+                      <MenuItem value="prioridad">Prioridad</MenuItem>
+                      <MenuItem value="asignado">Asignado</MenuItem>
+                    </TextField>
+                    <TextField select size="small" label="Estado" value={tblEstado}
+                      onChange={(e) => setTblEstado(e.target.value)} sx={{ minWidth: 130 }}>
+                      <MenuItem value=""><em>Todos</em></MenuItem>
+                      {(project?.workflow.estados || []).map((s) => (
+                        <MenuItem key={s.id} value={s.id}>{s.nombre}</MenuItem>
+                      ))}
+                    </TextField>
+                    <TextField select size="small" label="Tipo" value={tblTipo}
+                      onChange={(e) => setTblTipo(e.target.value)} sx={{ minWidth: 120 }}>
+                      <MenuItem value=""><em>Todos</em></MenuItem>
+                      {Object.entries(TYPE_LABEL).map(([k, v]) => (
+                        <MenuItem key={k} value={k}>{v}</MenuItem>
+                      ))}
+                    </TextField>
+                    <TextField select size="small" label="Prioridad" value={tblPrio}
+                      onChange={(e) => setTblPrio(e.target.value)} sx={{ minWidth: 120 }}>
+                      <MenuItem value=""><em>Todas</em></MenuItem>
+                      {Object.entries(PRIO).map(([k, v]) => (
+                        <MenuItem key={k} value={k}>{v.label}</MenuItem>
+                      ))}
+                    </TextField>
+                    <TextField select size="small" label="Asignado" value={tblAsig}
+                      onChange={(e) => setTblAsig(e.target.value)} sx={{ minWidth: 150 }}>
+                      <MenuItem value=""><em>Todos</em></MenuItem>
+                      {asignados.map((a) => (
+                        <MenuItem key={a} value={a}>{a}</MenuItem>
+                      ))}
+                    </TextField>
+                    {(tblEstado || tblTipo || tblPrio || tblAsig) && (
+                      <Button size="small" onClick={() => { setTblEstado(''); setTblTipo(''); setTblPrio(''); setTblAsig(''); }}>
+                        Limpiar
+                      </Button>
+                    )}
+                  </Box>
+                  {boardGroups.map(([label, rows]) => (
+                    <Box key={label || 'todos'} sx={{ mb: tblGroupBy !== 'none' ? 2 : 0 }}>
+                      {tblGroupBy !== 'none' && (
+                        <Typography variant="caption" color="text.secondary"
+                          sx={{ display: 'block', mb: 0.5, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                          {label} · {rows.length}
+                        </Typography>
+                      )}
+                      <TicketTable rows={rows} onOpen={openTicket} showEstado={tblGroupBy !== 'estado'} />
+                    </Box>
+                  ))}
+                </Box>
               )}
             </Box>
           )}
