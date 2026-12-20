@@ -1103,6 +1103,37 @@ with tenant_scope(TID):
             if t:
                 db.add(AgentMcpToolGrant(agent_id=a.id, mcp_tool_id=t.id))
         ok(f"{a.slug}: utils custom ({len(want)} tools)")
+
+    # reglas de fuentes de datos (workspace DB) — idempotente
+    FUENTES = {
+        "vigia_vigilancia_de_convocatorias":
+            "Tus datos están en tablas del workspace DB (db_tablas/db_leer): `convocatorias` es tu registro — consúltala antes de responder y actualízala con db_insertar/db_actualizar.",
+        "analista_tdr_terminos_de_referencia":
+            "Tus datos están en tablas del workspace DB (db_tablas/db_leer): fichas en `convocatorias`, equipo en `cvs`, experiencia en `referencias`.",
+        "montador_propuesta_tecnica":
+            "Tus datos están en tablas del workspace DB (db_tablas/db_leer): equipo en `cvs`, experiencia en `referencias`, pliegos en `convocatorias`.",
+        "consultor_bimgis":
+            "Tus datos están en tablas del workspace DB (db_tablas/db_leer): modelos y capas en `modelos_capas`, proyectos en `proyectos`.",
+        "redactor_informes_de_supervision":
+            "Tus datos están en tablas del workspace DB (db_tablas/db_leer): partes en `partes_obra`, mediciones en `mediciones`, hitos en `hitos`, proyectos en `proyectos`.",
+        "controller_hitos_y_certificaciones":
+            "Tus datos están en tablas del workspace DB (db_tablas/db_leer): `hitos`, `mediciones`, `proyectos`, `partes_obra`.",
+        "memoria_memoria_tecnica_de_la_firma":
+            "Tus datos están en el conocimiento (memoria-tecnica, normativa) y en tablas del workspace DB: `referencias`, `cvs`, `proyectos`.",
+        "inspector_control_documental":
+            "Tus datos están en tablas del workspace DB (db_tablas/db_leer): `entregables`, `no_conformidades`, `proyectos`; marca revisiones con db_actualizar.",
+        "revisor_calidad_de_entregables":
+            "Tus datos están en tablas del workspace DB (db_tablas/db_leer): `entregables`, `no_conformidades`; marca el estado de revisión con db_actualizar.",
+    }
+    from sqlalchemy.orm.attributes import flag_modified
+    for a in db.query(Agent).all():
+        regla = FUENTES.get(a.slug)
+        if not regla:
+            continue
+        reglas = list(a.reglas or [])
+        if not any("workspace DB" in r for r in reglas):
+            a.reglas = reglas + [regla]
+            flag_modified(a, "reglas")
     db.commit()
 
 # ─────────────────────────── verificación ───────────────────────────
