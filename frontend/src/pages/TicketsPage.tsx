@@ -23,6 +23,8 @@ import {
   Tab,
   Tabs,
   TextField,
+  ToggleButton,
+  ToggleButtonGroup,
   Tooltip,
   Typography,
 } from '@mui/material';
@@ -45,8 +47,10 @@ import {
   Flag,
   Gauge,
   HourglassMedium,
+  Kanban,
   Lightning,
   Link as LinkIcon,
+  ListBullets,
   ListChecks,
   Paperclip,
   Play,
@@ -340,6 +344,8 @@ export function TicketsPage() {
   const [destinations, setDestinations] = useState<TicketDestination[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'tablero' | 'cuadros' | 'backlog' | 'lista' | 'informes' | 'sla' | 'automatismos'>('tablero');
+  const [boardMode, setBoardMode] = useState<'kanban' | 'tabla'>(() =>
+    localStorage.getItem('cwp_tickets_board_mode') === 'tabla' ? 'tabla' : 'kanban');
   const [filtro, setFiltro] = useState('');
   const [queues, setQueues] = useState<TicketQueue[]>([]);
   const [queueId, setQueueId] = useState('');
@@ -411,6 +417,8 @@ export function TicketsPage() {
     return tickets.filter((t) =>
       t.codigo.toLowerCase().includes(low) || t.titulo.toLowerCase().includes(low));
   }, [tickets, filtro]);
+
+  const boardTickets = useMemo(() => boardCols.flatMap((c) => c.tickets), [boardCols]);
 
   const backlog = useMemo(() => filtered.filter((t) => !t.sprint_id), [filtered]);
   const bySprint = useMemo(() => {
@@ -534,25 +542,45 @@ export function TicketsPage() {
           </Tabs>
 
           {tab === 'tablero' && (
-            <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd}>
-              <Box sx={{ display: 'flex', gap: 1.5, overflowX: 'auto', pb: 2 }}>
-                {boardCols.map((col) => (
-                  <BoardColumnView
-                    key={col.id} col={col}
-                    tickets={col.tickets}
-                    canEdit={canEdit}
-                    onOpen={openTicket}
-                  />
-                ))}
+            <Box>
+              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 1.5 }}>
+                <ToggleButtonGroup
+                  size="small" exclusive value={boardMode}
+                  onChange={(_, v: 'kanban' | 'tabla' | null) => {
+                    if (!v) return;
+                    setBoardMode(v);
+                    try { localStorage.setItem('cwp_tickets_board_mode', v); } catch { /* noop */ }
+                  }}
+                  sx={{ '& .MuiToggleButton-root': { py: 0.25, px: 1.25, gap: 0.75, textTransform: 'none' } }}
+                >
+                  <ToggleButton value="kanban"><Kanban size={16} weight="bold" /> Kanban</ToggleButton>
+                  <ToggleButton value="tabla"><ListBullets size={16} weight="bold" /> Tabla</ToggleButton>
+                </ToggleButtonGroup>
               </Box>
-              <DragOverlay>
-                {dragging ? (
-                  <Paper variant="outlined" sx={{ p: 1.5, width: 264, opacity: 0.9 }}>
-                    <TicketCardBody ticket={dragging} />
-                  </Paper>
-                ) : null}
-              </DragOverlay>
-            </DndContext>
+              {boardMode === 'kanban' ? (
+                <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd}>
+                  <Box sx={{ display: 'flex', gap: 1.5, overflowX: 'auto', pb: 2 }}>
+                    {boardCols.map((col) => (
+                      <BoardColumnView
+                        key={col.id} col={col}
+                        tickets={col.tickets}
+                        canEdit={canEdit}
+                        onOpen={openTicket}
+                      />
+                    ))}
+                  </Box>
+                  <DragOverlay>
+                    {dragging ? (
+                      <Paper variant="outlined" sx={{ p: 1.5, width: 264, opacity: 0.9 }}>
+                        <TicketCardBody ticket={dragging} />
+                      </Paper>
+                    ) : null}
+                  </DragOverlay>
+                </DndContext>
+              ) : (
+                <TicketTable rows={boardTickets} onOpen={openTicket} showEstado />
+              )}
+            </Box>
           )}
 
           {tab === 'backlog' && project && (

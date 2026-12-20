@@ -3,7 +3,7 @@
  * El grafo del inbox a página completa: nodos por estado, canales y mensajes
  * recientes animados. Click en un nodo abre el chat con ese agente.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Box, CircularProgress, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { AgentConstellation } from '../components/AgentConstellation';
 import { AgentChatDrawer } from '../components/AgentChatDrawer';
@@ -16,12 +16,13 @@ import { colors } from '../theme/designTokens';
 import type { ReactNode } from 'react';
 import { errorMessage } from '../utils/errorMessage';
 
-const Panel = ({ title, children }: { title: ReactNode; children: ReactNode }) => (
-  <Box sx={{ border: `1px solid ${colors.border.subtle}`, borderRadius: '12px', bgcolor: 'background.paper', overflow: 'hidden' }}>
-    <Box sx={{ px: 2, py: 1.25, borderBottom: `1px solid ${colors.border.subtle}`, display: 'flex', alignItems: 'center' }}>
+const Panel = ({ title, children, fill }: { title: ReactNode; children: ReactNode; fill?: boolean }) => (
+  <Box sx={{ border: `1px solid ${colors.border.subtle}`, borderRadius: '12px', bgcolor: 'background.paper', overflow: 'hidden',
+             ...(fill && { flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column' }) }}>
+    <Box sx={{ px: 2, py: 1.25, borderBottom: `1px solid ${colors.border.subtle}`, display: 'flex', alignItems: 'center', flexShrink: 0 }}>
       <CorporateTitle level="h3" variant="editorialSubtle" sx={{ pb: 0 }}>{title}</CorporateTitle>
     </Box>
-    <Box sx={{ p: 1.5 }}>{children}</Box>
+    <Box sx={fill ? { flex: '1 1 0', minHeight: 0, p: 0.5 } : { p: 1.5 }}>{children}</Box>
   </Box>
 );
 
@@ -37,6 +38,19 @@ export function ConstelacionPage() {
   const [chatOpen, setChatOpen] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [horas, setHoras] = useState(24);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number }>({ w: 880, h: 560 });
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect;
+      setSize({ w: Math.max(400, Math.floor(width)), h: Math.max(320, Math.floor(height)) });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const load = useCallback(async () => {
     try {
@@ -94,14 +108,17 @@ export function ConstelacionPage() {
       </Box>
       {error && <Box sx={{ color: 'error.main', mb: 1 }}>{error}</Box>}
       {!panel ? <CircularProgress /> : (
-        <Panel title={`Agentes · ${nodes.length}`}>
-          <AgentConstellation
-            nodes={nodes}
-            channels={grafo?.canales ?? []}
-            messages={msgs}
-            onAgentClick={(slug) => void openChat(slug)}
-            height={560}
-          />
+        <Panel title={`Agentes · ${nodes.length}`} fill>
+          <Box ref={wrapRef} sx={{ height: '100%', minHeight: 0 }}>
+            <AgentConstellation
+              nodes={nodes}
+              channels={grafo?.canales ?? []}
+              messages={msgs}
+              onAgentClick={(slug) => void openChat(slug)}
+              height={size.h}
+              width={size.w}
+            />
+          </Box>
         </Panel>
       )}
       <AgentChatDrawer

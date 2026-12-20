@@ -69,14 +69,16 @@ export function AgentConstellation({
   messages,
   onAgentClick,
   height = 420,
+  width = 880,
 }: {
   nodes: GraphNode[];
   channels: GraphChannel[];
   messages: GraphMessage[];
   onAgentClick: (slug: string) => void;
   height?: number;
+  width?: number;
 }) {
-  const W = 880, H = height;
+  const W = width, H = height;
   const cx = W / 2, cy = H / 2;
   const svgRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<{ slug: string; moved: boolean } | null>(null);
@@ -95,7 +97,7 @@ export function AgentConstellation({
       m.set(node.slug, { x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry });
     });
     return m;
-  }, [nodes, H]);
+  }, [nodes, H, W]);
 
   const pos = useMemo(() => {
     const m = new Map<string, Pt>(layout);
