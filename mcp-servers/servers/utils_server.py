@@ -532,7 +532,13 @@ def fs_recoger(ruta: str, key: str = "") -> str:
         return _json({"ok": False, "error": str(exc)})
 
 
-def _pdf_bytes(file_id: str, content_base64: str, ruta: str) -> bytes:
+def _pdf_bytes(file_id: str, content_base64: str, ruta: str, doc_id: str = "") -> bytes:
+    if doc_id:
+        res = _docs_http("GET", f"/get/{doc_id}{_docs_q()}")
+        b64 = res.get("content_base64")
+        if not b64:
+            raise ValueError(f"No se pudo coger el documento {doc_id}: {res.get('error') or 'sin contenido'}")
+        return _b64_to_bytes(str(b64))
     if ruta:
         path = resolve_safe(ruta)
         if not path.is_file():
@@ -541,22 +547,24 @@ def _pdf_bytes(file_id: str, content_base64: str, ruta: str) -> bytes:
     return _b64_to_bytes(content_base64)
 
 
-def _pdf_reader(file_id: str, content_base64: str, ruta: str):
+def _pdf_reader(file_id: str, content_base64: str, ruta: str, doc_id: str = ""):
     import io
 
     from pypdf import PdfReader
 
-    return PdfReader(io.BytesIO(_pdf_bytes(file_id, content_base64, ruta)))
+    return PdfReader(io.BytesIO(_pdf_bytes(file_id, content_base64, ruta, doc_id)))
 
 
 @mcp.tool(name="pdf_metadatos")
-def pdf_metadatos(file_id: str = "", content_base64: str = "", ruta: str = "") -> str:
+@tenant_tool
+def pdf_metadatos(file_id: str = "", content_base64: str = "", ruta: str = "", doc_id: str = "") -> str:
     """Forma del PDF: número de páginas y si tiene texto extraíble. No devuelve contenido.
 
     Llama esto ANTES de pdf_leer. PDF escaneado (sin capa de texto) → escaneado=true; no hay OCR.
+    Origen: file_id del ciclo, ruta del sandbox o doc_id de «Mis documentos» (de docs_listar).
     """
     try:
-        reader = _pdf_reader(file_id, content_base64, ruta)
+        reader = _pdf_reader(file_id, content_base64, ruta, doc_id)
         paginas = len(reader.pages)
         muestra = reader.pages[: min(5, paginas)]
         con_texto = sum(1 for p in muestra if (p.extract_text() or "").strip())
@@ -573,10 +581,12 @@ def pdf_metadatos(file_id: str = "", content_base64: str = "", ruta: str = "") -
 
 
 @mcp.tool(name="pdf_leer")
+@tenant_tool
 def pdf_leer(
     file_id: str = "",
     content_base64: str = "",
     ruta: str = "",
+    doc_id: str = "",
     desde: int = 1,
     hasta: int = 0,
     max_chars: int = 14000,
@@ -585,9 +595,10 @@ def pdf_leer(
 
     La salida se acota a max_chars. Si queda truncado, siguiente_desde es la página por la que continuar.
     Páginas sin capa de texto (escaneadas) devuelven texto vacío; no hay OCR.
+    Origen: file_id del ciclo, ruta del sandbox o doc_id de «Mis documentos» (de docs_listar).
     """
     try:
-        reader = _pdf_reader(file_id, content_base64, ruta)
+        reader = _pdf_reader(file_id, content_base64, ruta, doc_id)
         paginas = len(reader.pages)
         ini = max(1, desde)
         fin = paginas if not hasta or hasta <= 0 else min(hasta, paginas)
@@ -674,37 +685,46 @@ def _docs_http(method: str, path: str, payload: dict | None = None) -> dict:
         return {"ok": False, "error": str(exc)}
 
 
+def _docs_q() -> str:
+    t = urllib.parse.quote(field("tenant") or "")
+    q = f"?tenant={t}"
+    d = field("dept")
+    if d:
+        q += f"&dept_id={urllib.parse.quote(d)}"
+    return q
+
+
 @mcp.tool(name="docs_listar")
+@tenant_tool
 def docs_listar(ambito: str = "") -> str:
     """Lista los documentos del gestor «Mis documentos» de la empresa.
 
     Los agentes ven lo de su departamento y lo general. ambito: "" (todo),
     "general" (compartido entre departamentos) o "departamento" (solo el suyo).
     """
-    dept = field("dept")
-    q = f"?dept_id={dept}" if dept else ""
-    return _json(_docs_http("GET", f"/list{q}"))
+    return _json(_docs_http("GET", f"/list{_docs_q()}"))
 
 
 @mcp.tool(name="docs_coger")
+@tenant_tool
 def docs_coger(doc_id: str) -> str:
     """Descarga un documento del gestor por su id → {…, content_base64}.
 
     Los ids salen de docs_listar. El binario llega en base64 para pasarlo a
     fs_escribir, excel_*, etc.
     """
-    dept = field("dept")
-    q = f"?dept_id={dept}" if dept else ""
-    return _json(_docs_http("GET", f"/get/{doc_id}{q}"))
+    return _json(_docs_http("GET", f"/get/{doc_id}{_docs_q()}"))
 
 
 @mcp.tool(name="docs_dejar")
+@tenant_tool
 def docs_dejar(filename: str, content_base64: str, ambito: str = "departamento",
                content_type: str = "application/octet-stream") -> str:
     """Deja un documento en «Mis documentos»: visible para el departamento
     (ambito="departamento") o para toda la empresa (ambito="general").
     """
     return _json(_docs_http("POST", "/put", {
+        "tenant": field("tenant") or "",
         "filename": filename, "content_base64": content_base64,
         "content_type": content_type, "ambito": ambito,
         "agente": field("agente") or "", "department_id": field("dept")}))
@@ -713,6 +733,7 @@ def docs_dejar(filename: str, content_base64: str, ambito: str = "departamento",
 
 
 @mcp.tool(name="docs_crear")
+@tenant_tool
 def docs_crear(filename: str, formato: str, contenido: str, ambito: str = "departamento",
                titulo: str = "") -> str:
     """Crea un documento ofimático y lo deja en «Mis documentos».
@@ -781,8 +802,8 @@ def docs_crear(filename: str, formato: str, contenido: str, ambito: str = "depar
     except Exception as exc:
         return _json({"ok": False, "error": f"No se pudo generar {fmt}: {exc}"})
 
-    return docs_dejar(filename=filename, content_base64=base64.b64encode(blob).decode(),
-                      ambito=ambito, content_type=mime)
+    return docs_dejar.__wrapped__(filename=filename, content_base64=base64.b64encode(blob).decode(),
+                                  ambito=ambito, content_type=mime)
 
 
 

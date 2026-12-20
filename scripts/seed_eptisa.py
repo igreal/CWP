@@ -688,8 +688,9 @@ SKILLS: list[tuple[str, dict]] = [
                     "con: objeto y alcance, requisitos técnicos, solvencia económica y técnica exigida, "
                     "criterios de adjudicación con su peso, plazos clave, riesgos y recomendación."),
     "flujo": [
-        "paso:1 — localizar el pliego/TdR (documento del usuario o ficha de la tabla convocatorias); "
-        "si llega adjunto en PDF, usar pdf_metadatos para ver su forma y pdf_leer por rangos de páginas",
+        "paso:1 — localizar el pliego/TdR (adjunto del usuario, doc en «Mis documentos» via docs_listar "
+        "o ficha de la tabla convocatorias); en PDF usar pdf_metadatos + pdf_leer por rangos de páginas "
+        "(file_id para adjuntos, doc_id para el gestor de documentos)",
         "paso:2 — extraer requisitos, solvencia y criterios con citas al documento",
         "paso:3 — contrastar solvencia contra capacidades/referencias del área memoria-tecnica",
         "paso:4 — emitir informe go/no-go con riesgos y condiciones",
