@@ -8,7 +8,7 @@ import os
 from datetime import datetime
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, UploadFile, File
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -23,6 +23,7 @@ from app.models.ticket import (
 from app.services import ticket_metrics as TM
 from app.services import ticket_service as TS
 from app.services.local_file_store import LocalFileStore
+from app.utils.rate_limit_helpers import apply_rate_limit, apply_rate_limit_sync
 
 router = APIRouter()
 
@@ -385,28 +386,34 @@ def _csv(rows: list[dict], name: str) -> StreamingResponse:
 
 
 @router.get("/export/tickets.csv")
-def export_tickets_csv(proyecto: Optional[str] = None, desde: Optional[str] = None,
+def export_tickets_csv(request: Request, proyecto: Optional[str] = None, desde: Optional[str] = None,
                        hasta: Optional[str] = None, db: Session = Depends(get_db),
                        user=Depends(require_page_view(VIEW))):
+    apply_rate_limit_sync(request, "10/minute", lambda: f"export:{user.id}",
+                          "Demasiadas exportaciones. Intenta más tarde.")
     project = _project_or_404(db, proyecto) if proyecto else None
     return _csv(TM.raw_tickets(db, project=project, desde=TM._parse_date(desde),
                                hasta=TM._parse_date(hasta, end=True)), "tickets.csv")
 
 
 @router.get("/export/eventos.csv")
-def export_events_csv(proyecto: Optional[str] = None, desde: Optional[str] = None,
+def export_events_csv(request: Request, proyecto: Optional[str] = None, desde: Optional[str] = None,
                       hasta: Optional[str] = None, db: Session = Depends(get_db),
                       user=Depends(require_page_view(VIEW))):
+    apply_rate_limit_sync(request, "10/minute", lambda: f"export:{user.id}",
+                          "Demasiadas exportaciones. Intenta más tarde.")
     project = _project_or_404(db, proyecto) if proyecto else None
     return _csv(TM.raw_events(db, project=project, desde=TM._parse_date(desde),
                               hasta=TM._parse_date(hasta, end=True)), "ticket_eventos.csv")
 
 
 @router.get("/export/crudo")
-def export_raw(proyecto: Optional[str] = None, desde: Optional[str] = None,
+def export_raw(request: Request, proyecto: Optional[str] = None, desde: Optional[str] = None,
                hasta: Optional[str] = None, db: Session = Depends(get_db),
                user=Depends(require_page_view(VIEW))):
     """Dato crudo JSON (tickets + event log) para Power BI / Tableau / OData."""
+    apply_rate_limit_sync(request, "10/minute", lambda: f"export:{user.id}",
+                          "Demasiadas exportaciones. Intenta más tarde.")
     project = _project_or_404(db, proyecto) if proyecto else None
     return {"tickets": TM.raw_tickets(db, project=project, desde=TM._parse_date(desde),
                                       hasta=TM._parse_date(hasta, end=True)),
@@ -589,7 +596,11 @@ def watch_ticket(ticket_id: str, data: WatchIn, db: Session = Depends(get_db),
     watchers = [w for w in (t.watchers or []) if isinstance(w, dict)]
     watchers = [w for w in watchers if w.get("ref") != data.ref]
     if data.accion == "seguir":
-        watchers.append({"tipo": "usuario", "ref": data.ref})
+        try:
+            u = TS.user_by_ref(db, data.ref)
+        except TS.TicketError as exc:
+            raise HTTPException(status_code=404, detail=str(exc))
+        watchers.append({"tipo": "usuario", "ref": str(u.id)})
     t.watchers = watchers
     db.commit()
     return {"watchers": t.watchers}
@@ -681,6 +692,8 @@ def update_automation(rule_id: str, data: AutomationIn, db: Session = Depends(ge
     if r is None:
         raise HTTPException(status_code=404, detail="Regla no encontrada")
     try:
+        TS.validate_automation_spec(trigger=data.trigger, actions=data.acciones,
+                                    match=data.match, schedule_min=data.cada_min)
         r.name, r.trigger = data.nombre, data.trigger
         r.conditions, r.actions = data.condiciones, data.acciones
         r.match, r.schedule_min = data.match, data.cada_min
@@ -724,9 +737,11 @@ class QueueIn(BaseModel):
 @router.get("/proyectos/{ref}/colas")
 def list_queues(ref: str, db: Session = Depends(get_db),
                 user=Depends(require_page_view(VIEW))):
-    out = TS.list_queues(db, _project_or_404(db, ref))
-    db.commit()  # ensure_default_queues siembra las colas de sistema la 1ª vez
-    return out
+    project = _project_or_404(db, ref)
+    created = TS.ensure_default_queues(db, project)  # proyectos pre-colas (legacy)
+    if created:
+        db.commit()
+    return TS.list_queues(db, project)
 
 
 @router.post("/proyectos/{ref}/colas", status_code=201)
@@ -769,8 +784,10 @@ def delete_queue(queue_id: str, db: Session = Depends(get_db),
 
 
 @router.get("/colas/{queue_id}/tickets")
-def queue_tickets(queue_id: str, db: Session = Depends(get_db),
+def queue_tickets(request: Request, queue_id: str, db: Session = Depends(get_db),
                   user=Depends(require_page_view(VIEW))):
+    apply_rate_limit_sync(request, "60/minute", lambda: f"cola:{user.id}",
+                          "Demasiadas evaluaciones de cola. Intenta más tarde.")
     q = TS.by_pk(db, TS.TicketQueue, queue_id)
     if q is None:
         raise HTTPException(status_code=404, detail="Cola no encontrada")
@@ -838,8 +855,10 @@ def delete_group(group_id: str, db: Session = Depends(get_db),
 
 
 @router.post("/{ticket_id}/adjuntos", status_code=201)
-async def upload_attachment(ticket_id: str, fichero: UploadFile = File(...),
+async def upload_attachment(request: Request, ticket_id: str, fichero: UploadFile = File(...),
                             db: Session = Depends(get_db), user=Depends(require_page_edit(VIEW))):
+    await apply_rate_limit(request, "20/minute", lambda: f"adjunto:{user.id}",
+                           "Demasiados adjuntos seguidos. Intenta más tarde.")
     t = _ticket_or_404(db, ticket_id)
     content = await fichero.read()
     if not content:
@@ -864,13 +883,24 @@ async def upload_attachment(ticket_id: str, fichero: UploadFile = File(...),
 def download_attachment(attachment_id: str, db: Session = Depends(get_db),
                         user=Depends(require_page_view(VIEW))):
     att = TS.by_pk(db, TicketAttachment, attachment_id)
-    if att is None:
+    if att is None or db.get(TS.Ticket, att.ticket_id) is None:
+        # El get del ticket aplica el scope de departamento: un adjunto de un
+        # ticket de otro departamento responde 404 aunque se conozca su uuid.
         raise HTTPException(status_code=404, detail="Adjunto no encontrado")
     try:
         path = _store().resolve(att.file_ref)
     except Exception:
         raise HTTPException(status_code=404, detail="Fichero no disponible")
-    return FileResponse(path, filename=att.filename, media_type=att.content_type or "application/octet-stream")
+    # Tipos ejecutables se sirven como binario: aunque Content-Disposition es
+    # attachment, un html/svg con su media_type invita al sniffing.
+    ct = (att.content_type or "").split(";")[0].strip().lower()
+    if ct in {"text/html", "image/svg+xml", "application/xhtml+xml",
+              "text/javascript", "application/javascript", "text/xml"}:
+        ct = "application/octet-stream"
+    resp = FileResponse(path, filename=att.filename,
+                        media_type=ct or "application/octet-stream")
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    return resp
 
 
 # ─────────────────────────── vínculos, imputaciones y CSAT ───────────────────────────

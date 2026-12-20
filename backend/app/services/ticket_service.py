@@ -18,10 +18,13 @@ from datetime import datetime, timedelta
 from typing import Any, Optional
 
 from sqlalchemy import and_, func, or_
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.logger import get_logger
+from app.core.tenancy import current_tenant_id
 from app.models.agent import Agent
+from app.models.tenant import TenantMembership
 from app.models.ticket import (
     ASSIGN_STRATEGIES,
     AUTOMATION_ACTIONS,
@@ -187,13 +190,29 @@ def agent_by_ref(db: Session, ref: str) -> Agent:
     return a
 
 
+def _user_in_tenant(db: Session, user_id) -> bool:
+    """¿Es el usuario miembro activo del tenant actual? Sin contexto de tenant
+    (system_scope) devuelve True: el llamador ya eligió saltarse el aislamiento."""
+    tid = current_tenant_id()
+    if not tid:
+        return True
+    return db.query(TenantMembership.id).filter(
+        TenantMembership.tenant_id == tid,
+        TenantMembership.user_id == str(user_id),
+        TenantMembership.is_active.is_(True)).first() is not None
+
+
 def user_by_ref(db: Session, ref: str) -> User:
+    """Persona del tenant actual por email o nombre visible. Exige membresía:
+    asignar/notificar a usuarios de otra empresa sería una fuga."""
     low = (ref or "").strip().lower()
     u = db.query(User).filter(func.lower(User.email) == low, User.is_active.is_(True)).first()
     if u is None:
         for cand in db.query(User).filter(User.is_active.is_(True)).all():
             if cand.display_name.lower() == low:
-                return cand
+                u = cand
+                break
+    if u is None or not _user_in_tenant(db, u.id):
         raise TicketError(f"No existe la persona «{ref}»")
     return u
 
@@ -278,8 +297,20 @@ def _notify_users(db: Session, user_ids: list[str], *, kind: str, title: str,
                   body: str | None, ticket: Ticket) -> None:
     from app.services import notices
 
+    # Solo uuids de miembros activos del tenant: un ref basura (email, id de otra
+    # empresa) no debe llegar a agent_notices.user_id (FK uuid) ni generar avisos.
+    uids = [str(u) for u in user_ids if u and _is_uuid(str(u))]
+    tid = current_tenant_id()
+    if tid and uids:
+        valid = {str(r[0]) for r in db.query(TenantMembership.user_id).filter(
+            TenantMembership.tenant_id == tid,
+            TenantMembership.user_id.in_(uids),
+            TenantMembership.is_active.is_(True)).all()}
+        uids = [u for u in uids if u in valid]
+    if not uids:
+        return
     notices.notify(
-        db, kind=kind, title=title, body=body, user_ids=user_ids,
+        db, kind=kind, title=title, body=body, user_ids=uids,
         link={"tipo": "ticket", "id": str(ticket.id)}, source="sistema",
         dedupe_key=f"ticket:{ticket.id}:{kind}:{title[:40]}",
     )
@@ -326,6 +357,7 @@ def create_project(db: Session, *, key: str, name: str, description: str | None 
     validate_workflow(p.workflow)
     db.add(p)
     db.flush()
+    ensure_default_queues(db, p)   # colas de sistema desde el nacimiento del proyecto
     return p
 
 
@@ -457,7 +489,17 @@ def create_ticket(db: Session, *, project: TicketProject, title: str,
         t.assignee_agent_id, t.assignee_user_id, t.assignee_label = agent_id, user_id, label
         t.first_assigned_at = _now()
     db.add(t)
-    db.flush()
+    for attempt in range(3):
+        try:
+            with db.begin_nested():
+                db.flush()
+            break
+        except IntegrityError as exc:
+            # Colisión de código por creación concurrente: el savepoint deja la
+            # sesión sana y reintentamos con el siguiente número de secuencia.
+            if "uq_tickets_tenant_code" not in str(exc) or attempt == 2:
+                raise
+            t.code = _next_code(db, project)
     sla.apply_sla(db, t)
     for link in links or []:
         link_tickets(db, t, str(link.get("destino")), str(link.get("tipo") or "relacionada"),
@@ -759,14 +801,17 @@ def _sla_worst(db: Session, ticket: Ticket, context: dict) -> str:
     return max(estados, key=lambda e: _SLA_ORDER.get(e, 0))
 
 
-def _days_in_status(db: Session, ticket: Ticket) -> float:
+def _days_in_status(db: Session, ticket: Ticket, ctx: dict | None = None) -> float:
+    if ctx is not None and "dias_en_estado" in ctx:
+        return ctx["dias_en_estado"]
     last = (db.query(func.max(TicketEvent.created_at))
             .filter(TicketEvent.ticket_id == ticket.id,
                     TicketEvent.kind.in_(("transicion", "reapertura", "creacion")))
             .scalar())
-    if last is None:
-        return 0.0
-    return max(0.0, (_now() - last).total_seconds() / 86400.0)
+    v = 0.0 if last is None else max(0.0, (_now() - last).total_seconds() / 86400.0)
+    if ctx is not None:
+        ctx["dias_en_estado"] = v
+    return v
 
 
 def _cond_actual(db: Session, ticket: Ticket, campo: str, context: dict) -> Any:
@@ -785,7 +830,7 @@ def _cond_actual(db: Session, ticket: Ticket, campo: str, context: dict) -> Any:
     if campo == "dias_sin_actualizar":
         return max(0.0, (_now() - (ticket.updated_at or ticket.created_at)).total_seconds() / 86400.0)
     if campo == "dias_en_estado":
-        return _days_in_status(db, ticket)
+        return _days_in_status(db, ticket, context)
     if campo == "etiqueta":
         return [str(e).lower() for e in (ticket.labels or [])]
     if campo == "titulo_contiene":
@@ -906,7 +951,13 @@ def run_automations(db: Session, ticket: Ticket, trigger: str, *, actor_label: s
         except Exception as exc:  # noqa: BLE001 — una regla rota no rompe el ticket
             logger.warning("Automatismo falló", extra_data={"rule": rule.name, "error": str(exc)})
             _event(db, ticket, "automatismo", actor_kind="sistema",
-                   actor_label=f"Regla «{rule.name}»", text=f"error: {exc}")
+                   actor_label=f"Regla «{rule.name}»", text=f"error: {_exc_brief(exc)}")
+
+
+def _exc_brief(exc: Exception) -> str:
+    """Primera línea del error para el event log: sin SQL ni parámetros internos."""
+    msg = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
+    return f"{type(exc).__name__}: {msg[:240]}"
 
 
 def _run_action(db: Session, ticket: Ticket, action: dict, *, actor_label: str, _depth: int) -> None:
@@ -979,16 +1030,35 @@ def _run_action(db: Session, ticket: Ticket, action: dict, *, actor_label: str, 
 _EDITABLE_AUTOMATION = {"priority", "type", "category", "subcategory", "service",
                         "channel", "client", "provider", "location", "impact",
                         "urgency", "resolution_code", "root_cause", "cost_center"}
+# Campos editables que son catálogos validados por proyecto.
+_CATALOG_FIELD = {
+    "category": ("categorias", "Categoría"), "service": ("servicios", "Servicio"),
+    "channel": ("canales", "Canal"), "impact": ("impactos", "Impacto"),
+    "urgency": ("urgencias", "Urgencia"), "root_cause": ("causas_raiz", "Causa raíz"),
+    "resolution_code": ("codigos_resolucion", "Código de resolución"),
+}
 
 
 def _edit_field(db: Session, ticket: Ticket, campo: str, valor: Any) -> None:
     if campo not in _EDITABLE_AUTOMATION:
         raise TicketError(f"Campo «{campo}» no editable por automatismo "
                           f"({', '.join(sorted(_EDITABLE_AUTOMATION))})")
+    v = None if valor in (None, "") else str(valor)
+    if campo == "priority" and v is not None and v not in TICKET_PRIORITIES:
+        raise TicketError(f"Prioridad «{v}» no válida ({', '.join(TICKET_PRIORITIES)})")
+    if campo == "type" and v is not None and v not in TICKET_TYPES:
+        raise TicketError(f"Tipo «{v}» no válido ({', '.join(TICKET_TYPES)})")
+    if campo in _CATALOG_FIELD:
+        key, label = _CATALOG_FIELD[campo]
+        v = _catalog_check(ticket.project, key, v, label)
+    if campo == "subcategory" and v:
+        subs = (catalogs(ticket.project)["categorias"] or {}).get(ticket.category or "")
+        if isinstance(subs, list) and subs and v not in subs:
+            raise TicketError(f"Subcategoría «{v}» no cuelga de «{ticket.category}»")
     old = getattr(ticket, campo)
-    if str(old or "") == str(valor or ""):
+    if str(old or "") == str(v or ""):
         return
-    setattr(ticket, campo, valor)
+    setattr(ticket, campo, v)
     ticket.updated_at = _now()
     _event(db, ticket, "edicion", actor_kind="sistema", actor_label="Automatismo",
            field=campo, old=None if old is None else str(old),
@@ -1006,7 +1076,7 @@ def _escalate(db: Session, ticket: Ticket, a: str, mensaje: str) -> None:
                       body=mensaje or f"El ticket {ticket.code} requiere atención.", ticket=ticket)
     else:
         u = db.get(User, a) if _is_uuid(a) else user_by_ref(db, a)
-        if u is None:
+        if u is None or not _user_in_tenant(db, u.id):
             raise TicketError(f"Destino de escalado «{a}» no encontrado")
         _notify_users(db, [str(u.id)], kind="accion",
                       title=f"Escalado {ticket.code}: {ticket.title}",
@@ -1017,7 +1087,11 @@ def auto_assign(db: Session, ticket: Ticket, group_ref: str, *,
                 strategy: str = "", _depth: int = 0) -> Ticket:
     """Asigna el ticket a un miembro del equipo según la estrategia del grupo
     (o la dada): round_robin · menos_carga · aleatorio · capacidad · por_skill."""
-    group_q = db.query(TicketGroup).filter(TicketGroup.project_id == ticket.project_id)
+    # FOR UPDATE: el cursor last_member_idx del round-robin se lee y escribe en
+    # la misma fila; sin bloqueo dos asignaciones concurrentes eligen al mismo.
+    group_q = (db.query(TicketGroup)
+               .filter(TicketGroup.project_id == ticket.project_id)
+               .with_for_update())
     if _is_uuid(group_ref):
         group = group_q.filter(or_(TicketGroup.id == group_ref,
                                    func.lower(TicketGroup.name) == group_ref.lower())).first()
@@ -1108,14 +1182,17 @@ DEFAULT_QUEUES = [
 ]
 
 
-def ensure_default_queues(db: Session, project: TicketProject) -> None:
-    if db.query(TicketQueue).filter(TicketQueue.project_id == project.id).count():
-        return
+def ensure_default_queues(db: Session, project: TicketProject) -> int:
+    """Siembra las colas de sistema si el proyecto no tiene ninguna. Devuelve
+    cuántas creó para que el llamador decida si hay que commitear."""
+    if db.query(TicketQueue.id).filter(TicketQueue.project_id == project.id).first():
+        return 0
     for i, spec in enumerate(DEFAULT_QUEUES):
         db.add(TicketQueue(project_id=project.id, name=spec["name"],
                            filters=spec["filters"], sort_order=i,
                            builtin=spec["builtin"]))
     db.flush()
+    return len(DEFAULT_QUEUES)
 
 
 def list_queues(db: Session, project: TicketProject) -> list[dict[str, Any]]:
@@ -1256,9 +1333,15 @@ def save_group(db: Session, *, project: TicketProject, name: str,
                               max_open=spec.get("max_abiertos"))
         ref = str(spec.get("ref") or "")
         if spec.get("tipo") == "agente":
-            m.agent_id = ref if _is_uuid(ref) else str(agent_by_ref(db, ref).id)
+            a = db.get(Agent, ref) if _is_uuid(ref) else agent_by_ref(db, ref)
+            if a is None:  # get con scope tenant: id de otra empresa → None
+                raise TicketError(f"Miembro «{ref}» no encontrado")
+            m.agent_id = str(a.id)
         else:
-            m.user_id = ref if _is_uuid(ref) else str(user_by_ref(db, ref).id)
+            u = (db.get(User, ref) if _is_uuid(ref) else user_by_ref(db, ref))
+            if u is None or not _user_in_tenant(db, u.id):
+                raise TicketError(f"Miembro «{ref}» no encontrado o fuera de la empresa")
+            m.user_id = str(u.id)
         m.label = spec.get("nombre") or _member_label(db, m)
         db.add(m)
     db.flush()
@@ -1304,7 +1387,7 @@ def run_scheduled_automations(db: Session, *, now: datetime | None = None) -> di
             if (now - last).total_seconds() < rule.schedule_min * 60:
                 continue
             rule.last_run_at = now
-            for t in _rule_candidates(db, rule, now):
+            for t in _programado_candidates(db, rule):
                 try:
                     with db.begin_nested():
                         ctx: dict = {}
@@ -1320,7 +1403,7 @@ def run_scheduled_automations(db: Session, *, now: datetime | None = None) -> di
                         fired["programado"] += 1
                 except Exception as exc:  # noqa: BLE001
                     logger.warning("Automatismo programado falló",
-                                   extra_data={"rule": rule.name, "error": str(exc)})
+                                   extra_data={"rule": rule.name, "error": _exc_brief(exc)})
         elif rule.trigger == "al_vencer":
             for t in _rule_candidates(db, rule, now, due_window=True):
                 fired["al_vencer"] += _fire_rule(db, rule, t, "al_vencer",
@@ -1332,10 +1415,34 @@ def run_scheduled_automations(db: Session, *, now: datetime | None = None) -> di
     return fired
 
 
+_SWEEP_BATCH = 500
+
+
+def _programado_candidates(db: Session, rule: TicketAutomation):
+    """Tickets vivos del proyecto por lotes (keyset sobre ``id``). Las reglas
+    ``programado`` evalúan condiciones arbitrarias y no admiten prefiltro SQL;
+    paginar evita materializar miles de tickets por regla en cada tick."""
+    closed = _closed_statuses(rule.project)
+    last: Any = None
+    while True:
+        q = (db.query(Ticket).options(joinedload(Ticket.project))
+             .filter(Ticket.project_id == rule.project_id))
+        if closed:
+            q = q.filter(Ticket.status.notin_(closed))
+        if last is not None:
+            q = q.filter(Ticket.id > str(last))
+        batch = q.order_by(Ticket.id).limit(_SWEEP_BATCH).all()
+        if not batch:
+            return
+        yield from batch
+        last = batch[-1].id
+
+
 def _rule_candidates(db: Session, rule: TicketAutomation, now: datetime,
                      due_window: bool = False) -> list[Ticket]:
     """Tickets vivos del proyecto de la regla; para ``al_vencer`` solo los que
-    acaban de cruzar su vencimiento (ventana de 15 min para no repetir)."""
+    acaban de cruzar su vencimiento (ventana de 15 min para no repetir) y para
+    ``sla_riesgo`` solo los que tienen algún reloj SLA todavía corriendo."""
     closed = _closed_statuses(rule.project)
     q = db.query(Ticket).options(joinedload(Ticket.project)) \
             .filter(Ticket.project_id == rule.project_id)
@@ -1345,6 +1452,14 @@ def _rule_candidates(db: Session, rule: TicketAutomation, now: datetime,
         q = q.filter(Ticket.due_at.isnot(None),
                      Ticket.due_at <= now,
                      Ticket.due_at >= now - timedelta(minutes=15))
+    elif rule.trigger == "sla_riesgo":
+        q = q.filter(or_(
+            and_(Ticket.sla_response_due.isnot(None),
+                 Ticket.first_response_at.is_(None),
+                 Ticket.sla_response_breached.isnot(True)),
+            and_(Ticket.sla_resolution_due.isnot(None),
+                 Ticket.resolved_at.is_(None),
+                 Ticket.sla_resolution_breached.isnot(True))))
     return q.all()
 
 
@@ -1354,6 +1469,7 @@ def _fire_rule(db: Session, rule: TicketAutomation, ticket: Ticket, trigger: str
     try:
         if dedup_text and db.query(TicketEvent.id).filter(
                 TicketEvent.ticket_id == ticket.id, TicketEvent.kind == "automatismo",
+                TicketEvent.actor_label == f"Regla «{rule.name}»",
                 TicketEvent.text == dedup_text).first():
             return 0
         if trigger == "sla_riesgo":
@@ -1374,7 +1490,7 @@ def _fire_rule(db: Session, rule: TicketAutomation, ticket: Ticket, trigger: str
             return 1
     except Exception as exc:  # noqa: BLE001
         logger.warning("Trigger de barrido falló",
-                       extra_data={"rule": rule.name, "trigger": trigger, "error": str(exc)})
+                       extra_data={"rule": rule.name, "trigger": trigger, "error": _exc_brief(exc)})
         return 0
 
 
@@ -1388,9 +1504,8 @@ def automation_out(a: TicketAutomation) -> dict[str, Any]:
     }
 
 
-def create_automation(db: Session, *, project: TicketProject, name: str, trigger: str,
-                      conditions: list | None = None, actions: list | None = None,
-                      match: str = "todas", schedule_min: int | None = None) -> TicketAutomation:
+def validate_automation_spec(*, trigger: str, actions: list | None,
+                             match: str, schedule_min: int | None) -> None:
     if trigger not in AUTOMATION_TRIGGERS:
         raise TicketError(f"Trigger «{trigger}» no válido ({', '.join(AUTOMATION_TRIGGERS)})")
     if match not in ("todas", "cualquiera"):
@@ -1400,6 +1515,13 @@ def create_automation(db: Session, *, project: TicketProject, name: str, trigger
     for a in actions or []:
         if a.get("tipo") not in AUTOMATION_ACTIONS:
             raise TicketError(f"Acción «{a.get('tipo')}» no válida ({', '.join(AUTOMATION_ACTIONS)})")
+
+
+def create_automation(db: Session, *, project: TicketProject, name: str, trigger: str,
+                      conditions: list | None = None, actions: list | None = None,
+                      match: str = "todas", schedule_min: int | None = None) -> TicketAutomation:
+    validate_automation_spec(trigger=trigger, actions=actions,
+                             match=match, schedule_min=schedule_min)
     r = TicketAutomation(project_id=project.id, name=(name or "Regla").strip(), trigger=trigger,
                          conditions=list(conditions or []), actions=list(actions or []),
                          match=match, schedule_min=schedule_min)
@@ -1500,14 +1622,15 @@ def mark_due_breaches(db: Session, *, now: datetime | None = None) -> int:
                       Ticket.resolved_at.is_(None),
                       Ticket.sla_resolution_breached.isnot(True))))
              .all())
-    def _breach(k: str, tk: Ticket) -> None:
-        _event(db, tk, "sla_incumplido", actor_kind="sistema", actor_label="SLA",
-               field=f"sla_{k}", new="incumplido")
-        run_automations(db, tk, "sla_incumplido", actor_label="SLA",
-                        context={"reloj": k})
-
     for t in stale:
-        sla.check_breach(db, t, now=now, on_breach=_breach)
+        kinds: list[str] = []
+        sla.check_breach(db, t, now=now, on_breach=lambda k, _t: kinds.append(k))
+        for k in kinds:
+            _event(db, t, "sla_incumplido", actor_kind="sistema", actor_label="SLA",
+                   field=f"sla_{k}", new="incumplido")
+        if kinds:  # una sola corrida por ticket aunque incumplan los dos relojes
+            run_automations(db, t, "sla_incumplido", actor_label="SLA",
+                            context={"reloj": "+".join(kinds)})
     if stale:
         db.flush()
     return len(stale)
