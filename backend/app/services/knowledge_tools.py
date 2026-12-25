@@ -30,6 +30,7 @@ from app.services.untrusted_input import sanitize_untrusted_text
 
 KNOWLEDGE_LISTAR = "listar_conocimiento"
 KNOWLEDGE_BUSCAR = "buscar_conocimiento"
+KNOWLEDGE_BUSCAR_SEMANTICO = "buscar_semantico"
 KNOWLEDGE_LEER = "leer_conocimiento"
 KNOWLEDGE_ESCRIBIR = "escribir_conocimiento"
 KNOWLEDGE_OBTENER_FICHERO = "obtener_fichero_conocimiento"
@@ -38,6 +39,7 @@ KNOWLEDGE_TOOL_NAMES = frozenset(
     {
         KNOWLEDGE_LISTAR,
         KNOWLEDGE_BUSCAR,
+        KNOWLEDGE_BUSCAR_SEMANTICO,
         KNOWLEDGE_LEER,
         KNOWLEDGE_ESCRIBIR,
         KNOWLEDGE_OBTENER_FICHERO,
@@ -132,7 +134,7 @@ def build_knowledge_tool_schemas(
                     "palabras de la consulta deben aparecer en la ruta o en el contenido "
                     "del documento (sin distinguir mayúsculas ni acentos). Devuelve las "
                     "rutas que coinciden; léelas después con leer_conocimiento. Es la vía "
-                    "más rápida cuando el área tiene muchos documentos."
+                    "más rápida cuando sabes cómo se llama o qué dice literalmente el documento."
                 ),
                 "parameters": {
                     "type": "object",
@@ -141,6 +143,34 @@ def build_knowledge_tool_schemas(
                             "type": "string",
                             "description": "Texto a buscar (ej. organigrama IT 2026).",
                         }
+                    },
+                    "required": ["consulta"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": KNOWLEDGE_BUSCAR_SEMANTICO,
+                "description": (
+                    "Busca en la base de conocimiento por significado (búsqueda semántica "
+                    "con embeddings): encuentra pasajes relacionados con lo que describes "
+                    "aunque usen otras palabras. Devuelve rutas + extractos; léelos después "
+                    "completos con leer_conocimiento. Úsala para preguntas conceptuales "
+                    "(«qué criterio se aplica cuando…», «algo sobre…»); para texto literal "
+                    "usa buscar_conocimiento."
+                ),
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "consulta": {
+                            "type": "string",
+                            "description": "Lo que buscas expresado con tus palabras.",
+                        },
+                        "limite": {
+                            "type": "integer",
+                            "description": "Máximo de pasajes a devolver (8 por defecto, máx. 20).",
+                        },
                     },
                     "required": ["consulta"],
                 },
@@ -228,7 +258,8 @@ def knowledge_prompt_section(access: KnowledgeAccess) -> str:
         level = " · escritura" if grant.level == "write" else ""
         lines.append(f"- {grant.slug} — {grant.name}{level}" + (f": {desc}" if desc else ""))
     lines.append(
-        f"Busca con {KNOWLEDGE_BUSCAR} cuando busques un tema o documento concreto; "
+        f"Busca con {KNOWLEDGE_BUSCAR_SEMANTICO} para preguntas conceptuales y con "
+        f"{KNOWLEDGE_BUSCAR} para texto literal; "
         f"navega con {KNOWLEDGE_LISTAR} y {KNOWLEDGE_LEER}: empieza por el README.md del "
         "área, que indica qué documentos y plantillas existen y cuándo usarlos. "
         "Consulta el conocimiento ANTES de responder sobre criterios, políticas o "
@@ -420,6 +451,53 @@ def _execute_buscar(args: dict[str, Any], access: KnowledgeAccess) -> str:
             "devuelve el texto extraído del documento (las rutas .xlsx.md/.pdf.md/.pptx.md ya "
             "son texto legible, no necesitas el fichero original). "
             + ("Hay más resultados; afina la consulta." if len(hits) >= _SEARCH_MAX_RESULTS else ""),
+        }
+    )
+
+
+def _execute_buscar_semantico(
+    args: dict[str, Any], access: KnowledgeAccess, db: Session | None
+) -> str:
+    consulta = str(args.get("consulta") or "").strip()
+    if not consulta:
+        return _tool_json({"ok": False, "error": "falta «consulta»"})
+    if db is None:
+        return _tool_json({
+            "ok": False,
+            "error": "búsqueda semántica no disponible en este contexto; usa buscar_conocimiento",
+        })
+    try:
+        limite = int(args.get("limite") or 8)
+    except (TypeError, ValueError):
+        limite = 8
+    limite = max(1, min(limite, 20))
+    from app.services.knowledge_vector_index import search
+    from app.services.embeddings import EmbeddingsError, embeddings_enabled
+
+    if not embeddings_enabled(db):
+        return _tool_json({
+            "ok": False,
+            "error": "embeddings no configurados (proveedor gemini sin clave); "
+                     "usa buscar_conocimiento para búsqueda literal",
+        })
+    try:
+        hits = search(db, consulta, [g.path_prefix for g in access.areas.values()], limit=limite)
+    except EmbeddingsError as exc:
+        return _tool_json({"ok": False, "error": f"error de embeddings: {exc}"})
+    pref2area = {g.path_prefix: g.slug for g in access.areas.values()}
+    for h in hits:
+        h["area"] = next(
+            (slug for p, slug in pref2area.items() if h["ruta"].startswith(p)), None
+        )
+        h["extracto"] = sanitize_untrusted_text(h.get("extracto") or "", max_chars=600)
+    return _tool_json(
+        {
+            "ok": True,
+            "consulta": consulta,
+            "resultados": hits,
+            "total": len(hits),
+            "nota": "Pasajes ordenados por similitud (score). Para ver el documento "
+            "completo llama a leer_conocimiento con la ruta exacta. " + _UNTRUSTED_NOTE,
         }
     )
 
@@ -642,6 +720,8 @@ def execute_knowledge_tool(
         return _execute_listar(args, access)
     if name == KNOWLEDGE_BUSCAR:
         return _execute_buscar(args, access)
+    if name == KNOWLEDGE_BUSCAR_SEMANTICO:
+        return _execute_buscar_semantico(args, access, db)
     if name == KNOWLEDGE_LEER:
         return _execute_leer(args, access)
     if name == KNOWLEDGE_ESCRIBIR:

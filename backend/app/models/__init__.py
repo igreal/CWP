@@ -12,6 +12,7 @@ from app.models.skill import Skill
 from app.models.skill_area import SkillArea
 from app.models.knowledge_doc import KnowledgeDoc
 from app.models.knowledge_area import AgentKnowledgeGrant, KnowledgeArea, RoleKnowledgeGrant
+from app.models.knowledge_chunk import KnowledgeChunk
 from app.models.inbox_item import InboxItem
 from app.models.conversation import ConversationSession, ConversationMessage
 from app.models.conversation_file import ConversationFile

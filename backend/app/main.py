@@ -13,7 +13,7 @@ from app.core.logger import get_logger
 from app.api import auth, admin, access, platform, inbox, audit, runs, knowledge, org, workspace, department_apps
 from app.api import cases, integrations, public, scheduled, superadmin, tenant_admin
 from app.api import bandeja, discovery, messaging, departments, packages, generator
-from app.api import documents, workspace_db, setup, web_internal, lifecycle, governance, biblioteca
+from app.api import documents, workspace_db, setup, web_internal, lifecycle, governance, biblioteca, cerebro_internal
 from app.api import salas
 from app.api import tickets
 from app.api.internal_governance import internal as internal_governance
@@ -155,3 +155,4 @@ app.include_router(lifecycle.router, prefix="/api/lifecycle", tags=["ciclo de vi
 app.include_router(governance.router, prefix="/api/gobierno", tags=["gobernanza"])
 app.include_router(internal_governance, prefix="/api/internal/gobierno", tags=["interno:gobernanza"])
 app.include_router(web_internal.internal, prefix="/api/internal/web", tags=["sitio web · agentes"])
+app.include_router(cerebro_internal.internal, prefix="/api/internal/cerebro", tags=["interno:cerebro"])

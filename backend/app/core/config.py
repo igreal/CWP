@@ -246,6 +246,34 @@ class Settings(BaseSettings):
     KNOWLEDGE_MAX_FILE_BYTES: int = 25 * 1024 * 1024
     # Techo de caracteres que una tool de lectura devuelve al modelo por documento.
     KNOWLEDGE_READ_MAX_CHARS: int = 20000
+
+    # Búsqueda semántica del conocimiento (pgvector + embeddings Gemini REST).
+    # EMBEDDING_DIMS debe coincidir con la columna de la migración 045; cambiar de
+    # modelo exige reindexar (script reindex_embeddings).
+    EMBEDDING_MODEL: str = "gemini-embedding-001"
+    EMBEDDING_DIMS: int = 768
+    EMBEDDING_BATCH: int = 90
+    EMBEDDING_TIMEOUT_S: int = 30
+    # Clave explícita para embeddings; vacío = la del proveedor «gemini» del catálogo.
+    EMBEDDINGS_API_KEY: str = ""
+    # Troceo de los .md del conocimiento para indexar (caracteres, no tokens).
+    KNOWLEDGE_CHUNK_CHARS: int = 3200
+    KNOWLEDGE_CHUNK_OVERLAP: int = 320
+    # Sync de fuentes: embebe lo volcado a .md (False = solo texto, sin vectores).
+    FUENTES_EMBED_SYNC: bool = True
+    # Sync: con tamaño+mtime sin cambios no se re-hashéa (ahorra I/O en
+    # bibliotecas grandes servidas por SMB o en discos del NAS).
+    FUENTES_STAT_FASTPATH: bool = True
+
+    # Espejo del wiki LLM hacia una carpeta host (relativa a la carpeta de
+    # fuentes del tenant). Vacío = sin exportación. P. ej. «obsidianmacos/wiki»
+    # cuando el vault Obsidian está montado en fuentes/<slug>/obsidianmacos.
+    FUENTES_WIKI_EXPORT: str = ""
+
+    # API interna «cerebro» (MCP externo del segundo cerebro).
+    CEREBRO_TENANT_SLUG: str = ""  # vacío = CWP_DEFAULT_TENANT o la empresa si solo hay una
+    CEREBRO_INBOX_PREFIX: str = "inbox/"
+    CEREBRO_MAX_WRITE_KB: int = 200
     # Retención por tipo (días desde el cierre del ciclo). PENDIENTE DE VALIDAR (P-15).
     RUN_FILES_RETENTION_DAYS_EVIDENCIA: int = 730
     RUN_FILES_RETENTION_DAYS_PRODUCTO: int = 730

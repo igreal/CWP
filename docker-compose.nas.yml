@@ -8,6 +8,27 @@
 # (https://cwp.nostromo2122.synology.me → http://localhost:5179). Backend solo en loopback.
 # Guía: docs/despliegue-synology.md
 
+# Segundo cerebro: solo se montan las carpetas elegidas de
+# /volume1/homes/israel, en solo lectura, bajo datos/fuentes/<slug>/.
+# Lo no montado jamás entra al contenedor (CoinbaseWalletBackups,
+# Backup Trabajo, software, fotos…). El barrido del worker vuelca cada
+# fichero a .md en el área «fuentes» del conocimiento.
+x-fuentes-volumes: &fuentes_vols
+  - ${NAS_HOME:-/volume1/homes/israel}/GDrive/00 ENTRADAS:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/entradas:ro
+  - ${NAS_HOME:-/volume1/homes/israel}/GDrive/01 Personal:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/personal:ro
+  - ${NAS_HOME:-/volume1/homes/israel}/GDrive/02 Casas:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/casas:ro
+  - ${NAS_HOME:-/volume1/homes/israel}/GDrive/02 Ideas de Negocio:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/ideas-negocio:ro
+  - ${NAS_HOME:-/volume1/homes/israel}/GDrive/03 Formación:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/formacion:ro
+  - ${NAS_HOME:-/volume1/homes/israel}/GDrive/04 Trabajo:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/trabajo:ro
+  - ${NAS_HOME:-/volume1/homes/israel}/GDrive/05 Boda:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/boda:ro
+  - ${NAS_HOME:-/volume1/homes/israel}/GDrive/06 Biblioteca:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/biblioteca:ro
+  - ${NAS_HOME:-/volume1/homes/israel}/GDrive/09 Ideas de Negocio:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/ideas-negocio-09:ro
+  - ${NAS_HOME:-/volume1/homes/israel}/GDrive/10 Mis libros publicados:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/libros-propios:ro
+  - ${NAS_HOME:-/volume1/homes/israel}/GDrive/_2025 - Sociología:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/sociologia-2025:ro
+  - ${NAS_HOME:-/volume1/homes/israel}/GDrive/_2026 - Sociología:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/sociologia-2026:ro
+  - ${NAS_HOME:-/volume1/homes/israel}/GDrive/_CognitionWorkers/obsidian vault:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/notas:ro
+  - ${NAS_HOME:-/volume1/homes/israel}/Documentos:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/documentos:ro
+
 services:
   backend:
     environment:
@@ -19,6 +40,7 @@ services:
     logging: &logs
       driver: json-file
       options: { max-size: "20m", max-file: "3" }
+    volumes: *fuentes_vols
 
   worker:
     environment:
@@ -27,6 +49,7 @@ services:
       LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
       TZ: Europe/Madrid
     logging: *logs
+    volumes: *fuentes_vols
 
   frontend:
     logging: *logs
@@ -36,3 +59,9 @@ services:
 
   redis:
     logging: *logs
+
+  mcp-cerebro:
+    # Streamable-http + Bearer; solo loopback: lo publica el proxy inverso DSM
+    # (mcp.nostromo2122.synology.me → 127.0.0.1:8140).
+    ports:
+      - "127.0.0.1:${MCP_CEREBRO_PORT:-8140}:8140"

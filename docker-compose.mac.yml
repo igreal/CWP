@@ -15,12 +15,17 @@ services:
       LLM_REQUEST_TIMEOUT_S: ${LLM_REQUEST_TIMEOUT_S:-120}
       LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
       WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+    volumes:
+      # Segundo cerebro: vault Obsidian indexado como fuente + espejo wiki.
+      - ${OBSIDIAN_VAULT_DIR:-./datos/obsidian-vacio}:/data/empresa/fuentes/2bajocero/obsidianmacos
 
   worker:
     environment:
       LLM_PROVIDER: cloud
       LLM_REQUEST_TIMEOUT_S: ${LLM_REQUEST_TIMEOUT_S:-120}
       LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
+    volumes:
+      - ${OBSIDIAN_VAULT_DIR:-./datos/obsidian-vacio}:/data/empresa/fuentes/2bajocero/obsidianmacos
 
   # Odoo y su conector quedan fuera del despliegue de PRE en el Mac (ahorra ~3,5 GB
   # y dos contenedores). Para reactivarlos: `dc --profile odoo up -d`.

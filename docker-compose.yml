@@ -22,7 +22,8 @@ name: cwp10
 
 services:
   postgres:
-    image: postgres:16-alpine
+    # pgvector (PG16): búsqueda semántica del conocimiento (tabla knowledge_chunks).
+    image: pgvector/pgvector:pg16
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-cwp}
@@ -72,6 +73,22 @@ services:
       CWP_API: http://backend:8000
       CWP_INTERNAL_TOKEN: ${CWP_INTERNAL_TOKEN:?Define CWP_INTERNAL_TOKEN en .env (32+ caracteres)}
     command: ["python", "servers/insight_server.py"]
+
+  mcp-cerebro:
+    # Segundo cerebro para LLMs externos: streamable-http + Bearer CEREBRO_TOKEN.
+    # NO es un conector de agentes internos (no va a su catálogo): se expone
+    # solo por el proxy inverso del NAS/Mac (loopback) a clientes externos.
+    build: ./mcp-servers
+    restart: unless-stopped
+    environment:
+      MCP_CEREBRO_PORT: 8140
+      CWP_API: http://backend:8000
+      CWP_INTERNAL_TOKEN: ${CWP_INTERNAL_TOKEN:?Define CWP_INTERNAL_TOKEN en .env (32+ caracteres)}
+      CEREBRO_TOKEN: ${CEREBRO_TOKEN:?Define CEREBRO_TOKEN en .env (32+ caracteres)}
+      CEREBRO_TENANT: ${CEREBRO_TENANT:-}
+    ports:
+      - "127.0.0.1:8140:8140"
+    command: ["python", "servers/cerebro_server.py"]
 
   # Conectores del despacho (paquetes/fincas). Google: OAuth de usuario en ./datos/google
   # (credentials.json + token.json + recursos.json). ContaPlus: datos en ./datos/contaplus.
@@ -452,6 +469,24 @@ services:
       VAULT_ADDR: ${VAULT_ADDR:-http://vault:8200}
       VAULT_TOKEN: ${VAULT_TOKEN:-cwp-dev-root}
       KNOWLEDGE_READ_MAX_CHARS: ${KNOWLEDGE_READ_MAX_CHARS:-20000}
+      # Segundo cerebro: ingestión de fuentes locales → knowledge + índice semántico.
+      FUENTES_FS_ROOT: ${FUENTES_FS_ROOT:-/data/empresa/fuentes}
+      FUENTES_SYNC_EVERY_S: ${FUENTES_SYNC_EVERY_S:-300}
+      FUENTES_MAX_FILE_MB: ${FUENTES_MAX_FILE_MB:-20}
+      FUENTES_MAX_TEXT_KB: ${FUENTES_MAX_TEXT_KB:-400}
+      FUENTES_EMBED_SYNC: ${FUENTES_EMBED_SYNC:-true}
+      FUENTES_STAT_FASTPATH: ${FUENTES_STAT_FASTPATH:-true}
+      FUENTES_WIKI_EXPORT: ${FUENTES_WIKI_EXPORT:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-gemini-embedding-001}
+      EMBEDDING_DIMS: ${EMBEDDING_DIMS:-768}
+      EMBEDDING_BATCH: ${EMBEDDING_BATCH:-90}
+      EMBEDDING_TIMEOUT_S: ${EMBEDDING_TIMEOUT_S:-30}
+      EMBEDDINGS_API_KEY: ${EMBEDDINGS_API_KEY:-}
+      KNOWLEDGE_CHUNK_CHARS: ${KNOWLEDGE_CHUNK_CHARS:-3200}
+      KNOWLEDGE_CHUNK_OVERLAP: ${KNOWLEDGE_CHUNK_OVERLAP:-320}
+      CEREBRO_TENANT_SLUG: ${CEREBRO_TENANT_SLUG:-${CEREBRO_TENANT:-}}
+      CEREBRO_INBOX_PREFIX: ${CEREBRO_INBOX_PREFIX:-inbox/}
+      CEREBRO_MAX_WRITE_KB: ${CEREBRO_MAX_WRITE_KB:-200}
       # Ficheros de ciclos y conocimiento en disco (ciclos/ y knowledge/).
       CWP_INTERNAL_TOKEN: ${CWP_INTERNAL_TOKEN:?Define CWP_INTERNAL_TOKEN en .env (32+ caracteres)}
       LOCAL_STORAGE_ROOT: /data/cwp

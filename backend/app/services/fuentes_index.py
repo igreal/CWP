@@ -58,7 +58,139 @@ FUENTES_TOOL_SCHEMAS: list[dict[str, Any]] = [
 ]
 _TEXT_EXT = {".md", ".txt", ".csv", ".tsv", ".json", ".yaml", ".yml", ".log", ".xml"}
 _SKIP_PREFIXES = (".", "_")  # ficheros ocultos y la propia exportación
-_EXTRACTOR_V = 2  # sube al cambiar _texto_de: fuerza reindexación aunque el sha no cambie
+_EXTRACTOR_V = 3  # sube al cambiar _texto_de: fuerza reindexación aunque el sha no cambie
+
+
+def _catdoc(binario: str, path: Path) -> str:
+    """Formatos Office legacy (.doc/.xls/.ppt) vía suite catdoc (apt)."""
+    import shutil
+    import subprocess
+
+    if not shutil.which(binario):
+        raise ValueError(f"formato {path.suffix} requiere '{binario}' (apt catdoc)")
+    r = subprocess.run(
+        [binario, "-w", str(path)], capture_output=True, timeout=120
+    )
+    if r.returncode != 0:
+        raise ValueError(f"{binario} falló ({r.returncode})")
+    return r.stdout.decode("utf-8", errors="replace")
+
+
+def _odf_texto(path: Path) -> str:
+    """.odt/.odoc/.odp: zip con content.xml — texto plano sin dependencias."""
+    import re as _re
+    import zipfile
+
+    with zipfile.ZipFile(path) as z:
+        try:
+            xml = z.read("content.xml").decode("utf-8", errors="replace")
+        except KeyError:
+            raise ValueError("ODF sin content.xml")
+    xml = _re.sub(r"<text:(p|h|line-break|s)[^>]*>", "\n", xml)
+    xml = _re.sub(r"</text:(p|h)>", "\n", xml)
+    xml = _re.sub(r"<[^>]+>", "", xml)
+    import html as _html
+
+    return _html.unescape(xml)
+
+
+def _epub_texto(path: Path) -> str:
+    """.epub: zip de xhtml; se leen los documentos del spine en orden."""
+    import re as _re
+    import zipfile
+    import xml.etree.ElementTree as ET
+
+    with zipfile.ZipFile(path) as z:
+        try:
+            container = ET.fromstring(z.read("META-INF/container.xml"))
+            opf_path = container.find(".//{*}rootfile").get("full-path")
+            opf = ET.fromstring(z.read(opf_path))
+            base = opf_path.rsplit("/", 1)[0] + "/" if "/" in opf_path else ""
+            manifest = {
+                it.get("id"): it.get("href")
+                for it in opf.findall(".//{*}manifest/{*}item")
+            }
+            spine = [
+                ir.get("idref") for ir in opf.findall(".//{*}spine/{*}itemref")
+            ]
+            paginas: list[str] = []
+            for idref in spine:
+                href = manifest.get(idref or "")
+                if not href:
+                    continue
+                try:
+                    raw = z.read(base + href).decode("utf-8", errors="replace")
+                except KeyError:
+                    continue
+                raw = _re.sub(r"(?is)<(script|style).*?</\1>", " ", raw)
+                raw = _re.sub(r"<[^>]+>", " ", raw)
+                paginas.append(_re.sub(r"[ \t]+", " ", raw))
+            import html as _html
+
+            return _html.unescape("\n\n".join(paginas))
+        except KeyError:
+            raise ValueError("epub sin META-INF/container.xml")
+
+
+def _eml_texto(path: Path) -> str:
+    """.eml: cabeceras + cuerpo text/plain (o html despojado)."""
+    import email
+    import email.policy
+    import re as _re
+
+    msg = email.message_from_bytes(path.read_bytes(), policy=email.policy.default)
+    cab = [
+        f"De: {msg.get('from', '')}",
+        f"Para: {msg.get('to', '')}",
+        f"Fecha: {msg.get('date', '')}",
+        f"Asunto: {msg.get('subject', '')}",
+        "",
+    ]
+    partes: list[str] = []
+    for part in msg.walk():
+        ctype = part.get_content_type()
+        if ctype == "text/plain":
+            try:
+                partes.append(part.get_content())
+            except Exception:  # noqa: BLE001
+                pass
+    if not partes:
+        for part in msg.walk():
+            if part.get_content_type() == "text/html":
+                try:
+                    raw = part.get_content()
+                    raw = _re.sub(r"<[^>]+>", " ", str(raw))
+                    partes.append(_re.sub(r"[ \t]+", " ", raw))
+                except Exception:  # noqa: BLE001
+                    pass
+    if not partes and msg.get_content_type().startswith("text/"):
+        try:
+            partes.append(msg.get_content())
+        except Exception:  # noqa: BLE001
+            pass
+    return "\n".join(cab) + "\n".join(partes)
+
+
+def _msg_texto(path: Path) -> str:
+    """.msg de Outlook (OLE): extract-msg."""
+    try:
+        import extract_msg
+    except ImportError:
+        raise ValueError("formato .msg requiere extract-msg (pip)")
+    m = extract_msg.Message(str(path))
+    cab = [f"De: {m.sender or ''}", f"Para: {m.to or ''}",
+           f"Fecha: {m.date or ''}", f"Asunto: {m.subject or ''}", ""]
+    cuerpo = m.body or ""
+    m.close()
+    return "\n".join(cab) + cuerpo
+
+
+def _rtf_texto(path: Path) -> str:
+    try:
+        from striprtf.striprtf import rtf_to_text
+    except ImportError:
+        raise ValueError("formato .rtf requiere striprtf (pip)")
+    return rtf_to_text(path.read_text(encoding="utf-8", errors="replace"))
 
 
 def fuentes_root() -> Path:
@@ -104,7 +236,7 @@ def _texto_de(path: Path) -> str:
             raw = re.sub(r"<[^>]+>", " ", raw)
             raw = re.sub(r"[ \t]+", " ", raw)
         return raw
-    if ext == ".docx":
+    if ext in (".docx", ".docm"):
         from docx import Document
 
         doc = Document(str(path))
@@ -113,7 +245,19 @@ def _texto_de(path: Path) -> str:
             for row in table.rows:
                 out.append(" | ".join(c.text.strip() for c in row.cells))
         return "\n".join(out)
-    if ext == ".xlsx":
+    if ext in (".odt", ".odoc", ".odp"):
+        return _odf_texto(path)
+    if ext == ".doc":
+        return _catdoc("catdoc", path)
+    if ext == ".epub":
+        return _epub_texto(path)
+    if ext == ".eml":
+        return _eml_texto(path)
+    if ext == ".msg":
+        return _msg_texto(path)
+    if ext == ".rtf":
+        return _rtf_texto(path)
+    if ext in (".xlsx", ".xlsm"):
         from openpyxl import load_workbook
 
         wb = load_workbook(str(path), read_only=True, data_only=True)
@@ -148,7 +292,7 @@ def _texto_de(path: Path) -> str:
                 out.append(" | ".join(pares))
         wb.close()
         return "\n".join(out)
-    if ext == ".pptx":
+    if ext in (".pptx", ".pptm"):
         from pptx import Presentation
 
         prs = Presentation(str(path))
@@ -159,6 +303,10 @@ def _texto_de(path: Path) -> str:
                 if shape.has_text_frame:
                     out.extend(p.text for p in shape.text_frame.paragraphs if p.text.strip())
         return "\n".join(out)
+    if ext == ".ppt":
+        return _catdoc("catppt", path)
+    if ext in (".xls", ".xlsb"):
+        return _catdoc("xls2csv", path)
     if ext == ".pdf":
         import pypdf
 
@@ -242,13 +390,26 @@ def sync_tenant(db: Session, tenant_id: str, slug: str) -> dict[str, Any]:
         rel_s = str(rel)
         kb = _kb_path(rel)
         try:
-            if path.stat().st_size > max_bytes:
+            st = path.stat()
+            if st.st_size > max_bytes:
                 raise ValueError(f"supera {settings.FUENTES_MAX_FILE_MB} MB")
-            digest = _sha(path)
             meta_prev = prev.get(rel_s) or {}
+            # Fastpath: tamaño+mtime intactos → contenido sin cambios; evita
+            # re-hashéar la biblioteca entera en cada barrido (I/O SMB/NAS).
+            if (settings.FUENTES_STAT_FASTPATH
+                    and meta_prev.get("size") == st.st_size
+                    and meta_prev.get("mtime") == int(st.st_mtime)
+                    and meta_prev.get("v") == _EXTRACTOR_V
+                    and storage.exists(kb)):
+                nuevo[rel_s] = dict(meta_prev)
+                indice.append(f"- `{kb}` — {rel_s}")
+                res["sin_cambio"] += 1
+                continue
+            digest = _sha(path)
+            stat_meta = {"size": st.st_size, "mtime": int(st.st_mtime)}
             if (meta_prev.get("sha") == digest and meta_prev.get("v") == _EXTRACTOR_V
                     and storage.exists(kb)):
-                nuevo[rel_s] = {"sha": digest, "kb": kb, "v": _EXTRACTOR_V}
+                nuevo[rel_s] = {"sha": digest, "kb": kb, "v": _EXTRACTOR_V, **stat_meta}
                 indice.append(f"- `{kb}` — {rel_s}")
                 res["sin_cambio"] += 1
                 continue
@@ -259,7 +420,14 @@ def sync_tenant(db: Session, tenant_id: str, slug: str) -> dict[str, Any]:
                    f"sincronizado {datetime.utcnow():%Y-%m-%d %H:%M} UTC. "
                    "Gestionado por el indexador: edita el fichero original, no este.\n\n")
             storage.save(kb, (cab + texto).encode("utf-8"))
-            nuevo[rel_s] = {"sha": digest, "kb": kb, "v": _EXTRACTOR_V}
+            if settings.FUENTES_EMBED_SYNC:
+                try:
+                    from app.services.knowledge_vector_index import index_document
+
+                    index_document(db, kb, cab + texto)
+                except Exception:  # noqa: BLE001
+                    res["embed_fallos"] = res.get("embed_fallos", 0) + 1
+            nuevo[rel_s] = {"sha": digest, "kb": kb, "v": _EXTRACTOR_V, **stat_meta}
             indice.append(f"- `{kb}` — {rel_s}")
             res["actualizados" if rel_s in prev else "nuevos"] += 1
         except Exception as exc:  # noqa: BLE001
@@ -272,6 +440,13 @@ def sync_tenant(db: Session, tenant_id: str, slug: str) -> dict[str, Any]:
             try:
                 storage.delete(kb_viejo)
                 res["borrados"] += 1
+                if settings.FUENTES_EMBED_SYNC:
+                    try:
+                        from app.services.knowledge_vector_index import remove_document
+
+                        remove_document(db, kb_viejo)
+                    except Exception:  # noqa: BLE001
+                        pass
             except Exception:  # noqa: BLE001
                 pass
 
@@ -321,6 +496,27 @@ def sync_tenant(db: Session, tenant_id: str, slug: str) -> dict[str, Any]:
     for viejo in export_dir.glob("*.md"):
         if viejo.name not in vistos:
             viejo.unlink()
+
+    # Espejo del wiki LLM (patrón Karpathy): el área «wiki» del conocimiento se
+    # exporta conservando subcarpetas a FUENTES_WIKI_EXPORT (relativa a la
+    # carpeta de fuentes; p. ej. «obsidianmacos/wiki» con el vault montado ahí).
+    # Solo si ya existe el directorio padre: sin mount no se crean carpetas.
+    if settings.FUENTES_WIKI_EXPORT:
+        wiki_root = carpeta / settings.FUENTES_WIKI_EXPORT
+        if wiki_root.parent.is_dir():
+            wiki_root.mkdir(parents=True, exist_ok=True)
+            for e in _walk(storage, "wiki/"):
+                if not e.path.lower().endswith((".md", ".txt")):
+                    continue
+                try:
+                    contenido = storage.load(e.path)
+                except Exception:  # noqa: BLE001
+                    continue
+                dest = wiki_root / Path(e.path).relative_to("wiki")
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(contenido)
+                res["exportados"] += 1
+            # Sin borrado: el vault es del humano; CWP solo escribe/actualiza.
     return res
 
 
