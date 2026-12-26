@@ -26,7 +26,7 @@ x-fuentes-volumes: &fuentes_vols
   - ${NAS_HOME:-/volume1/homes/israel}/GDrive/10 Mis libros publicados:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/libros-propios:ro
   - ${NAS_HOME:-/volume1/homes/israel}/GDrive/_2025 - Sociología:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/sociologia-2025:ro
   - ${NAS_HOME:-/volume1/homes/israel}/GDrive/_2026 - Sociología:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/sociologia-2026:ro
-  - ${NAS_HOME:-/volume1/homes/israel}/GDrive/_CognitionWorkers/obsidian vault:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/notas:ro
+  - ${NAS_HOME:-/volume1/homes/israel}/GDrive/_CognitionWorkers/Obsidian Vault:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/notas:ro
   - ${NAS_HOME:-/volume1/homes/israel}/Documentos:/data/empresa/fuentes/${CWP_FUENTES_SLUG:-2bajocero}/documentos:ro
 
 services:
