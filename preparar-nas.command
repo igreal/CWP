@@ -20,7 +20,7 @@ docker run --rm -v cwp_cwp_files:/data/cwp:ro alpine tar czf - -C /data cwp > "$
 
 echo "· Generando .env.nas desde .env.mac…"
 awk -v d="https://$DOMINIO" -F= '
-  BEGIN{ split("FRONTEND_PORT=127.0.0.1:5179|BACKEND_PORT=127.0.0.1:8003|ALLOWED_ORIGINS=" d "|FRONTEND_BASE_URL=" d "|PUBLIC_BACKEND_BASE_URL=" d "|ENVIRONMENT=development|APP_SECURITY_MODE=production|WEB_CONCURRENCY=3|CWP_SEED_DEMO_USERS=0|CWP_SEED_CICLO_ENSAYO=0|CWP_SEED_ORG_DEMO=0|CWP_SEED_SPIDER_DEMO=0|VITE_APP_VERSION=5.0|LLM_PROVIDER=cloud", a, "|");
+  BEGIN{ split("FRONTEND_PORT=127.0.0.1:5179|BACKEND_PORT=8003|ALLOWED_ORIGINS=" d "|FRONTEND_BASE_URL=" d "|PUBLIC_BACKEND_BASE_URL=" d "|ENVIRONMENT=development|APP_SECURITY_MODE=production|WEB_CONCURRENCY=3|CWP_SEED_DEMO_USERS=0|CWP_SEED_CICLO_ENSAYO=0|CWP_SEED_ORG_DEMO=0|CWP_SEED_SPIDER_DEMO=0|VITE_APP_VERSION=5.0|LLM_PROVIDER=cloud", a, "|");
          for(i in a){ k=a[i]; sub(/=.*/,"",k); v=a[i]; sub(/^[^=]*=/,"",v); o[k]=v } }
   /^[A-Z_][A-Z0-9_]*=/ { if($1 in o){ print $1 "=" o[$1]; seen[$1]=1; next } }
   { print }
